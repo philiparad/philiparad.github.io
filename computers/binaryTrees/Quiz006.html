@@ -1,0 +1,1278 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/cmu-typewriter-text.css"><title>DeepTutor CS Quiz | עצים בינאריים</title><style>
+*{box-sizing:border-box}body{margin:0;background:var(--page-bg);color:var(--text-primary);font:18px/1.65 Arial,sans-serif}header{background:var(--blue-bg);color:var(--blue-accent);padding:23px max(20px,calc((100% - 1140px)/2))}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,36px)}main{max-width:1140px;margin:20px auto;padding:0 14px}section,.panel{background:white;border:2px solid var(--border-default);border-radius:15px;padding:20px;margin-bottom:15px;min-width:0}button{font:inherit;font-weight:bold;min-height:44px;border:2px solid var(--blue-border);border-radius:10px;background:var(--blue-bg);color:var(--blue-accent);padding:7px 14px;cursor:pointer}button.primary{background:var(--blue-accent);color:white;border-color:var(--blue-accent)}button .icon{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--peach-accent);outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:15px}.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.route button{padding:5px;font-size:15px}.route [aria-current]{background:var(--blue-accent);color:white}.option{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border:2px solid var(--border-default);border-radius:10px;cursor:pointer}.option:has(input:checked){background:var(--blue-bg);border-color:var(--blue-accent)}input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--blue-accent)}input[type=text]{font:inherit;max-width:100%;width:100%;padding:10px;border:2px solid var(--blue-border);border-radius:8px}.tree{width:100%;max-width:420px;display:block;margin:8px auto;max-height:250px}.muted{color:var(--text-secondary);font-size:15px}.draft{background:var(--pink-bg);color:var(--pink-accent);padding:8px 20px;border-bottom:2px solid var(--pink-border);text-align:center;font-size:14px}.hint{background:var(--peach-bg);border:2px solid var(--peach-border);border-radius:10px;padding:12px}.feedback{background:var(--turquoise-bg);border:2px solid var(--turquoise-border);border-radius:10px;padding:14px}.grade{font-size:42px;color:var(--green-accent);font-weight:bold;text-align:center;background:var(--green-bg);border-radius:12px;padding:18px}progress{width:100%;height:18px;accent-color:var(--blue-accent)}#code-box{border:2px solid var(--border-default);border-radius:10px;padding:12px;background:var(--page-bg)}dialog{max-width:min(90vw,620px);border:2px solid var(--blue-border);border-radius:12px;padding:20px;color:var(--text-primary)}dialog::backdrop{background:#142b4466}details{margin:10px 0}summary{cursor:pointer;font-weight:bold}.review-item{border:2px solid var(--border-default);border-radius:9px;padding:12px}[hidden]{display:none!important}#storage{color:var(--peach-accent)}@media(max-width:760px){.layout{grid-template-columns:1fr}.route{grid-template-columns:repeat(5,minmax(0,1fr))}section,.panel{padding:14px}main{margin-top:12px}}@media print{body{background:var(--page-bg);font-size:13pt}header{background:var(--page-bg);color:var(--text-primary)}.actions,aside,#email-box,#reset,#storage{display:none}section{border:0}.review-item{break-inside:avoid}}
+:root {
+    --page-bg: #F1F6FF;
+
+    --text-primary: #172132;
+    --text-secondary: #526174;
+    --border-default: #D1DBE5;
+
+    --blue-bg: #DAE9FE;
+    --blue-accent: #244D87;
+    --blue-border: #B9D0ED;
+
+    --turquoise-bg: #CCFBF1;
+    --turquoise-accent: #14635E;
+    --turquoise-border: #A9E2D6;
+
+    --pink-bg: #FDE4E7;
+    --pink-accent: #923A50;
+    --pink-border: #EDC2CB;
+
+    --lavender-bg: #F4E8FE;
+    --lavender-accent: #654092;
+    --lavender-border: #DDC8F1;
+
+    --green-bg: #DCFCE7;
+    --green-accent: #17623E;
+    --green-border: #B8E4C7;
+
+    --peach-bg: #FCE3D2;
+    --peach-accent: #8E5334;
+    --peach-border: #E8C7B6;
+}
+html,body,main{background-color:var(--page-bg);color:var(--text-primary)}
+:root {
+    --code-font: "CMU Typewriter Text", "Latin Modern Mono",
+                 Consolas, "Courier New", monospace;
+
+    --code-ink: var(--text-primary);
+    --code-background: var(--blue-bg);
+    --code-border: var(--blue-border);
+    --inline-code-color: var(--blue-accent);
+}
+
+/* Source-code expression inside an RTL Hebrew paragraph. */
+bdi.inline-code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    vertical-align: baseline;
+    white-space: nowrap;
+    max-width: 100%;
+    color: var(--element-accent, var(--inline-code-color));
+    font-family: var(--code-font);
+    font-weight: 400;
+    font-size: 1.2em;
+}
+
+bdi.inline-code code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
+}
+
+/* Standalone C#/Java code: independent LTR reading surface. */
+pre.code-block {
+    display: block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 12px 0;
+    padding: 16px 20px;
+    background: var(--element-bg, var(--code-background));
+    color: var(--code-ink);
+    border: 2px solid var(--element-border, var(--code-border));
+    border-radius: 12px;
+    font-family: var(--code-font);
+    font-size: 1.2em;
+    font-weight: 400;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+    scrollbar-width: thin;
+}
+
+pre.code-block code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline;
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+@media (max-width: 650px) {
+    pre.code-block {
+        font-size: 14px;
+        padding: 12px 14px;
+    }
+}
+
+@media print {
+    pre.code-block {
+        white-space: pre-wrap;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        font-size: 10pt;
+        background: var(--element-bg, var(--code-background));
+        color: var(--code-ink);
+        border-color: var(--element-border, var(--code-border));
+        break-inside: avoid;
+    }
+
+    pre.code-block code {
+        white-space: inherit;
+        overflow-wrap: inherit;
+    }
+
+    bdi.inline-code {
+        color: var(--element-accent, var(--inline-code-color));
+    }
+}
+@page{size:A4;margin:14mm}
+@media print{html,body,main{background:var(--page-bg);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.option > span{min-width:0;flex:1}
+@media(max-width:650px){bdi.inline-code{font-size:1em;white-space:normal;overflow-wrap:anywhere;}h1 bdi.inline-code{font-size:1em;}}
+
+.worksheet-print{display:none}
+/* Print-only content is independent of the active quiz state. */
+@media print{
+ body > :not(.worksheet-print){display:none!important}
+ .worksheet-print{display:block;color:var(--text-primary);background:var(--page-bg);font:12pt/1.38 Arial,sans-serif;direction:rtl}
+ .worksheet-page{height:268mm;position:relative;padding:0 0 10mm;break-after:page;break-inside:avoid;box-sizing:border-box}
+ .worksheet-page:last-child{break-after:auto}
+ .worksheet-top{margin-bottom:3mm;padding:2mm 4mm;background:var(--blue-bg);border:2px solid var(--blue-border);border-radius:3mm}
+ .worksheet-top h2{font-size:17pt;margin:0 0 1mm}.worksheet-top p{font-size:11pt;margin:0}
+ .worksheet-item{background:white;border:2px solid var(--border-default);border-radius:3mm;padding:3mm 4mm;margin-bottom:3mm;break-inside:avoid}
+ .worksheet-heading{display:flex;justify-content:space-between;gap:3mm;font-size:13pt;margin:0 0 1mm}
+ .worksheet-id{direction:ltr;font:10pt Arial;flex:none;color:var(--text-secondary)}
+ .worksheet-meta{font-size:9pt;color:var(--text-secondary);margin:0 0 1mm}.worksheet-stem{font-weight:bold;margin:0 0 1mm}
+ .worksheet-item .tree{width:100%;max-width:90mm;height:39mm;max-height:39mm;margin:1mm auto}
+ .worksheet-item pre.code-block{font-size:10.5pt;padding:2mm;white-space:pre;margin:1mm 0 2mm;overflow:visible;overflow-wrap:normal}
+ .worksheet-option{display:flex;align-items:baseline;gap:2mm;margin:0 0 1mm;font-size:12pt;line-height:1.32}
+ .worksheet-option .worksheet-square{display:inline-block;width:3.4mm;height:3.4mm;flex:none;border:1.2pt solid var(--text-primary);background:white}
+ .worksheet-option bdi.inline-code,.worksheet-heading bdi.inline-code{font-size:1em;white-space:nowrap;overflow-wrap:normal}
+ .worksheet-footer{position:absolute;bottom:1mm;left:0;right:0;display:flex;justify-content:space-between;font-size:9pt;color:var(--text-secondary);border-top:1px solid var(--border-default);padding-top:2mm}
+}
+
+/* In-page confirmations, native modal focus containment, Hebrew RTL. */
+#confirm-dialog{width:min(440px,calc(100% - 28px));max-width:none;padding:24px;border:2px solid var(--blue-border);border-radius:16px;background:white;color:var(--text-primary);box-shadow:0 14px 44px #17213233;direction:rtl;text-align:right}
+#confirm-dialog::backdrop{background:#17213280}
+#confirm-dialog h2{font-size:1.3rem;color:var(--blue-accent);margin:0 0 10px}
+#confirm-dialog p{margin:0 0 20px;overflow-wrap:anywhere}
+#confirm-dialog .modal-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+#confirm-dialog .modal-actions button{flex:1;min-width:100px}
+#confirm-dialog .modal-actions .destructive{background:var(--pink-accent);border-color:var(--pink-accent);color:white}
+@media print{#confirm-dialog{display:none!important}}
+
+/* Quiz icons — official GitHub Pages library */
+h2>.icon,h3>.icon,summary>.icon{width:1.35em;height:1.35em;object-fit:contain;vertical-align:middle;margin-inline-end:.4em}
+#quiz-heading::before,#question-title::before,#confirm-title::before,#confirm-accept::before{content:"";display:inline-block;width:1.3em;height:1.3em;background-position:center;background-size:contain;background-repeat:no-repeat;vertical-align:middle;margin-inline-end:.4em}
+#quiz-heading::before{background-image:url("https://philiparad.github.io/icons/computer.png");width:1.55em;height:1.55em}
+#question-title::before{background-image:url("https://philiparad.github.io/icons/practice.png")}
+#confirm-title::before{background-image:url("https://philiparad.github.io/icons/panel_help.png")}
+#confirm-accept::before{background-image:url("https://philiparad.github.io/icons/check.png")}
+@media print{#quiz-heading::before,#question-title::before,#confirm-title::before,#confirm-accept::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style><link rel="icon" type="image/png" href="https://philiparad.github.io/icons/computer.png"></head><body><header><div>DEEPTUTOR CS QUIZ</div><h1 id="quiz-heading">DeepTutor CS Quiz</h1><p id="quiz-subheading"></p></header><main><p id="storage" role="status"></p><section id="start"><h2><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="panel_help.png" hidden>הנחיות למבחן</h2><p>בכל שאלה סמנו את כל הטענות הנכונות. ייתכן שיש יותר מתשובה אחת.</p><p>ללא רמזים או משוב עד הסיום. ניקוד מלא רק בבחירה מדויקת.</p><details id="auto-config"><summary><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="teacher.png" hidden>שליחת דוח אוטומטית בסיום (אופציונלי)</summary><label for="start-student">שם או מזהה כיתתי</label><input id="start-student" type="text" maxlength="80" autocomplete="off"><label class="option"><input id="auto-consent" type="checkbox">אני מאשר/ת שליחת תוצאות למורה בסיום המבדק</label><p class="muted" id="auto-note"></p></details><div class="actions"><button id="start-assessment" class="primary"><img class="icon" alt="" data-icon="start.png" hidden>התחלת המבחן</button><button id="print-worksheet"><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="practice.png" hidden>הדפסת דף שאלות A4</button></div><p class="muted"><span id="duration"></span> הציון מחושב בצד הלקוח ואינו ציון מבחן מאומת.</p></section><div id="quiz" class="layout" hidden><section><h2 id="question-title" tabindex="-1"></h2><p id="source" class="muted"></p><p id="stem"></p><p class="muted">סמנו את כל התשובות הנכונות.</p><div id="diagram"></div><div id="code-box" hidden><p class="muted"><bdi class="inline-code" dir="ltr"><code>C#</code></bdi></p><pre id="code-text" class="code-block" dir="ltr" tabindex="0"><code id="code-content"></code></pre></div><div id="options" role="group" aria-label="אפשרויות תשובה"></div><p id="hint-text" class="hint" hidden></p><div class="actions"><button id="hint" hidden><img class="icon" alt="" data-icon="idea.png" hidden>רמז</button><button id="check" class="primary" hidden><img class="icon" alt="" data-icon="check.png" hidden>בדיקת תשובות</button><button id="retry" hidden><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="reset.png" hidden>ניסיון נוסף</button></div><div id="feedback" class="feedback" tabindex="-1" aria-live="polite" hidden></div><div class="actions"><button id="prev">הקודמת</button><button id="next">הבאה</button><button id="finish" class="primary"><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="success.png" hidden>סיום והצגת ציון</button></div></section><aside class="panel"><h3><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="goal.png" hidden>התקדמות</h3><progress id="progress" value="0" aria-label="התקדמות במבדק"></progress><p id="progress-label" aria-live="polite"></p><nav id="route" class="route" aria-label="ניווט שאלות"></nav></aside></div><section id="result" hidden><h2 id="result-title" tabindex="-1"><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="success.png" hidden>תוצאות המבדק</h2><p id="grade" class="grade"></p><p id="summary"></p><p class="muted">הציון מחושב בדפדפן ואינו מאומת באופן חיצוני.</p><div id="review"></div><div id="email-box" class="panel"><h3><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="teacher.png" hidden>דוח למורה</h3><label for="student">שם או מזהה כיתתי</label><input id="student" type="text" maxlength="80" autocomplete="off"><label class="option"><input id="consent" type="checkbox">אני מאשר/ת שליחת תוצאות למורה</label><div class="actions"><button id="send" class="primary"><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="teacher.png" hidden>שליחת דוח למורה</button><button id="download"><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="data_tables.png" hidden>הורדת דוח JSON</button></div><p id="delivery-state" aria-live="polite"></p></div></section><dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message"><h2 id="confirm-title"></h2><p id="confirm-message"></p><form method="dialog" class="modal-actions"><button id="confirm-accept" value="accept" class="primary">אישור</button><button id="confirm-cancel" value="cancel" autofocus><img class="icon" alt="" aria-hidden="true" width="32" height="32" data-icon="reset.png" hidden>ביטול</button></form></dialog></main><script id="quiz-data" type="application/json" data-hash="d7c1a0ccb6a27aa521c8cb8011abce48ce690bcf87708832b50db20bf97ee58a">{
+  "schemaVersion": "1.0",
+  "id": "binary-trees-88-91-assessment",
+  "title": "עצים בינאריים 06 — מסלולים וערך מרבי",
+  "subject": "מדעי המחשב",
+  "source": {
+    "file": "עצים בינאריים C#.pdf",
+    "sha256": "dd8c6adccff503989dee9d253bb7fcaf4fe5d8697da0c615b4aafd42bad5f101",
+    "pages": [
+      88,
+      89,
+      90,
+      91
+    ]
+  },
+  "estimatedMinutes": 40,
+  "questions": [
+    {
+      "id": "BT6-001",
+      "topic": "הגדרת מסלול",
+      "sourcePages": [
+        88
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "מה נכון לגבי המסלולים המבוקשים בעמוד 88?",
+      "hint": "זהו מסלול שלם מהשורש עד עלה.",
+      "options": [
+        {
+          "id": "b",
+          "text": "כל מסלול מסתיים בעלה.",
+          "explanation": "עלה הוא צומת ללא ילדים."
+        },
+        {
+          "id": "c",
+          "text": "מותר להתחיל בצומת פנימי שאינו השורש.",
+          "explanation": "התרגיל דורש להתחיל בשורש."
+        },
+        {
+          "id": "d",
+          "text": "צריך להדפיס גם כל קטע מסלול שמסתיים בצומת פנימי.",
+          "explanation": "רק מסלולים שלמים נדרשים."
+        },
+        {
+          "id": "a",
+          "text": "כל מסלול מתחיל בשורש.",
+          "explanation": "כך מוגדרים המסלולים בתרגיל."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-002",
+      "topic": "שרשור ספרות",
+      "sourcePages": [
+        88
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "מסלול עובר דרך הצמתים 1, 2, 4, 8 לפי הסדר. מה נכון?",
+      "hint": "שרשור שונה מחיבור.",
+      "options": [
+        {
+          "id": "a",
+          "text": "המספר המתקבל הוא 1248.",
+          "explanation": "הספרות נשמרות בסדר הביקור."
+        },
+        {
+          "id": "d",
+          "text": "המספר המתקבל הוא 8421.",
+          "explanation": "זהו סדר הפוך."
+        },
+        {
+          "id": "c",
+          "text": "המספר המתקבל הוא 15.",
+          "explanation": "15 הוא סכום הערכים ולא שרשורם."
+        },
+        {
+          "id": "b",
+          "text": "הספרה הראשונה היא 1.",
+          "explanation": "המסלול מתחיל בשורש שערכו 1."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-003",
+      "topic": "תפקיד המעטפת",
+      "sourcePages": [
+        89
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "מה נכון לגבי הקריאה הראשונית של PrintPath?",
+      "hint": "בדקו כיצד מתחילים את הצבירה.",
+      "options": [
+        {
+          "id": "b",
+          "text": "המעטפת מעבירה מחרוזת ריקה לפרמטר path.",
+          "explanation": "לא נצברו עדיין ספרות."
+        },
+        {
+          "id": "d",
+          "text": "המעטפת מתחילה בצובר המכיל את הספרה 9.",
+          "explanation": "הצובר ההתחלתי הוא מחרוזת ריקה."
+        },
+        {
+          "id": "c",
+          "text": "המעטפת מדפיסה את השורש לפני הקריאה הרקורסיבית.",
+          "explanation": "היא רק קוראת לפעולה עם שני פרמטרים."
+        },
+        {
+          "id": "a",
+          "text": "פעולת המעטפת מקבלת את שורש העץ.",
+          "explanation": "הפרמטר root הוא נקודת ההתחלה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-004",
+      "topic": "תנאי עצירה",
+      "sourcePages": [
+        89
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "אילו טענות נכונות לגבי תנאי העצירה של PrintPath?",
+      "hint": "הבחינו בין הפניה חסרה לעלה.",
+      "options": [
+        {
+          "id": "a",
+          "text": "כאשר node הוא null, אין הדפסה.",
+          "explanation": "הפעולה חוזרת מיד."
+        },
+        {
+          "id": "b",
+          "text": "כאשר מגיעים לעלה, מדפיסים את המסלול שנצבר כולל ערך העלה.",
+          "explanation": "השרשור קודם להדפסה."
+        },
+        {
+          "id": "d",
+          "text": "בכל צומת מדפיסים שורה.",
+          "explanation": "ההדפסה מתבצעת רק בעלים."
+        },
+        {
+          "id": "c",
+          "text": "צומת עם ילד אחד הוא תמיד עלה.",
+          "explanation": "עלה אינו מכיל ילדים כלל."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-005",
+      "topic": "צבירה מספרית",
+      "sourcePages": [
+        91
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "הצובר accumulator מכיל 12 והצומת הנוכחי מכיל 4. מה נכון לאחר עדכון הצובר לפי המצגת?",
+      "hint": "מכפילים בעשר ומוסיפים ספרה.",
+      "options": [
+        {
+          "id": "b",
+          "text": "הספרה 4 נמצאת במקום היחידות.",
+          "explanation": "ההכפלה בעשר מפנה מקום לספרה חדשה."
+        },
+        {
+          "id": "a",
+          "text": "הערך החדש הוא 124.",
+          "explanation": "12 כפול 10 ועוד 4."
+        },
+        {
+          "id": "d",
+          "text": "הערך החדש הוא 412.",
+          "explanation": "הספרה החדשה מצטרפת מימין."
+        },
+        {
+          "id": "c",
+          "text": "הערך החדש הוא 16.",
+          "explanation": "זהו חיבור בלבד."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-006",
+      "topic": "תפקיד max",
+      "sourcePages": [
+        91
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "מה נכון על הפרמטר max בפעולה FindMaxPath, בהנחה שכל המספרים בתחום int?",
+      "hint": "הבדילו בין המסלול הנוכחי לבין התוצאה הטובה ביותר.",
+      "options": [
+        {
+          "id": "d",
+          "text": "יש לאפס את max בכל מעבר לילד.",
+          "explanation": "איפוס עלול לאבד תוצאה שכבר נמצאה."
+        },
+        {
+          "id": "b",
+          "text": "בעלה משווים את המספר שנבנה למקסימום שנצבר.",
+          "explanation": "Math.Max בוחרת את הגדול מביניהם."
+        },
+        {
+          "id": "c",
+          "text": "max מכיל תמיד רק את הספרה של הצומת הנוכחי.",
+          "explanation": "הוא שומר את המסלול המרבי שנמצא."
+        },
+        {
+          "id": "a",
+          "text": "המעטפת מתחילה עם max שערכו 0.",
+          "explanation": "כל ערכי המסלולים אינם שליליים."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-007",
+      "topic": "סדר מעבר",
+      "sourcePages": [
+        89,
+        90
+      ],
+      "difficulty": 1,
+      "type": "multiple_select",
+      "points": 3,
+      "question": "מה נכון על סדר הפעולות ב־PrintPath?",
+      "hint": "קראו את סדר הקריאות לילדים.",
+      "options": [
+        {
+          "id": "a",
+          "text": "הערך של הצומת נוסף לפני הקריאות לילדים.",
+          "explanation": "הצבירה מתבצעת לפני הירידה."
+        },
+        {
+          "id": "c",
+          "text": "המסלולים מודפסים לפי סדר מספרי עולה בהכרח.",
+          "explanation": "הסדר נקבע לפי מבנה העץ."
+        },
+        {
+          "id": "d",
+          "text": "מדפיסים את הצומת לפני שממשיכים לילדים בכל צומת.",
+          "explanation": "הדפסה מתבצעת רק בעלה."
+        },
+        {
+          "id": "b",
+          "text": "תת־העץ השמאלי נסרק לפני הימני.",
+          "explanation": "הקריאה השמאלית מופיעה ראשונה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-008",
+      "topic": "מסלולים בעץ המקור",
+      "sourcePages": [
+        88
+      ],
+      "difficulty": 2,
+      "type": "multiple_select",
+      "points": 5,
+      "question": "נתון העץ מעמוד 88. אילו מספרים יודפסו על ידי PrintPath?",
+      "hint": "אתרו את ארבעת העלים.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1248",
+          "explanation": "זהו המסלול דרך הילד השמאלי של 4."
+        },
+        {
+          "id": "d",
+          "text": "136",
+          "explanation": "זהו המסלול דרך 3 אל העלה 6."
+        },
+        {
+          "id": "b",
+          "text": "1249",
+          "explanation": "זהו המסלול דרך הילד הימני של 4."
+        },
+        {
+          "id": "c",
+          "text": "124",
+          "explanation": "הצומת 4 אינו עלה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "d"
+      ],
+      "tree": {
+        "root": "1",
+        "nodes": [
+          {
+            "id": "1",
+            "left": "2",
+            "right": "3"
+          },
+          {
+            "id": "2",
+            "left": "4",
+            "right": "5"
+          },
+          {
+            "id": "3",
+            "left": null,
+            "right": "6"
+          },
+          {
+            "id": "4",
+            "left": "8",
+            "right": "9"
+          },
+          {
+            "id": "5",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "6",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "8",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "9",
+            "left": null,
+            "right": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "BT6-009",
+      "topic": "מספר הדפסות",
+      "sourcePages": [
+        88,
+        89
+      ],
+      "difficulty": 2,
+      "type": "multiple_select",
+      "points": 5,
+      "question": "על העץ שבשרטוט מופעלת PrintPath. מה נכון?",
+      "hint": "מספר ההדפסות נקבע לפי העלים.",
+      "options": [
+        {
+          "id": "c",
+          "text": "השורה האחרונה תהיה 136.",
+          "explanation": "תת־העץ הימני נסרק אחרון."
+        },
+        {
+          "id": "a",
+          "text": "יודפסו ארבע שורות.",
+          "explanation": "העלים הם 8, 9, 5 ו־6."
+        },
+        {
+          "id": "b",
+          "text": "השורה הראשונה תהיה 1248.",
+          "explanation": "תחילה יורדים שמאלה עד העלה הראשון."
+        },
+        {
+          "id": "d",
+          "text": "יודפסו שמונה שורות.",
+          "explanation": "שמונה הוא מספר הצמתים ולא מספר העלים."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ],
+      "tree": {
+        "root": "1",
+        "nodes": [
+          {
+            "id": "1",
+            "left": "2",
+            "right": "3"
+          },
+          {
+            "id": "2",
+            "left": "4",
+            "right": "5"
+          },
+          {
+            "id": "3",
+            "left": null,
+            "right": "6"
+          },
+          {
+            "id": "4",
+            "left": "8",
+            "right": "9"
+          },
+          {
+            "id": "5",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "6",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "8",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "9",
+            "left": null,
+            "right": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "BT6-010",
+      "topic": "קידומת מסלול",
+      "sourcePages": [
+        89,
+        90
+      ],
+      "difficulty": 2,
+      "type": "multiple_select",
+      "points": 5,
+      "question": "בדיאגרמת המעקב בעמוד 90 הצובר מגיע לערך 65 לפני הירידה לשני ילדיו של צומת 5. מה נכון?",
+      "hint": "כל ילד מקבל את הקידומת שהתקבלה אצל ההורה.",
+      "options": [
+        {
+          "id": "d",
+          "text": "לאחר הוספת 3 לקידומת 65 מתקבל 653.",
+          "explanation": "כל קריאה מרחיבה את הקידומת שלה."
+        },
+        {
+          "id": "b",
+          "text": "לאחר הוספת 8 מתקבל 658.",
+          "explanation": "הספרה החדשה מצטרפת בסוף."
+        },
+        {
+          "id": "c",
+          "text": "הילד שערכו 3 מקבל את הקידומת 6587.",
+          "explanation": "הוא מקבל את הקידומת 65, לא את המסלול של אחיו."
+        },
+        {
+          "id": "a",
+          "text": "הילד שערכו 8 מקבל את הקידומת 65 לפני העדכון.",
+          "explanation": "הקידומת נבנתה עד צומת 5."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "id": "BT6-011",
+      "topic": "מקסימום בעץ המקור",
+      "sourcePages": [
+        88,
+        91
+      ],
+      "difficulty": 2,
+      "type": "multiple_select",
+      "points": 5,
+      "question": "מה נכון לגבי ערכי המסלולים בעץ מעמוד 88?",
+      "hint": "השוו את המספרים השלמים.",
+      "options": [
+        {
+          "id": "a",
+          "text": "המסלול המרבי הוא 1249.",
+          "explanation": "הוא גדול מכל שלושת המסלולים האחרים."
+        },
+        {
+          "id": "b",
+          "text": "ערך המסלול דרך העלה 5 הוא 125.",
+          "explanation": "ערכי הצמתים במסלול הם 1, 2, 5."
+        },
+        {
+          "id": "d",
+          "text": "1248 גדול מ־136.",
+          "explanation": "1248 הוא מספר בן ארבע ספרות ואילו 136 בן שלוש."
+        },
+        {
+          "id": "c",
+          "text": "המסלול המרבי הוא 136 משום שהוא מודפס אחרון.",
+          "explanation": "סדר ההדפסה אינו קובע את המקסימום."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "d"
+      ],
+      "tree": {
+        "root": "1",
+        "nodes": [
+          {
+            "id": "1",
+            "left": "2",
+            "right": "3"
+          },
+          {
+            "id": "2",
+            "left": "4",
+            "right": "5"
+          },
+          {
+            "id": "3",
+            "left": null,
+            "right": "6"
+          },
+          {
+            "id": "4",
+            "left": "8",
+            "right": "9"
+          },
+          {
+            "id": "5",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "6",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "8",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "9",
+            "left": null,
+            "right": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "BT6-012",
+      "topic": "מקרי קצה",
+      "sourcePages": [
+        89,
+        91
+      ],
+      "difficulty": 2,
+      "type": "multiple_select",
+      "points": 5,
+      "question": "מפעילים את שתי פעולות המעטפת על עץ המורכב מצומת יחיד שערכו 7. מה נכון?",
+      "hint": "השורש הוא גם עלה.",
+      "options": [
+        {
+          "id": "b",
+          "text": "FindMaxPath מחזירה 7.",
+          "explanation": "הצובר מתעדכן ל־7 והוא גדול מ־0."
+        },
+        {
+          "id": "c",
+          "text": "PrintPath אינה מדפיסה דבר.",
+          "explanation": "השורש הוא עלה קיים."
+        },
+        {
+          "id": "a",
+          "text": "PrintPath מדפיסה שורה אחת ובה 7.",
+          "explanation": "הצומת היחיד מקיים את תנאי העלה."
+        },
+        {
+          "id": "d",
+          "text": "FindMaxPath מחזירה 0.",
+          "explanation": "ההשוואה בעלה מעדכנת את המקסימום."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "BT6-013",
+      "topic": "אפס בתחילת מסלול",
+      "sourcePages": [
+        88,
+        89,
+        91
+      ],
+      "difficulty": 2,
+      "type": "multiple_select",
+      "points": 5,
+      "question": "נתון העץ שבשרטוט. מה נכון לגבי הדפסה כמחרוזת לעומת חישוב מספרי?",
+      "hint": "מחרוזת שומרת אפס מוביל; מספר שלם לא.",
+      "options": [
+        {
+          "id": "d",
+          "text": "FindMaxPath מחזירה 9 משום שהספרה 9 גדולה מ־2.",
+          "explanation": "משווים את המספר השלם, לא את ספרת היחידות."
+        },
+        {
+          "id": "b",
+          "text": "PrintPath מדפיסה גם את המחרוזת 012.",
+          "explanation": "זהו המסלול הימני."
+        },
+        {
+          "id": "c",
+          "text": "FindMaxPath מחזירה 12.",
+          "explanation": "ערכי המסלולים המספריים הם 9 ו־12."
+        },
+        {
+          "id": "a",
+          "text": "PrintPath מדפיסה את המחרוזת 09.",
+          "explanation": "שורש 0 והעלה השמאלי 9 משורשרים כמחרוזת."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ],
+      "tree": {
+        "root": "0",
+        "nodes": [
+          {
+            "id": "0",
+            "left": "9",
+            "right": "1"
+          },
+          {
+            "id": "9",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "1",
+            "left": null,
+            "right": "2"
+          },
+          {
+            "id": "2",
+            "left": null,
+            "right": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "BT6-014",
+      "topic": "ניתוח קוד PrintPath",
+      "sourcePages": [
+        89
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "נתונה הפעולה הרקורסיבית. אילו טענות נכונות?",
+      "hint": "עקבו אחרי הצובר ותנאי העצירה.",
+      "options": [
+        {
+          "id": "d",
+          "text": "כל עלה גורם להדפסה אחת.",
+          "explanation": "לאחר ההדפסה הפעולה חוזרת."
+        },
+        {
+          "id": "b",
+          "text": "השרשור מתבצע גם כאשר node הוא עלה.",
+          "explanation": "עדכון path קודם לבדיקת העלה."
+        },
+        {
+          "id": "a",
+          "text": "קריאה עם node שערכו null אינה משנה את path של הקריאה הקודמת.",
+          "explanation": "הקריאה חוזרת מיד."
+        },
+        {
+          "id": "c",
+          "text": "המסלול שנבנה בתת־העץ השמאלי מתווסף אוטומטית למסלול הימני.",
+          "explanation": "מחרוזת מועברת כערך הפניה; השמה לפרמטר המקומי אינה משנה את המשתנה אצל ההורה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "d"
+      ],
+      "code": {
+        "language": "csharp",
+        "text": "public static void PrintPath(BinNode\u003cint> node, string path)\n{\n    if (node == null) return;\n    path = path + node.GetValue();\n    if (node.GetLeft() == null && node.GetRight() == null)\n    {\n        Console.WriteLine(path);\n        return;\n    }\n    PrintPath(node.GetLeft(), path);\n    PrintPath(node.GetRight(), path);\n}"
+      }
+    },
+    {
+      "id": "BT6-015",
+      "topic": "שגיאה בתנאי עלה",
+      "sourcePages": [
+        89
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "בגרסה שגויה של PrintPath מדפיסים וחוזרים כאשר לפחות ילד אחד חסר. מה נכון?",
+      "hint": "בדקו צומת עם ילד אחד.",
+      "options": [
+        {
+          "id": "b",
+          "text": "העלה שנמצא בהמשך הילד הקיים עלול לא להיסרק.",
+          "explanation": "הפעולה חוזרת מוקדם מדי."
+        },
+        {
+          "id": "c",
+          "text": "בעץ שבו לכל צומת פנימי שני ילדים, השינוי אינו משנה את ההדפסות.",
+          "explanation": "בשני התנאים רק עלים גורמים להדפסה בעץ כזה."
+        },
+        {
+          "id": "d",
+          "text": "בעץ בן שני צמתים תמיד יודפס המסלול המלא.",
+          "explanation": "כבר בשורש בעל הילד היחיד תתבצע הדפסה וחזרה."
+        },
+        {
+          "id": "a",
+          "text": "צומת פנימי עם ילד יחיד עלול לגרום להדפסת מסלול חלקי.",
+          "explanation": "התנאי השגוי מתקיים לפני שהגענו לעלה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "BT6-016",
+      "topic": "העברת המקסימום",
+      "sourcePages": [
+        91
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "נתונה הפעולה הרקורסיבית. מה נכון, בהנחה שאין גלישת int?",
+      "hint": "עקבו אחר הערך המוחזר מהקריאה השמאלית.",
+      "options": [
+        {
+          "id": "d",
+          "text": "בעלה ערך העלה מתווסף פעם אחת לצובר.",
+          "explanation": "הענף של העלה מעדכן ומחזיר מיד."
+        },
+        {
+          "id": "b",
+          "text": "בצומת חסר מוחזר max שהתקבל.",
+          "explanation": "תנאי העצירה שומר את התוצאה שכבר נמצאה."
+        },
+        {
+          "id": "a",
+          "text": "הקריאה הימנית מקבלת את max המעודכן מהקריאה השמאלית.",
+          "explanation": "ההשמה הראשונה מתבצעת לפני הקריאה הימנית."
+        },
+        {
+          "id": "c",
+          "text": "הצובר accumulator של הקריאה הנוכחית מתעדכן לערך המסלול שהושלם בצד שמאל.",
+          "explanation": "הצובר המספרי מועבר לפי ערך ואינו מוחזר מהקריאה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "d"
+      ],
+      "code": {
+        "language": "csharp",
+        "text": "public static int FindMaxPath(BinNode\u003cint> node, int accumulator, int max)\n{\n    if (node == null) return max;\n    if (node.GetLeft() == null && node.GetRight() == null)\n    {\n        accumulator = accumulator * 10 + node.GetValue();\n        return Math.Max(accumulator, max);\n    }\n    accumulator = accumulator * 10 + node.GetValue();\n    max = FindMaxPath(node.GetLeft(), accumulator, max);\n    max = FindMaxPath(node.GetRight(), accumulator, max);\n    return max;\n}"
+      }
+    },
+    {
+      "id": "BT6-017",
+      "topic": "אובדן ערך מוחזר",
+      "sourcePages": [
+        91
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "בגרסה שגויה של FindMaxPath מבצעים את שתי הקריאות הרקורסיביות בצומת פנימי בלי לשמור את הערכים המוחזרים, ואז מחזירים max. מה נכון?",
+      "hint": "פרמטר מספרי מועבר לפי ערך.",
+      "options": [
+        {
+          "id": "a",
+          "text": "בעץ לא ריק עם שורש פנימי, המעטפת השגויה מחזירה 0.",
+          "explanation": "המקסימום ההתחלתי בשורש לא מתעדכן."
+        },
+        {
+          "id": "c",
+          "text": "בעץ שהוא עלה יחיד שערכו 7, התוצאה עדיין 7.",
+          "explanation": "ענף העלה לא השתנה."
+        },
+        {
+          "id": "b",
+          "text": "עדכון max בקריאה פנימית אינו משנה את משתנה max אצל הקורא אוטומטית.",
+          "explanation": "מדובר בפרמטר int שמועבר לפי ערך."
+        },
+        {
+          "id": "d",
+          "text": "אין צורך לשמור ערך מוחזר כי max הוא משתנה משותף לכל הקריאות.",
+          "explanation": "לכל קריאה עותק משלה."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "BT6-018",
+      "topic": "הבדל בין עומק לערך",
+      "sourcePages": [
+        88,
+        91
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "נתון העץ שבשרטוט. מה נכון לגבי המסלולים והערך המרבי?",
+      "hint": "בנו מספר מכל מסלול שלם.",
+      "options": [
+        {
+          "id": "b",
+          "text": "המסלול הימני הוא 410.",
+          "explanation": "המסלול עובר דרך 4, 1, 0."
+        },
+        {
+          "id": "c",
+          "text": "FindMaxPath מחזירה 410.",
+          "explanation": "410 גדול מ־48."
+        },
+        {
+          "id": "d",
+          "text": "המסלול דרך 8 הוא המרבי כי 8 הוא ערך הצומת הגדול ביותר.",
+          "explanation": "ההשוואה היא בין מספרי המסלולים השלמים."
+        },
+        {
+          "id": "a",
+          "text": "המסלול השמאלי הוא 48.",
+          "explanation": "השורש 4 והעלה 8."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ],
+      "tree": {
+        "root": "4",
+        "nodes": [
+          {
+            "id": "4",
+            "left": "8",
+            "right": "1"
+          },
+          {
+            "id": "8",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "1",
+            "left": "0",
+            "right": null
+          },
+          {
+            "id": "0",
+            "left": null,
+            "right": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "BT6-019",
+      "topic": "השוואת סדרי סריקה",
+      "sourcePages": [
+        89,
+        91
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "משנים בשתי הפעולות את סדר הקריאות: תחילה ימינה ואחר כך שמאלה, תוך שמירת יתר הקוד והערכים המוחזרים. מה נכון?",
+      "hint": "הבחינו בין סדר הפלט לקבוצת המסלולים.",
+      "options": [
+        {
+          "id": "a",
+          "text": "קבוצת המסלולים המודפסים נשארת זהה.",
+          "explanation": "כל עלה עדיין מבוקר פעם אחת."
+        },
+        {
+          "id": "c",
+          "text": "בעץ מעמוד 88 יודפס 136 בשורה הראשונה לאחר השינוי.",
+          "explanation": "זהו העלה הראשון בסריקה ימנית תחילה."
+        },
+        {
+          "id": "d",
+          "text": "החלפת סדר הקריאות הופכת כל מחרוזת מסלול.",
+          "explanation": "סדר הספרות מהשורש לעלה נשאר ללא שינוי."
+        },
+        {
+          "id": "b",
+          "text": "הערך המרבי נשאר זהה כאשר אין גלישה.",
+          "explanation": "מקסימום אינו תלוי בסדר ההשוואות."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "BT6-020",
+      "topic": "גבולות וייצוג",
+      "sourcePages": [
+        88,
+        89,
+        91
+      ],
+      "difficulty": 3,
+      "type": "multiple_select",
+      "points": 7,
+      "question": "אילו טענות נכונות לגבי שתי הפעולות כפי שמוצגות במצגת?",
+      "hint": "חשבו על עץ ריק, אפסים ותחום int.",
+      "options": [
+        {
+          "id": "b",
+          "text": "בעץ ריק FindMaxPath מחזירה 0 לפי המימוש.",
+          "explanation": "המעטפת מעבירה max שערכו 0."
+        },
+        {
+          "id": "a",
+          "text": "בעץ ריק PrintPath אינה מדפיסה שורות.",
+          "explanation": "הקריאה הראשונה על null חוזרת מיד."
+        },
+        {
+          "id": "c",
+          "text": "כאשר מסלול מכיל מספר ספרות רב, יש לוודא שהצבירה המספרית אינה חורגת מתחום int.",
+          "explanation": "הכפלה בעשר וחיבור עלולים לחרוג מהתחום."
+        },
+        {
+          "id": "d",
+          "text": "החזרת 0 בעץ ריק מוכיחה שקיים בו מסלול שערכו 0.",
+          "explanation": "אין מסלול בעץ ריק; זהו ערך ברירת המחדל של הקוד."
+        }
+      ],
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ]
+}</script><script>(function(root){'use strict';
+function grade(q,selected,mode){if(!['learning','assessment'].includes(mode))throw Error('mode');const ids=new Set(q.options.map(x=>x.id)), truth=new Set(q.correctAnswers), s=new Set(selected);if(s.size!==selected.length||selected.some(x=>!ids.has(x))||truth.size===0||truth.size===ids.size)throw Error('invalid selection/key');const C=selected.filter(x=>truth.has(x)).length,W=s.size-C,T=truth.size,F=ids.size-T;const exact=C===T&&W===0;const n=Math.max(0,C*F-W*T),den=T*F;return {exact,cents:mode==='assessment'?(exact?q.points*100:0):Math.floor((2*q.points*100*n+den)/(2*den))};}
+function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const api={grade,shuffle};if(typeof module==='object')module.exports=api;else root.Scoring=api;
+})(globalThis);
+
+const EMAILJS_CONFIG=Object.freeze({
+                service_id:'deeptutor_service',
+                template_id:'deeptutor_results',
+                user_id:'-GuF9CP7N-a-Axocb'
+            });
+const LIVE_EMAIL_ENABLED=true; // Teacher-requested default for future CSQuiz assessment HTML. Live receipt/release remain unverified.
+
+'use strict';
+function buildPayload(data,report,name){const score_rows=report.rows.map((r,i)=>({number:i+1,topic:r.topic,score:(r.cents/100).toFixed(2),max:r.max}));return {...EMAILJS_CONFIG,template_params:{subject:'תוצאות מבדק — '+data.title,subject_label:data.subject+' • '+data.title,student_name:name,quiz_id:data.id,grade:(report.cents/100).toFixed(2),total_points:String(report.max),completed_at:report.completed,submission_id:report.id,independent:String(report.rows.filter(r=>r.status==='independent').length),assisted:String(report.rows.filter(r=>r.status==='assisted').length),integrity_repairs:'0',has_score_rows:true,score_rows,has_details:true,message:['מצב: '+report.mode,'עמודי מקור: '+data.source.pages.join(', '),...report.rows.map((r,i)=>`${i+1}. ${r.topic} | ${r.cents/100}/${r.max} | ${r.status}\n${r.errors.join('\n')}`),'הציון חושב בצד הלקוח ואינו מאומת חיצונית.'].join('\n')}};}
+async function sendPayload(payload,transport=fetch){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await transport('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'omit',cache:'no-store'});return r.ok?'sent':r.status>=400&&r.status<500?'failed':'unknown';}catch{return 'unknown';}finally{clearTimeout(timer);}}
+
+'use strict';
+// Fail closed without Web Locks and persistent storage. Locks coordinate tabs on one origin only.
+const Delivery=(()=>{
+ async function submit({id,payload,storage,locks,transport,allowUnknown=false}){
+  if(!id||!locks?.request||!storage)return 'unavailable';
+  const k='csquiz:delivery:'+id;
+  try{return await locks.request(k,{ifAvailable:true},async lock=>{
+   if(!lock)return 'busy';
+   let previous=storage.getItem(k);if(previous==='sent')return 'sent';
+   if(previous==='sending'||previous==='unknown'){if(!allowUnknown)return 'unknown';}
+   storage.setItem(k,'sending');if(storage.getItem(k)!=='sending')return 'unavailable';
+   let result;try{result=await transport(payload);}catch{result='unknown';}
+   if(!['sent','failed','unknown'].includes(result))result='unknown';
+   try{storage.setItem(k,result);}catch{return 'unknown';}return result;
+  });}catch{return 'unavailable';}
+ }
+ return {submit};
+})();
+if(typeof module!=='undefined')module.exports=Delivery;
+
+'use strict';
+const DATA=JSON.parse(document.getElementById('quiz-data').textContent), Q=DATA.questions;
+const $=id=>document.getElementById(id), key='csquiz:v1:'+DATA.id+':'+document.getElementById('quiz-data').dataset.hash;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+
+function mixed(tag,text,cls){const e=el(tag,undefined,cls);text=String(text);const pattern=/((?:[A-Za-z][A-Za-z0-9_]*:\s*)?[+-]?\d+(?:\s*,\s*[+-]?\d+)+|C#|[A-Za-z_][A-Za-z0-9_]*(?:<[^<>\n]+>)?(?:\([^()\n]*\))?(?:\.[A-Za-z_][A-Za-z0-9_]*(?:<[^<>\n]+>)?(?:\([^()\n]*\))?)*)/g;let start=0;for(const m of text.matchAll(pattern)){e.append(document.createTextNode(text.slice(start,m.index)));const d=el('bdi');d.dir='ltr';const v=m[0];if(/^(?:[A-Za-z][A-Za-z0-9_]*:\s*)?[+-]?\d+(?:\s*,\s*[+-]?\d+)+$/.test(v)){d.className='numeric-sequence';d.textContent=v;}else if(v==='C#'||/[._<(]/.test(v)||/^(null|true|false|int|string|bool|BinNode|Node|value|left|right|first|second|node)$/.test(v)){d.className='inline-code';const code=el('code');let last=0;if(/^[A-Za-z_]\w*(?:\(\))?(?:\.[A-Za-z_]\w*(?:\(\))?)+$/.test(v)){for(const boundary of v.matchAll(/\./g)){code.append(document.createTextNode(v.slice(last,boundary.index)),el('wbr'));last=boundary.index;}}code.append(document.createTextNode(v.slice(last)));d.append(code);}else{d.lang='en';d.textContent=v;}e.append(d);start=m.index+v.length;}e.append(document.createTextNode(text.slice(start)));return e;}
+function setMixed(target,text){target.replaceChildren(...mixed('span',text).childNodes);}
+const fmt=c=>(c/100).toLocaleString('he-IL',{maximumFractionDigits:2});
+function scoreDisplay(cents,max){const v=el('bdi',fmt(cents)+' / '+max,'score-fraction');v.dir='ltr';v.style.whiteSpace='nowrap';return v;}
+let state=null,storageOK=true,busy=false,autoName=null;const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{storageOK=false;}};
+function newState(mode){return {mode,index:0,id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),started:Date.now(),finished:null,delivery:'idle',items:Q.map(q=>({order:Scoring.shuffle(q.options.map(o=>o.id)),selected:[],first:null,firstSelected:null,attempts:0,hint:false,checked:false,exact:false}))};}
+function valid(s){try{if(!s||s.mode!=='assessment'||!Number.isInteger(s.index)||s.index<0||s.index>=Q.length||!Array.isArray(s.items)||s.items.length!==Q.length||typeof s.id!=='string'||!['idle','sending','sent','unknown','failed'].includes(s.delivery))return false;return s.items.every((v,i)=>{const q=Q[i],ids=q.options.map(o=>o.id);return v.order.length===ids.length&&new Set(v.order).size===ids.length&&ids.every(x=>v.order.includes(x))&&Array.isArray(v.selected)&&v.selected.every(x=>ids.includes(x))&&new Set(v.selected).size===v.selected.length&&(v.first===null||Number.isInteger(v.first)&&v.first>=0&&v.first<=100*q.points)&&(v.first===null?v.firstSelected===null:Array.isArray(v.firstSelected)&&new Set(v.firstSelected).size===v.firstSelected.length&&v.firstSelected.every(x=>ids.includes(x))&&Scoring.grade(q,v.firstSelected,'learning').cents===v.first)&&Number.isInteger(v.attempts)&&v.attempts>=0&&['hint','checked','exact'].every(k=>typeof v[k]==='boolean');});}catch{return false;}}
+try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(valid(saved)){state=saved;if(state.delivery==='sending')state.delivery='unknown';}}catch{storageOK=false;}
+const done=(v)=>state.mode==='assessment'?v.selected.length>0:v.checked&&v.exact;
+// Existing assessment sessions retain their original storage key. Learning sessions are not resumed in this assessment-only edition.
+const svgNS='http://www.w3.org/2000/svg';function svg(tag,props){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(props))e.setAttribute(k,v);return e;}
+function diagram(tree){const map=new Map(tree.nodes.map(n=>[n.id,n])),pos=new Map();function walk(id,x,y,span){if(id===null)return;pos.set(id,[x,y]);const n=map.get(id);walk(n.left,x-span,y+68,span/2);walk(n.right,x+span,y+68,span/2);}walk(tree.root,180,29,90);const maxY=Math.max(...[...pos.values()].map(p=>p[1]));const s=svg('svg',{viewBox:`0 0 360 ${maxY+28}`,role:'img','aria-label':'עץ בינארי',class:'tree',dir:'ltr'});for(const n of tree.nodes){let [x,y]=pos.get(n.id);for(const child of [n.left,n.right])if(child!==null){let [a,b]=pos.get(child);s.append(svg('line',{x1:x,y1:y,x2:a,y2:b,stroke:'#273f5b','stroke-width':2}));}}for(const [id,[x,y]] of pos){s.append(svg('circle',{cx:x,cy:y,r:19,fill:'#e1edfc',stroke:'#285c91','stroke-width':2}));const t=svg('text',{x,y:y+5,'text-anchor':'middle','font-size':16,fill:'#18375b',direction:'ltr','unicode-bidi':'isolate'});t.textContent=id;s.append(t);}const d=el('details');d.append(el('summary','תיאור נגיש של העץ'));for(const n of tree.nodes)d.append(el('p',`${n.id}: ילד שמאלי ${n.left??'אין'}, ילד ימני ${n.right??'אין'}`));const box=el('div');box.append(s,d);return box;}
+function check(){const q=Q[state.index],v=state.items[state.index];if(v.checked||!v.selected.length)return;const r=Scoring.grade(q,v.selected,state.mode);if(v.first===null){v.first=r.cents;v.firstSelected=[...v.selected];}v.attempts++;v.checked=true;v.exact=r.exact;save();render();$('feedback').focus();}
+function report(){let rows=Q.map((q,i)=>{const v=state.items[i],g=Scoring.grade(q,v.selected,state.mode);let status=state.mode==='assessment'?(g.exact?'independent':'incorrect'):(v.exact?(v.attempts===1&&!v.hint?'independent':'assisted'):'incorrect');return {questionId:q.id,topic:q.topic,max:q.points,cents:state.mode==='assessment'?g.cents:v.first,status,selected:[...(state.mode==='learning'?v.firstSelected:v.selected)].sort(),errorOptionIds:q.options.filter(o=>(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)!==q.correctAnswers.includes(o.id)).map(o=>o.id),errors:q.options.filter(o=>(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)!==q.correctAnswers.includes(o.id)).map(o=>`${(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)?'סומנה בטעות':'לא סומנה'}: ${o.text} — ${o.explanation}`)};});return {schemaVersion:2,quizId:DATA.id,bankSha256:document.getElementById('quiz-data').dataset.hash,title:DATA.title,rows,cents:rows.reduce((s,r)=>s+r.cents,0),max:Q.reduce((s,q)=>s+q.points,0),id:DATA.id+':'+state.id,mode:state.mode,completed:state.finished};}
+function navigate(i){if(busy||i<0||i>=Q.length||state.mode==='learning'&&!state.items.slice(0,i).every(done))return;state.index=i;save();render();$('question-title')?.focus();}
+function render(){ $('start').hidden=!!state;$('quiz').hidden=!state||!!state.finished;$('result').hidden=!state?.finished;if(!state)return;$('storage').textContent=storageOK?'':'שמירת התקדמות אינה זמינה בדפדפן זה.';if(state.finished){renderResult();return;}const i=state.index,q=Q[i],v=state.items[i],learn=state.mode==='learning';$('progress').value=state.items.filter(done).length;$('progress-label').textContent=`${state.items.filter(done).length} מתוך ${Q.length} שאלות`; setMixed($('question-title'),`שאלה ${i+1} — ${q.topic}`);$('source').textContent='עמודי מקור: '+q.sourcePages.join(', ');setMixed($('stem'),q.question);$('code-box').hidden=!q.code;$('code-content').textContent=q.code?.text||'';$('diagram').replaceChildren(...(q.tree?[diagram(q.tree)]:[]));$('options').replaceChildren();for(const id of v.order){const o=q.options.find(x=>x.id===id),label=el('label',undefined,'option'),input=el('input');input.type='checkbox';input.value=id;input.checked=v.selected.includes(id);input.disabled=learn&&v.checked;input.onchange=()=>{v.selected=input.checked?[...v.selected,id]:v.selected.filter(x=>x!==id);save();syncButtons();};label.append(input,mixed('span',o.text));$('options').append(label);}
+$('hint').hidden=!learn||v.checked;$('hint-text').hidden=!learn||!v.hint||v.checked;setMixed($('hint-text'),v.hint?q.hint:'');$('check').hidden=!learn||v.checked;$('retry').hidden=!learn||!v.checked||v.exact;$('feedback').hidden=!learn||!v.checked;$('feedback').replaceChildren();if(learn&&v.checked){$('feedback').append(el('h3',v.exact?'✓ כל הבחירות נכונות':'בדקו את ההסברים'));for(const o of q.options)$('feedback').append(mixed('p',(q.correctAnswers.includes(o.id)?'✓ נכון: ':'✗ לא נכון: ')+o.text+' — '+o.explanation));const firstScore=el('p','ניקוד ניסיון ראשון: ');firstScore.append(scoreDisplay(v.first,q.points));$('feedback').append(firstScore);}
+$('prev').disabled=i===0;$('next').hidden=i===Q.length-1;$('next').disabled=learn&&!done(v);$('finish').hidden=!state.items.every(done)||learn&&state.items.some(v=>!v.checked);$('route').replaceChildren();Q.forEach((q,j)=>{const b=el('button',String(j+1)+(done(state.items[j])?' ✓':''));b.setAttribute('aria-label','שאלה '+(j+1));if(i===j)b.setAttribute('aria-current','step');b.disabled=learn&&!state.items.slice(0,j).every(done);b.onclick=()=>navigate(j);$('route').append(b);});syncButtons();}
+function syncButtons(){const v=state.items[state.index];$('check').disabled=!v.selected.length;$('finish').hidden=!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked);$('progress').value=state.items.filter(done).length;$('progress-label').textContent=`${state.items.filter(done).length} מתוך ${Q.length} שאלות`;}
+function renderResult(){const r=report();$('grade').replaceChildren(scoreDisplay(r.cents,r.max));$('summary').textContent=`פתרון עצמאי: ${r.rows.filter(x=>x.status==='independent').length} | בסיוע: ${r.rows.filter(x=>x.status==='assisted').length} | לא הושלם נכון: ${r.rows.filter(x=>x.status==='incorrect').length}`;$('review').replaceChildren();r.rows.forEach((x,i)=>{const d=el('details',undefined,'review-item');const summary=el('summary',`${i+1}. ${x.topic} — `);summary.append(scoreDisplay(x.cents,x.max));d.append(summary);const q=Q[i];for(const o of q.options)d.append(mixed('p',(q.correctAnswers.includes(o.id)?'✓ ':'✗ ')+o.text+' — '+o.explanation));if(x.errors.length)d.append(el('p','פערים בבחירה שהשפיעה על הציון: '+x.errors.join(' | ')));$('review').append(d);});const labels={idle:'מוכן לשליחה',sending:'שולח…',sent:'המבחן נשלח',failed:'הבקשה נדחתה; ניתן לנסות שוב',unknown:'מצב לא ידוע; בדקו עם המורה לפני ניסיון חוזר'};$('delivery-state').textContent=LIVE_EMAIL_ENABLED?labels[state.delivery]:'שליחת דוח אינה זמינה; ניתן להוריד דוח.';$('send').disabled=!LIVE_EMAIL_ENABLED||busy||state.delivery==='sent'||state.delivery==='sending';}
+function confirmAction(title,message,acceptLabel,destructive=false){
+ const dialog=$('confirm-dialog');if(dialog.open)return Promise.resolve(false);
+ $('confirm-title').textContent=title;$('confirm-message').textContent=message;
+ const accept=$('confirm-accept');accept.textContent=acceptLabel;accept.classList.toggle('destructive',destructive);
+ dialog.returnValue='cancel';const opener=document.activeElement;
+ return new Promise(resolve=>{dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept';if(opener?.isConnected)opener.focus();resolve(ok);},{once:true});dialog.showModal();$('confirm-cancel').focus();});
+}
+$('confirm-dialog').addEventListener('cancel',e=>{e.preventDefault();$('confirm-dialog').close('cancel');});
+function start(mode){if(mode!=='assessment')return;const name=$('start-student').value.trim();if(LIVE_EMAIL_ENABLED&&$('auto-consent').checked&&(!name||name.length>80)){$('auto-note').textContent='נדרש שם או מזהה.';return;}autoName=LIVE_EMAIL_ENABLED&&$('auto-consent').checked?name:null;$('start-student').value='';$('auto-consent').checked=false;state=newState(mode);save();render();$('question-title').focus();} $('start-assessment').onclick=()=>start('assessment');$('hint').onclick=()=>{state.items[state.index].hint=true;save();render();};$('check').onclick=check;$('retry').onclick=()=>{let v=state.items[state.index];v.checked=false;v.selected=[];save();render();};$('prev').onclick=()=>navigate(state.index-1);$('next').onclick=()=>navigate(state.index+1);$('finish').onclick=async()=>{if(!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked))return;if(!await confirmAction('סיום המבדק','לסיים את המבדק ולהציג את הציון? לאחר הסיום לא ניתן לשנות את התשובות.','סיום והצגת ציון'))return;if(!state||state.finished||!state.items.every(done))return;state.finished=new Date().toISOString();save();render();$('result-title').focus();if(autoName){const name=autoName;autoName=null;deliver(name,false);}};$('download').onclick=()=>{const r=report(),blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(blob);a.download=DATA.id+'-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};async function deliver(name,allowUnknown){if(!LIVE_EMAIL_ENABLED||busy||!state.finished||state.delivery==='sent')return;busy=true;state.delivery='sending';save();renderResult();let result;try{const r=report();result=await Delivery.submit({id:r.id,payload:buildPayload(DATA,r,name),storage:localStorage,locks:navigator.locks,transport:sendPayload,allowUnknown});}catch{result='unavailable';}state.delivery=['sent','failed','unknown'].includes(result)?result:'unknown';busy=false;save();renderResult();if(result==='busy'||result==='unavailable')$('delivery-state').textContent='שליחה לא בוצעה: נעילה או שמירה מקומית אינן זמינות. בדקו עם המורה.';}
+$('send').onclick=async()=>{if(!LIVE_EMAIL_ENABLED||busy||!state.finished||state.delivery==='sent')return;const name=$('student').value.trim();if(!name||name.length>80||!$('consent').checked){$('delivery-state').textContent='נדרש שם או מזהה ואישור שליחה.';return;}const unknown=state.delivery==='unknown';if(unknown&&!await confirmAction('שליחה חוזרת','ייתכן שהדוח כבר התקבל אצל המורה. שליחה נוספת עלולה ליצור כפילות. לשלוח שוב?','שליחה חוזרת'))return;deliver(name,unknown);};
+$('auto-note').textContent=LIVE_EMAIL_ENABLED?'האישור נשמר בזיכרון בלבד; טעינה מחדש דורשת אישור חדש.':'שליחת דוח אינה זמינה.';$('auto-consent').disabled=!LIVE_EMAIL_ENABLED;$('start-student').disabled=!LIVE_EMAIL_ENABLED;
+
+document.title='DeepTutor CS Quiz | '+DATA.title;setMixed($('quiz-heading'),DATA.title);setMixed($('quiz-subheading'),DATA.subject+' | '+Q.length+' שאלות | עמודים '+DATA.source.pages.join(', '));$('duration').textContent='זמן משוער: '+DATA.estimatedMinutes+' דקות.';$('progress').max=Q.length;render();
+
+for(const icon of document.querySelectorAll('img[data-icon]')){icon.onload=()=>{icon.hidden=false;};icon.onerror=()=>{icon.hidden=true;};icon.src='https://philiparad.github.io/icons/'+icon.dataset.icon;}
+
+// Print-only worksheet: use the same text/diagram renderer, no answers or student data.
+function worksheetOrder(q) {
+    // Stable, question-specific ordering independent of answer truth values.
+    const hash = s => {let h=2166136261;for(const ch of s){h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;}return h;};
+    // Hash a fixed bank/question/option identity; avalanche to avoid adjacent-ID clustering.
+    const mix=s=>{let h=hash(s);h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return (h^(h>>>16))>>>0;};
+    return [...q.options].sort((a,b)=>mix(DATA.id+':'+q.id+':'+a.id)-mix(DATA.id+':'+q.id+':'+b.id)||a.id.localeCompare(b.id));
+}
+function prepareWorksheet(){
+    $('worksheet-print')?.remove();
+    const root=el('div',undefined,'worksheet-print');root.id='worksheet-print';
+    const pageCount=Math.ceil(Q.length/2);
+    for(let i=0;i<Q.length;i+=2){
+        const page=el('article',undefined,'worksheet-page');
+        const top=el('div',undefined,'worksheet-top');top.append(mixed('h2',DATA.title),el('p','סמנו את כל הטענות הנכונות בכל שאלה. ייתכן שיש יותר מתשובה אחת.'));page.append(top);
+        for(let j=i;j<Math.min(i+2,Q.length);j++){
+            const q=Q[j], item=el('div',undefined,'worksheet-item');item.dataset.question=q.id;
+            const title=el('h3',undefined,'worksheet-heading');title.append(mixed('span',`שאלה ${j+1} — ${q.topic}`),el('bdi',q.id,'worksheet-id'));item.append(title,mixed('p',`ניקוד: ${q.points} | עמודי מקור: ${q.sourcePages.join(', ')}`,'worksheet-meta'),mixed('p',q.question,'worksheet-stem'));
+            if(q.tree){const graphic=diagram(q.tree);graphic.querySelector('details').remove();item.append(graphic);}
+            if(q.code){const pre=el('pre',undefined,'code-block');pre.dir='ltr';pre.append(el('code',q.code.text));item.append(pre);}
+            const list=el('div',undefined,'worksheet-options');for(const o of worksheetOrder(q)){const line=el('div',undefined,'worksheet-option');line.dataset.option=o.id;const square=el('span',undefined,'worksheet-square');square.setAttribute('aria-hidden','true');line.append(square,mixed('span',o.text));list.append(line);}item.append(list);page.append(item);
+        }
+        const footer=el('div',undefined,'worksheet-footer');footer.append(el('span',`עמוד ${i/2+1} מתוך ${pageCount}`));page.append(footer);root.append(page);
+    }
+    document.body.append(root);return root;
+}
+window.addEventListener('beforeprint',prepareWorksheet);
+window.addEventListener('afterprint',()=>$('worksheet-print')?.remove());
+$('print-worksheet').addEventListener('click',()=>window.print());
+</script></body></html>
