@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta name="theme-color" content="#183B63">
+  <meta name="description" content="מערכת אחידה להגשת ערעור על ציון מבחן. בוחרים סעיפים, מסבירים מה יש לבדוק, ושולחים הודעה מסודרת למורה.">
+  <title>ערעור על ציון מבחן | פיליפ ארד</title>
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <style>
+    :root{--navy:#183b63;--navy2:#234f7d;--ink:#1c3045;--muted:#536b80;--bg:#f6f9fc;--paper:#fff;--border:#cbdce8;--blue:#eaf4ff;--peach:#fff0e8;--peachborder:#f2d2c2;--teal:#116879;--tealbg:#e7f5f7;--focus:#e57a34;--danger:#a62334;--good:#0e735d;--shadow:0 12px 34px rgba(19,55,88,.07);--radius:18px}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Hebrew","Segoe UI",sans-serif;font-size:17px;line-height:1.6}
+    a{color:var(--navy2);text-underline-offset:3px}
+    a:hover{text-decoration-thickness:2px}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    .skip{position:absolute;right:-10000px;top:0;background:#fff;padding:10px;z-index:100}
+    .skip:focus{right:1rem}
+    header{background:var(--navy);color:white}
+    .topline{max-width:1060px;margin:auto;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 22px}
+    .logo{color:#fff;text-decoration:none;font-weight:700;font-size:1rem}
+    .topline a:not(.logo){color:#e4efff;font-size:.95rem}
+    .hero{max-width:1060px;margin:auto;padding:30px 22px 38px}
+    .hero h1{font-size:clamp(1.8rem,4.5vw,2.9rem);line-height:1.22;margin:8px 0 10px}
+    .hero p{max-width:740px;margin:0;color:#e4effb;font-size:1.06rem}
+    .eyebrow{font-weight:bold;letter-spacing:.02em;font-size:.86rem;color:#d2e9ff}
+    main{max-width:1060px;margin:0 auto;padding:24px 22px 56px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:-42px 0 24px;position:relative}
+    .step{background:#fff;border:1px solid var(--border);border-radius:15px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+    .num{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;color:var(--navy);background:var(--blue);font-weight:800}
+    .step span:last-child{font-weight:700;font-size:.95rem}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:22px;align-items:start}
+    .panel{background:white;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:23px;margin:0 0 20px}
+    .panel h2{font-size:1.37rem;line-height:1.4;margin:0 0 5px;color:var(--navy)}
+    .hint{margin:0 0 18px;color:var(--muted);font-size:.94rem}
+    .blue-panel{background:var(--blue);border-color:#c8def2}
+    .peach-panel{background:var(--peach);border-color:var(--peachborder)}
+    .small{font-size:.87rem;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .field{min-width:0;margin-bottom:15px}
+    .field:last-child{margin-bottom:0}
+    label{display:block;font-weight:700;font-size:.95rem;margin:0 0 6px}
+    .required{color:#ad2635}
+    input,select,textarea{width:100%;min-width:0;padding:11px 12px;color:var(--ink);border:1.5px solid #aebfcc;border-radius:10px;background:#fff;font:inherit;font-size:1rem}
+    input:focus,select:focus,textarea:focus{border-color:#3575ad;outline:3px solid #a9d4f966;outline-offset:0}
+    textarea{resize:vertical;min-height:105px}
+    input[type="checkbox"]{width:22px;height:22px;flex:none;accent-color:var(--navy)}
+    .counter{font-size:.77rem;color:var(--muted);text-align:left;margin-top:4px}
+    .appeal{padding:18px;background:var(--peach);border:1px solid var(--peachborder);border-radius:15px;margin-top:14px;position:relative}
+    .appeal h3{margin:0 0 13px;color:#713f34;font-size:1.05rem}
+    .appeal .grid{grid-template-columns:1fr 1fr}
+    .section-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+    .remove{border:1px solid #bd6f64;color:#7a342e;background:white;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700}
+    button{font:inherit;cursor:pointer;transition:background .12s ease,border .12s ease}
+    button:disabled{cursor:not-allowed;opacity:.56}
+    .btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;border-radius:10px;padding:12px 18px;font-weight:700;border:2px solid transparent;text-align:center}
+    .primary{background:var(--navy);color:white}
+    .primary:hover:not(:disabled){background:#0e2846}
+    .outline{border-color:var(--navy);color:var(--navy);background:#fff}
+    .outline:hover:not(:disabled){background:var(--blue)}
+    .secondary{background:var(--tealbg);border-color:#b4d7df;color:var(--teal)}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .actions .primary{min-width:220px}
+    .sticky{position:sticky;top:14px}
+    .aside-title{font-size:1.13rem;color:var(--navy);margin:0 0 8px}
+    ul{padding-right:23px;margin:9px 0 12px}
+    li{margin-bottom:8px}
+    .aside-note{font-size:.9rem;line-height:1.7}
+    .tag{display:inline-block;background:#e7f0fa;border:1px solid #c3d8ec;border-radius:20px;padding:3px 9px;color:#245274;font-size:.8rem;font-weight:700}
+    .check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 5px;padding:12px;background:#f4f8fc;border-radius:10px}
+    .check label{font-weight:400;margin:0}
+    .notice{padding:12px 15px;border-radius:10px;border:1px solid var(--border);margin:12px 0;font-size:.94rem}
+    .notice.warn{background:#fff6e6;border-color:#e7d39c}
+    .notice.error{background:#fff0f0;color:var(--danger);border-color:#e2b4b9}
+    .notice.ok{background:#e9f9f2;color:var(--good);border-color:#b8ded0}
+    .no-js{background:#fff0f0;border-color:#dfb1b1}
+    .summary{background:#f3f7fb;border-radius:12px;padding:16px;border:1px solid #cdddec;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-family:inherit}
+    .status{display:none}
+    .status.show{display:block}
+    .faq h3{font-size:1rem;margin:16px 0 6px;color:var(--navy)}
+    footer{background:#ecf3f8;border-top:1px solid var(--border);padding:25px 20px;color:var(--muted);text-align:center;font-size:.84rem}
+    .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+    #captcha-area{margin-top:12px;min-height:0}
+    .muted-top{margin-top:2px;color:var(--muted);font-size:.85rem}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.sticky{position:static}.sidebar{order:-1}.steps{margin:-29px 0 20px}}
+    @media(max-width:600px){body{font-size:16px}.topline,.hero{padding-right:15px;padding-left:15px}main{padding:14px 12px 38px}.panel{padding:16px;border-radius:14px}.grid,.appeal .grid{grid-template-columns:1fr;gap:0}.steps{gap:5px}.step{padding:9px;gap:7px;flex-direction:column;text-align:center}.step span:last-child{font-size:.77rem}.num{width:31px;height:31px;font-size:.9rem}.actions{flex-direction:column}.actions .btn{width:100%}.hero{padding-bottom:39px}.hero h1{font-size:1.95rem}}
+    @media print{header{background:white;color:black}.topline{display:none}.hero{color:black;padding:10px 0}.hero p,.eyebrow{color:black}main{max-width:none;padding:0}.layout{display:block}.steps,.sidebar,.actions,.remove,#captcha-area,.no-print{display:none!important}.panel{box-shadow:none;border:1px solid #aaa;break-inside:avoid}body{background:#fff;font-size:12pt}input,textarea,select{border:1px solid #999}.appeal{break-inside:avoid}footer{background:white;border:0}}
+  </style>
+  <script>
+    /* הגדרות פומביות בלבד — אל תכניסו סיסמה, מפתח פרטי או פרטי SMTP. */
+    window.APPEAL_CONFIG = Object.freeze({
+      // These are PUBLIC IDs from the site's existing DeepTutor EmailJS integration.
+      // For production, switch to a dedicated appeals template with a FIXED recipient.
+      EMAILJS_PUBLIC_KEY: "-GuF9CP7N-a-Axocb",
+      EMAILJS_SERVICE_ID: "deeptutor_service",
+      EMAILJS_TEMPLATE_ID: "deeptutor_results",
+      RECAPTCHA_SITE_KEY: "", // enable in dashboard and add a site key for production
+      TEACHER_EMAIL: "philip.arad@gmail.com",
+      REQUIRE_RECAPTCHA_FOR_PUBLIC: false, // compatibility mode until a site key is configured
+      MAX_APPEALS_PER_MESSAGE: 4,
+      WEBSITE_HOME: "https://philiparad.github.io/"
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+  <script>
+    // Load CAPTCHA only when explicitly configured; avoid unnecessary third-party requests.
+    if (window.APPEAL_CONFIG.REQUIRE_RECAPTCHA_FOR_PUBLIC && window.APPEAL_CONFIG.RECAPTCHA_SITE_KEY) {
+      const captchaScript = document.createElement('script');
+      captchaScript.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+      captchaScript.async = true;
+      captchaScript.defer = true;
+      document.head.appendChild(captchaScript);
+    }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">דלג לטופס</a>
+<header>
+  <div class="topline"><a class="logo" href="https://philiparad.github.io/">פיליפ ארד · מרכז למידה</a><a href="https://philiparad.github.io/">לדף הבית</a></div>
+  <div class="hero">
+    <div class="eyebrow">לכל המקצועות והכיתות</div>
+    <h1>ערעור על ציון מבחן</h1>
+    <p>חושבים שמגיע לכם ניקוד על שלב בפתרון? כאן אפשר להסביר בדיוק מה יש לבדוק מחדש. הטופס קצר, נוח בטלפון, ואפשר לצרף כמה סעיפים באותה שליחה.</p>
+  </div>
+</header>
+<main id="main">
+  <div class="steps" aria-label="שלבי הגשת ערעור">
+    <div class="step"><span class="num">1</span><span>ממלאים פרטים בסיסיים</span></div>
+    <div class="step"><span class="num">2</span><span>מסבירים על הסעיפים</span></div>
+    <div class="step"><span class="num">3</span><span>שולחים ערעור למורה</span></div>
+  </div>
+  <div class="layout">
+    <div class="maincol">
+      <noscript><p class="notice error">יש להפעיל JavaScript כדי להשתמש בטופס.</p></noscript>
+      <section class="panel blue-panel" aria-labelledby="intro-head">
+        <h2 id="intro-head">לפני שמתחילים</h2>
+        <p class="hint" style="margin-bottom:0">קראו את ההערות שקיבלתם בדוח הבחינה. ערעור טוב מפנה לשאלה, לסעיף ולשלב מסוים שבדעתכם צריך לקבל ניקוד. אין צורך להעלות צילום של כל המחברת או לציין מספר תעודת זהות.</p>
+      </section>
+      <form id="appeal-form" novalidate>
+        <section class="panel" aria-labelledby="student-title">
+          <h2 id="student-title">1. פרטים בסיסיים</h2>
+          <p class="hint">נבקש רק את המידע הדרוש לזיהוי הערעור. מענה יינתן בערוץ המקובל בבית הספר. שדות עם <span class="required">*</span> הם שדות חובה.</p>
+          <div class="field"><label for="student_name">שם מלא <span class="required">*</span></label><input id="student_name" name="student_name" autocomplete="name" maxlength="70" required placeholder="שם פרטי ושם משפחה"></div>
+          <div class="grid">
+            <div class="field"><label for="subject">מקצוע <span class="required">*</span></label><select id="subject" name="subject" required><option value="">בחרו מקצוע</option><option>מתמטיקה</option><option>מדעי המחשב</option><option>אחר</option></select></div>
+            <div class="field"><label for="exam_date">תאריך המבחן (אם ידוע)</label><input id="exam_date" name="exam_date" type="date"></div>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="appeals-title">
+          <h2 id="appeals-title">2. על אילו סעיפים תרצו לערער?</h2>
+          <p class="hint">כתבו על כל סעיף בנפרד. אפשר להוסיף עד ארבעה סעיפים באותה הודעה. אין צורך לשחזר את כל הפתרון — מספיק להפנות לשלב שהניקוד עליו דורש בדיקה נוספת.</p>
+          <div id="appeals-container" aria-live="polite"></div>
+          <button id="add-appeal" type="button" class="btn secondary" style="margin-top:14px">＋ הוספת סעיף לערעור</button>
+          <p class="small" id="appeal-counter">ערעור על סעיף אחד</p>
+        </section>
+        <section class="panel" aria-labelledby="approval-title">
+          <h2 id="approval-title">3. שליחת הערעור</h2>
+          <p class="hint">הערעור יישלח ישירות לכתובת philip.arad@gmail.com באמצעות EmailJS. בדקו שכל הפרטים נכונים לפני הלחיצה.</p>
+          <div class="hp" aria-hidden="true"><label for="company_website">השאירו שדה זה ריק</label><input type="text" id="company_website" tabindex="-1" autocomplete="off"></div>
+          <div class="check"><input type="checkbox" id="confirmation" required><label for="confirmation">אני מאשר/ת שהערעור מתייחס למבחן שלי, ושאיני כולל/ת בו מידע אישי של תלמידים אחרים.</label></div>
+          <div class="notice warn" id="system-note">המערכת שולחת ישירות דרך EmailJS. הודעת הצלחה מעידה ששירות השליחה קיבל את הבקשה, ולא בהכרח שההודעה נקראה.</div>
+          <div id="captcha-area" aria-label="אימות נגד שליחה אוטומטית"></div>
+          <div class="actions"><button type="submit" class="btn primary" id="send-btn" style="width:100%;min-height:58px;font-size:1.12rem">שלח ערעור</button></div>
+          <div class="status notice" id="send-status" role="status" aria-live="polite"></div>
+        </section>
+      </form>
+      <section class="panel faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">שאלות נפוצות</h2>
+        <h3>האם עצם שליחת הערעור משנה את הציון?</h3><p>לא. הציון משתנה רק לאחר שהמורה בדק את הערעור והחליט על שינוי.</p>
+        <h3>מה עושים אם השליחה נכשלה?</h3><p>בדקו חיבור לאינטרנט ונסו שוב אחרי כמה רגעים. אם מתקבלת שגיאת שירות, דווחו למורה בערוץ הרגיל; אין לשלוח שוב ושוב במקרה של חוסר ודאות.</p>
+        <h3>האם צריך לצרף תמונות של המבחן?</h3><p>לא. הפנו לסעיף ולעמוד במחברת. אם המורה יצטרך צילום נוסף, הוא יבקש זאת באופן פרטי.</p>
+        <h3>האם ניתן להגיש כמה ערעורים?</h3><p>כן, אפשר לכלול עד ארבעה סעיפים באותו טופס. אם יש יותר מארבעה, יש להגיש טופס נוסף עם השם והמקצוע שלכם.</p>
+      </section>
+    </div>
+    <aside class="sidebar">
+      <div class="panel sticky">
+        <h2 class="aside-title">איך כותבים ערעור טוב?</h2>
+        <ul class="aside-note"><li>מציינים שאלה וסעיף.</li><li>מסבירים בדיוק איזה שלב לא קיבל ניקוד.</li><li>מתבססים על הפתרון שכבר הוגש.</li><li>כותבים בנימוס ומבקשים בדיקה חוזרת.</li></ul>
+        <div class="tag">דוגמה</div>
+        <p class="aside-note">״בשאלה 2ב׳ מצאתי נכון ששיפוע המשיק הוא 12 ושהנקודה היא (0,2), אך לא קיבלתי ניקוד על שני השלבים האלה. אבקש לבדוק את הניקוד החלקי.״</p>
+        <div class="notice warn aside-note">הטופס מיועד לבדיקת ציון, לא להעלאת מחברות או לפרסום ציונים של תלמידים אחרים.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>פיליפ ארד · הגשת ערעור על מבחן · שליחה ישירה באמצעות EmailJS. הודעת הצלחה מאשרת קבלת הבקשה בשירות, ולא קריאה או החלטה על הערעור.</footer>
+
+<script>
+(function(){
+  'use strict';
+  const cfg=window.APPEAL_CONFIG;
+  const $=id=>document.getElementById(id);
+  const form=$('appeal-form'), container=$('appeals-container'), sendButton=$('send-btn');
+  let rowNumber=0, inFlight=false, delivered=false, captchaWidget=null, lastClick=0;
+  const validConfig=[cfg.EMAILJS_PUBLIC_KEY,cfg.EMAILJS_SERVICE_ID,cfg.EMAILJS_TEMPLATE_ID]
+    .every(x=>typeof x==='string'&&x.trim()&&!/YOUR_|PLACEHOLDER/i.test(x));
+  const fixedTeacherEmail=cfg.TEACHER_EMAIL;
+
+  function node(tag,attrs={},textValue){
+    const n=document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs)){
+      if(k==='className')n.className=v;
+      else if(k==='htmlFor')n.htmlFor=v;
+      else if(v!==undefined&&v!==null)n.setAttribute(k,String(v));
+    }
+    if(textValue!==undefined)n.textContent=textValue;
+    return n;
+  }
+  function field(root,label,type,opts){
+    const id='appeal-'+rowNumber+'-'+type, box=node('div',{className:'field'});
+    const labelNode=node('label',{htmlFor:id},label);
+    let control;
+    if(Array.isArray(opts)){
+      control=node('select',{id,className:'appeal-'+type,required:''});
+      opts.forEach((v,i)=>control.append(node('option',{value:i===0?'':v},v)));
+    }else if(type==='explanation'){
+      // No minimum number of characters: any nonempty explanation is valid.
+      control=node('textarea',{id,className:'appeal-'+type,required:'',rows:'4',placeholder:'כתבו בקצרה מדוע לדעתכם יש לבדוק את הניקוד'});
+    }else{
+      control=node('input',{id,type:'number',className:'appeal-'+type,min:'1',max:'99',step:'1',inputmode:'numeric',required:''});
+    }
+    box.append(labelNode,control);root.append(box);return control;
+  }
+  function refresh(){
+    const cards=[...container.querySelectorAll('.appeal')];
+    cards.forEach((card,i)=>{
+      card.querySelector('h3').textContent='ערעור '+(i+1);
+      card.querySelector('.remove').hidden=cards.length===1;
+    });
+    $('add-appeal').disabled=cards.length>=cfg.MAX_APPEALS_PER_MESSAGE;
+    $('appeal-counter').textContent=cards.length===1?'ערעור על סעיף אחד':cards.length+' סעיפים בערעור אחד';
+  }
+  function addRow(){
+    if(container.querySelectorAll('.appeal').length>=cfg.MAX_APPEALS_PER_MESSAGE)return;
+    rowNumber++;
+    const card=node('div',{className:'appeal'}), top=node('div',{className:'section-top'});
+    top.append(node('h3',{},'ערעור'));
+    const remove=node('button',{type:'button',className:'remove'},'הסרה');
+    remove.addEventListener('click',()=>{card.remove();refresh();});top.append(remove);card.append(top);
+    const grid=node('div',{className:'grid'});
+    field(grid,'מספר שאלה *','number');
+    field(grid,'סעיף *','section',['בחרו סעיף','א','ב','ג','ד','ללא סעיף']);
+    card.append(grid);
+    field(card,'מה הסיבה לערעור? *','reason',['בחרו סיבה','ניקוד חלקי חסר','טעות בקריאת כתב היד','פתרון חלופי נכון','טעות בחישוב הניקוד','אחר']);
+    field(card,'הסבר הערעור *','explanation');
+    const loc=node('div',{className:'field'});
+    const locId='appeal-'+rowNumber+'-location';
+    loc.append(node('label',{htmlFor:locId},'מיקום התשובה במחברת (לא חובה)'),
+       node('input',{id:locId,className:'appeal-location',placeholder:'לדוגמה: דף 3, בתחתית העמוד'}));
+    card.append(loc);container.append(card);refresh();
+  }
+  $('add-appeal').addEventListener('click',addRow);addRow();
+  function status(kind,text){
+    const el=$('send-status');el.textContent=text;
+    el.className='status notice show '+(kind==='ok'?'ok':kind==='error'?'error':'warn');
+  }
+  function validate(){
+    // Explicit checks are essential even when the HTML form has novalidate.
+    if(!$('confirmation').checked){status('error','יש לאשר שהערעור מתייחס למבחן שלכם.');$('confirmation').focus();return false;}
+    if(!form.reportValidity())return false;
+    if(!$('student_name').value.trim()){$('student_name').setCustomValidity('יש להזין שם');$('student_name').reportValidity();$('student_name').setCustomValidity('');return false;}
+    for(const card of container.querySelectorAll('.appeal')){
+      const reason=card.querySelector('.appeal-explanation');
+      if(!reason.value.trim()){
+        reason.setCustomValidity('יש להזין הסבר, גם אם קצר');reason.reportValidity();reason.setCustomValidity('');return false;
+      }
+    }
+    if($('company_website').value.trim()){
+      status('error','שליחת הטופס נדחתה.');return false;
+    }
+    return true;
+  }
+  function reference(){
+    let suffix=String(Date.now());
+    if(window.crypto?.getRandomValues){const arr=new Uint32Array(1);window.crypto.getRandomValues(arr);suffix=arr[0].toString(36).toUpperCase();}
+    return 'AP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+suffix;
+  }
+  function payload(){
+    const student=$('student_name').value.trim();
+    const subject=$('subject').value;
+    const examDate=$('exam_date').value||'לא צוין';
+    const appeals=[...container.querySelectorAll('.appeal')].map((card,i)=>({
+      number:i+1,question:card.querySelector('.appeal-number').value,
+      section:card.querySelector('.appeal-section').value,
+      reason:card.querySelector('.appeal-reason').value,
+      explanation:card.querySelector('.appeal-explanation').value.trim(),
+      location:card.querySelector('.appeal-location').value.trim()||'לא צוין'
+    }));
+    const id=reference(),time=new Date().toLocaleString('he-IL');
+    const message=['ערעור חדש על מבחן','מספר אסמכתה: '+id,'תלמיד/ה: '+student,
+      'מקצוע: '+subject,'תאריך מבחן: '+examDate,'נשלח: '+time,'','פירוט הערעור:',
+      ...appeals.map(a=>'ערעור '+a.number+' — שאלה '+a.question+', סעיף '+a.section+'\nסיבה: '+a.reason+'\nמיקום במחברת: '+a.location+'\nהסבר: '+a.explanation+'\n')].join('\n');
+    const mailSubject='ערעור על מבחן | '+subject+' | '+student+' | '+id;
+    // Compatibility with the already-configured DeepTutor EmailJS template.
+    // Recipient MUST be pinned to the teacher's address in the EmailJS dashboard.
+    return {id,parameters:{
+      to_email:fixedTeacherEmail, teacher_email:fixedTeacherEmail,
+      email:fixedTeacherEmail, reply_to:fixedTeacherEmail,
+      name:student,student_name:student,subject:mailSubject,message,
+      time,completed_at:time,submission_id:id,
+      appeal_id:id,exam_date:examDate,appeals_count:String(appeals.length),
+      appeal_details:message,
+      quiz_id:'EXAM-APPEAL',grade:'—',total_points:'—',
+      independent:'—',assisted:'—',integrity_repairs:'—'
+    }};
+  }
+  function captchaToken(){
+    if(!cfg.REQUIRE_RECAPTCHA_FOR_PUBLIC)return null;
+    if(!cfg.RECAPTCHA_SITE_KEY)throw new Error('חסר מפתח CAPTCHA בהגדרות.');
+    if(!window.grecaptcha?.render)throw new Error('מערכת CAPTCHA לא נטענה.');
+    if(captchaWidget===null){
+      captchaWidget=window.grecaptcha.render('captcha-area',{sitekey:cfg.RECAPTCHA_SITE_KEY});
+    }
+    const token=window.grecaptcha.getResponse(captchaWidget);
+    if(!token)throw new Error('יש לסמן את אימות CAPTCHA לפני השליחה.');
+    return token;
+  }
+  async function transmit(parameters){
+    const options={publicKey:cfg.EMAILJS_PUBLIC_KEY,limitRate:{id:'school-exam-appeals',throttle:30000}};
+    if(window.emailjs?.send){
+      return await window.emailjs.send(cfg.EMAILJS_SERVICE_ID,cfg.EMAILJS_TEMPLATE_ID,parameters,options);
+    }
+    // REST fallback if the optional browser SDK CDN is unavailable.
+    const response=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
+      method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({service_id:cfg.EMAILJS_SERVICE_ID,
+        template_id:cfg.EMAILJS_TEMPLATE_ID,user_id:cfg.EMAILJS_PUBLIC_KEY,
+        template_params:parameters})
+    });
+    if(!response.ok){const detail=(await response.text()).slice(0,180);throw new Error('EmailJS HTTP '+response.status+': '+detail);}
+    return {status:response.status,text:'OK'};
+  }
+  async function submit(e){
+    e.preventDefault();
+    if(inFlight||delivered)return;
+    if(Date.now()-lastClick<4000){status('warn','נא להמתין מספר שניות בין ניסיונות שליחה.');return;}
+    if(!validate())return;
+    if(!validConfig){status('error','חסרות הגדרות שירות EmailJS. יש לפנות למורה.');return;}
+    let packet;
+    try{packet=payload();const token=captchaToken();if(token)packet.parameters['g-recaptcha-response']=token;}
+    catch(err){status('error',err.message);return;}
+    lastClick=Date.now();inFlight=true;
+    sendButton.disabled=true;sendButton.textContent='שולח ערעור...';
+    status('warn','שולח את הערעור לשירות הדוא״ל...');
+    try{
+      await transmit(packet.parameters);
+      delivered=true;
+      sendButton.textContent='הערעור נשלח';
+      status('ok','EmailJS אישר את בקשת השליחה למורה. מספר אסמכתה: '+packet.id+'. קבלת הבקשה בשירות אינה אישור שהמורה קרא את ההודעה.');
+    }catch(err){
+      const reason=(String(err?.status||'')+' '+String(err?.text||err?.message||'')).slice(0,230);
+      status('error','השליחה לא הושלמה: '+reason+'. בדקו את החיבור והגדרות השירות.');
+      sendButton.disabled=false;sendButton.textContent='שלח ערעור';
+      if(captchaWidget!==null&&window.grecaptcha?.reset)window.grecaptcha.reset(captchaWidget);
+    }finally{inFlight=false;}
+  }
+  form.addEventListener('submit',submit);
+  // Prefill only non-personal contextual data, never student name or grade.
+  const query=new URLSearchParams(location.search);
+  const subject=query.get('subject');
+  if(['מתמטיקה','מדעי המחשב','אחר'].includes(subject))$('subject').value=subject;
+  const date=query.get('date');
+  if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date))$('exam_date').value=date;
+  const question=query.get('question');
+  if(question&&/^\d{1,2}$/.test(question)&&Number(question)>0&&Number(question)<=99)
+    container.querySelector('.appeal-number').value=question;
+})();
+</script>
+</body>
+</html>
