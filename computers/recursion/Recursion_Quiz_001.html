@@ -1,0 +1,1920 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/cmu-typewriter-text.css"><title>DeepTutor CS Quiz | רקורסיה</title><link rel="icon" href="https://philiparad.github.io/icons/goal.png"><style>
+*{box-sizing:border-box}body{margin:0;background:var(--page-bg);color:var(--text-primary);font:18px/1.65 Arial,sans-serif}header{background:var(--blue-bg);color:var(--blue-accent);padding:23px max(20px,calc((100% - 1140px)/2))}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,36px)}main{max-width:1140px;margin:20px auto;padding:0 14px}section,.panel{background:white;border:2px solid var(--border-default);border-radius:15px;padding:20px;margin-bottom:15px;min-width:0}button{font:inherit;font-weight:bold;min-height:44px;border:2px solid var(--blue-border);border-radius:10px;background:var(--blue-bg);color:var(--blue-accent);padding:7px 14px;cursor:pointer}button.primary{background:var(--blue-accent);color:white;border-color:var(--blue-accent)}button .icon{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--peach-accent);outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:15px}.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.route button{padding:5px;font-size:15px}.route [aria-current]{background:var(--blue-accent);color:white}.option{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border:2px solid var(--border-default);border-radius:10px;cursor:pointer}.option:has(input:checked){background:var(--blue-bg);border-color:var(--blue-accent)}input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--blue-accent)}input[type=text]{font:inherit;max-width:100%;width:100%;padding:10px;border:2px solid var(--blue-border);border-radius:8px}.tree{width:100%;max-width:420px;display:block;margin:8px auto;max-height:250px}.muted{color:var(--text-secondary);font-size:15px}.draft{background:var(--pink-bg);color:var(--pink-accent);padding:8px 20px;border-bottom:2px solid var(--pink-border);text-align:center;font-size:14px}.hint{background:var(--peach-bg);border:2px solid var(--peach-border);border-radius:10px;padding:12px}.feedback{background:var(--turquoise-bg);border:2px solid var(--turquoise-border);border-radius:10px;padding:14px}.grade{font-size:42px;color:var(--green-accent);font-weight:bold;text-align:center;background:var(--green-bg);border-radius:12px;padding:18px}progress{width:100%;height:18px;accent-color:var(--blue-accent)}#code-box{border:2px solid var(--border-default);border-radius:10px;padding:12px;background:var(--page-bg)}dialog{max-width:min(90vw,620px);border:2px solid var(--blue-border);border-radius:12px;padding:20px;color:var(--text-primary)}dialog::backdrop{background:#142b4466}details{margin:10px 0}summary{cursor:pointer;font-weight:bold}.review-item{border:2px solid var(--border-default);border-radius:9px;padding:12px}[hidden]{display:none!important}#storage{color:var(--peach-accent)}@media(max-width:760px){.layout{grid-template-columns:1fr}.route{grid-template-columns:repeat(5,minmax(0,1fr))}section,.panel{padding:14px}main{margin-top:12px}}@media print{body{background:var(--page-bg);font-size:13pt}header{background:var(--page-bg);color:var(--text-primary)}.actions,aside,#email-box,#reset,#storage{display:none}section{border:0}.review-item{break-inside:avoid}}
+:root {
+    --page-bg: #F1F6FF;
+
+    --text-primary: #172132;
+    --text-secondary: #526174;
+    --border-default: #D1DBE5;
+
+    --blue-bg: #DAE9FE;
+    --blue-accent: #244D87;
+    --blue-border: #B9D0ED;
+
+    --turquoise-bg: #CCFBF1;
+    --turquoise-accent: #14635E;
+    --turquoise-border: #A9E2D6;
+
+    --pink-bg: #FDE4E7;
+    --pink-accent: #923A50;
+    --pink-border: #EDC2CB;
+
+    --lavender-bg: #F4E8FE;
+    --lavender-accent: #654092;
+    --lavender-border: #DDC8F1;
+
+    --green-bg: #DCFCE7;
+    --green-accent: #17623E;
+    --green-border: #B8E4C7;
+
+    --peach-bg: #FCE3D2;
+    --peach-accent: #8E5334;
+    --peach-border: #E8C7B6;
+}
+html,body,main{background-color:var(--page-bg);color:var(--text-primary)}
+:root {
+    --code-font: "CMU Typewriter Text", "Latin Modern Mono",
+                 Consolas, "Courier New", monospace;
+
+    --code-ink: var(--text-primary);
+    --code-background: var(--blue-bg);
+    --code-border: var(--blue-border);
+    --inline-code-color: var(--blue-accent);
+}
+
+/* Source-code expression inside an RTL Hebrew paragraph. */
+bdi.inline-code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    vertical-align: baseline;
+    white-space: nowrap;
+    max-width: 100%;
+    color: var(--element-accent, var(--inline-code-color));
+    font-family: var(--code-font);
+    font-weight: 400;
+    font-size: 1.2em;
+}
+
+bdi.inline-code code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
+}
+
+/* Standalone C#/Java code: independent LTR reading surface. */
+pre.code-block {
+    display: block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 12px 0;
+    padding: 16px 20px;
+    background: var(--element-bg, var(--code-background));
+    color: var(--code-ink);
+    border: 2px solid var(--element-border, var(--code-border));
+    border-radius: 12px;
+    font-family: var(--code-font);
+    font-size: 1.2em;
+    font-weight: 400;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+    scrollbar-width: thin;
+}
+
+pre.code-block code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline;
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+@media (max-width: 650px) {
+    pre.code-block {
+        font-size: 14px;
+        padding: 12px 14px;
+    }
+}
+
+@media print {
+    pre.code-block {
+        white-space: pre-wrap;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        font-size: 10pt;
+        background: var(--element-bg, var(--code-background));
+        color: var(--code-ink);
+        border-color: var(--element-border, var(--code-border));
+        break-inside: avoid;
+    }
+
+    pre.code-block code {
+        white-space: inherit;
+        overflow-wrap: inherit;
+    }
+
+    bdi.inline-code {
+        color: var(--element-accent, var(--inline-code-color));
+    }
+}
+@page{size:A4;margin:14mm}
+@media print{html,body,main{background:var(--page-bg);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.option > span{min-width:0;flex:1}
+@media(max-width:650px){bdi.inline-code{font-size:1em;white-space:normal;overflow-wrap:anywhere;}h1 bdi.inline-code{font-size:1em;}}
+
+.worksheet-print{display:none}
+/* Print-only content is independent of the active quiz state. */
+@media print{
+ body > :not(.worksheet-print){display:none!important}
+ .worksheet-print{display:block;color:var(--text-primary);background:var(--page-bg);font:12pt/1.38 Arial,sans-serif;direction:rtl}
+ .worksheet-page{height:268mm;position:relative;padding:0 0 10mm;break-after:page;break-inside:avoid;box-sizing:border-box}
+ .worksheet-page:last-child{break-after:auto}
+ .worksheet-top{margin-bottom:3mm;padding:2mm 4mm;background:var(--blue-bg);border:2px solid var(--blue-border);border-radius:3mm}
+ .worksheet-top h2{font-size:17pt;margin:0 0 1mm}.worksheet-top p{font-size:11pt;margin:0}
+ .worksheet-item{background:white;border:2px solid var(--border-default);border-radius:3mm;padding:3mm 4mm;margin-bottom:3mm;break-inside:avoid}
+ .worksheet-heading{display:flex;justify-content:space-between;gap:3mm;font-size:13pt;margin:0 0 1mm}
+ .worksheet-id{direction:ltr;font:10pt Arial;flex:none;color:var(--text-secondary)}
+ .worksheet-meta{font-size:9pt;color:var(--text-secondary);margin:0 0 1mm}.worksheet-stem{font-weight:bold;margin:0 0 1mm}
+ .worksheet-item .tree{width:100%;max-width:90mm;height:39mm;max-height:39mm;margin:1mm auto}
+ .worksheet-item pre.code-block{font-size:10.5pt;padding:2mm;white-space:pre;margin:1mm 0 2mm;overflow:visible;overflow-wrap:normal}
+ .worksheet-option{display:flex;align-items:baseline;gap:2mm;margin:0 0 1mm;font-size:12pt;line-height:1.32}
+ .worksheet-option .worksheet-square{display:inline-block;width:3.4mm;height:3.4mm;flex:none;border:1.2pt solid var(--text-primary);background:white}
+ .worksheet-option bdi.inline-code,.worksheet-heading bdi.inline-code{font-size:1em;white-space:nowrap;overflow-wrap:normal}
+ .worksheet-footer{position:absolute;bottom:1mm;left:0;right:0;display:flex;justify-content:space-between;font-size:9pt;color:var(--text-secondary);border-top:1px solid var(--border-default);padding-top:2mm}
+}
+
+/* In-page confirmations, native modal focus containment, Hebrew RTL. */
+#confirm-dialog{width:min(440px,calc(100% - 28px));max-width:none;padding:24px;border:2px solid var(--blue-border);border-radius:16px;background:white;color:var(--text-primary);box-shadow:0 14px 44px #17213233;direction:rtl;text-align:right}
+#confirm-dialog::backdrop{background:#17213280}
+#confirm-dialog h2{font-size:1.3rem;color:var(--blue-accent);margin:0 0 10px}
+#confirm-dialog p{margin:0 0 20px;overflow-wrap:anywhere}
+#confirm-dialog .modal-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+#confirm-dialog .modal-actions button{flex:1;min-width:100px}
+#confirm-dialog .modal-actions .destructive{background:var(--pink-accent);border-color:var(--pink-accent);color:white}
+@media print{#confirm-dialog{display:none!important}}
+
+#language-selector{border:2px solid var(--blue-border);border-radius:12px;background:var(--blue-bg);padding:14px;margin:0 0 18px}#language-selector legend{font-weight:bold;color:var(--blue-accent);padding:0 8px}.language-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:480px;margin:4px auto 12px}.language-options label{background:white;border:2px solid var(--blue-border);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;cursor:pointer;font-size:22px;font-weight:bold;color:var(--blue-accent)}.language-options label:has(input:checked){background:var(--blue-accent);color:white;border-color:var(--blue-accent)}.language-options input{accent-color:var(--blue-accent);width:20px;height:20px}.language-options label:has(input:focus-visible){outline:3px solid var(--peach-accent);outline-offset:2px}#stem{background:var(--peach-bg);border:2px solid var(--peach-border);border-radius:12px;padding:12px;font-weight:bold}.option bdi{max-width:100%}pre.code-block{font-weight:bold}#quiz-subheading{margin-bottom:0}.worksheet-top h2 bdi{font-size:1em} .worksheet-page .worksheet-item{margin-bottom:3mm}
+</style></head><body><header><div>DEEPTUTOR CS QUIZ</div><h1 id="quiz-heading">DeepTutor CS Quiz</h1><p id="quiz-subheading"></p></header><main><p id="storage" role="status"></p><section id="start"><h2>הנחיות למבחן</h2><fieldset id="language-selector"><legend>בחרו שפת תכנות (חובה)</legend><div class="language-options" dir="ltr"><label><input type="radio" name="language" value="csharp"><span>C#</span></label><label><input type="radio" name="language" value="java"><span>Java</span></label></div><p class="muted" id="language-note" role="status">יש לבחור שפה לפני תחילת המבחן. הבחירה נשמרת עד סיומו.</p></fieldset><p>בכל שאלה סמנו את כל הטענות הנכונות. ייתכן שיש יותר מתשובה אחת.</p><p>ללא רמזים או משוב עד הסיום. ניקוד מלא רק בבחירה מדויקת.</p><details id="auto-config"><summary>שליחת דוח אוטומטית בסיום (אופציונלי)</summary><label for="start-student">שם או מזהה כיתתי</label><input id="start-student" type="text" maxlength="80" autocomplete="off"><label class="option"><input id="auto-consent" type="checkbox">אני מאשר/ת שליחת תוצאות למורה בסיום המבדק</label><p class="muted" id="auto-note"></p></details><div class="actions"><button id="start-assessment" class="primary" disabled><img class="icon" alt="" data-icon="goal.png" hidden>התחלת המבחן</button><button id="print-worksheet" disabled>הדפסת דף שאלות A4</button></div><p class="muted"><span id="duration"></span> הציון מחושב בצד הלקוח ואינו ציון מבחן מאומת.</p></section><div id="quiz" class="layout" hidden><section><h2 id="question-title" tabindex="-1"></h2><p id="source" class="muted"></p><p id="stem"></p><p class="muted">סמנו את כל התשובות הנכונות.</p><div id="diagram"></div><div id="code-box" hidden><p class="muted"><bdi class="inline-code" dir="ltr"><code id="code-language"></code></bdi></p><pre id="code-text" class="code-block" dir="ltr" tabindex="0"><code id="code-content"></code></pre></div><div id="options" role="group" aria-label="אפשרויות תשובה"></div><p id="hint-text" class="hint" hidden></p><div class="actions"><button id="hint" hidden><img class="icon" alt="" data-icon="remember.png" hidden>רמז</button><button id="check" class="primary" hidden><img class="icon" alt="" data-icon="worked-example.png" hidden>בדיקת תשובות</button><button id="retry" hidden>ניסיון נוסף</button></div><div id="feedback" class="feedback" tabindex="-1" aria-live="polite" hidden></div><div class="actions"><button id="prev">הקודמת</button><button id="next">הבאה</button><button id="finish" class="primary">סיום והצגת ציון</button></div></section><aside class="panel"><h3>התקדמות</h3><progress id="progress" value="0" aria-label="התקדמות במבדק"></progress><p id="progress-label" aria-live="polite"></p><nav id="route" class="route" aria-label="ניווט שאלות"></nav></aside></div><section id="result" hidden><h2 id="result-title" tabindex="-1">תוצאות המבדק</h2><p id="grade" class="grade"></p><p id="summary"></p><p class="muted">הציון מחושב בדפדפן ואינו מאומת באופן חיצוני.</p><div id="review"></div><div id="email-box" class="panel"><h3>דוח למורה</h3><label for="student">שם או מזהה כיתתי</label><input id="student" type="text" maxlength="80" autocomplete="off"><label class="option"><input id="consent" type="checkbox">אני מאשר/ת שליחת תוצאות למורה</label><div class="actions"><button id="send" class="primary">שליחת דוח למורה</button><button id="download">הורדת דוח JSON</button></div><p id="delivery-state" aria-live="polite"></p></div></section><dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message"><h2 id="confirm-title"></h2><p id="confirm-message"></p><form method="dialog" class="modal-actions"><button id="confirm-accept" value="accept" class="primary">אישור</button><button id="confirm-cancel" value="cancel" autofocus>ביטול</button></form></dialog></main><script id="quiz-data" type="application/json" data-hash="8fc3eb13ff99e75d817e4a44c5600c90931280e773a49bf48bb46d8716fb89fb">{
+  "schemaVersion": "1.1-dual-text",
+  "variants": {
+    "csharp": {
+      "schemaVersion": "1.1-dual-text",
+      "id": "recursion-basics-csharp",
+      "title": "מבחן רקורסיה — C#",
+      "subject": "יסודות הרקורסיה",
+      "language": "csharp",
+      "languageLabel": "C#",
+      "source": {
+        "file": "Pasted text.txt",
+        "sha256": "72929d8bd1b0bcc6c5c61bab942d58b548366b919963008d20f9f826a306ad79",
+        "kind": "text",
+        "itemIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "estimatedMinutes": 30,
+      "questions": [
+        {
+          "id": "REC-01",
+          "topic": "קריאה לפעולה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "הפעולה F קוראת לפעולה G בקריאה רגילה וסינכרונית. אילו טענות נכונות?",
+          "hint": "חשבו על מה שקורה לפעולה הקוראת בזמן שהפעולה הנקראת מתבצעת.",
+          "sourceItems": [
+            1
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "השליטה עוברת לפעולה G.",
+              "explanation": "הפעולה הנקראת מתחילה להתבצע."
+            },
+            {
+              "id": "b",
+              "text": "המידע הדרוש להמשך F נשמר.",
+              "explanation": "מסגרת הקריאה של F נשארת במחסנית."
+            },
+            {
+              "id": "c",
+              "text": "F נמחקת עם תחילת G.",
+              "explanation": "F ממתינה להשלמת הקריאה."
+            },
+            {
+              "id": "d",
+              "text": "F ו־G מתבצעות בהכרח במקביל.",
+              "explanation": "קריאה סינכרונית אינה הפעלה מקבילית."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-02",
+          "topic": "הגדרת רקורסיה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "אילו טענות מתארות רקורסיה ישירה?",
+          "hint": "זהו את הפעולה שממנה יוצאת הקריאה ואת הפעולה שאליה היא מגיעה.",
+          "sourceItems": [
+            2
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "פעולה קוראת לעצמה.",
+              "explanation": "זו ההגדרה של רקורסיה ישירה."
+            },
+            {
+              "id": "b",
+              "text": "לכל קריאה יש מסגרת ביצוע נפרדת במודל מחסנית הקריאות.",
+              "explanation": "קריאה עצמית היא קריאה חדשה לפעולה."
+            },
+            {
+              "id": "c",
+              "text": "כל לולאה היא קריאה רקורסיבית.",
+              "explanation": "לולאה אינה בהכרח קריאה לפעולה."
+            },
+            {
+              "id": "d",
+              "text": "פעולה שקוראת רק לפעולה אחרת שאינה קוראת לה בחזרה היא רקורסיבית.",
+              "explanation": "אין כאן קריאה עצמית ישירה או עקיפה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-03",
+          "topic": "תנאי עצירה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "מה נדרש כדי שתהליך רקורסיבי רגיל יסתיים עבור כל הקלטים בתחום שהוגדר?",
+          "hint": "חשבו על המקום שבו שרשרת הקריאות נעצרת ועל הדרך אליו.",
+          "sourceItems": [
+            3
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מקרה בסיסי שבו אין קריאה רקורסיבית נוספת.",
+              "explanation": "במקרה הבסיסי שרשרת הקריאות מסתיימת."
+            },
+            {
+              "id": "b",
+              "text": "התקדמות של הקריאות לכיוון מקרה בסיסי.",
+              "explanation": "נדרשת הגעה בפועל למקרה הבסיסי."
+            },
+            {
+              "id": "c",
+              "text": "משתנה גלובלי בכל פעולה.",
+              "explanation": "אפשר להשתמש בפרמטרים מקומיים."
+            },
+            {
+              "id": "d",
+              "text": "תמיד מספיק לבדוק תנאי כלשהו, גם אם אינו מושג.",
+              "explanation": "תנאי שאינו מושג אינו עוצר את הקריאות."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-04",
+          "topic": "רקורסיה שאינה מסתיימת",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "במימוש רגיל עם מחסנית מוגבלת, מה עלול לקרות כאשר פעולה ממשיכה לקרוא לעצמה בלי לחזור?",
+          "hint": "חשבו על המשאב המשמש לשמירת קריאות פעילות.",
+          "sourceItems": [
+            4
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מספר מסגרות הקריאה הפעילות גדל.",
+              "explanation": "קריאות שלא הסתיימו נשארות במחסנית."
+            },
+            {
+              "id": "b",
+              "text": "עלולה להתרחש גלישת מחסנית (Stack Overflow).",
+              "explanation": "המחסנית מוגבלת בגודלה."
+            },
+            {
+              "id": "c",
+              "text": "הקריאות הקודמות משתחררות בהכרח מיד.",
+              "explanation": "במודל הרגיל הן ממתינות לחזרה."
+            },
+            {
+              "id": "d",
+              "text": "המהדר מבטל תמיד את הרקורסיה.",
+              "explanation": "אין הבטחה לביטול או אופטימיזציה של הקריאות."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-05",
+          "topic": "מסגרת קריאה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "איזה מידע מתואר במודל הלימודי של מסגרת קריאה?",
+          "hint": "חשבו איזה מידע דרוש כדי להמשיך לאחר החזרה.",
+          "sourceItems": [
+            5
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "ערכי פרמטרים ומשתנים מקומיים של הקריאה.",
+              "explanation": "הם שייכים להפעלה המסוימת."
+            },
+            {
+              "id": "b",
+              "text": "מידע המאפשר לחזור לנקודת ההמשך של הפעולה הקוראת.",
+              "explanation": "עם החזרה יש לשחזר את נקודת ההמשך."
+            },
+            {
+              "id": "c",
+              "text": "עותק מלא של כל המשתנים הגלובליים בכל קריאה.",
+              "explanation": "משתנים גלובליים אינם מועתקים כך."
+            },
+            {
+              "id": "d",
+              "text": "רק שם הפעולה, ללא מידע נוסף.",
+              "explanation": "שם בלבד אינו מספיק לשחזור הקריאה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-06",
+          "topic": "חזרה לפעולה הקוראת",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "F קוראת ל־G ומיד לאחר הקריאה קיימת פקודה נוספת. G מסתיימת באופן רגיל. מה נכון?",
+          "hint": "חשבו איזו קריאה מסתיימת ואיזו עדיין פעילה.",
+          "sourceItems": [
+            6
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הביצוע ממשיך ב־F לאחר הקריאה.",
+              "explanation": "נקודת ההמשך נשמרה בעת הקריאה."
+            },
+            {
+              "id": "b",
+              "text": "מסגרת הקריאה של G משתחררת במודל המחסנית.",
+              "explanation": "G כבר אינה פעילה."
+            },
+            {
+              "id": "c",
+              "text": "F מתחילה שוב מהפקודה הראשונה.",
+              "explanation": "חזרה רגילה ממשיכה מנקודת ההמשך."
+            },
+            {
+              "id": "d",
+              "text": "כל התוכנית חייבת להסתיים.",
+              "explanation": "F עדיין פעילה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-10",
+          "topic": "מטרת תנאי העצירה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "אילו טענות נכונות ביחס למקרה הבסיסי ברקורסיה?",
+          "hint": "חשבו על ההבדל בין שלב הירידה לשלב החזרה.",
+          "sourceItems": [
+            10
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הוא מגדיר מצב שבו הפעולה יכולה להסתיים בלי לקרוא לעצמה שוב.",
+              "explanation": "המקרה הבסיסי עוצר את ההעמקה."
+            },
+            {
+              "id": "b",
+              "text": "לאחר סיום המקרה הבסיסי אפשר לחזור לקריאות הממתינות.",
+              "explanation": "החזרה מתקדמת במעלה המחסנית."
+            },
+            {
+              "id": "c",
+              "text": "הוא מבטיח תמיד זמן ריצה קבוע.",
+              "explanation": "זמן הריצה תלוי במספר הקריאות ובעבודה בכל אחת."
+            },
+            {
+              "id": "d",
+              "text": "מטרתו לגרום לקריאה עצמית נוספת בכל מצב.",
+              "explanation": "במקרה הבסיסי אין קריאה נוספת."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-14",
+          "topic": "מקרה בסיסי",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "אילו טענות מתארות מקרה בסיסי תקין ברקורסיה?",
+          "hint": "חשבו על המקרה הפשוט שאפשר לפתור ללא פירוק נוסף.",
+          "sourceItems": [
+            14
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הוא נקרא גם בסיס הרקורסיה.",
+              "explanation": "אלה שמות מקובלים לאותו מושג."
+            },
+            {
+              "id": "b",
+              "text": "במקרה זה אין צורך בהפעלה רקורסיבית נוספת כדי לפתור את הבעיה הנוכחית.",
+              "explanation": "המקרה נפתר ישירות."
+            },
+            {
+              "id": "c",
+              "text": "המקרה הבסיסי חייב להיות הקריאה הראשונה.",
+              "explanation": "אפשר להגיע אליו לאחר כמה קריאות."
+            },
+            {
+              "id": "d",
+              "text": "המקרה הבסיסי הוא בהכרח מצב חריג או שגיאה.",
+              "explanation": "זהו חלק רגיל מהאלגוריתם."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-07",
+          "topic": "פרמטרים בקריאה חדשה",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "פעולה F מקבלת פרמטר מספרי n וקוראת לעצמה עם n - 1. אילו טענות נכונות?",
+          "hint": "הבחינו בין חישוב ערך חדש לבין שינוי המשתנה הקיים.",
+          "sourceItems": [
+            7
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הקריאה החדשה מקבלת ערך קטן באחת מהערך שנשלח לקריאה הנוכחית, בהנחה שאין גלישה.",
+              "explanation": "הביטוי מחושב לפני הקריאה."
+            },
+            {
+              "id": "b",
+              "text": "הפרמטר של הקריאה הקוראת אינו משתנה רק בגלל חישוב הביטוי.",
+              "explanation": "החיסור אינו השמה לפרמטר."
+            },
+            {
+              "id": "c",
+              "text": "לכל הקריאות חייב להיות אותו ערך של n.",
+              "explanation": "כל קריאה מקבלת את הערך שנשלח אליה."
+            },
+            {
+              "id": "d",
+              "text": "הקריאה החדשה אינה מקבלת פרמטרים.",
+              "explanation": "הערך מחושב ומועבר לקריאה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-08",
+          "topic": "גלישת מחסנית",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "מה נכון לגבי StackOverflowException בשפת C#?",
+          "hint": "הבחינו בין תקלה בזמן ריצה לבין שגיאת תחביר.",
+          "sourceItems": [
+            8
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "היא קשורה למיצוי המקום במחסנית הקריאות.",
+              "explanation": "זהו מצב של עומק קריאות גדול מדי עבור המחסנית."
+            },
+            {
+              "id": "b",
+              "text": "רקורסיה עמוקה מדי עלולה לגרום לה.",
+              "explanation": "מסגרות רבות עלולות למצות את המחסנית."
+            },
+            {
+              "id": "c",
+              "text": "היא נגרמת בהכרח מחלוקה באפס.",
+              "explanation": "חלוקה באפס היא תקלה מסוג אחר."
+            },
+            {
+              "id": "d",
+              "text": "היא שגיאת תחביר שהמהדר תמיד מזהה לפני ההרצה.",
+              "explanation": "גלישת מחסנית היא תקלה בזמן ריצה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-09",
+          "topic": "תנאי עצירה בקוד",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "נתונה הפעולה הבאה. הניחו שהקלט n הוא מספר שלם לא שלילי. מה נכון?",
+          "hint": "עקבו אחר התנאי ואחר ערך הפרמטר בכל קריאה.",
+          "sourceItems": [
+            9
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "כאשר n שווה 0 לא תתבצע קריאה רקורסיבית נוספת.",
+              "explanation": "התנאי אינו מתקיים במקרה זה."
+            },
+            {
+              "id": "b",
+              "text": "בכל קריאה רקורסיבית הערך המועבר קטן באחת.",
+              "explanation": "הקריאה שולחת n - 1."
+            },
+            {
+              "id": "c",
+              "text": "כאשר n שווה 0 הפעולה קוראת לעצמה.",
+              "explanation": "תנאי הקריאה אינו מתקיים."
+            },
+            {
+              "id": "d",
+              "text": "הערך n גדל בכל קריאה.",
+              "explanation": "הביטוי מפחית אחת."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "static void F(int n)\n{\n    if (n > 0)\n        F(n - 1);\n}"
+          }
+        },
+        {
+          "id": "REC-11",
+          "topic": "קריאה עצמית לעומת קריאה רגילה",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "במודל מחסנית הקריאות הרגיל, אילו מאפיינים משותפים לקריאה עצמית ולקריאה לפעולה אחרת?",
+          "hint": "חשבו על מה שמנגנון הקריאה עושה בלי קשר לשם הפעולה.",
+          "sourceItems": [
+            11
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "שתיהן יוצרות הפעלה חדשה של הפעולה הנקראת.",
+              "explanation": "מנגנון הקריאה משמש בשני המקרים."
+            },
+            {
+              "id": "b",
+              "text": "שתיהן יכולות לחזור לנקודת ההמשך של הקורא.",
+              "explanation": "החזרה נשענת על מידע שנשמר בקריאה."
+            },
+            {
+              "id": "c",
+              "text": "רק קריאה שאינה רקורסיבית שומרת מידע לחזרה.",
+              "explanation": "גם קריאה רקורסיבית רגילה שומרת מידע לחזרה."
+            },
+            {
+              "id": "d",
+              "text": "קריאה עצמית בהכרח צורכת פחות זיכרון.",
+              "explanation": "אין יתרון זיכרון הכרחי כזה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-12",
+          "topic": "חזרה מרקורסיה",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "נתונה פעולה ללא ערך מוחזר. עבור n לא שלילי, אילו טענות נכונות?",
+          "hint": "בדקו מה קורה כאשר התנאי מתקיים וכאשר הוא אינו מתקיים.",
+          "sourceItems": [
+            12
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "עבור n השווה 0 הפעולה מסתיימת באמצעות return.",
+              "explanation": "תנאי העצירה מתקיים."
+            },
+            {
+              "id": "b",
+              "text": "לאחר שהקריאה הפנימית מסתיימת, הפעולה הקוראת מגיעה לסופה וחוזרת.",
+              "explanation": "אין פקודות נוספות אחרי הקריאה."
+            },
+            {
+              "id": "c",
+              "text": "חובה לבצע return מפורש בסוף כל קריאה שאינה בסיסית.",
+              "explanation": "פעולת void יכולה להסתיים בהגעה לסופה."
+            },
+            {
+              "id": "d",
+              "text": "הפקודה return מסיימת את כל הקריאות בבת אחת.",
+              "explanation": "כל return מסיים את ההפעלה הנוכחית בלבד."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "static void F(int n)\n{\n    if (n == 0)\n        return;\n    F(n - 1);\n}"
+          }
+        },
+        {
+          "id": "REC-13",
+          "topic": "משתנים מקומיים",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "פעולה רקורסיבית מקבלת פרמטר מסוג int ומגדירה משתנה מקומי מסוג int. מה נכון במודל הלימודי?",
+          "hint": "השוו בין שתי הפעלות של אותה פעולה.",
+          "sourceItems": [
+            13
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "לכל הפעלה יש ערך פרמטר משלה.",
+              "explanation": "הפרמטר מקבל ערך בכל קריאה."
+            },
+            {
+              "id": "b",
+              "text": "לכל הפעלה יש משתנה מקומי נפרד.",
+              "explanation": "המשתנה המקומי שייך למסגרת הקריאה."
+            },
+            {
+              "id": "c",
+              "text": "השמה למשתנה מקומי משנה אוטומטית את המשתנה המקביל בכל הקריאות.",
+              "explanation": "משתני int מקומיים נפרדים."
+            },
+            {
+              "id": "d",
+              "text": "כל המשתנים המקומיים הופכים למשתנים גלובליים.",
+              "explanation": "תחום ההכרה אינו משתנה בגלל רקורסיה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-16",
+          "topic": "עקרון LIFO",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "F קוראת ל־G, ו־G קוראת ל־H. לפני החזרה של H, אילו טענות נכונות?",
+          "hint": "סדרו את שלוש הקריאות לפי סדר הכניסה והיציאה.",
+          "sourceItems": [
+            16
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "H היא הקריאה הפעילה האחרונה שנכנסה למחסנית.",
+              "explanation": "H נקראה אחרי G."
+            },
+            {
+              "id": "b",
+              "text": "בחזרה רגילה H מסתיימת לפני G ולפני F.",
+              "explanation": "החזרה היא בסדר LIFO."
+            },
+            {
+              "id": "c",
+              "text": "F חייבת להסתיים ראשונה לפי FIFO.",
+              "explanation": "המחסנית פועלת בסדר הפוך מהכנסה."
+            },
+            {
+              "id": "d",
+              "text": "G כבר אינה נמצאת במחסנית.",
+              "explanation": "G ממתינה לחזרת H."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-15",
+          "topic": "זיהוי רקורסיה לא מסתיימת",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "הפעולה הבאה נקראת עם n השווה 3. הניחו מודל רגיל של מחסנית קריאות מוגבלת. מה נכון?",
+          "hint": "עקבו אחר ערך n בשלוש הקריאות הראשונות.",
+          "sourceItems": [
+            15
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "בקריאות החוזרות מועבר שוב הערך 3.",
+              "explanation": "הקריאה שולחת את n ללא שינוי."
+            },
+            {
+              "id": "b",
+              "text": "לא ניתן להגיע לתנאי העצירה מהקלט הנתון.",
+              "explanation": "הערך נשאר 3 ולא נהיה 0."
+            },
+            {
+              "id": "c",
+              "text": "הפעולה מגיעה לתנאי העצירה אחרי שלוש קריאות.",
+              "explanation": "אין הפחתה של n."
+            },
+            {
+              "id": "d",
+              "text": "עלולה להתרחש גלישת מחסנית.",
+              "explanation": "שרשרת הקריאות אינה מסתיימת באופן רגיל."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "static void F(int n)\n{\n    if (n == 0)\n        return;\n    F(n);\n}"
+          }
+        },
+        {
+          "id": "REC-17",
+          "topic": "עומק מחסנית",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "שתי פעולות רקורסיביות מסתיימות עבור הקלט שלהן. הראשונה מגיעה לעומק קריאות 5 והשנייה לעומק 500. אילו טענות נכונות במודל מחסנית רגיל?",
+          "hint": "הבחינו בין מספר מסגרות לגודל הזיכרון הכולל.",
+          "sourceItems": [
+            17
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "לשנייה יותר מסגרות פעילות בו־זמנית בנקודת העומק המרבי.",
+              "explanation": "עומק הוא מספר ההפעלות המקוננות."
+            },
+            {
+              "id": "b",
+              "text": "גם רקורסיה שמסתיימת מבחינה אלגוריתמית עלולה לחרוג מגודל המחסנית.",
+              "explanation": "עומק סופי עדיין יכול להיות גדול מהמגבלה."
+            },
+            {
+              "id": "c",
+              "text": "מכיוון שקיים תנאי עצירה, גלישת מחסנית בלתי אפשרית.",
+              "explanation": "תנאי עצירה אינו מבטיח מספיק מקום במחסנית."
+            },
+            {
+              "id": "d",
+              "text": "מעומק הקריאות בלבד אפשר להסיק בוודאות שגודל הזיכרון של כל מסגרת זהה.",
+              "explanation": "גודל מסגרת תלוי גם במימוש ובמידע המקומי."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-18",
+          "topic": "מעקב אחר קריאות",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "הפעולה הבאה נקראת עם n השווה 2. מה נכון לגבי סדר הקריאות והחזרות?",
+          "hint": "כתבו את ערכי הפרמטר בזמן הירידה ובזמן החזרה.",
+          "sourceItems": [
+            18
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "סדר ערכי הפרמטר בכניסה לפעולה הוא 2, 1, 0.",
+              "explanation": "כל קריאה מפחיתה אחת עד 0."
+            },
+            {
+              "id": "b",
+              "text": "סדר החזרה מהקריאות הוא 0, 1, 2.",
+              "explanation": "הקריאה האחרונה חוזרת ראשונה."
+            },
+            {
+              "id": "c",
+              "text": "הקריאה עם n השווה 2 מסתיימת לפני הקריאה עם 0.",
+              "explanation": "היא ממתינה לחזרת הקריאות הפנימיות."
+            },
+            {
+              "id": "d",
+              "text": "נוצרות רק שתי הפעלות בסך הכול.",
+              "explanation": "כולל המקרה הבסיסי קיימות שלוש הפעלות."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "static void F(int n)\n{\n    if (n > 0)\n        F(n - 1);\n}"
+          }
+        },
+        {
+          "id": "REC-19",
+          "topic": "מצב במהלך החזרה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "פעולה F מקבלת n, מגדירה x השווה n + 10 וקוראת לעצמה עם n - 1 כל עוד n חיובי. בקריאה המקורית n שווה 2. מה נכון?",
+          "hint": "רשמו זוג של n ו־x עבור כל הפעלה.",
+          "sourceItems": [
+            19
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "בקריאה המקורית x נשאר 12 לאחר החזרה מהקריאות הפנימיות.",
+              "explanation": "המשתנה המקומי של הקריאה המקורית נשמר."
+            },
+            {
+              "id": "b",
+              "text": "בקריאה עם n השווה 1, ערכו של x הוא 11.",
+              "explanation": "כל קריאה מחשבת x משלה."
+            },
+            {
+              "id": "c",
+              "text": "לאחר החזרה מהמקרה הבסיסי כל ערכי x הופכים ל־10.",
+              "explanation": "הערכים המקומיים אינם משותפים."
+            },
+            {
+              "id": "d",
+              "text": "הקריאה עם n השווה 0 משנה את n בקריאה המקורית ל־0.",
+              "explanation": "ערכי int מועברים לפי ערך."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-20",
+          "topic": "תקינות רקורסיה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "נתונה פעולה שמקבלת n לא שלילי. עבור הקלט n השווה 4, מה נכון?",
+          "hint": "ספרו בנפרד את ההפעלה הראשונה ואת הקריאות שהיא גוררת.",
+          "sourceItems": [
+            20
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפעולה מגיעה למקרה הבסיסי לאחר ארבע קריאות רקורסיביות נוספות.",
+              "explanation": "הערכים הם 4, 3, 2, 1, 0."
+            },
+            {
+              "id": "b",
+              "text": "מספר ההפעלות הכולל כולל הראשונה הוא 5.",
+              "explanation": "גם ההפעלה עם 0 נספרת."
+            },
+            {
+              "id": "c",
+              "text": "אם נשנה את הקריאה ל־F(n + 1), עדיין מובטח שתגיע ל־0 באמצעות אותה ירידה.",
+              "explanation": "השינוי אינו מתכנס ל־0 עבור קלט חיובי במודל ללא גלישה."
+            },
+            {
+              "id": "d",
+              "text": "אפשר להסיר את תנאי העצירה בלי לפגוע בהבטחת הסיום.",
+              "explanation": "ללא התנאי אין מקרה בסיסי."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "static void F(int n)\n{\n    if (n == 0)\n        return;\n    F(n - 1);\n}"
+          }
+        }
+      ]
+    },
+    "java": {
+      "schemaVersion": "1.1-dual-text",
+      "id": "recursion-basics-java",
+      "title": "מבחן רקורסיה — Java",
+      "subject": "יסודות הרקורסיה",
+      "language": "java",
+      "languageLabel": "Java",
+      "source": {
+        "file": "Pasted text.txt",
+        "sha256": "72929d8bd1b0bcc6c5c61bab942d58b548366b919963008d20f9f826a306ad79",
+        "kind": "text",
+        "itemIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "estimatedMinutes": 30,
+      "questions": [
+        {
+          "id": "REC-01",
+          "topic": "קריאה לפעולה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "הפעולה F קוראת לפעולה G בקריאה רגילה וסינכרונית. אילו טענות נכונות?",
+          "hint": "חשבו על מה שקורה לפעולה הקוראת בזמן שהפעולה הנקראת מתבצעת.",
+          "sourceItems": [
+            1
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "השליטה עוברת לפעולה G.",
+              "explanation": "הפעולה הנקראת מתחילה להתבצע."
+            },
+            {
+              "id": "b",
+              "text": "המידע הדרוש להמשך F נשמר.",
+              "explanation": "מסגרת הקריאה של F נשארת במחסנית."
+            },
+            {
+              "id": "c",
+              "text": "F נמחקת עם תחילת G.",
+              "explanation": "F ממתינה להשלמת הקריאה."
+            },
+            {
+              "id": "d",
+              "text": "F ו־G מתבצעות בהכרח במקביל.",
+              "explanation": "קריאה סינכרונית אינה הפעלה מקבילית."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-02",
+          "topic": "הגדרת רקורסיה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "אילו טענות מתארות רקורסיה ישירה?",
+          "hint": "זהו את הפעולה שממנה יוצאת הקריאה ואת הפעולה שאליה היא מגיעה.",
+          "sourceItems": [
+            2
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "פעולה קוראת לעצמה.",
+              "explanation": "זו ההגדרה של רקורסיה ישירה."
+            },
+            {
+              "id": "b",
+              "text": "לכל קריאה יש מסגרת ביצוע נפרדת במודל מחסנית הקריאות.",
+              "explanation": "קריאה עצמית היא קריאה חדשה לפעולה."
+            },
+            {
+              "id": "c",
+              "text": "כל לולאה היא קריאה רקורסיבית.",
+              "explanation": "לולאה אינה בהכרח קריאה לפעולה."
+            },
+            {
+              "id": "d",
+              "text": "פעולה שקוראת רק לפעולה אחרת שאינה קוראת לה בחזרה היא רקורסיבית.",
+              "explanation": "אין כאן קריאה עצמית ישירה או עקיפה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-03",
+          "topic": "תנאי עצירה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "מה נדרש כדי שתהליך רקורסיבי רגיל יסתיים עבור כל הקלטים בתחום שהוגדר?",
+          "hint": "חשבו על המקום שבו שרשרת הקריאות נעצרת ועל הדרך אליו.",
+          "sourceItems": [
+            3
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מקרה בסיסי שבו אין קריאה רקורסיבית נוספת.",
+              "explanation": "במקרה הבסיסי שרשרת הקריאות מסתיימת."
+            },
+            {
+              "id": "b",
+              "text": "התקדמות של הקריאות לכיוון מקרה בסיסי.",
+              "explanation": "נדרשת הגעה בפועל למקרה הבסיסי."
+            },
+            {
+              "id": "c",
+              "text": "משתנה גלובלי בכל פעולה.",
+              "explanation": "אפשר להשתמש בפרמטרים מקומיים."
+            },
+            {
+              "id": "d",
+              "text": "תמיד מספיק לבדוק תנאי כלשהו, גם אם אינו מושג.",
+              "explanation": "תנאי שאינו מושג אינו עוצר את הקריאות."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-04",
+          "topic": "רקורסיה שאינה מסתיימת",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "במימוש רגיל עם מחסנית מוגבלת, מה עלול לקרות כאשר פעולה ממשיכה לקרוא לעצמה בלי לחזור?",
+          "hint": "חשבו על המשאב המשמש לשמירת קריאות פעילות.",
+          "sourceItems": [
+            4
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מספר מסגרות הקריאה הפעילות גדל.",
+              "explanation": "קריאות שלא הסתיימו נשארות במחסנית."
+            },
+            {
+              "id": "b",
+              "text": "עלולה להתרחש גלישת מחסנית (Stack Overflow).",
+              "explanation": "המחסנית מוגבלת בגודלה."
+            },
+            {
+              "id": "c",
+              "text": "הקריאות הקודמות משתחררות בהכרח מיד.",
+              "explanation": "במודל הרגיל הן ממתינות לחזרה."
+            },
+            {
+              "id": "d",
+              "text": "המהדר מבטל תמיד את הרקורסיה.",
+              "explanation": "אין הבטחה לביטול או אופטימיזציה של הקריאות."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-05",
+          "topic": "מסגרת קריאה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "איזה מידע מתואר במודל הלימודי של מסגרת קריאה?",
+          "hint": "חשבו איזה מידע דרוש כדי להמשיך לאחר החזרה.",
+          "sourceItems": [
+            5
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "ערכי פרמטרים ומשתנים מקומיים של הקריאה.",
+              "explanation": "הם שייכים להפעלה המסוימת."
+            },
+            {
+              "id": "b",
+              "text": "מידע המאפשר לחזור לנקודת ההמשך של הפעולה הקוראת.",
+              "explanation": "עם החזרה יש לשחזר את נקודת ההמשך."
+            },
+            {
+              "id": "c",
+              "text": "עותק מלא של כל המשתנים הגלובליים בכל קריאה.",
+              "explanation": "משתנים גלובליים אינם מועתקים כך."
+            },
+            {
+              "id": "d",
+              "text": "רק שם הפעולה, ללא מידע נוסף.",
+              "explanation": "שם בלבד אינו מספיק לשחזור הקריאה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-06",
+          "topic": "חזרה לפעולה הקוראת",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "F קוראת ל־G ומיד לאחר הקריאה קיימת פקודה נוספת. G מסתיימת באופן רגיל. מה נכון?",
+          "hint": "חשבו איזו קריאה מסתיימת ואיזו עדיין פעילה.",
+          "sourceItems": [
+            6
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הביצוע ממשיך ב־F לאחר הקריאה.",
+              "explanation": "נקודת ההמשך נשמרה בעת הקריאה."
+            },
+            {
+              "id": "b",
+              "text": "מסגרת הקריאה של G משתחררת במודל המחסנית.",
+              "explanation": "G כבר אינה פעילה."
+            },
+            {
+              "id": "c",
+              "text": "F מתחילה שוב מהפקודה הראשונה.",
+              "explanation": "חזרה רגילה ממשיכה מנקודת ההמשך."
+            },
+            {
+              "id": "d",
+              "text": "כל התוכנית חייבת להסתיים.",
+              "explanation": "F עדיין פעילה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-10",
+          "topic": "מטרת תנאי העצירה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "אילו טענות נכונות ביחס למקרה הבסיסי ברקורסיה?",
+          "hint": "חשבו על ההבדל בין שלב הירידה לשלב החזרה.",
+          "sourceItems": [
+            10
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הוא מגדיר מצב שבו הפעולה יכולה להסתיים בלי לקרוא לעצמה שוב.",
+              "explanation": "המקרה הבסיסי עוצר את ההעמקה."
+            },
+            {
+              "id": "b",
+              "text": "לאחר סיום המקרה הבסיסי אפשר לחזור לקריאות הממתינות.",
+              "explanation": "החזרה מתקדמת במעלה המחסנית."
+            },
+            {
+              "id": "c",
+              "text": "הוא מבטיח תמיד זמן ריצה קבוע.",
+              "explanation": "זמן הריצה תלוי במספר הקריאות ובעבודה בכל אחת."
+            },
+            {
+              "id": "d",
+              "text": "מטרתו לגרום לקריאה עצמית נוספת בכל מצב.",
+              "explanation": "במקרה הבסיסי אין קריאה נוספת."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-14",
+          "topic": "מקרה בסיסי",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "אילו טענות מתארות מקרה בסיסי תקין ברקורסיה?",
+          "hint": "חשבו על המקרה הפשוט שאפשר לפתור ללא פירוק נוסף.",
+          "sourceItems": [
+            14
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הוא נקרא גם בסיס הרקורסיה.",
+              "explanation": "אלה שמות מקובלים לאותו מושג."
+            },
+            {
+              "id": "b",
+              "text": "במקרה זה אין צורך בהפעלה רקורסיבית נוספת כדי לפתור את הבעיה הנוכחית.",
+              "explanation": "המקרה נפתר ישירות."
+            },
+            {
+              "id": "c",
+              "text": "המקרה הבסיסי חייב להיות הקריאה הראשונה.",
+              "explanation": "אפשר להגיע אליו לאחר כמה קריאות."
+            },
+            {
+              "id": "d",
+              "text": "המקרה הבסיסי הוא בהכרח מצב חריג או שגיאה.",
+              "explanation": "זהו חלק רגיל מהאלגוריתם."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-07",
+          "topic": "פרמטרים בקריאה חדשה",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "פעולה F מקבלת פרמטר מספרי n וקוראת לעצמה עם n - 1. אילו טענות נכונות?",
+          "hint": "הבחינו בין חישוב ערך חדש לבין שינוי המשתנה הקיים.",
+          "sourceItems": [
+            7
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הקריאה החדשה מקבלת ערך קטן באחת מהערך שנשלח לקריאה הנוכחית, בהנחה שאין גלישה.",
+              "explanation": "הביטוי מחושב לפני הקריאה."
+            },
+            {
+              "id": "b",
+              "text": "הפרמטר של הקריאה הקוראת אינו משתנה רק בגלל חישוב הביטוי.",
+              "explanation": "החיסור אינו השמה לפרמטר."
+            },
+            {
+              "id": "c",
+              "text": "לכל הקריאות חייב להיות אותו ערך של n.",
+              "explanation": "כל קריאה מקבלת את הערך שנשלח אליה."
+            },
+            {
+              "id": "d",
+              "text": "הקריאה החדשה אינה מקבלת פרמטרים.",
+              "explanation": "הערך מחושב ומועבר לקריאה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-08",
+          "topic": "גלישת מחסנית",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "מה נכון לגבי StackOverflowError בשפת Java?",
+          "hint": "הבחינו בין תקלה בזמן ריצה לבין שגיאת תחביר.",
+          "sourceItems": [
+            8
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "היא קשורה למיצוי המקום במחסנית הקריאות.",
+              "explanation": "זהו מצב של עומק קריאות גדול מדי עבור המחסנית."
+            },
+            {
+              "id": "b",
+              "text": "רקורסיה עמוקה מדי עלולה לגרום לה.",
+              "explanation": "מסגרות רבות עלולות למצות את המחסנית."
+            },
+            {
+              "id": "c",
+              "text": "היא נגרמת בהכרח מחלוקה באפס.",
+              "explanation": "חלוקה באפס היא תקלה מסוג אחר."
+            },
+            {
+              "id": "d",
+              "text": "היא שגיאת תחביר שהמהדר תמיד מזהה לפני ההרצה.",
+              "explanation": "גלישת מחסנית היא תקלה בזמן ריצה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-09",
+          "topic": "תנאי עצירה בקוד",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "נתונה הפעולה הבאה. הניחו שהקלט n הוא מספר שלם לא שלילי. מה נכון?",
+          "hint": "עקבו אחר התנאי ואחר ערך הפרמטר בכל קריאה.",
+          "sourceItems": [
+            9
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "כאשר n שווה 0 לא תתבצע קריאה רקורסיבית נוספת.",
+              "explanation": "התנאי אינו מתקיים במקרה זה."
+            },
+            {
+              "id": "b",
+              "text": "בכל קריאה רקורסיבית הערך המועבר קטן באחת.",
+              "explanation": "הקריאה שולחת n - 1."
+            },
+            {
+              "id": "c",
+              "text": "כאשר n שווה 0 הפעולה קוראת לעצמה.",
+              "explanation": "תנאי הקריאה אינו מתקיים."
+            },
+            {
+              "id": "d",
+              "text": "הערך n גדל בכל קריאה.",
+              "explanation": "הביטוי מפחית אחת."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "java",
+            "text": "static void f(int n)\n{\n    if (n > 0)\n        f(n - 1);\n}"
+          }
+        },
+        {
+          "id": "REC-11",
+          "topic": "קריאה עצמית לעומת קריאה רגילה",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "במודל מחסנית הקריאות הרגיל, אילו מאפיינים משותפים לקריאה עצמית ולקריאה לפעולה אחרת?",
+          "hint": "חשבו על מה שמנגנון הקריאה עושה בלי קשר לשם הפעולה.",
+          "sourceItems": [
+            11
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "שתיהן יוצרות הפעלה חדשה של הפעולה הנקראת.",
+              "explanation": "מנגנון הקריאה משמש בשני המקרים."
+            },
+            {
+              "id": "b",
+              "text": "שתיהן יכולות לחזור לנקודת ההמשך של הקורא.",
+              "explanation": "החזרה נשענת על מידע שנשמר בקריאה."
+            },
+            {
+              "id": "c",
+              "text": "רק קריאה שאינה רקורסיבית שומרת מידע לחזרה.",
+              "explanation": "גם קריאה רקורסיבית רגילה שומרת מידע לחזרה."
+            },
+            {
+              "id": "d",
+              "text": "קריאה עצמית בהכרח צורכת פחות זיכרון.",
+              "explanation": "אין יתרון זיכרון הכרחי כזה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-12",
+          "topic": "חזרה מרקורסיה",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "נתונה פעולה ללא ערך מוחזר. עבור n לא שלילי, אילו טענות נכונות?",
+          "hint": "בדקו מה קורה כאשר התנאי מתקיים וכאשר הוא אינו מתקיים.",
+          "sourceItems": [
+            12
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "עבור n השווה 0 הפעולה מסתיימת באמצעות return.",
+              "explanation": "תנאי העצירה מתקיים."
+            },
+            {
+              "id": "b",
+              "text": "לאחר שהקריאה הפנימית מסתיימת, הפעולה הקוראת מגיעה לסופה וחוזרת.",
+              "explanation": "אין פקודות נוספות אחרי הקריאה."
+            },
+            {
+              "id": "c",
+              "text": "חובה לבצע return מפורש בסוף כל קריאה שאינה בסיסית.",
+              "explanation": "פעולת void יכולה להסתיים בהגעה לסופה."
+            },
+            {
+              "id": "d",
+              "text": "הפקודה return מסיימת את כל הקריאות בבת אחת.",
+              "explanation": "כל return מסיים את ההפעלה הנוכחית בלבד."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "java",
+            "text": "static void f(int n)\n{\n    if (n == 0)\n        return;\n    f(n - 1);\n}"
+          }
+        },
+        {
+          "id": "REC-13",
+          "topic": "משתנים מקומיים",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "פעולה רקורסיבית מקבלת פרמטר מסוג int ומגדירה משתנה מקומי מסוג int. מה נכון במודל הלימודי?",
+          "hint": "השוו בין שתי הפעלות של אותה פעולה.",
+          "sourceItems": [
+            13
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "לכל הפעלה יש ערך פרמטר משלה.",
+              "explanation": "הפרמטר מקבל ערך בכל קריאה."
+            },
+            {
+              "id": "b",
+              "text": "לכל הפעלה יש משתנה מקומי נפרד.",
+              "explanation": "המשתנה המקומי שייך למסגרת הקריאה."
+            },
+            {
+              "id": "c",
+              "text": "השמה למשתנה מקומי משנה אוטומטית את המשתנה המקביל בכל הקריאות.",
+              "explanation": "משתני int מקומיים נפרדים."
+            },
+            {
+              "id": "d",
+              "text": "כל המשתנים המקומיים הופכים למשתנים גלובליים.",
+              "explanation": "תחום ההכרה אינו משתנה בגלל רקורסיה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-16",
+          "topic": "עקרון LIFO",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "F קוראת ל־G, ו־G קוראת ל־H. לפני החזרה של H, אילו טענות נכונות?",
+          "hint": "סדרו את שלוש הקריאות לפי סדר הכניסה והיציאה.",
+          "sourceItems": [
+            16
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "H היא הקריאה הפעילה האחרונה שנכנסה למחסנית.",
+              "explanation": "H נקראה אחרי G."
+            },
+            {
+              "id": "b",
+              "text": "בחזרה רגילה H מסתיימת לפני G ולפני F.",
+              "explanation": "החזרה היא בסדר LIFO."
+            },
+            {
+              "id": "c",
+              "text": "F חייבת להסתיים ראשונה לפי FIFO.",
+              "explanation": "המחסנית פועלת בסדר הפוך מהכנסה."
+            },
+            {
+              "id": "d",
+              "text": "G כבר אינה נמצאת במחסנית.",
+              "explanation": "G ממתינה לחזרת H."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-15",
+          "topic": "זיהוי רקורסיה לא מסתיימת",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "הפעולה הבאה נקראת עם n השווה 3. הניחו מודל רגיל של מחסנית קריאות מוגבלת. מה נכון?",
+          "hint": "עקבו אחר ערך n בשלוש הקריאות הראשונות.",
+          "sourceItems": [
+            15
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "בקריאות החוזרות מועבר שוב הערך 3.",
+              "explanation": "הקריאה שולחת את n ללא שינוי."
+            },
+            {
+              "id": "b",
+              "text": "לא ניתן להגיע לתנאי העצירה מהקלט הנתון.",
+              "explanation": "הערך נשאר 3 ולא נהיה 0."
+            },
+            {
+              "id": "c",
+              "text": "הפעולה מגיעה לתנאי העצירה אחרי שלוש קריאות.",
+              "explanation": "אין הפחתה של n."
+            },
+            {
+              "id": "d",
+              "text": "עלולה להתרחש גלישת מחסנית.",
+              "explanation": "שרשרת הקריאות אינה מסתיימת באופן רגיל."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "static void f(int n)\n{\n    if (n == 0)\n        return;\n    f(n);\n}"
+          }
+        },
+        {
+          "id": "REC-17",
+          "topic": "עומק מחסנית",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "שתי פעולות רקורסיביות מסתיימות עבור הקלט שלהן. הראשונה מגיעה לעומק קריאות 5 והשנייה לעומק 500. אילו טענות נכונות במודל מחסנית רגיל?",
+          "hint": "הבחינו בין מספר מסגרות לגודל הזיכרון הכולל.",
+          "sourceItems": [
+            17
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "לשנייה יותר מסגרות פעילות בו־זמנית בנקודת העומק המרבי.",
+              "explanation": "עומק הוא מספר ההפעלות המקוננות."
+            },
+            {
+              "id": "b",
+              "text": "גם רקורסיה שמסתיימת מבחינה אלגוריתמית עלולה לחרוג מגודל המחסנית.",
+              "explanation": "עומק סופי עדיין יכול להיות גדול מהמגבלה."
+            },
+            {
+              "id": "c",
+              "text": "מכיוון שקיים תנאי עצירה, גלישת מחסנית בלתי אפשרית.",
+              "explanation": "תנאי עצירה אינו מבטיח מספיק מקום במחסנית."
+            },
+            {
+              "id": "d",
+              "text": "מעומק הקריאות בלבד אפשר להסיק בוודאות שגודל הזיכרון של כל מסגרת זהה.",
+              "explanation": "גודל מסגרת תלוי גם במימוש ובמידע המקומי."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-18",
+          "topic": "מעקב אחר קריאות",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "הפעולה הבאה נקראת עם n השווה 2. מה נכון לגבי סדר הקריאות והחזרות?",
+          "hint": "כתבו את ערכי הפרמטר בזמן הירידה ובזמן החזרה.",
+          "sourceItems": [
+            18
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "סדר ערכי הפרמטר בכניסה לפעולה הוא 2, 1, 0.",
+              "explanation": "כל קריאה מפחיתה אחת עד 0."
+            },
+            {
+              "id": "b",
+              "text": "סדר החזרה מהקריאות הוא 0, 1, 2.",
+              "explanation": "הקריאה האחרונה חוזרת ראשונה."
+            },
+            {
+              "id": "c",
+              "text": "הקריאה עם n השווה 2 מסתיימת לפני הקריאה עם 0.",
+              "explanation": "היא ממתינה לחזרת הקריאות הפנימיות."
+            },
+            {
+              "id": "d",
+              "text": "נוצרות רק שתי הפעלות בסך הכול.",
+              "explanation": "כולל המקרה הבסיסי קיימות שלוש הפעלות."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "java",
+            "text": "static void f(int n)\n{\n    if (n > 0)\n        f(n - 1);\n}"
+          }
+        },
+        {
+          "id": "REC-19",
+          "topic": "מצב במהלך החזרה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "פעולה F מקבלת n, מגדירה x השווה n + 10 וקוראת לעצמה עם n - 1 כל עוד n חיובי. בקריאה המקורית n שווה 2. מה נכון?",
+          "hint": "רשמו זוג של n ו־x עבור כל הפעלה.",
+          "sourceItems": [
+            19
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "בקריאה המקורית x נשאר 12 לאחר החזרה מהקריאות הפנימיות.",
+              "explanation": "המשתנה המקומי של הקריאה המקורית נשמר."
+            },
+            {
+              "id": "b",
+              "text": "בקריאה עם n השווה 1, ערכו של x הוא 11.",
+              "explanation": "כל קריאה מחשבת x משלה."
+            },
+            {
+              "id": "c",
+              "text": "לאחר החזרה מהמקרה הבסיסי כל ערכי x הופכים ל־10.",
+              "explanation": "הערכים המקומיים אינם משותפים."
+            },
+            {
+              "id": "d",
+              "text": "הקריאה עם n השווה 0 משנה את n בקריאה המקורית ל־0.",
+              "explanation": "ערכי int מועברים לפי ערך."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "REC-20",
+          "topic": "תקינות רקורסיה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 5,
+          "question": "נתונה פעולה שמקבלת n לא שלילי. עבור הקלט n השווה 4, מה נכון?",
+          "hint": "ספרו בנפרד את ההפעלה הראשונה ואת הקריאות שהיא גוררת.",
+          "sourceItems": [
+            20
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפעולה מגיעה למקרה הבסיסי לאחר ארבע קריאות רקורסיביות נוספות.",
+              "explanation": "הערכים הם 4, 3, 2, 1, 0."
+            },
+            {
+              "id": "b",
+              "text": "מספר ההפעלות הכולל כולל הראשונה הוא 5.",
+              "explanation": "גם ההפעלה עם 0 נספרת."
+            },
+            {
+              "id": "c",
+              "text": "אם נשנה את הקריאה ל־f(n + 1), עדיין מובטח שתגיע ל־0 באמצעות אותה ירידה.",
+              "explanation": "השינוי אינו מתכנס ל־0 עבור קלט חיובי במודל ללא גלישה."
+            },
+            {
+              "id": "d",
+              "text": "אפשר להסיר את תנאי העצירה בלי לפגוע בהבטחת הסיום.",
+              "explanation": "ללא התנאי אין מקרה בסיסי."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b"
+          ],
+          "code": {
+            "language": "java",
+            "text": "static void f(int n)\n{\n    if (n == 0)\n        return;\n    f(n - 1);\n}"
+          }
+        }
+      ]
+    }
+  }
+}</script><script>(function(root){'use strict';
+function grade(q,selected,mode){if(!['learning','assessment'].includes(mode))throw Error('mode');const ids=new Set(q.options.map(x=>x.id)), truth=new Set(q.correctAnswers), s=new Set(selected);if(s.size!==selected.length||selected.some(x=>!ids.has(x))||truth.size===0||truth.size===ids.size)throw Error('invalid selection/key');const C=selected.filter(x=>truth.has(x)).length,W=s.size-C,T=truth.size,F=ids.size-T;const exact=C===T&&W===0;const n=Math.max(0,C*F-W*T),den=T*F;return {exact,cents:mode==='assessment'?(exact?q.points*100:0):Math.floor((2*q.points*100*n+den)/(2*den))};}
+function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const api={grade,shuffle};if(typeof module==='object')module.exports=api;else root.Scoring=api;
+})(globalThis);
+
+const EMAILJS_CONFIG=Object.freeze({
+                service_id:'deeptutor_service',
+                template_id:'deeptutor_results',
+                user_id:'-GuF9CP7N-a-Axocb'
+            });
+const LIVE_EMAIL_ENABLED=true; // Teacher-requested default for future CSQuiz assessment HTML. Live receipt/release remain unverified.
+
+'use strict';
+function buildPayload(data,report,name){const score_rows=report.rows.map((r,i)=>({number:i+1,topic:r.topic,score:(r.cents/100).toFixed(2),max:r.max}));return {...EMAILJS_CONFIG,template_params:{subject:'תוצאות מבדק — '+data.title,subject_label:data.subject+' • '+data.title,student_name:name,quiz_id:data.id,programming_language:data.languageLabel,grade:(report.cents/100).toFixed(2),total_points:String(report.max),completed_at:report.completed,submission_id:report.id,independent:String(report.rows.filter(r=>r.status==='independent').length),assisted:String(report.rows.filter(r=>r.status==='assisted').length),integrity_repairs:'0',has_score_rows:true,score_rows,has_details:true,message:['מצב: '+report.mode,'שפת תכנות: '+data.languageLabel,'פריטי מקור: '+data.source.itemIds.join(', '),...report.rows.map((r,i)=>`${i+1}. ${r.topic} | ${r.cents/100}/${r.max} | ${r.status}\n${r.errors.join('\n')}`),'הציון חושב בצד הלקוח ואינו מאומת חיצונית.'].join('\n')}};}
+async function sendPayload(payload,transport=fetch){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await transport('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'omit',cache:'no-store'});return r.ok?'sent':r.status>=400&&r.status<500?'failed':'unknown';}catch{return 'unknown';}finally{clearTimeout(timer);}}
+
+'use strict';
+// Fail closed without Web Locks and persistent storage. Locks coordinate tabs on one origin only.
+const Delivery=(()=>{
+ async function submit({id,payload,storage,locks,transport,allowUnknown=false}){
+  if(!id||!locks?.request||!storage)return 'unavailable';
+  const k='csquiz:delivery:'+id;
+  try{return await locks.request(k,{ifAvailable:true},async lock=>{
+   if(!lock)return 'busy';
+   let previous=storage.getItem(k);if(previous==='sent')return 'sent';
+   if(previous==='sending'||previous==='unknown'){if(!allowUnknown)return 'unknown';}
+   storage.setItem(k,'sending');if(storage.getItem(k)!=='sending')return 'unavailable';
+   let result;try{result=await transport(payload);}catch{result='unknown';}
+   if(!['sent','failed','unknown'].includes(result))result='unknown';
+   try{storage.setItem(k,result);}catch{return 'unknown';}return result;
+  });}catch{return 'unavailable';}
+ }
+ return {submit};
+})();
+if(typeof module!=='undefined')module.exports=Delivery;
+
+'use strict';
+const BANK=JSON.parse(document.getElementById('quiz-data').textContent);let language=null,DATA=BANK.variants.csharp,Q=DATA.questions;
+const $=id=>document.getElementById(id), key='csquiz:dual:v1:'+document.getElementById('quiz-data').dataset.hash;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+
+function mixed(tag,text,cls){const e=el(tag,undefined,cls);text=String(text);const pattern=/((?:[A-Za-z][A-Za-z0-9_]*:\s*)?[+-]?\d+(?:\s*,\s*[+-]?\d+)+|C#|[A-Za-z_][A-Za-z0-9_]*(?:<[^<>\n]+>)?(?:\([^()\n]*\))?(?:\.[A-Za-z_][A-Za-z0-9_]*(?:<[^<>\n]+>)?(?:\([^()\n]*\))?)*)/g;let start=0;for(const m of text.matchAll(pattern)){e.append(document.createTextNode(text.slice(start,m.index)));const d=el('bdi');d.dir='ltr';const v=m[0];if(/^(?:[A-Za-z][A-Za-z0-9_]*:\s*)?[+-]?\d+(?:\s*,\s*[+-]?\d+)+$/.test(v)){d.className='numeric-sequence';d.textContent=v;}else if(v==='C#'||/[._<(]/.test(v)||/^(null|true|false|int|string|bool|BinNode|Node|value|left|right|first|second|node)$/.test(v)){d.className='inline-code';const code=el('code');let last=0;if(/^[A-Za-z_]\w*(?:\(\))?(?:\.[A-Za-z_]\w*(?:\(\))?)+$/.test(v)){for(const boundary of v.matchAll(/\./g)){code.append(document.createTextNode(v.slice(last,boundary.index)),el('wbr'));last=boundary.index;}}code.append(document.createTextNode(v.slice(last)));d.append(code);}else{d.lang='en';d.textContent=v;}e.append(d);start=m.index+v.length;}e.append(document.createTextNode(text.slice(start)));return e;}
+function setMixed(target,text){target.replaceChildren(...mixed('span',text).childNodes);}
+const fmt=c=>(c/100).toLocaleString('he-IL',{maximumFractionDigits:2});
+function scoreDisplay(cents,max){const v=el('bdi',fmt(cents)+' / '+max,'score-fraction');v.dir='ltr';v.style.whiteSpace='nowrap';return v;}
+let state=null,storageOK=true,busy=false,autoName=null;const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{storageOK=false;}};
+function newState(mode){return {mode,language,index:0,id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),started:Date.now(),finished:null,delivery:'idle',items:Q.map(q=>({order:Scoring.shuffle(q.options.map(o=>o.id)),selected:[],first:null,firstSelected:null,attempts:0,hint:false,checked:false,exact:false}))};}
+function valid(s){try{if(!s||s.language!==language||s.mode!=='assessment'||!Number.isInteger(s.index)||s.index<0||s.index>=Q.length||!Array.isArray(s.items)||s.items.length!==Q.length||typeof s.id!=='string'||!['idle','sending','sent','unknown','failed'].includes(s.delivery))return false;return s.items.every((v,i)=>{const q=Q[i],ids=q.options.map(o=>o.id);return v.order.length===ids.length&&new Set(v.order).size===ids.length&&ids.every(x=>v.order.includes(x))&&Array.isArray(v.selected)&&v.selected.every(x=>ids.includes(x))&&new Set(v.selected).size===v.selected.length&&(v.first===null||Number.isInteger(v.first)&&v.first>=0&&v.first<=100*q.points)&&(v.first===null?v.firstSelected===null:Array.isArray(v.firstSelected)&&new Set(v.firstSelected).size===v.firstSelected.length&&v.firstSelected.every(x=>ids.includes(x))&&Scoring.grade(q,v.firstSelected,'learning').cents===v.first)&&Number.isInteger(v.attempts)&&v.attempts>=0&&['hint','checked','exact'].every(k=>typeof v[k]==='boolean');});}catch{return false;}}
+try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Object.hasOwn(BANK.variants,saved.language)){language=saved.language;DATA=BANK.variants[language];Q=DATA.questions;if(valid(saved)){state=saved;if(state.delivery==='sending')state.delivery='unknown';}else{language=null;DATA=BANK.variants.csharp;Q=DATA.questions;}}}catch{storageOK=false;}
+const done=(v)=>state.mode==='assessment'?v.selected.length>0:v.checked&&v.exact;
+// Existing assessment sessions retain their original storage key. Learning sessions are not resumed in this assessment-only edition.
+const svgNS='http://www.w3.org/2000/svg';function svg(tag,props){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(props))e.setAttribute(k,v);return e;}
+function diagram(tree){const map=new Map(tree.nodes.map(n=>[n.id,n])),pos=new Map();function walk(id,x,y,span){if(id===null)return;pos.set(id,[x,y]);const n=map.get(id);walk(n.left,x-span,y+68,span/2);walk(n.right,x+span,y+68,span/2);}walk(tree.root,180,29,90);const maxY=Math.max(...[...pos.values()].map(p=>p[1]));const s=svg('svg',{viewBox:`0 0 360 ${maxY+28}`,role:'img','aria-label':'עץ בינארי',class:'tree',dir:'ltr'});for(const n of tree.nodes){let [x,y]=pos.get(n.id);for(const child of [n.left,n.right])if(child!==null){let [a,b]=pos.get(child);s.append(svg('line',{x1:x,y1:y,x2:a,y2:b,stroke:'#273f5b','stroke-width':2}));}}for(const [id,[x,y]] of pos){s.append(svg('circle',{cx:x,cy:y,r:19,fill:'#e1edfc',stroke:'#285c91','stroke-width':2}));const t=svg('text',{x,y:y+5,'text-anchor':'middle','font-size':16,fill:'#18375b'});t.textContent=id;s.append(t);}const d=el('details');d.append(el('summary','תיאור נגיש של העץ'));for(const n of tree.nodes)d.append(el('p',`${n.id}: ילד שמאלי ${n.left??'אין'}, ילד ימני ${n.right??'אין'}`));const box=el('div');box.append(s,d);return box;}
+function check(){const q=Q[state.index],v=state.items[state.index];if(v.checked||!v.selected.length)return;const r=Scoring.grade(q,v.selected,state.mode);if(v.first===null){v.first=r.cents;v.firstSelected=[...v.selected];}v.attempts++;v.checked=true;v.exact=r.exact;save();render();$('feedback').focus();}
+function report(){let rows=Q.map((q,i)=>{const v=state.items[i],g=Scoring.grade(q,v.selected,state.mode);let status=state.mode==='assessment'?(g.exact?'independent':'incorrect'):(v.exact?(v.attempts===1&&!v.hint?'independent':'assisted'):'incorrect');return {questionId:q.id,topic:q.topic,max:q.points,cents:state.mode==='assessment'?g.cents:v.first,status,selected:[...(state.mode==='learning'?v.firstSelected:v.selected)].sort(),errorOptionIds:q.options.filter(o=>(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)!==q.correctAnswers.includes(o.id)).map(o=>o.id),errors:q.options.filter(o=>(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)!==q.correctAnswers.includes(o.id)).map(o=>`${(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)?'סומנה בטעות':'לא סומנה'}: ${o.text} — ${o.explanation}`)};});return {schemaVersion:2,quizId:DATA.id,bankSha256:document.getElementById('quiz-data').dataset.hash,title:DATA.title,language:language,languageLabel:DATA.languageLabel,rows,cents:rows.reduce((s,r)=>s+r.cents,0),max:Q.reduce((s,q)=>s+q.points,0),id:DATA.id+':'+state.id,mode:state.mode,completed:state.finished};}
+function navigate(i){if(busy||i<0||i>=Q.length||state.mode==='learning'&&!state.items.slice(0,i).every(done))return;state.index=i;save();render();$('question-title')?.focus();}
+function render(){ $('start').hidden=!!state;$('quiz').hidden=!state||!!state.finished;$('result').hidden=!state?.finished;if(!state)return;$('storage').textContent=storageOK?'':'שמירת התקדמות אינה זמינה בדפדפן זה.';if(state.finished){renderResult();return;}const i=state.index,q=Q[i],v=state.items[i],learn=state.mode==='learning';$('progress').value=state.items.filter(done).length;$('progress-label').textContent=`${state.items.filter(done).length} מתוך ${Q.length} שאלות`; setMixed($('question-title'),`שאלה ${i+1} — ${q.topic}`);$('source').textContent='פריט מקור: '+q.sourceItems.join(', ');$('code-language').textContent=DATA.languageLabel;setMixed($('stem'),q.question);$('code-box').hidden=!q.code;$('code-content').textContent=q.code?.text||'';$('diagram').replaceChildren(...(q.tree?[diagram(q.tree)]:[]));$('options').replaceChildren();for(const id of v.order){const o=q.options.find(x=>x.id===id),label=el('label',undefined,'option'),input=el('input');input.type='checkbox';input.value=id;input.checked=v.selected.includes(id);input.disabled=learn&&v.checked;input.onchange=()=>{v.selected=input.checked?[...v.selected,id]:v.selected.filter(x=>x!==id);save();syncButtons();};label.append(input,mixed('span',o.text));$('options').append(label);}
+$('hint').hidden=!learn||v.checked;$('hint-text').hidden=!learn||!v.hint||v.checked;setMixed($('hint-text'),v.hint?q.hint:'');$('check').hidden=!learn||v.checked;$('retry').hidden=!learn||!v.checked||v.exact;$('feedback').hidden=!learn||!v.checked;$('feedback').replaceChildren();if(learn&&v.checked){$('feedback').append(el('h3',v.exact?'✓ כל הבחירות נכונות':'בדקו את ההסברים'));for(const o of q.options)$('feedback').append(mixed('p',(q.correctAnswers.includes(o.id)?'✓ נכון: ':'✗ לא נכון: ')+o.text+' — '+o.explanation));const firstScore=el('p','ניקוד ניסיון ראשון: ');firstScore.append(scoreDisplay(v.first,q.points));$('feedback').append(firstScore);}
+$('prev').disabled=i===0;$('next').hidden=i===Q.length-1;$('next').disabled=learn&&!done(v);$('finish').hidden=!state.items.every(done)||learn&&state.items.some(v=>!v.checked);$('route').replaceChildren();Q.forEach((q,j)=>{const b=el('button',String(j+1)+(done(state.items[j])?' ✓':''));b.setAttribute('aria-label','שאלה '+(j+1));if(i===j)b.setAttribute('aria-current','step');b.disabled=learn&&!state.items.slice(0,j).every(done);b.onclick=()=>navigate(j);$('route').append(b);});syncButtons();}
+function syncButtons(){const v=state.items[state.index];$('check').disabled=!v.selected.length;$('finish').hidden=!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked);$('progress').value=state.items.filter(done).length;$('progress-label').textContent=`${state.items.filter(done).length} מתוך ${Q.length} שאלות`;}
+function renderResult(){const r=report();$('grade').replaceChildren(scoreDisplay(r.cents,r.max));$('summary').textContent=`פתרון עצמאי: ${r.rows.filter(x=>x.status==='independent').length} | בסיוע: ${r.rows.filter(x=>x.status==='assisted').length} | לא הושלם נכון: ${r.rows.filter(x=>x.status==='incorrect').length}`;$('review').replaceChildren();r.rows.forEach((x,i)=>{const d=el('details',undefined,'review-item');const summary=el('summary',`${i+1}. ${x.topic} — `);summary.append(scoreDisplay(x.cents,x.max));d.append(summary);const q=Q[i];for(const o of q.options)d.append(mixed('p',(q.correctAnswers.includes(o.id)?'✓ ':'✗ ')+o.text+' — '+o.explanation));if(x.errors.length)d.append(el('p','פערים בבחירה שהשפיעה על הציון: '+x.errors.join(' | ')));$('review').append(d);});const labels={idle:'מוכן לשליחה',sending:'שולח…',sent:'המבחן נשלח',failed:'הבקשה נדחתה; ניתן לנסות שוב',unknown:'מצב לא ידוע; בדקו עם המורה לפני ניסיון חוזר'};$('delivery-state').textContent=LIVE_EMAIL_ENABLED?labels[state.delivery]:'שליחת דוח אינה זמינה; ניתן להוריד דוח.';$('send').disabled=!LIVE_EMAIL_ENABLED||busy||state.delivery==='sent'||state.delivery==='sending';}
+function confirmAction(title,message,acceptLabel,destructive=false){
+ const dialog=$('confirm-dialog');if(dialog.open)return Promise.resolve(false);
+ $('confirm-title').textContent=title;$('confirm-message').textContent=message;
+ const accept=$('confirm-accept');accept.textContent=acceptLabel;accept.classList.toggle('destructive',destructive);
+ dialog.returnValue='cancel';const opener=document.activeElement;
+ return new Promise(resolve=>{dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept';if(opener?.isConnected)opener.focus();resolve(ok);},{once:true});dialog.showModal();$('confirm-cancel').focus();});
+}
+$('confirm-dialog').addEventListener('cancel',e=>{e.preventDefault();$('confirm-dialog').close('cancel');});
+function start(mode){if(mode!=='assessment'||!language||state)return;const name=$('start-student').value.trim();if(LIVE_EMAIL_ENABLED&&$('auto-consent').checked&&(!name||name.length>80)){$('auto-note').textContent='נדרש שם או מזהה.';return;}autoName=LIVE_EMAIL_ENABLED&&$('auto-consent').checked?name:null;$('start-student').value='';$('auto-consent').checked=false;state=newState(mode);save();render();$('question-title').focus();} $('start-assessment').onclick=()=>start('assessment');$('hint').onclick=()=>{state.items[state.index].hint=true;save();render();};$('check').onclick=check;$('retry').onclick=()=>{let v=state.items[state.index];v.checked=false;v.selected=[];save();render();};$('prev').onclick=()=>navigate(state.index-1);$('next').onclick=()=>navigate(state.index+1);$('finish').onclick=async()=>{if(!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked))return;if(!await confirmAction('סיום המבדק','לסיים את המבדק ולהציג את הציון? לאחר הסיום לא ניתן לשנות את התשובות.','סיום והצגת ציון'))return;if(!state||state.finished||!state.items.every(done))return;state.finished=new Date().toISOString();save();render();$('result-title').focus();if(autoName){const name=autoName;autoName=null;deliver(name,false);}};$('download').onclick=()=>{const r=report(),blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(blob);a.download=DATA.id+'-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};async function deliver(name,allowUnknown){if(!LIVE_EMAIL_ENABLED||busy||!state.finished||state.delivery==='sent')return;busy=true;state.delivery='sending';save();renderResult();let result;try{const r=report();result=await Delivery.submit({id:r.id,payload:buildPayload(DATA,r,name),storage:localStorage,locks:navigator.locks,transport:sendPayload,allowUnknown});}catch{result='unavailable';}state.delivery=['sent','failed','unknown'].includes(result)?result:'unknown';busy=false;save();renderResult();if(result==='busy'||result==='unavailable')$('delivery-state').textContent='שליחה לא בוצעה: נעילה או שמירה מקומית אינן זמינות. בדקו עם המורה.';}
+$('send').onclick=async()=>{if(!LIVE_EMAIL_ENABLED||busy||!state.finished||state.delivery==='sent')return;const name=$('student').value.trim();if(!name||name.length>80||!$('consent').checked){$('delivery-state').textContent='נדרש שם או מזהה ואישור שליחה.';return;}const unknown=state.delivery==='unknown';if(unknown&&!await confirmAction('שליחה חוזרת','ייתכן שהדוח כבר התקבל אצל המורה. שליחה נוספת עלולה ליצור כפילות. לשלוח שוב?','שליחה חוזרת'))return;deliver(name,unknown);};
+$('auto-note').textContent=LIVE_EMAIL_ENABLED?'האישור נשמר בזיכרון בלבד; טעינה מחדש דורשת אישור חדש.':'שליחת דוח אינה זמינה.';$('auto-consent').disabled=!LIVE_EMAIL_ENABLED;$('start-student').disabled=!LIVE_EMAIL_ENABLED;
+
+function showLanguage(){const title=language?DATA.title:'מבחן רקורסיה';document.title='DeepTutor CS Quiz | '+title;setMixed($('quiz-heading'),title);setMixed($('quiz-subheading'),DATA.subject+' | '+Q.length+' שאלות | 100 נקודות');$('duration').textContent='זמן משוער: '+DATA.estimatedMinutes+' דקות.';$('progress').max=Q.length;$('start-assessment').disabled=!language;$('print-worksheet').disabled=!language;for(const r of document.querySelectorAll('input[name=language]')){r.checked=r.value===language;r.disabled=!!state;}if(language)$('language-note').textContent='נבחרה שפת '+DATA.languageLabel+'. הבחירה תינעל בתחילת המבחן.';}
+for(const r of document.querySelectorAll('input[name=language]'))r.addEventListener('change',()=>{if(state||!r.checked||!Object.hasOwn(BANK.variants,r.value))return;language=r.value;DATA=BANK.variants[language];Q=DATA.questions;showLanguage();});showLanguage();render();
+
+for(const icon of document.querySelectorAll('img[data-icon]')){icon.onload=()=>{icon.hidden=false;};icon.onerror=()=>{icon.hidden=true;};icon.src='https://philiparad.github.io/icons/'+icon.dataset.icon;}
+
+// Print-only worksheet: use the same text/diagram renderer, no answers or student data.
+function worksheetOrder(q) {
+    // Stable, question-specific ordering independent of answer truth values.
+    const hash = s => {let h=2166136261;for(const ch of s){h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;}return h;};
+    // Hash a fixed bank/question/option identity; avalanche to avoid adjacent-ID clustering.
+    const mix=s=>{let h=hash(s);h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return (h^(h>>>16))>>>0;};
+    return [...q.options].sort((a,b)=>mix(DATA.id+':'+q.id+':'+a.id)-mix(DATA.id+':'+q.id+':'+b.id)||a.id.localeCompare(b.id));
+}
+function prepareWorksheet(){
+    $('worksheet-print')?.remove();if(!language)return null;
+    const root=el('div',undefined,'worksheet-print');root.id='worksheet-print';
+    const pageCount=Math.ceil(Q.length/2);
+    for(let i=0;i<Q.length;i+=2){
+        const page=el('article',undefined,'worksheet-page');
+        const top=el('div',undefined,'worksheet-top');top.append(mixed('h2',DATA.title),el('p','סמנו את כל הטענות הנכונות בכל שאלה. ייתכן שיש יותר מתשובה אחת.'));page.append(top);
+        for(let j=i;j<Math.min(i+2,Q.length);j++){
+            const q=Q[j], item=el('div',undefined,'worksheet-item');item.dataset.question=q.id;
+            const title=el('h3',undefined,'worksheet-heading');title.append(mixed('span',`שאלה ${j+1} — ${q.topic}`),el('bdi',q.id,'worksheet-id'));item.append(title,mixed('p',`ניקוד: ${q.points} | פריט מקור: ${q.sourceItems.join(', ')}`,'worksheet-meta'),mixed('p',q.question,'worksheet-stem'));
+            if(q.tree){const graphic=diagram(q.tree);graphic.querySelector('details').remove();item.append(graphic);}
+            if(q.code){const pre=el('pre',undefined,'code-block');pre.dir='ltr';pre.append(el('code',q.code.text));item.append(pre);}
+            const list=el('div',undefined,'worksheet-options');for(const o of worksheetOrder(q)){const line=el('div',undefined,'worksheet-option');line.dataset.option=o.id;const square=el('span',undefined,'worksheet-square');square.setAttribute('aria-hidden','true');line.append(square,mixed('span',o.text));list.append(line);}item.append(list);page.append(item);
+        }
+        const footer=el('div',undefined,'worksheet-footer');footer.append(el('span',`עמוד ${i/2+1} מתוך ${pageCount}`));page.append(footer);root.append(page);
+    }
+    document.body.append(root);return root;
+}
+window.addEventListener('beforeprint',prepareWorksheet);
+window.addEventListener('afterprint',()=>$('worksheet-print')?.remove());
+$('print-worksheet').addEventListener('click',()=>{if(language)window.print();});
+</script></body></html>
