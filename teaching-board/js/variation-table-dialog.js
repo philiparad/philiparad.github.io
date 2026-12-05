@@ -1,5 +1,7 @@
 import {el} from './ui.js?v=20261125-variation-toolbar';
-import {createVariationSpec,analyzeVariation,coordinate,variationKey} from './variation-table-model.js?v=20261125-variation-toolbar';
+import {createVariationSpec,analyzeVariation,coordinate} from './variation-table-model.js?v=20261125-variation-toolbar';
+
+import {validateVariationPointConflicts} from './variation-table-validation.js?v=20261125-variation-toolbar';
 
 const GROUPS=[
     ['zeros','אפסי הנגזרת הראשונה'],
@@ -63,44 +65,88 @@ export function variationDialog(existing=null){
     const previewButton=el('button','בנה / עדכן עמודות');previewButton.type='button';
     const cancel=el('button','ביטול');cancel.type='button';
     const save=el('button',existing?'עדכן טבלה':'הוסף טבלה','primary');save.type='submit';
+    error.setAttribute('role','alert');
     actions.append(previewButton,cancel,save);
     const signNote=el('p','סימן שמחושב בערך בדיקה הוא כלי עזר. כדי לקבוע סימן על מרווח שלם יש לנמק מתמטית.','muted');
     if(existing?.graphId)signNote.append(' Shift+לחיצה על עמודת ביניים בלוח תסמן את x בגרף המקושר.');
     form.append(heading,note,grid,flags,preview,signNote,error,actions);
     d.append(form);d.dir='rtl';document.body.append(d);
-    const samples=structuredClone(existing?.samples||{});
+    const samples=structuredClone(existing?.samples||{}), testDrafts=new Map();
+    const showSecond=()=>mode.value!=='extrema';
     const config=()=>({
         mode:mode.value,session:session.value,graphId:existing?.graphId,
-        ...Object.fromEntries(Object.entries(inputs).map(([id,node])=>[id,node.value])),
+        ...Object.fromEntries(Object.entries(inputs).map(([id,node])=>[id,
+            !showSecond()&&id.startsWith('second')?'':node.value])),
         minClosed:minClosed.input.checked,maxClosed:maxClosed.input.checked,
-        autoSigns:auto.input.checked,assumeContinuous:continuous.input.checked,
+        autoSigns:auto.input.checked,assumeContinuous:showSecond()&&continuous.input.checked,
         reveal:{signs:signs.input.checked,arrows:arrows.input.checked,conclusions:conclusions.input.checked}
     });
-    const make=()=>{
+    function intervalLabel(it){
+        return '('+(it.left===null?'−∞':it.left)+', '+(it.right===null?'∞':it.right)+')';
+    }
+    function parseTestValue(raw,it){
+        let x;
+        try{x=coordinate(raw);}
+        catch{throw Error('הזינו ערך בדיקה תקין במרווח '+intervalLabel(it)+'.');}
+        if((it.left!==null&&x<=it.left)||(it.right!==null&&x>=it.right))
+            throw Error('ערך הבדיקה חייב להיות בתוך המרווח '+intervalLabel(it)+'.');
+        return x;
+    }
+    const make=(previewOnly=false)=>{
         const spec=createVariationSpec(config());
+        validateVariationPointConflicts(spec);
         if(existing?.pointValues)spec.pointValues={...existing.pointValues};
-        spec.samples=structuredClone(samples);
-        const available=new Set(analyzeVariation({...spec,samples:{}}).intervals.map(i=>i.key));
-        spec.samples=Object.fromEntries(Object.entries(spec.samples).filter(([k])=>available.has(k)));
-        analyzeVariation(spec);return spec;
+        const intervals=analyzeVariation(spec).intervals.filter(i=>i.active);
+        const invalid=new Map();
+        for(const it of intervals){
+            const saved=samples[it.key];
+            const {secondSign,...firstOnly}=saved||{};
+            const entry=showSecond()?(saved||{}):firstOnly;
+            const raw=testDrafts.get(it.key)??entry.x;
+            if(raw!==undefined){
+                try{spec.samples[it.key]={...entry,x:parseTestValue(raw,it)};}
+                catch(err){
+                    invalid.set(it.key,err.message);
+                    if(!previewOnly)throw err;
+                }
+            }else if(Object.keys(entry).length)spec.samples[it.key]=entry;
+        }
+        return {spec,analysis:analyzeVariation(spec),invalid};
     };
     function redraw(){
         try{
             error.textContent='';
-            const spec=make(),a=analyzeVariation(spec);
+            const {spec,analysis:a,invalid}=make(true);
+            error.textContent=[...invalid.values()][0]||'';
             const table=el('table',null,'variation-preview-table'),header=el('thead'),hr=el('tr');
-            for(const title of ['מרווח','ערך בדיקה','סימן f′','סימן f″','מילוי אוטומטי']){
+            const columns=['מרווח','ערך בדיקה','סימן f′',...(showSecond()?['סימן f″']:[]),'מילוי אוטומטי'];
+            for(const title of columns){
                 const th=el('th',title);hr.append(th);
             }
             header.append(hr);table.append(header);
             const body=el('tbody');
             for(const it of a.intervals){
                 if(!it.active)continue;
-                const tr=el('tr'),interval=el('td',
-                    '('+(it.left===null?'−∞':it.left)+', '+(it.right===null?'∞':it.right)+')');
-                const x=el('td'),test=input(String(samples[it.key]?.x??it.x));
+                const tr=el('tr'),interval=el('td',intervalLabel(it));
+                const x=el('td'),test=input(String(testDrafts.get(it.key)??samples[it.key]?.x??it.x));
                 test.setAttribute('aria-label','ערך בדיקה עבור '+interval.textContent);
-                test.onchange=()=>{const n=coordinate(test.value);const entry=samples[it.key]||{};samples[it.key]={...entry,x:n};};
+                if(invalid.has(it.key)){
+                    test.setAttribute('aria-invalid','true');test.dataset.sampleError=invalid.get(it.key);
+                }
+                test.oninput=()=>{testDrafts.set(it.key,test.value);};
+                test.onchange=()=>{
+                    testDrafts.set(it.key,test.value);
+                    const previous=test.dataset.sampleError;
+                    try{
+                        parseTestValue(test.value,it);test.removeAttribute('aria-invalid');
+                        delete test.dataset.sampleError;
+                        if(previous&&error.textContent===previous)
+                            error.textContent=preview.querySelector('[data-sample-error]')?.dataset.sampleError||'';
+                    }catch(err){
+                        test.setAttribute('aria-invalid','true');test.dataset.sampleError=err.message;
+                        error.textContent=err.message;
+                    }
+                };
                 x.append(test);const signsCell=el('td'),secondCell=el('td');
                 function setSign(cell,key,selected){
                     const node=select([['','?'],['+','+'],['-','−'],['?','לא ידוע']],selected||'');
@@ -109,9 +155,12 @@ export function variationDialog(existing=null){
                     cell.append(node);
                 }
                 setSign(signsCell,'sign',samples[it.key]?.sign);
-                setSign(secondCell,'secondSign',samples[it.key]?.secondSign);
-                const computed=el('td',spec.session==='student'?'מוסתר במצב תלמיד':spec.autoSigns||spec.session==='check'?'f′: '+it.numericSign+' | f″: '+it.numericSecondSign:'—');
-                tr.append(interval,x,signsCell,secondCell,computed);body.append(tr);
+                if(showSecond())setSign(secondCell,'secondSign',samples[it.key]?.secondSign);
+                const numeric=invalid.has(it.key)?'—':'f′: '+it.numericSign+(showSecond()?' | f″: '+it.numericSecondSign:'');
+                const computed=el('td',spec.session==='student'?'מוסתר במצב תלמיד':spec.autoSigns||spec.session==='check'?numeric:'—');
+                tr.append(interval,x,signsCell);
+                if(showSecond())tr.append(secondCell);
+                tr.append(computed);body.append(tr);
             }
             table.append(body);
             const wrapper=el('div',null,'variation-preview-scroll');wrapper.append(table);
@@ -140,7 +189,7 @@ export function variationDialog(existing=null){
         let result=null;
         form.onsubmit=e=>{
             e.preventDefault();
-            try{result=make();error.textContent='';d.close();}
+            try{result=make().spec;error.textContent='';d.close();}
             catch(err){error.textContent=err.message;}
         };
         d.onclose=()=>{d.remove();resolve(result);};

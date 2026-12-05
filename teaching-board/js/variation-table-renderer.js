@@ -1,7 +1,9 @@
 import {analyzeVariation,validateVariationSpec} from './variation-table-model.js?v=20261125-variation-toolbar';
 
+import {variationSpecForMode} from './variation-table-validation.js?v=20261125-variation-toolbar';
+
 export function variationLayout(spec,w=900,h=310){
-    const count=2*new Set(spec.points.map(p=>p.x).concat(
+    const count=2*new Set(variationSpecForMode(spec).points.map(p=>p.x).concat(
         [spec.domain.min,spec.domain.max].filter(n=>n!==null))).size+1;
     const first=Math.max(92,Math.min(160,w*.20)),cell=(w-first)/count;
     const mode=spec.mode,keys=mode==='combined'?['x','first','trend','second','concavity']:
@@ -17,14 +19,14 @@ export function variationLayout(spec,w=900,h=310){
 }
 export function createVariationItem(spec,center={x:400,y:240},width=null){
     validateVariationSpec(spec);
-    const n=new Set([...spec.points.map(p=>p.x),spec.domain.min,spec.domain.max].filter(v=>v!==null)).size;
+    const n=new Set([...variationSpecForMode(spec).points.map(p=>p.x),spec.domain.min,spec.domain.max].filter(v=>v!==null)).size;
     const w=width||Math.min(1500,Math.max(620,170+(2*n+1)*65));
     const h=spec.mode==='combined'?445:300;
     return {id:crypto.randomUUID(),type:'variationTable',x:center.x-w/2,y:center.y-h/2,
         w,h,rotation:0,locked:false,spec:structuredClone(spec)};
 }
 export function renderVariationTable(item,svgEl){
-    const spec=item.spec,a=analyzeVariation(spec),layout=variationLayout(spec,item.w,item.h);
+    const spec=variationSpecForMode(item.spec),a=analyzeVariation(spec),layout=variationLayout(spec,item.w,item.h);
     const g=svgEl('g',{'data-variation-table':'',role:'img','aria-label':'Function variation sign table',
         'font-family':'Arial, sans-serif'});
     const {first,cell,rows}=layout,slotCount=2*a.points.length+1;
