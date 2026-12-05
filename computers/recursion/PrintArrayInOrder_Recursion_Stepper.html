@@ -212,7 +212,7 @@
                     <div id="activeIndexInfo">Array: [1, 2, 3, 4, 5]</div>
                     <div class="array-edit">
                         <label for="arrayInput">Example:</label>
-                        <input id="arrayInput" value="1, 2, 3, 4, 5" aria-label="Array values separated by commas">
+                        <input id="arrayInput" value="1, 2, 3, 4, 5" aria-label="Array values separated by commas" aria-describedby="arrayError">
                         <button id="btnApplyArray" class="btn tiny" type="button">Apply</button>
                         <span id="arrayError" role="alert" style="color:#a62c34;font-weight:800"></span>
                     </div>
@@ -259,7 +259,7 @@
         '        {',
         '            return;',
         '        }',
-        '        Console.Write(array[index] + " ");',
+        '        System.Console.Write(array[index] + " ");',
         '        PrintArrayInOrder(array, index + 1);',
         '    }',
         '    public static void Main(string[] args)',
@@ -561,7 +561,7 @@
     }
     function renderCode(line) {
         $('codeListing').replaceChildren(...CODE_LINES.map((text,k)=> {
-            const el=document.createElement('span');el.className='source-line'+(k+1===line?' current':'');el.dataset.num=k+1;el.textContent=text;return el;
+            const el=document.createElement('span');el.className='source-line'+(k+1===line?' current':'');el.dataset.num=k+1;el.textContent=text.trimStart().startsWith('int[] array =') ? `        int[] array = { ${example.join(', ')} };` : text;return el;
         }));
     }
     function renderInfo(s) {
@@ -611,13 +611,18 @@
         render(true);
     }
     function validateArray() {
-        const raw=$('arrayInput').value.trim();
-        const parts=raw.split(',').map(x=>x.trim());
-        if(parts.length<1||parts.length>8||parts.some(p=>!/^[-+]?\d+$/.test(p)||!Number.isSafeInteger(Number(p)))) {
-            $('arrayError').textContent='Use 1–8 integers, separated by commas.';return;
+        const input=$('arrayInput'), error=$('arrayError');
+        const parts=input.value.trim().split(',').map(x=>x.trim());
+        const reject=(message)=>{input.setAttribute('aria-invalid','true');error.textContent=message;};
+        if(parts.length>8||parts.some(p=>!/^[-+]?\d+$/.test(p))) {
+            reject('Use 1–8 integers, separated by commas.');return;
         }
         const arr=parts.map(Number);
-        $('arrayError').textContent='';stopPlay();example=arr;trace=makeTrace(arr);byId=new Map(trace.frames.map(f=>[f.id,f]));ui.step=1;ui.fitted=true;
+        if(arr.some(value=>value < -2147483648 || value > 2147483647)) {
+            reject('Each value must fit in a C# int: −2,147,483,648 to 2,147,483,647.');return;
+        }
+        input.removeAttribute('aria-invalid');
+        error.textContent='';stopPlay();example=arr;trace=makeTrace(arr);byId=new Map(trace.frames.map(f=>[f.id,f]));ui.step=1;ui.fitted=true;
         $('progressTrack').setAttribute('aria-valuemax',trace.events.length);
         assertTrace(trace,arr);
         render(true);

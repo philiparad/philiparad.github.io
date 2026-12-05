@@ -178,7 +178,7 @@
             <h1>📦 לאן עוברת הקריאה?</h1>
             <p>מ־<bdi class="inline-code"><code>Main</code></bdi> אל <bdi class="inline-code"><code>UtilQueue</code></bdi>, אל התור הפנימי - ובחזרה</p>
             <div class="header-toolbar" role="toolbar" aria-label="בחירת פעולה, דוגמה וניווט בשלבים">
-                <div class="toolbar-group operation-group" id="operations">
+                <div class="toolbar-group operation-group" id="operations" role="group" aria-label="פעולות על התור" aria-describedby="operation-status">
                 <button type="button" class="btn selected" data-op="insert"><bdi class="inline-code" dir="ltr"><code>Insert(7)</code></bdi></button>
                 <button type="button" class="btn" data-op="remove"><bdi class="inline-code" dir="ltr"><code>Remove()</code></bdi></button>
                 <button type="button" class="btn" data-op="head"><bdi class="inline-code" dir="ltr"><code>Head()</code></bdi></button>
@@ -201,6 +201,7 @@
                 <span class="progress" id="progress"></span>
                 </div>
             </div>
+            <p id="operation-status" role="status"></p>
         </header>
         <p class="intro">בחרו פעולה, לחצו <strong>לשלב הבא</strong> ועקבו אחר החץ. בכל שלב רואים <strong>מי פועל, איזו שורת קוד מתבצעת ולמה</strong>.</p>
         <section class="panel" aria-labelledby="operation-title">
@@ -272,7 +273,7 @@
             function explanationHtml(text) {
                 return String(text).split(explanationPattern).map((piece, i) => i % 2 ? htmlCode(piece) : escapeHtml(piece)).join('');
             }
-            let queue = [], selected = 'insert', steps = [], index = 0, timer = null, value = 7;
+            let selected = 'insert', steps = [], index = 0, timer = null, value = 7;
             const method = {insert:'Insert',remove:'Remove',head:'Head',size:'Size',empty:'IsEmpty',create:'UtilQueue'};
             const source = {
                 main: {
@@ -298,8 +299,9 @@
             };
             function halt() { if (timer !== null) { clearInterval(timer); timer = null; } $('play').textContent='◀ הצגה אוטומטית'; }
             function push(stage,title,description,why,line,q,sz,returned,link) { steps.push({stage,title,description,why,line,q:[...q],sz,returned,link}); }
-            function build() {
-                steps=[]; index=0; const q=[...queue]; let sz=q.length; let ret=null; const op=selected;
+            function atOperationBoundary() { return index===0 || index===steps.length-1; }
+            function build(startQueue) {
+                steps=[]; index=0; const q=[...startQueue]; let sz=q.length; let ret=null; const op=selected;
                 const call=op==='create'?'new UtilQueue<int>()':`q.${method[op]}(${op==='insert'?value:''})`;
                 push('main','Main מתחיל',`התוכנית מבצעת ${call}. היא פונה לאובייקט העוטף.`, 'ל־Main אין צורך לדעת איך התור הפנימי בנוי.',0,q,sz,ret,null);
                 push('util','הקריאה מגיעה לעוטף',`נכנסים לפעולה ${method[op]} בתוך UtilQueue.`, 'העוטף מחליט אם לקרוא לתור הפנימי או להשיב בעצמו.',0,q,sz,ret,'main-util-call');
@@ -418,6 +420,13 @@
                 renderQueueVisual('queue-mini', st.q);
                 $('progress').textContent=`${index+1} / ${steps.length}`;
                 $('previous').disabled=index===0; $('next').disabled=index===steps.length-1;
+                const canStart=atOperationBoundary();
+                $('operations').querySelectorAll('[data-op]').forEach(button=>button.disabled=!canStart);
+                $('value').disabled=!canStart;
+                const status=canStart
+                    ? 'פעולה חדשה תתחיל ממצב התור שמוצג עכשיו.'
+                    : 'זהו שלב ביניים. חזרו לתחילת הפעולה או עברו לסופה כדי להתחיל פעולה חדשה.';
+                if($('operation-status').textContent!==status) $('operation-status').textContent=status;
                 $('method-main').textContent=source.main[selected][0].replace('VALUE',value);
                 $('method-util').textContent=source.util[selected][Math.min(st.stage==='util'?st.line:1,source.util[selected].length-1)].trim();
                 $('method-queue').textContent=queueCallLabel(selected, value);
@@ -428,26 +437,29 @@
                 $('takeaway').textContent=selected==='size'?'ל־UtilQueue יש מונה size משלו, ולכן Size() לא קוראת ל־Queue.': selected==='insert'?'Queue מוסיף את האיבר; אחר כך UtilQueue מגדיל את size.': selected==='remove'?'Queue מסיר את האיבר; אחר כך UtilQueue מקטין את size.':selected==='create'?'הבנאי יוצר שני אובייקטים: UtilQueue חיצוני ו־Queue פנימי.':'Main פונה לעוטף; העוטף מחליט אם להפעיל את התור הפנימי.';
                 positionSpeechBubble();
             }
-            function selectOperation(op) {
+            function selectOperation(op, presetQueue) {
+                if(presetQueue===undefined && !atOperationBoundary()) return;
                 halt();
+                // A new operation always starts from the visible boundary snapshot.
+                const startQueue=op==='create' ? [] : (presetQueue ?? steps[index]?.q ?? []);
                 const n=Number($('value').value);
                 if(op==='insert' && (!$('value').value.trim() || !Number.isSafeInteger(n) || Math.abs(n)>1000000)) { alert('יש להזין מספר שלם תקין.'); return; }
-                if((op==='remove'||op==='head')&&queue.length===0) { alert('התור ריק. הכניסו קודם איבר או לחצו "דוגמה עם תור [3, 5]".'); return; }
-                selected=op; value=n; if(op==='create') queue=[];
+                if((op==='remove'||op==='head')&&startQueue.length===0) { alert('התור ריק. הכניסו קודם איבר או לחצו "דוגמה עם תור [3, 5]".'); return; }
+                selected=op; value=n;
                 document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('selected',b.dataset.op===op));
-                build(); render();
+                build(startQueue); render();
             }
             function move(delta) {
                 const target=Math.min(steps.length-1,Math.max(0,index+delta));
                 index=target;
                 render();
-                if(index===steps.length-1) { queue=[...steps.at(-1).q]; halt(); }
+                if(index===steps.length-1) halt();
             }
             document.querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>selectOperation(b.dataset.op)));
             $('next').addEventListener('click',()=>move(1));
             $('previous').addEventListener('click',()=>{halt();move(-1)});
-            $('reset').addEventListener('click',()=>{queue=[];selectOperation('create')});
-            $('example').addEventListener('click',()=>{queue=[3,5];$('value').value='7';selectOperation('insert')});
+            $('reset').addEventListener('click',()=>selectOperation('create', []));
+            $('example').addEventListener('click',()=>{$('value').value='7';selectOperation('insert', [3,5]);});
             $('value').addEventListener('change',()=>{if(selected==='insert')selectOperation('insert')});
             $('play').addEventListener('click',()=>{
                 if(timer!==null) { halt(); return; }
