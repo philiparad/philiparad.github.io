@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createVariationSpec,analyzeVariation,variationBreakpoints,variationDomainContains,variationIntervals,coordinate} from '../js/variation-table-model.js';
 
+import {variationSpecForMode,validateVariationPointConflicts} from '../js/variation-table-validation.js';
+
 test('rational function: signed intervals, extrema and undefined columns',()=>{
     const s=createVariationSpec({zeros:'4, 1',undefinedPoints:'2, -2',functionSource:'(x^2+2*x-9)/(x^2-4)',
         derivativeSource:'(-2*x^2+10*x-8)/(x^2-4)^2',autoSigns:true});
@@ -47,4 +49,24 @@ test('invalid coordinates and unsafe expression fail without eval',()=>{
     s.samples['-inf|0']={x:-1,sign:'script'};
     assert.throws(()=>analyzeVariation(s));
     assert.throws(()=>createVariationSpec({zeros:'0',functionSource:'process.exit(1)'}));
+});
+
+
+test('editor rejects contradictory kinds without invalidating legacy lessons',()=>{
+    for(const [field,undefinedField] of [['zeros','derivativeUndefined'],['secondZeros','secondUndefined']]){
+        const spec=createVariationSpec({mode:'combined',[field]:'1/2',[undefinedField]:'0.5'});
+        assert.doesNotThrow(()=>analyzeVariation(spec));
+        assert.throws(()=>validateVariationPointConflicts(spec),/גם אפס וגם לא מוגדרת/);
+    }
+    const valid=createVariationSpec({mode:'combined',zeros:'0',secondUndefined:'0'});
+    assert.doesNotThrow(()=>validateVariationPointConflicts(valid));
+});
+
+test('extrema view ignores saved second-derivative points without mutating the backup',()=>{
+    const legacy=createVariationSpec({mode:'extrema',zeros:'1',secondZeros:'3',secondUndefined:'3',secondSource:'2*x'});
+    const snapshot=structuredClone(legacy),visible=variationSpecForMode(legacy);
+    assert.deepEqual(analyzeVariation(visible).points.map(p=>p.x),[1]);
+    assert.equal(visible.secondSource,'');
+    assert.doesNotThrow(()=>validateVariationPointConflicts(legacy));
+    assert.deepEqual(legacy,snapshot);
 });

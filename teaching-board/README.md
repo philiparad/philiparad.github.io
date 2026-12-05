@@ -671,16 +671,20 @@ Closed/open domain bounds can also be supplied.
 
 - Optionally enter f(x), f'(x), f''(x) using the existing safe mathematical
   expression parser, e.g. 2*x^2-3*x (explicit multiplication).
-- Optional exact function-value labels use the syntax 1=2; 4=5/4.
-- Use **Build / update columns** to edit test x coordinates and first/second
-  derivative signs. Student mode never reveals automatically computed signs.
+- Use **Build / update columns** to refresh the intervals, then edit their
+  test values and derivative signs. A test value must be strictly inside its
+  interval. Invalid values and points marked as both zero and undefined for
+  the same derivative must be corrected before saving.
+- In Extrema mode the second-derivative fields and sign column are hidden and
+  do not create breakpoints. Student mode never reveals automatically computed signs.
   Check mode evaluates supplied derivative expressions at sample points and
   indicates correct/incorrect manually selected signs.
 - Double-click a table or select **Edit variation table** from its context menu
   to set which signs, arrows and conclusions appear.
-- Optionally choose an existing graph to link. Shift+click an intermediate
-  interval column to place the x marker on that graph and any graph-linked
-  partners. Context menu provides an alternative.
+- The dialog no longer lets you add a graph link or exact function-value
+  labels. Existing links and exact labels are preserved when an older table
+  is edited and saved. For an already linked table, Shift+click an
+  intermediate interval to mark its test value on the linked graph.
 - Items support normal canvas transforms, cloning, history, editable backups
   and SVG/PNG/PDF export; source stays in version-one board format.
 
