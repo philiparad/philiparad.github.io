@@ -4,32 +4,68 @@ const id=Number(document.body.dataset.lab||1);
 const $=s=>document.querySelector(s);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const fmt=(v,d=3)=>Number.isFinite(v)?(Math.abs(v)<1e-12?'0':v.toFixed(d).replace(/\.?0+$/,'')):'לא מוגדר';
+// Formatting a display value must never round a value that is written back as data.
+const fmtLab6=v=>Number.isFinite(v)?String(Number(v.toPrecision(8))):'לא מוגדר';
 const original=[[1,2],[2,3.5],[3,3.1],[4,5.3],[5,5.6],[6,7.3],[7,6.8]];
 let data=original.map(p=>p.slice()),board,points=[],overlays=[],bbox=[-1,10,10,-1],showFit=true,allowDrag=true,manual=[0.9,1.0],guessTarget=0,score=0,round=0;
 const sample=()=>data.map(p=>p.slice());
-function stats(d){const n=d.length;if(n<2)return {n,valid:false};const mx=d.reduce((s,p)=>s+p[0],0)/n,my=d.reduce((s,p)=>s+p[1],0)/n;let xx=0,yy=0,xy=0;for(const [x,y] of d){xx+=(x-mx)**2;yy+=(y-my)**2;xy+=(x-mx)*(y-my)}const sx=Math.sqrt(xx/n),sy=Math.sqrt(yy/n),valid=xx>1e-12&&yy>1e-12;const r=valid?xy/Math.sqrt(xx*yy):NaN;const m=xx>1e-12?xy/xx:NaN,b=Number.isFinite(m)?my-m*mx:NaN;return {n,mx,my,sx,sy,r,m,b,valid,xx,yy,xy,sse:Number.isFinite(m)?d.reduce((s,[x,y])=>s+(y-(m*x+b))**2,0):NaN,minX:Math.min(...d.map(p=>p[0])),maxX:Math.max(...d.map(p=>p[0]))}}
+function axisStats(values){
+ const first=values[0],deltas=values.map(v=>v-first);
+ let origin=first,scale=Math.max(...deltas.map(Math.abs)),normalized;
+ if(!Number.isFinite(scale)){
+  origin=0;scale=Math.max(...values.map(Math.abs));normalized=values.map(v=>v/scale);
+ }else normalized=scale===0?deltas:deltas.map(v=>v/scale);
+ const mean=normalized.reduce((a,b)=>a+b,0)/values.length;
+ return {mean:origin+scale*mean,origin,scale,meanScaled:mean,centered:normalized.map(v=>v-mean)};
+}
+function stats(d){
+ const n=d.length;if(n<2)return {n,valid:false};
+ // Normalize each axis before squaring; a tiny nonzero spread is not a constant axis.
+ const x=axisStats(d.map(p=>p[0])),y=axisStats(d.map(p=>p[1]));
+ let ux=0,uy=0,uv=0;for(let i=0;i<n;i++){
+  const dx=x.centered[i],dy=y.centered[i];ux+=dx*dx;uy+=dy*dy;uv+=dx*dy;
+ }
+ const mx=x.mean,my=y.mean,sx=x.scale*Math.sqrt(ux/n),sy=y.scale*Math.sqrt(uy/n);
+ const valid=ux>0&&uy>0,r=valid?Math.max(-1,Math.min(1,uv/Math.sqrt(ux*uy))):NaN;
+ const unitSlope=ux>0?uv/ux:NaN;
+ let m=unitSlope===0?0:unitSlope*(y.scale/x.scale);
+ if(unitSlope!==0&&(!Number.isFinite(m)||m===0)){
+  const alternative=(unitSlope*y.scale)/x.scale;
+  if(Number.isFinite(alternative)&&alternative!==0)m=alternative;
+ }
+ const b=Number.isFinite(m)?my-m*mx:NaN;
+ const sse=Number.isFinite(m)?y.centered.reduce((s,dy,i)=>s+((dy-unitSlope*x.centered[i])*y.scale)**2,0):NaN;
+ return {n,mx,my,sx,sy,r,m,b,valid,xAxis:x,yAxis:y,unitSlope,xConstant:ux===0,xx:ux*x.scale*x.scale,yy:uy*y.scale*y.scale,xy:uv*x.scale*y.scale,sse,minX:Math.min(...d.map(p=>p[0])),maxX:Math.max(...d.map(p=>p[0]))};
+}
+function fittedY(s,value){
+ if(s.m===0)return s.my;
+ const a=s.xAxis,b=s.yAxis;
+ const centered=(value-a.origin)/a.scale-a.meanScaled;
+ const y=b.origin+b.scale*(b.meanScaled+s.unitSlope*centered);
+ return Number.isFinite(y)?y:s.my+s.m*(value-s.mx);
+}
 function calculateLineSSE(d,m,b){return d.reduce((s,[x,y])=>s+(y-m*x-b)**2,0)}
 function metric(k,v){return `<div class="metric"><small>${k}</small><strong>${v}</strong></div>`}
-function showMetrics(d,extra=''){const st=stats(d);$('#metrics').innerHTML=metric('תצפיות',st.n)+metric('ממוצע X',fmt(st.mx))+metric('ממוצע Y',fmt(st.my))+metric('סטיית תקן X',fmt(st.sx))+metric('סטיית תקן Y',fmt(st.sy))+metric('מקדם המתאם r',fmt(st.r))+metric('שיפוע m',fmt(st.m))+extra}
+function showMetrics(d,extra=''){const st=stats(d),f=id===6?fmtLab6:fmt;$('#metrics').innerHTML=metric('תצפיות',st.n)+metric('ממוצע X',f(st.mx))+metric('ממוצע Y',f(st.my))+metric('סטיית תקן X',f(st.sx))+metric('סטיית תקן Y',f(st.sy))+metric('מקדם המתאם r',f(st.r))+metric('שיפוע m',f(st.m))+extra}
 const boxFor=d=>{let xs=d.map(p=>p[0]),ys=d.map(p=>p[1]);if(!xs.length)return [-1,10,10,-1];let minx=Math.min(0,...xs),maxx=Math.max(1,...xs),miny=Math.min(0,...ys),maxy=Math.max(1,...ys);const padx=Math.max(1,(maxx-minx)*.2),pady=Math.max(1,(maxy-miny)*.23);return [minx-padx,maxy+pady,maxx+padx,miny-pady]};
 function graphInit(d,{drag=true,fit=true,mean=false,residual=false,manualLine=false,prediction=null,forceBox=null}={}){
  if(!window.JXG){$('#graph').innerHTML='<div class="chart-fallback">לא ניתן לטעון את JSXGraph. נדרש חיבור לרשת; החישובים והטבלאות עדיין זמינים.</div>';return;}
  try{if(board)JXG.JSXGraph.freeBoard(board)}catch(e){}board=undefined;overlays=[];points=[];
  try{bbox=forceBox||boxFor(d);board=JXG.JSXGraph.initBoard('graph',{boundingbox:bbox,axis:true,showNavigation:false,showCopyright:false,keepAspectRatio:false,pan:{enabled:true},zoom:{wheel:true,pinch:true}});board.suspendUpdate();
- d.forEach((p,i)=>{const pt=board.create('point',p,{name:'',size:2,face:'o',fixed:!drag,showInfobox:true,strokeColor:'#255fa8',fillColor:'#255fa8'});points.push(pt);if(drag){pt.on('drag',()=>{data[i]=[pt.X(),pt.Y()];if(id===1) $('#info').textContent=`תצפית ${i+1}: (${fmt(pt.X(),2)}, ${fmt(pt.Y(),2)})`;refresh()});pt.on('up',()=>refresh())}});board.unsuspendUpdate();
+ d.forEach((p,i)=>{const pt=board.create('point',p,{name:'',size:2,face:'o',fixed:!drag,showInfobox:true,strokeColor:'#255fa8',fillColor:'#255fa8'});points.push(pt);if(drag){pt.on('drag',()=>{data[i]=[pt.X(),pt.Y()];if(id===6){$('#csv').value=rowsToText(data);showLab6Line(stats(data))}if(id===1) $('#info').textContent=`תצפית ${i+1}: (${fmt(pt.X(),2)}, ${fmt(pt.Y(),2)})`;refresh()});pt.on('up',()=>refresh())}});board.unsuspendUpdate();
  board._features={fit,mean,residual,manualLine,prediction};refresh();}catch(e){$('#graph').textContent='שגיאה באתחול הגרף: '+e.message;board=undefined;}
 }
 function lineCoords(m,b){if(!Number.isFinite(m)||!Number.isFinite(b))return null;const bb=board.getBoundingBox(),x1=bb[0],x2=bb[2];return [[x1,m*x1+b],[x2,m*x2+b]]}
 function overlayRemove(){if(!board)return;board.suspendUpdate();for(const o of overlays)try{board.removeObject(o)}catch(e){}overlays=[];board.unsuspendUpdate()}
 function segment(a,b,attrs={}){if(!board)return;const o=board.create('segment',[a,b],{strokeColor:'#2670b9',strokeWidth:2.5,fixed:true,highlight:false,point1:{visible:false},point2:{visible:false},...attrs});overlays.push(o);return o}
 function marker(x,y,name,color){if(!board)return;const o=board.create('point',[x,y],{name,strokeColor:color,fillColor:color,size:3,fixed:true,highlight:false,showInfobox:false});overlays.push(o)}
-function refresh(){if(!board)return;const f=board._features||{};const st=stats(data);overlayRemove();board.suspendUpdate();if(f.fit&&Number.isFinite(st.m)){const p=lineCoords(st.m,st.b);segment(...p,{strokeColor:'#215daa',strokeWidth:2.6})}if(f.mean&&Number.isFinite(st.mx))marker(st.mx,st.my,'(x̄,ȳ)','#16876a');if(f.residual&&Number.isFinite(st.m)){data.forEach(([x,y])=>segment([x,y],[x,st.m*x+st.b],{strokeColor:'#d37b30',strokeWidth:1.4,dash:2}))}if(f.manualLine){const [m,b]=manual;const p=lineCoords(m,b);segment(...p,{strokeColor:'#bb6223',strokeWidth:2.4,dash:2})}if(f.prediction!==null&&f.prediction!==undefined&&Number.isFinite(st.m)){const x=f.prediction;marker(x,st.m*x+st.b,'ניבוי','#a250b7');segment([x,0],[x,st.m*x+st.b],{strokeColor:'#a250b7',dash:2})}board.unsuspendUpdate();
+function refresh(){if(!board)return;const f=board._features||{};const st=stats(data);overlayRemove();board.suspendUpdate();if(f.fit&&Number.isFinite(st.m)){const bb=board.getBoundingBox(),p=[bb[0],bb[2]].map(x=>[x,fittedY(st,x)]);if(p.every(a=>Number.isFinite(a[1])))segment(...p,{strokeColor:'#215daa',strokeWidth:2.6})}if(f.mean&&Number.isFinite(st.mx))marker(st.mx,st.my,'(x̄,ȳ)','#16876a');if(f.residual&&Number.isFinite(st.m)){data.forEach(([x,y])=>{const fy=fittedY(st,x);if(Number.isFinite(fy))segment([x,y],[x,fy],{strokeColor:'#d37b30',strokeWidth:1.4,dash:2})})}if(f.manualLine){const [m,b]=manual;const p=lineCoords(m,b);segment(...p,{strokeColor:'#bb6223',strokeWidth:2.4,dash:2})}if(Number.isFinite(f.prediction)&&Number.isFinite(st.m)){const x=f.prediction,y=fittedY(st,x);if(Number.isFinite(y)){marker(x,y,'ניבוי','#a250b7');segment([x,0],[x,y],{strokeColor:'#a250b7',dash:2})}}board.unsuspendUpdate();
  if([1,2,3,5,6,8].includes(id)){
-   const xtra=id===5?metric('שגיאה של הישר שלכם',fmt(calculateLineSSE(data,...manual)))+metric('שגיאה מינימלית',fmt(st.sse)):id===6||id===8?metric('סכום ריבועי השאריות',fmt(st.sse)):'';
+   const xtra=id===5?metric('שגיאה של הישר שלכם',fmt(calculateLineSSE(data,...manual)))+metric('שגיאה מינימלית',fmt(st.sse)):id===6||id===8?metric('סכום ריבועי השאריות',id===6?fmtLab6(st.sse):fmt(st.sse)):'';
    showMetrics(data,xtra);
  }
  if(id===1){document.querySelectorAll('#rows input[data-idx]').forEach(inp=>{const p=data[+inp.dataset.idx];if(p)inp.value=fmt(p[+inp.dataset.col],2)})}
- if(id===6){const input=$('#csv');if(input&&document.activeElement!==input)input.value=rowsToText(data)}
+ if(id===6)showLab6Prediction(st);
  if(id===8){const cmp=$('#comparison');if(cmp){const x=Number($('#x8')?.value||5);cmp.textContent=Number.isFinite(st.m)?`ישר: y = ${fmt(st.m)}x ${st.b<0?'−':'+'} ${fmt(Math.abs(st.b))}. עבור X=${fmt(x)} הניבוי Y=${fmt(st.m*x+st.b)}.`:'שיפוע ישר הרגרסיה אינו מוגדר.'}}
 }
 function reset(){data=original.map(p=>p.slice());manual=[.9,1];initMode()}
@@ -37,7 +73,7 @@ function btnActions(){document.querySelectorAll('[data-graph-action]').forEach(b
 function status(t,cls='status'){$('#info').className=cls;$('#info').textContent=String(t).replace(mutedEmojiPattern,'').replace(/\s+/g,' ').trim()}
 const mutedIconMap={"🎯":"goal","📖":"explanation","💡":"idea","📝":"practice","✅":"check","🧪":"lab","🔍":"explore","🔎":"explore","⚙️":"interactive","📊":"scatter","📈":"positive","📉":"negative","📐":"regression","🔗":"correlation","📍":"means","📏":"standard-deviation","🔮":"prediction","🔄":"transformations","⚠️":"warning","📌":"remember","🧩":"challenge","🏆":"success","🔁":"reset","▶️":"start","🪜":"worked-example","🧠":"challenge","🎲":"lab","🧮":"regression","💭":"idea","➕":"start","❌":"warning","👁️":"explore","🙈":"explore","🏠":"explanation","⏭️":"start","⏮️":"reset","🟦":"scatter","🟩":"means","🟧":"regression","🟪":"transformations","🌀":"explore","📋":"practice","🎚️":"interactive","💬":"idea","🖨️":"practice"};
 const mutedEmojiPattern=new RegExp(Object.keys(mutedIconMap).sort((a,b)=>b.length-a.length).map(s=>Array.from(s).map(ch=>'\\^$.*+?()[]{}|'.includes(ch)?'\\'+ch:ch).join('')).join('|'),'gu');
-function addControls(html){$('#controls').innerHTML=html.replace(mutedEmojiPattern,e=>'<img class="lesson-icon" alt="" aria-hidden="true" src="icons/'+mutedIconMap[e]+'.png">')}
+function addControls(html){$('#controls').innerHTML=html.replace(mutedEmojiPattern,e=>'<img class="lesson-icon" alt="" aria-hidden="true" src="/icons/'+mutedIconMap[e]+'.png">')}
 function setModeLine(title,body){$('#task-title').textContent=title;$('#task-body').textContent=body}
 function preset(name){const d={positive:[[1,1],[2,2.1],[3,2.7],[4,4.3],[5,4.7],[6,6.1]],negative:[[1,6],[2,4.9],[3,4.1],[4,3],[5,1.6],[6,1]],none:[[1,5],[2,2],[3,6],[4,1],[5,4],[6,3]],u:[[1,9],[2,4],[3,1],[4,0],[5,1],[6,4],[7,9]],perfect:[[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]]};return (d[name]||d.positive).map(x=>x.slice())}
 function mode1(){setModeLine('מעבדת נקודות ותצפיות','גררו נקודה, הוסיפו תצפית ושנו את ערכי X או Y. בדקו שהטבלה והגרף מתעדכנים יחד.');addControls(`<button id="add">➕ הוספת נקודה</button><button id="remove">❌ מחיקת נקודה אחרונה</button><button id="fresh">🔁 נתוני התחלה</button><div class="table-wrap"><table><thead><tr><th>תצפית</th><th>X</th><th>Y</th></tr></thead><tbody id="rows"></tbody></table></div>`);
@@ -51,10 +87,54 @@ function mode4(){setModeLine('משחק: נחשו את המתאם','הסתכלו 
 function mode5(){setModeLine('חקר ישר הרגרסיה ושאריות','נסו לכוון את הישר הכתום כך שיעבור קרוב לנקודות. בדקו את סכום ריבועי ההפרשים לעומת הישר המיטבי בכחול.');addControls(`<div class="control"><label>שיפוע של הישר הכתום: <output id="mout">0.9</output></label><input id="slope" type="range" min="-2" max="3" value="0.9" step="0.05"></div><div class="control"><label>חיתוך עם ציר Y: <output id="bout">1</output></label><input id="intercept" type="range" min="-5" max="10" value="1" step="0.1"></div><button id="optimal">🎯 התאימו לישר המיטבי</button><button id="start-over">🔁 אתחול</button><p class="subtle">הקווים האנכיים הכתומים הם שאריות: הפער בין ערך מדוד לערך מנובא. סכום ריבועי השאריות הוא מדד השוואה בלבד.</p>`);
  const update=()=>{const s=stats(data);manual=[Number($('#slope').value),Number($('#intercept').value)];$('#mout').textContent=fmt(manual[0],2);$('#bout').textContent=fmt(manual[1],2);refresh();showMetrics(data,metric('שגיאה של הישר שלכם',fmt(calculateLineSSE(data,...manual)))+metric('שגיאה מינימלית',fmt(s.sse)));status(`הפרש סכומי שגיאה: ${fmt(calculateLineSSE(data,...manual)-s.sse)} (לא יכול להיות שלילי מעבר לשגיאת עיגול).`)};
  const draw=()=>{graphInit(data,{drag:true,fit:true,mean:true,manualLine:true});update()};$('#slope').oninput=update;$('#intercept').oninput=update;$('#optimal').onclick=()=>{const s=stats(data);if(!Number.isFinite(s.m))return status('אין שיפוע מוגדר','error');$('#slope').value=Math.max(-2,Math.min(3,s.m));$('#intercept').value=Math.max(-5,Math.min(10,s.b));update()};$('#start-over').onclick=()=>{data=original.map(p=>p.slice());$('#slope').value=.9;$('#intercept').value=1;draw()};draw()}
-function rowsToText(d){return d.map(([x,y])=>`${fmt(x,3)},${fmt(y,3)}`).join('\n')}
-function parseRows(text){const lines=text.trim().split(/\n+/),out=[];for(const line of lines){const t=line.trim().split(/[,;\t ]+/).map(Number);if(t.length!==2||!t.every(Number.isFinite))throw Error(`שורה לא תקינה: ${line}`);out.push(t)}if(out.length<2||out.length>30)throw Error('הכניסו בין 2 ל־30 שורות');return out}
-function mode6(){setModeLine('מחשבון רגרסיה, נתונים וניבוי','הזינו זוגות מספרים, קבלו מקדם מתאם וישר רגרסיה, ובדקו ניבוי בתוך ומחוץ לטווח המדידות.');addControls(`<label for="csv">טבלת נתונים: X,Y בכל שורה</label><textarea id="csv"></textarea><div class="bar"><button id="update-data">🧮 חשבו מהטבלה</button><button id="reset-table">🎲 נתוני דוגמה</button></div><div class="control"><label for="prediction-x">X לניבוי</label><input type="number" id="prediction-x" step="0.5" value="4"></div><button id="predict">🔮 חשבו ניבוי</button><div id="pred-ans" class="panel result" aria-live="polite">הכניסו ערך X לניבוי.</div>`);
- const draw=()=>{const s=stats(data);graphInit(data,{drag:true,fit:true,residual:true,mean:true,prediction:Number($('#prediction-x').value)});showMetrics(data,metric('שאריות בריבוע (סכום)',fmt(s.sse)));$('#csv').value=rowsToText(data);status(Number.isFinite(s.m)?`ישר הרגרסיה: y − ${fmt(s.my)} = ${fmt(s.m)}(x − ${fmt(s.mx)})`:'אין שיפוע מוגדר כאשר כל ערכי X זהים.','status')};$('#update-data').onclick=()=>{try{data=parseRows($('#csv').value);draw()}catch(e){status(e.message,'error')}};$('#reset-table').onclick=()=>{data=original.map(p=>p.slice());draw()};const predict=()=>{const x=Number($('#prediction-x').value),s=stats(data);if(!Number.isFinite(x)||!Number.isFinite(s.m))return $('#pred-ans').textContent='אין אפשרות לבצע ניבוי עבור הנתונים האלה.';const y=s.m*x+s.b;$('#pred-ans').textContent=`כאשר X=${fmt(x,2)}, הניבוי הוא Y≈${fmt(y)}. ${x<s.minX||x>s.maxX?'זהו ניבוי מחוץ לטווח שנמדד — יש להיזהר!':'הערך נמצא בתוך טווח הנתונים.'}`;if(board){board._features.prediction=x;refresh()}};$('#predict').onclick=predict;$('#prediction-x').onchange=predict;draw();predict()}
+function rowsToText(d){return d.map(([x,y])=>`${x},${y}`).join('\n')}
+const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+function parseRows(text){
+ const out=[];
+ for(const [i,line] of text.split(/\r?\n/).entries()){
+  // Keep empty tab-separated fields at the start or end of a row.
+  if(!line.trim())continue;
+  const fields=(/[,;]/.test(line)?line.split(/[,;]/):line.includes('\t')?line.split('\t'):line.trim().split(/ +/)).map(s=>s.trim());
+  const values=fields.map(Number);
+  if(fields.length!==2||!fields.every(t=>decimal.test(t))||!values.every(Number.isFinite))throw Error(`שורה ${i+1} לא תקינה: יש להזין בדיוק שני מספרים, X ו־Y.`);
+  out.push(values);
+ }
+ if(out.length<2||out.length>30)throw Error('הכניסו בין 2 ל־30 שורות');
+ return out;
+}
+const lab6InputX=()=>$('#prediction-x')?.valueAsNumber;
+function showLab6Line(s){
+ if(s.xConstant)return status('אין ישר רגרסיה יחיד כאשר כל ערכי X זהים.');
+ if(!Number.isFinite(s.m))return status('לא ניתן לחשב את ישר הרגרסיה בדיוק המספרי הזמין.','error');
+ status(`ישר הרגרסיה: y − (${fmtLab6(s.my)}) = ${fmtLab6(s.m)}(x − (${fmtLab6(s.mx)}))`);
+}
+function showLab6Prediction(s){
+ const x=lab6InputX(),answer=$('#pred-ans');
+ if(!Number.isFinite(x)){answer.textContent='הכניסו ערך מספרי תקין של X לניבוי.';return;}
+ if(!Number.isFinite(s.m)){answer.textContent='אין אפשרות לבצע ניבוי עבור הנתונים האלה.';return;}
+ const y=fittedY(s,x);
+ if(!Number.isFinite(y)){answer.textContent='ערך הניבוי נמצא מחוץ לטווח המספרי שניתן לחשב.';return;}
+ answer.textContent=`כאשר X=${fmtLab6(x)}, הניבוי הוא Y≈${fmtLab6(y)}. ${x<s.minX||x>s.maxX?'זהו ניבוי מחוץ לטווח שנמדד.':'הערך נמצא בתוך טווח הנתונים.'}`;
+}
+function mode6(){setModeLine('מחשבון רגרסיה, נתונים וניבוי','הזינו זוגות מספרים, קבלו מקדם מתאם וישר רגרסיה, ובדקו ניבוי בתוך ומחוץ לטווח המדידות.');addControls(`<label for="csv">טבלת נתונים: X,Y בכל שורה</label><textarea id="csv"></textarea><div class="bar"><button id="update-data">🧮 חשבו מהטבלה</button><button id="reset-table">🎲 נתוני דוגמה</button></div><div class="control"><label for="prediction-x">X לניבוי</label><input type="number" id="prediction-x" step="any" value="4"></div><button id="predict">🔮 חשבו ניבוי</button><div id="pred-ans" class="panel result" aria-live="polite">הכניסו ערך X לניבוי.</div>`);
+ const predict=()=>{
+  if(board){board._features.prediction=lab6InputX();refresh();}
+  else showLab6Prediction(stats(data));
+ };
+ const draw=(replaceInput=true)=>{
+  if(replaceInput)$('#csv').value=rowsToText(data);
+  const s=stats(data);
+  graphInit(data,{drag:true,fit:true,residual:true,mean:true,prediction:lab6InputX()});
+  showMetrics(data,metric('סכום ריבועי השאריות',fmtLab6(s.sse)));
+  showLab6Line(s);showLab6Prediction(s);
+ };
+ $('#update-data').onclick=()=>{
+  try{const next=parseRows($('#csv').value);data=next;draw(false);}
+  catch(e){status(e.message,'error');}
+ };
+ $('#reset-table').onclick=()=>{data=original.map(p=>p.slice());draw()};
+ $('#predict').onclick=predict;$('#prediction-x').oninput=predict;draw()
+}
 function transform(d,a,b,c,e){return d.map(([x,y])=>[a*x+b,c*y+e])}
 function mode7(){setModeLine('מעבדת טרנספורמציות של X ושל Y','שנו את שני המשתנים ובדקו כיצד הממוצעים, סטיות התקן, מקדם המתאם והישר מגיבים.');addControls(`<div class="control-grid">${[['a','כפל של X',1],['b','הוספה ל־X',0],['c','כפל של Y',1],['d','הוספה ל־Y',0]].map(([n,t,v])=>`<div class="control"><label>${t}</label><input id="param-${n}" type="number" step="0.5" value="${v}"></div>`).join('')}</div><div class="bar"><button id="apply-transform">🔄 עדכון גרף</button><button id="flip-y">🔄 כפל Y ב־−1</button><button id="zero-y">🔄 כפל Y ב־0</button><button id="identity">🔁 חזרה לנתונים</button></div><div id="compare" class="panel result"></div>`);const input=n=>Number($('#param-'+n).value);const draw=()=>{let a=input('a'),b=input('b'),c=input('c'),e=input('d');if(![a,b,c,e].every(Number.isFinite))return status('הכניסו ערכים מספריים תקינים.','error');const tr=transform(original,a,b,c,e);data=tr;const s0=stats(original),s=stats(data);graphInit(data,{drag:false,fit:true,mean:true});showMetrics(data);$('#compare').innerHTML=`<strong>לפני ואחרי:</strong><p>r מקורי: ${fmt(s0.r)}; r חדש: ${fmt(s.r)}</p><p>סטיית תקן X מקורית: ${fmt(s0.sx)}; חדשה: ${fmt(s.sx)}. סטיית תקן Y מקורית: ${fmt(s0.sy)}; חדשה: ${fmt(s.sy)}.</p><p>${a===0||c===0?'לא ניתן לחשב r כאשר כל ערכי אחד המשתנים זהים.':a*c<0?'כפל שלילי באחד המשתנים הפך את סימן המתאם.':'ערכי הכפל בעלי סימן זהה, לכן סימן המתאם נשמר.'}</p>`;status(`X חדש = ${fmt(a)}X + ${fmt(b)}; Y חדש = ${fmt(c)}Y + ${fmt(e)}`)};$('#apply-transform').onclick=draw;$('#flip-y').onclick=()=>{$('#param-c').value=-1;draw()};$('#zero-y').onclick=()=>{$('#param-c').value=0;draw()};$('#identity').onclick=()=>{['a','b','c','d'].forEach((n,i)=>$('#param-'+n).value=[1,0,1,0][i]);draw()};draw()}
 const base8=[[1,2],[2,2.9],[3,4.1],[4,5],[5,6],[6,6.9],[7,8.1]];

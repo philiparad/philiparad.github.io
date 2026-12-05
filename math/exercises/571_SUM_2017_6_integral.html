@@ -139,24 +139,6 @@ window.MathJax = {
     border-radius:10px;
     background:#fff;
   }
-  .graph-controls{
-    direction:ltr;
-    display:flex;
-    justify-content:center;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-top:8px;
-  }
-  .graph-controls button{
-    border:2px solid #aeb9c9;
-    background:#fff;
-    color:var(--ink);
-    border-radius:8px;
-    padding:6px 11px;
-    font-size:14px;
-    cursor:pointer;
-  }
-  .graph-controls button:hover{background:#f0f4fa}
   .footer{
     position:absolute;
     bottom:7mm;
@@ -608,35 +590,6 @@ document.addEventListener('DOMContentLoaded', function () {
     fixed: true, fontSize: 14, useMathJax: true
   });
 
-  function redrawMath() {
-    board.fullUpdate();
-    if (window.MathJax && MathJax.typesetPromise) {
-      MathJax.typesetPromise([document.getElementById('graph-g')]).catch(function(){});
-    }
-  }
-
-  document.getElementById('btn-reset').addEventListener('click', function(){
-    board.setBoundingBox(initialBox, false);
-    redrawMath();
-  });
-
-  document.getElementById('btn-zoom-in').addEventListener('click', function(){
-    board.zoomIn();
-    redrawMath();
-  });
-
-  document.getElementById('btn-zoom-out').addEventListener('click', function(){
-    board.zoomOut();
-    redrawMath();
-  });
-
-  document.getElementById('btn-center').addEventListener('click', function(){
-    const bb = board.getBoundingBox();
-    const w = bb[2] - bb[0];
-    const h = bb[1] - bb[3];
-    board.setBoundingBox([-w/2, h/2, w/2, -h/2], false);
-    redrawMath();
-  });
 });
 </script>
 
