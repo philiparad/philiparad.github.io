@@ -103,7 +103,7 @@ select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;b
 @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static}.side-card.review-box{display:none}}
 @media(max-width:640px){.container{padding:14px 12px 105px}.topbar-inner{padding:11px 12px}.card{padding:18px;border-radius:16px}.question-title h2{font-size:1.25rem}.explain-grid{grid-template-columns:1fr}.bottom-inner{padding:9px 12px}.nav-center{font-size:.86rem}.btn{padding:8px 10px}.brand p{display:none}}
 @media print{.topbar,.sidebar,.bottom-nav,.actions,.self-check,.prompt-box,.progress-shell,.meta-row{display:none!important}body{background:#fff}.container{padding:0}.layout{display:block}.card{box-shadow:none;border:0}.solution{display:block!important}}
-</style>
+.reading-steps>.reading-part{display:block;margin-block:.35em}.reading-part .inline-code{direction:ltr;unicode-bidi:isolate;display:inline-block}</style>
 </head>
 <body>
 <header class="topbar">
@@ -258,6 +258,28 @@ const els = {
   researchModal:$('researchModal'), toast:$('toast')
 };
 
+function formatMatricPrompt(q) {
+  const target=els.qdescription, splitAt={25:[' כתבו שתי פעולות:',' והשנייה'],29:[' מצאו את הפער',' הדפיסו את כל'],30:[' מצאו מסלול',' החזירו מטריצה',' הניחו שקיים פתרון']};
+  const markers=splitAt[q.id];
+  if(!markers){target.classList.remove('reading-steps');target.textContent=q.description;return;}
+  let rest=q.description;
+  const parts=[];
+  for(const m of markers) {
+    const at=rest.indexOf(m);
+    if(at<0){target.textContent=q.description;return;}
+    parts.push(rest.slice(0,at));rest=rest.slice(at);
+  }
+  parts.push(rest);target.classList.add('reading-steps');
+  target.replaceChildren(...parts.filter(t=>t.trim()).map((str,i)=>{
+    const span=document.createElement('span');span.className='reading-part';
+    for(const tok of str.split(/(max-min|\(row,col\))/g)){
+      if(tok==='max-min'||tok==='(row,col)'){
+        const bdi=document.createElement('bdi'),c=document.createElement('code');bdi.dir='ltr';bdi.className='inline-code';c.textContent=tok;bdi.append(c);span.append(bdi);
+      } else span.append(document.createTextNode(tok));
+    }
+    return span;
+  }));
+}
 function defaultState() { return {currentIndex:0, status:{}, notes:{}, checks:{}, solutionViewed:{}, codeLanguage:'csharp'}; }
 function loadState() {
   try { return Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); }
@@ -338,7 +360,7 @@ function render() {
   els.qnum.textContent=q.id;
   els.qtitle.textContent=q.title;
   els.qlevel.textContent=q.level;
-  els.qdescription.textContent=q.description;
+  formatMatricPrompt(q);
   els.qsignature.textContent=q.signature;
   els.hintBox.textContent='רמז: '+q.goal;
   els.hintBox.classList.remove('open');
