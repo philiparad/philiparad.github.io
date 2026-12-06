@@ -129,7 +129,7 @@ INVENTORY = """cfg => {
   function collect(id, node) {
     links(node);
     const diagrams=[...node.querySelectorAll(cfg.diagram)];
-    rows.push({id, diagrams:diagrams.length, invalid:diagrams.filter(d=>{
+    rows.push({id, diagrams:diagrams.length, unstyled:diagrams.filter(d=>!d.matches('.diagram[data-edd-style="gallery"]')&&!d.querySelector('svg[data-edd-style="gallery"]')).length, invalid:diagrams.filter(d=>{
       if(d.matches('.diagram')) return !d.childElementCount || !d.textContent.trim();
       const svg=d.querySelector('svg');
       return !svg || !svg.viewBox.baseVal.width || !svg.viewBox.baseVal.height ||
@@ -138,7 +138,7 @@ INVENTORY = """cfg => {
   }
   if(cfg.static) for(const n of document.querySelectorAll(cfg.static)) collect(n.dataset.questionId||n.dataset.id,n);
   else for(const q of Q) collect(q.id,card(q));
-  return {refs,anchors:[...anchors],rows};
+  return {refs,anchors:[...anchors],rows,overview:document.querySelectorAll('.bank-gallery-overview svg[data-edd-style="gallery"]').length};
 }"""
 
 
@@ -206,6 +206,19 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
     issues, warnings, errors = report['issues'], report['warnings'], []
     report['source_sha256'] = sha256((root / cfg['file']).read_bytes()).hexdigest()
     reference = HERE / 'diagrams' / (name + '.json')
+    if name == 'complexity':
+        classes_path = root / 'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html'
+        classes_text = classes_path.read_text(encoding='utf-8')
+        bank_data = re.search(r'<script type="application/json" id="bankData">(.*?)</script>', classes_text, flags=re.S)
+        if not bank_data:
+            issues.append('Classes and Objects bank data is missing')
+        else:
+            exercises = json.loads(bank_data[1])['questions']
+            assets = [(q['id'], a) for q in exercises for a in q['assets'] if a.get('mime_type') == 'image/svg+xml']
+            not_gallery = [qid for qid, asset in assets if not re.search(r'^<svg\b[^>]*\bdata-edd-style="gallery"', asset.get('svg',''))]
+            if not assets or not_gallery or 'id="bank-gallery-style"' not in classes_text:
+                issues.append(f'Classes and Objects Gallery Style coverage incomplete: {not_gallery[:12]}')
+            report['classes_gallery'] = {'exercises':len(exercises), 'svg_assets':len(assets), 'unstyled':len(not_gallery)}
     with server(root) as origin, sync_playwright() as w:
         browser = w.chromium.launch(executable_path=executable)
         page = browser.new_page(viewport={'width': 1366, 'height': 900}, service_workers='block')
@@ -256,6 +269,13 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
         invalid = [row['id'] for row in rows if row['invalid']]
         if invalid:
             issues.append(f'Empty or malformed diagrams: {invalid}')
+        unstyled = [row['id'] for row in rows if row['unstyled']]
+        if unstyled:
+            issues.append(f'Question diagrams not marked Gallery Style: {unstyled[:12]}')
+        if name == 'complexity' and data['overview'] != 1:
+            issues.append('Missing Gallery Style complexity overview')
+        report['gallery_style'] = {'exercise_diagrams':sum(row['diagrams']-row['unstyled'] for row in rows),
+                                   'overview':data['overview']}
         if bless:
             reference.parent.mkdir(exist_ok=True)
             reference.write_text(json.dumps(dict(sorted(diagrams.items())), indent=2) + '\n', encoding='utf-8')
