@@ -71,7 +71,7 @@
             .no-print { display:none!important; } pre.code-block { font-size:10pt; white-space:pre-wrap; overflow:visible; overflow-wrap:anywhere; background:#f1f3f6; color:#111; border-color:#bfc7d2; }
             bdi.inline-code { font-size:1em; } .review-item { break-inside:avoid; } .progress-track { display:none; }
         }
-    </style>
+    .reading-part{display:block;margin-block:.35em}.reading-task{font-weight:700}</style>
 </head>
 <body>
     <div class="shell">
@@ -149,6 +149,14 @@
             if (last < text.length) frag.appendChild(spanText(text.slice(last)));
             return frag;
         }
+        function renderReadingQuestion(target,q){
+            if(q.id!==15){addText(target,q.question);return;}
+            const at=q.question.indexOf(' אילו שני שינויים');
+            const label=document.createElement('span'),task=document.createElement('span');
+            label.className='reading-part'; task.className='reading-part reading-task';
+            addText(label,q.question.slice(0,at)); addText(task,q.question.slice(at));
+            target.replaceChildren(label,task);
+        }
         function addText(element, content) { element.replaceChildren(bidiText(content)); }
         function show(id) { ["landing", "quiz", "results"].forEach(k => $(k).hidden = k !== id); }
         function start() {
@@ -164,7 +172,7 @@
             $("progress-label").textContent = `${Math.round(100 * current / order.length)}% הושלמו`;
             $("progress").style.width = `${100 * current / order.length}%`;
             $("progress-track").setAttribute("aria-valuenow", String(current));
-            addText($("question-title"), q.question);
+            renderReadingQuestion($("question-title"), q);
             $("question-code").replaceChildren();
             if (q.code) {
                 const pre = document.createElement("pre");
@@ -257,7 +265,7 @@
                 const title = document.createElement("strong");
                 title.textContent = `שאלה ${i + 1}: ${answers[i].right ? "✓ נכון" : "✕ שגוי"}`;
                 const question = document.createElement("p");
-                question.appendChild(bidiText(q.question));
+                renderReadingQuestion(question,q);
                 const selected = document.createElement("p");
                 selected.appendChild(spanText("התשובה שנבחרה: "));
                 selected.appendChild(bidiText(q.choices[answers[i].selected].text));
