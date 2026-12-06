@@ -218,6 +218,13 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
             not_gallery = [qid for qid, asset in assets if not re.search(r'^<svg\b[^>]*\bdata-edd-style="gallery"', asset.get('svg',''))]
             if not assets or not_gallery or 'id="bank-gallery-style"' not in classes_text:
                 issues.append(f'Classes and Objects Gallery Style coverage incomplete: {not_gallery[:12]}')
+            for q in exercises:
+                if not any(a.get('mime_type') == 'image/svg+xml' for a in q['assets']):
+                    continue
+                entry = {k: v for k, v in q.items() if k != 'item_content_hash'}
+                canonical = json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+                if sha256(canonical).hexdigest() != q.get('item_content_hash'):
+                    issues.append(f"Classes and Objects diagram content hash is stale: {q['id']}")
             report['classes_gallery'] = {'exercises':len(exercises), 'svg_assets':len(assets), 'unstyled':len(not_gallery)}
     with server(root) as origin, sync_playwright() as w:
         browser = w.chromium.launch(executable_path=executable)
