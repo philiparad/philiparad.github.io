@@ -231,6 +231,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 <link id="bank-gallery-style" rel="stylesheet" href="../../assets/diagram-gallery/banks-v1.css">
+<script src="../../assets/diagram-gallery/edd-2.0.0-alpha.14.js"></script>
+<script>
+(() => {
+  const v2=globalThis.EducationalVisualFoundation;
+  const io=globalThis.EducationalDiagramIntegration;
+  if (!v2?.tokens || typeof io?.toSVG !== 'function') return;
+  const root=document.documentElement;
+  for(const key of ['paper','ink','muted']) root.style.setProperty('--edd-v2-'+key,v2.tokens[key]);
+  root.dataset.eddCompatibility='2.0.0-alpha.14';
+})();
+</script>
+<style id="edd-v2-classes-compatibility">
+/* V2 Gallery palette around the untouched authored diagram, not an inheritance-only redraw. */
+html[data-edd-compatibility] figure.solution-diagram:has(>svg[data-edd-style="gallery"]) {
+ background-color:var(--edd-v2-paper);
+}
+html[data-edd-compatibility] figure.solution-diagram:has(>svg[data-edd-style="gallery"]) figcaption {
+ color:var(--edd-v2-ink);
+}
+/* Restore the original font metrics only for Graphviz SVGs authored in Arial. */
+svg[data-edd-style="gallery"] g.graph text[font-family="Arial"] {font-family:Arial,sans-serif}
+svg[data-edd-style="gallery"][aria-labelledby^="co-workshop-08-22-diagram-title"] g.graph text{unicode-bidi:plaintext}
+</style>
 </head>
 <body>
 <main>
@@ -44906,11 +44929,15 @@ function diagram(q){
       const standalone=svg.cloneNode(true);
       try{
         const rules=[...document.getElementById('bank-gallery-style').sheet.cssRules];
-        const embedded=rules.filter(r=>r.type===CSSRule.FONT_FACE_RULE||r.cssText.startsWith('svg[data-edd-style=')).map(r=>r.cssText).join('\n');
+        const embedded=rules.filter(r=>r.type===CSSRule.FONT_FACE_RULE||r.cssText.startsWith('svg[data-edd-style=')).map(r=>r.cssText).join('\n')+'\nsvg[data-edd-style="gallery"] g.graph text[font-family="Arial"]{font-family:Arial,sans-serif}\nsvg[data-edd-style="gallery"][aria-labelledby^="co-workshop-08-22-diagram-title"] g.graph text{unicode-bidi:plaintext}';
         const css=document.createElementNS(standalone.namespaceURI,'style');css.textContent=embedded;
         standalone.insertBefore(css,standalone.querySelector('defs'));
       }catch{ /* Local-file view can use the SVG's native fallback fonts. */ }
-      const a=E('a');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(standalone)],{type:'image/svg+xml'}));
+      const a=E('a');
+      const io=globalThis.EducationalDiagramIntegration;
+      const markup=document.documentElement.dataset.eddCompatibility&&!standalone.hasAttribute('style')
+        ? io.toSVG(standalone) : new XMLSerializer().serializeToString(standalone);
+      const url=URL.createObjectURL(new Blob([markup],{type:'image/svg+xml'}));
       a.href=url;a.download=q.id+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
     },'diagram-download');
     cap.append(download);
