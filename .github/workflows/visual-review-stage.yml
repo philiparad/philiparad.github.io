@@ -1,0 +1,27 @@
+name: Stage Classes Objects visual revision
+on:
+  push:
+    branches: [qa/visual-question-review-20261209]
+    paths: ['.github/workflows/visual-review-stage.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/qa/visual-question-review-20261209'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/visual-question-review-20261209
+      - name: Apply frozen baseline visual patch
+        run: |
+          python3 qa/visual-review/apply_classes_visuals.py
+          git diff --check
+          test "$(git diff --name-only)" = "computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html"
+      - name: Commit only the staged bank
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html
+          git commit -m "Stage 11 source-grounded Classes Objects question visuals"
+          git push origin HEAD:refs/heads/qa/visual-question-review-20261209
