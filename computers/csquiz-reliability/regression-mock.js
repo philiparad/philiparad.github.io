@@ -55,7 +55,7 @@ async function verifyQuiz(html){
       }
       const elements=new Map([...html.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*\bid="([^"]+)"/gi)].map(m=>[m[2],new E(m[1])]));
       const body=new E("body"),radio=Object.keys(bank.variants||{}).map(v=>{const e=new E("input");e.value=v;return e});
-      doc={body,activeElement:null,getElementById:id=>elements.get(id)||null,createElement:t=>new E(t),createElementNS:(_,t)=>new E(t),createTextNode:t=>({textContent:String(t)}),querySelectorAll:s=>s==='input[name=language]'?radio:[],addEventListener(){}};
+      doc={body,activeElement:null,getElementById:id=>elements.get(id)||null,createElement:t=>{const e=new E(t);if(t==='template')e.content={firstElementChild:new E('svg')};return e},createElementNS:(_,t)=>new E(t),createTextNode:t=>({textContent:String(t)}),querySelectorAll:s=>s==='input[name=language]'?radio:[],addEventListener(){}};
       const bankEl=elements.get("quiz-data");bankEl.textContent=bankMatch[2];bankEl.dataset.hash=hash;
       const storage={getItem(k){if(storeFail)throw Error("storage unavailable");return map.get(k)??null},setItem(k,v){if(storeFail)throw Error("storage unavailable");map.set(k,String(v))}};
       const nav={get locks(){return lockFail?undefined:{request:async(k,opts,fn)=>fn(lockBusy?null:{name:k})}},clipboard:{writeText:async()=>{}}};
