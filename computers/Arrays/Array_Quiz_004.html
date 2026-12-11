@@ -1,0 +1,2400 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/cmu-typewriter-text.css"><title>DeepTutor CS Quiz | מונים, צוברים והזזות במערכים</title><link rel="icon" href="https://philiparad.github.io/icons/goal.png"><style>
+*{box-sizing:border-box}body{margin:0;background:var(--page-bg);color:var(--text-primary);font:18px/1.65 Arial,sans-serif}header{background:var(--blue-bg);color:var(--blue-accent);padding:23px max(20px,calc((100% - 1140px)/2))}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,36px)}main{max-width:1140px;margin:20px auto;padding:0 14px}section,.panel{background:white;border:2px solid var(--border-default);border-radius:15px;padding:20px;margin-bottom:15px;min-width:0}button{font:inherit;font-weight:bold;min-height:44px;border:2px solid var(--blue-border);border-radius:10px;background:var(--blue-bg);color:var(--blue-accent);padding:7px 14px;cursor:pointer}button.primary{background:var(--blue-accent);color:white;border-color:var(--blue-accent)}button .icon{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-inline-end:6px}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--peach-accent);outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:15px}.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.route button{padding:5px;font-size:15px}.route [aria-current]{background:var(--blue-accent);color:white}.option{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border:2px solid var(--border-default);border-radius:10px;cursor:pointer}.option:has(input:checked){background:var(--blue-bg);border-color:var(--blue-accent)}input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--blue-accent)}input[type=text]{font:inherit;max-width:100%;width:100%;padding:10px;border:2px solid var(--blue-border);border-radius:8px}.tree{width:100%;max-width:420px;display:block;margin:8px auto;max-height:250px}.muted{color:var(--text-secondary);font-size:15px}.draft{background:var(--pink-bg);color:var(--pink-accent);padding:8px 20px;border-bottom:2px solid var(--pink-border);text-align:center;font-size:14px}.hint{background:var(--peach-bg);border:2px solid var(--peach-border);border-radius:10px;padding:12px}.feedback{background:var(--turquoise-bg);border:2px solid var(--turquoise-border);border-radius:10px;padding:14px}.grade{font-size:42px;color:var(--green-accent);font-weight:bold;text-align:center;background:var(--green-bg);border-radius:12px;padding:18px}progress{width:100%;height:18px;accent-color:var(--blue-accent)}#code-box{border:2px solid var(--border-default);border-radius:10px;padding:12px;background:var(--page-bg)}dialog{max-width:min(90vw,620px);border:2px solid var(--blue-border);border-radius:12px;padding:20px;color:var(--text-primary)}dialog::backdrop{background:#142b4466}details{margin:10px 0}summary{cursor:pointer;font-weight:bold}.review-item{border:2px solid var(--border-default);border-radius:9px;padding:12px}[hidden]{display:none!important}#storage{color:var(--peach-accent)}@media(max-width:760px){.layout{grid-template-columns:1fr}.route{grid-template-columns:repeat(5,minmax(0,1fr))}section,.panel{padding:14px}main{margin-top:12px}}@media print{body{background:var(--page-bg);font-size:13pt}header{background:var(--page-bg);color:var(--text-primary)}.actions,aside,#email-box,#reset,#storage{display:none}section{border:0}.review-item{break-inside:avoid}}
+:root {
+    --page-bg: #F1F6FF;
+
+    --text-primary: #172132;
+    --text-secondary: #526174;
+    --border-default: #D1DBE5;
+
+    --blue-bg: #DAE9FE;
+    --blue-accent: #244D87;
+    --blue-border: #B9D0ED;
+
+    --turquoise-bg: #CCFBF1;
+    --turquoise-accent: #14635E;
+    --turquoise-border: #A9E2D6;
+
+    --pink-bg: #FDE4E7;
+    --pink-accent: #923A50;
+    --pink-border: #EDC2CB;
+
+    --lavender-bg: #F4E8FE;
+    --lavender-accent: #654092;
+    --lavender-border: #DDC8F1;
+
+    --green-bg: #DCFCE7;
+    --green-accent: #17623E;
+    --green-border: #B8E4C7;
+
+    --peach-bg: #FCE3D2;
+    --peach-accent: #8E5334;
+    --peach-border: #E8C7B6;
+}
+html,body,main{background-color:var(--page-bg);color:var(--text-primary)}
+:root {
+    --code-font: "CMU Typewriter Text", "Latin Modern Mono",
+                 Consolas, "Courier New", monospace;
+
+    --code-ink: var(--text-primary);
+    --code-background: var(--blue-bg);
+    --code-border: var(--blue-border);
+    --inline-code-color: var(--blue-accent);
+}
+
+/* Source-code expression inside an RTL Hebrew paragraph. */
+bdi.inline-code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    vertical-align: baseline;
+    white-space: nowrap;
+    max-width: 100%;
+    color: var(--element-accent, var(--inline-code-color));
+    font-family: var(--code-font);
+    font-weight: 400;
+    font-size: 1.2em;
+}
+
+bdi.inline-code code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
+}
+
+/* Standalone C#/Java code: independent LTR reading surface. */
+pre.code-block {
+    display: block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 12px 0;
+    padding: 16px 20px;
+    background: var(--element-bg, var(--code-background));
+    color: var(--code-ink);
+    border: 2px solid var(--element-border, var(--code-border));
+    border-radius: 12px;
+    font-family: var(--code-font);
+    font-size: 1.2em;
+    font-weight: 400;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    tab-size: 4;
+    scrollbar-width: thin;
+}
+
+pre.code-block code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline;
+    font: inherit;
+    color: inherit;
+    white-space: inherit;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+@media (max-width: 650px) {
+    pre.code-block {
+        font-size: 14px;
+        padding: 12px 14px;
+    }
+}
+
+@media print {
+    pre.code-block {
+        white-space: pre-wrap;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        font-size: 10pt;
+        background: var(--element-bg, var(--code-background));
+        color: var(--code-ink);
+        border-color: var(--element-border, var(--code-border));
+        break-inside: avoid;
+    }
+
+    pre.code-block code {
+        white-space: inherit;
+        overflow-wrap: inherit;
+    }
+
+    bdi.inline-code {
+        color: var(--element-accent, var(--inline-code-color));
+    }
+}
+@page{size:A4;margin:14mm}
+@media print{html,body,main{background:var(--page-bg);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.option > span{min-width:0;flex:1}
+@media(max-width:650px){bdi.inline-code{font-size:1em;white-space:normal;overflow-wrap:anywhere;}h1 bdi.inline-code{font-size:1em;}}
+
+.worksheet-print{display:none}
+/* Print-only content is independent of the active quiz state. */
+@media print{
+ body > :not(.worksheet-print){display:none!important}
+ .worksheet-print{display:block;color:var(--text-primary);background:var(--page-bg);font:12pt/1.38 Arial,sans-serif;direction:rtl}
+ .worksheet-page{height:268mm;position:relative;padding:0 0 10mm;break-after:page;break-inside:avoid;box-sizing:border-box}
+ .worksheet-page:last-child{break-after:auto}
+ .worksheet-top{margin-bottom:3mm;padding:2mm 4mm;background:var(--blue-bg);border:2px solid var(--blue-border);border-radius:3mm}
+ .worksheet-top h2{font-size:17pt;margin:0 0 1mm}.worksheet-top p{font-size:11pt;margin:0}
+ .worksheet-item{background:white;border:2px solid var(--border-default);border-radius:3mm;padding:3mm 4mm;margin-bottom:3mm;break-inside:avoid}
+ .worksheet-heading{display:flex;justify-content:space-between;gap:3mm;font-size:13pt;margin:0 0 1mm}
+ .worksheet-id{direction:ltr;font:10pt Arial;flex:none;color:var(--text-secondary)}
+ .worksheet-meta{font-size:9pt;color:var(--text-secondary);margin:0 0 1mm}.worksheet-stem{font-weight:bold;margin:0 0 1mm}
+ .worksheet-item .tree{width:100%;max-width:90mm;height:39mm;max-height:39mm;margin:1mm auto}
+ .worksheet-item pre.code-block{font-size:10.5pt;padding:2mm;white-space:pre;margin:1mm 0 2mm;overflow:visible;overflow-wrap:normal}
+ .worksheet-option{display:flex;align-items:baseline;gap:2mm;margin:0 0 1mm;font-size:12pt;line-height:1.32}
+ .worksheet-option .worksheet-square{display:inline-block;width:3.4mm;height:3.4mm;flex:none;border:1.2pt solid var(--text-primary);background:white}
+ .worksheet-option bdi.inline-code,.worksheet-heading bdi.inline-code{font-size:1em;white-space:nowrap;overflow-wrap:normal}
+ .worksheet-footer{position:absolute;bottom:1mm;left:0;right:0;display:flex;justify-content:space-between;font-size:9pt;color:var(--text-secondary);border-top:1px solid var(--border-default);padding-top:2mm}
+}
+
+/* In-page confirmations, native modal focus containment, Hebrew RTL. */
+#confirm-dialog{width:min(440px,calc(100% - 28px));max-width:none;padding:24px;border:2px solid var(--blue-border);border-radius:16px;background:white;color:var(--text-primary);box-shadow:0 14px 44px #17213233;direction:rtl;text-align:right}
+#confirm-dialog::backdrop{background:#17213280}
+#confirm-dialog h2{font-size:1.3rem;color:var(--blue-accent);margin:0 0 10px}
+#confirm-dialog p{margin:0 0 20px;overflow-wrap:anywhere}
+#confirm-dialog .modal-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+#confirm-dialog .modal-actions button{flex:1;min-width:100px}
+#confirm-dialog .modal-actions .destructive{background:var(--pink-accent);border-color:var(--pink-accent);color:white}
+@media print{#confirm-dialog{display:none!important}}
+
+#language-selector{border:2px solid var(--blue-border);border-radius:12px;background:var(--blue-bg);padding:14px;margin:0 0 18px}#language-selector legend{font-weight:bold;color:var(--blue-accent);padding:0 8px}.language-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:480px;margin:4px auto 12px}.language-options label{background:white;border:2px solid var(--blue-border);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;cursor:pointer;font-size:22px;font-weight:bold;color:var(--blue-accent)}.language-options label:has(input:checked){background:var(--blue-accent);color:white;border-color:var(--blue-accent)}.language-options input{accent-color:var(--blue-accent);width:20px;height:20px}.language-options label:has(input:focus-visible){outline:3px solid var(--peach-accent);outline-offset:2px}#stem{background:var(--peach-bg);border:2px solid var(--peach-border);border-radius:12px;padding:12px;font-weight:bold}.option bdi{max-width:100%}pre.code-block{font-weight:bold}#quiz-subheading{margin-bottom:0}.worksheet-top h2 bdi{font-size:1em} .worksheet-page .worksheet-item{margin-bottom:3mm}
+
+.option > span,.worksheet-option > span{min-width:0;max-width:100%} .option > span{flex:1}.option bdi.inline-code,#stem bdi.inline-code,.worksheet-item bdi.inline-code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}.option bdi.inline-code{font-size:1em}.numeric-sequence{direction:ltr;unicode-bidi:isolate;white-space:normal}.worksheet-option .numeric-sequence{white-space:normal}.worksheet-item bdi.inline-code{font-size:1em;line-height:1.45} .worksheet-option>span:last-child{flex:1}
+
+.option bdi.exception-name,#stem bdi.exception-name,.worksheet-item bdi.exception-name{white-space:normal;overflow-wrap:normal;word-break:normal;font-size:.92em}
+</style></head><body><header><div>DEEPTUTOR CS QUIZ</div><h1 id="quiz-heading">DeepTutor CS Quiz</h1><p id="quiz-subheading"></p></header><main><p id="storage" role="status"></p><section id="start"><h2>הנחיות למבחן</h2><fieldset id="language-selector"><legend>בחרו שפת תכנות (חובה)</legend><div class="language-options" dir="ltr"><label><input type="radio" name="language" value="csharp"><span>C#</span></label><label><input type="radio" name="language" value="java"><span>Java</span></label></div><p class="muted" id="language-note" role="status">יש לבחור שפה לפני תחילת המבחן. הבחירה נשמרת עד סיומו.</p></fieldset><p>בכל שאלה סמנו את כל הטענות הנכונות. ייתכן שיש יותר מתשובה אחת.</p><p>ללא רמזים או משוב עד הסיום. ניקוד מלא רק בבחירה מדויקת.</p><details id="auto-config"><summary>שליחת דוח אוטומטית בסיום (אופציונלי)</summary><label for="start-student">שם או מזהה כיתתי</label><input id="start-student" type="text" maxlength="80" autocomplete="off"><label class="option"><input id="auto-consent" type="checkbox">אני מאשר/ת שליחת תוצאות למורה בסיום המבדק</label><p class="muted" id="auto-note"></p></details><div class="actions"><button id="start-assessment" class="primary" disabled><img class="icon" alt="" data-icon="goal.png" hidden>התחלת המבחן</button><button id="print-worksheet" disabled>הדפסת דף שאלות A4</button></div><p class="muted"><span id="duration"></span> הציון מחושב בצד הלקוח ואינו ציון מבחן מאומת.</p></section><div id="quiz" class="layout" hidden><section><h2 id="question-title" tabindex="-1"></h2><p id="source" class="muted"></p><p id="stem"></p><p class="muted">סמנו את כל התשובות הנכונות.</p><div id="diagram"></div><div id="code-box" hidden><p class="muted"><bdi class="inline-code" dir="ltr"><code id="code-language"></code></bdi></p><pre id="code-text" class="code-block" dir="ltr" tabindex="0"><code id="code-content"></code></pre></div><div id="options" role="group" aria-label="אפשרויות תשובה"></div><p id="hint-text" class="hint" hidden></p><div class="actions"><button id="hint" hidden><img class="icon" alt="" data-icon="remember.png" hidden>רמז</button><button id="check" class="primary" hidden><img class="icon" alt="" data-icon="worked-example.png" hidden>בדיקת תשובות</button><button id="retry" hidden>ניסיון נוסף</button></div><div id="feedback" class="feedback" tabindex="-1" aria-live="polite" hidden></div><div class="actions"><button id="prev">הקודמת</button><button id="next">הבאה</button><button id="finish" class="primary">סיום והצגת ציון</button></div></section><aside class="panel"><h3>התקדמות</h3><progress id="progress" value="0" aria-label="התקדמות במבדק"></progress><p id="progress-label" aria-live="polite"></p><nav id="route" class="route" aria-label="ניווט שאלות"></nav></aside></div><section id="result" hidden><h2 id="result-title" tabindex="-1">תוצאות המבדק</h2><p id="grade" class="grade"></p><p id="summary"></p><p class="muted">הציון מחושב בדפדפן ואינו מאומת באופן חיצוני.</p><div id="review"></div><div id="email-box" class="panel"><h3>דוח למורה</h3><label for="student">שם או מזהה כיתתי</label><input id="student" type="text" maxlength="80" autocomplete="off"><label class="option"><input id="consent" type="checkbox">אני מאשר/ת שליחת תוצאות למורה</label><div class="actions"><button id="send" class="primary">שליחת דוח למורה</button><button id="download">הורדת דוח JSON</button></div><p id="delivery-state" aria-live="polite"></p></div></section><dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message"><h2 id="confirm-title"></h2><p id="confirm-message"></p><form method="dialog" class="modal-actions"><button id="confirm-accept" value="accept" class="primary">אישור</button><button id="confirm-cancel" value="cancel" autofocus>ביטול</button></form></dialog></main><script id="quiz-data" type="application/json" data-hash="2b6236cd543b3d9596041811455ecc188252887c91eaa2ceabdb5168ccbc3560">{
+  "schemaVersion": "1.1-dual-text",
+  "variants": {
+    "csharp": {
+      "schemaVersion": "1.1-dual-text",
+      "id": "array-counters-shifts-25-csharp",
+      "title": "מבחן מערכים — מונים, צוברים והזזות — C#",
+      "subject": "פעולות גנריות, מונים, צוברים, הוספה והסרה",
+      "language": "csharp",
+      "languageLabel": "C#",
+      "source": {
+        "file": "Pasted text(5).txt",
+        "sha256": "5dae0130f5eb7a23e3d35aee6419e0c2061eb94889c33f7b9e4ee6e711035a86",
+        "kind": "text",
+        "itemIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      },
+      "estimatedMinutes": 45,
+      "questions": [
+        {
+          "id": "ACS-01",
+          "topic": "פעולה גנרית",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "מהם היתרונות והמגבלות של פעולה גנרית PrintArray\u003cT> להדפסת מערכים? בוחנים טיפוסים הנתמכים בפרמטר הטיפוס.",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            1
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "אותו מימוש יכול לשמש מערכים מטיפוסים שונים.",
+              "explanation": "פרמטר טיפוס מאפשר שימוש חוזר."
+            },
+            {
+              "id": "b",
+              "text": "הקוד הגנרי תמיד מהיר יותר מקוד ספציפי.",
+              "explanation": "אין הבטחת ביצועים כזאת."
+            },
+            {
+              "id": "c",
+              "text": "אפשר לבצע בדיקת טיפוסים בזמן הידור.",
+              "explanation": "הגנריות שומרת על התאמת טיפוסי הפרמטרים."
+            },
+            {
+              "id": "d",
+              "text": "פרמטר הטיפוס מבטל את הצורך בסריקת האיברים להדפסתם.",
+              "explanation": "עדיין צריך לגשת לכל איבר שמדפיסים."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-02",
+          "topic": "מערך מונים",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "ציונים שלמים בין 0 לבין 10 (כולל) ממופים ישירות לאינדקסים במערך counters. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            2
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מערך באורך 10 מספיק לכל הציונים.",
+              "explanation": "אינדקס 10 אינו חוקי באורך 10."
+            },
+            {
+              "id": "b",
+              "text": "נדרש מערך באורך 11.",
+              "explanation": "יש אחד עשר ערכים אפשריים."
+            },
+            {
+              "id": "c",
+              "text": "צריך להשאיר את תא 0 פנוי.",
+              "explanation": "תא 0 סופר את הציון אפס."
+            },
+            {
+              "id": "d",
+              "text": "הציון 10 ממופה לאינדקס 10.",
+              "explanation": "האינדקס החוקי האחרון הוא 10."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-03",
+          "topic": "מיפוי תוצאות קובייה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "תוצאת הטלה roll היא מספר שלם בתחום 1 עד 6. למשל באמצעות Next(1, 7). מערך counts מכיל שישה תאים. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            3
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "תוצאה 0 היא תוצאה אפשרית של ההטלה המתוארת.",
+              "explanation": "טווח ההטלה מתחיל בערך 1."
+            },
+            {
+              "id": "b",
+              "text": "תוצאה 6 ממופה לתא באינדקס 5.",
+              "explanation": "זהו התא האחרון."
+            },
+            {
+              "id": "c",
+              "text": "יש לעדכן את התא באינדקס roll-1.",
+              "explanation": "מיפוי 1 עד 6 אל 0 עד 5."
+            },
+            {
+              "id": "d",
+              "text": "עדכון באינדקס roll תקין לכל תוצאה.",
+              "explanation": "עבור 6 תתרחש חריגה."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-04",
+          "topic": "שכיחות ותיקו",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "הפעולה FindMostFrequent מקבלת שישה מונים, סורקת משמאל לימין, שומרת את האינדקס הראשון של הערך המקסימלי, ומחזירה את האינדקס ועוד 1. מה נכון אם שתי תוצאות או יותר חולקות את השכיחות הגבוהה ביותר?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            4
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "עדכון המקסימום רק כאשר נמצא ערך גדול ממש שומר על הבחירה הראשונה.",
+              "explanation": "שוויון אינו גורם לעדכון."
+            },
+            {
+              "id": "b",
+              "text": "תיקו גורם לחריגה.",
+              "explanation": "השוואת ערכים שווים היא חוקית."
+            },
+            {
+              "id": "c",
+              "text": "הפעולה מחזירה אוטומטית את כל התוצאות השכיחות.",
+              "explanation": "החוזה מחזיר מספר יחיד."
+            },
+            {
+              "id": "d",
+              "text": "תוחזר התוצאה הקטנה ביותר מבין התוצאות בעלות שכיחות מקסימלית.",
+              "explanation": "הסריקה בסדר עולה ושינוי רק בערך גדול יותר."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-05",
+          "topic": "מערך צוברים",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "יום day הוא ערך בין 1 לבין 7, מתוך salesDays[i]. amounts[i] הוא סכום המכירה. totalPerDay הוא מערך באורך 7. מה נכון לגבי צבירה לפי יום?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            5
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "יש להוסיף את סכום המכירה לתא שמספרו day-1.",
+              "explanation": "ממפים את היום לאינדקס חוקי."
+            },
+            {
+              "id": "b",
+              "text": "יש לצבור לפי אינדקס הרשומה i במקום לפי היום.",
+              "explanation": "רשומות של אותו יום עשויות להימצא במקומות שונים."
+            },
+            {
+              "id": "c",
+              "text": "שתי מכירות באותו יום נצברות באותו תא.",
+              "explanation": "העדכון מוסיף לסכום שכבר נצבר."
+            },
+            {
+              "id": "d",
+              "text": "יש להוסיף לתא שמספרו day לכל יום.",
+              "explanation": "יום 7 חורג מגבולות המערך."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-06",
+          "topic": "מקסימום ואינדקס",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "נתון מערך dailyConsumption שאינו ריק, שבו האינדקס מייצג יום. מחפשים את אינדקס הצריכה המקסימלית הראשונה בסריקה אחת בלי לשנות את המערך. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            6
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "יש למיין את המערך לפני החיפוש.",
+              "explanation": "המיון משנה את שיוך הצריכה ליום."
+            },
+            {
+              "id": "b",
+              "text": "חובה לבצע שתי סריקות מלאות.",
+              "explanation": "סריקה אחת מספיקה בתנאים הנתונים."
+            },
+            {
+              "id": "c",
+              "text": "אפשר לאתחל את המקסימום ואת האינדקס לפי התא הראשון.",
+              "explanation": "התא הראשון הוא מועמד תקין גם אם הערכים שליליים."
+            },
+            {
+              "id": "d",
+              "text": "כאשר נמצא ערך גדול ממש, מעדכנים גם את הערך וגם את האינדקס.",
+              "explanation": "נשמר המיקום של המקסימום הראשון."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-07",
+          "topic": "הזזה שמאלה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "הפעולה RemoveAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. מה נכון לגבי גבולות לולאת ההזזה?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            7
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "אינדקסי היעד הם k עד arr.Length-2 כולל, אם הטווח אינו ריק.",
+              "explanation": "כל יעד מקבל את התא שמימינו."
+            },
+            {
+              "id": "b",
+              "text": "לולאת ההעתקה כוללת גם את התא האחרון כיעד המקבל את התא שמימינו.",
+              "explanation": "קריאה מעבר לסוף המערך אינה חוקית."
+            },
+            {
+              "id": "c",
+              "text": "התא האחרון מאופס בנפרד.",
+              "explanation": "אין תא נוסף מימין לתא האחרון."
+            },
+            {
+              "id": "d",
+              "text": "ההעתקה מתחילה רק באינדקס k+1.",
+              "explanation": "כך התא המיועד להסרה לא יוחלף."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-08",
+          "topic": "הזזה ימינה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "במערך בעל מקום פנוי בסוף, מזיזים את האיברים הפעילים ימינה במקום, לפני הכנסת ערך. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            8
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "סריקה קדימה באותו מערך תמיד שומרת את כל הערכים.",
+              "explanation": "הכתיבה עלולה לדרוס מקור להעתקה הבאה."
+            },
+            {
+              "id": "b",
+              "text": "מעתיקים מן הסוף לכיוון אינדקס ההכנסה.",
+              "explanation": "כך לא נדרסים ערכים שטרם הועתקו."
+            },
+            {
+              "id": "c",
+              "text": "כיוון הסריקה משנה בהכרח את מספר ההעתקות.",
+              "explanation": "באותו טווח מספר ההעתקות זהה."
+            },
+            {
+              "id": "d",
+              "text": "כל יעד מקבל את הערך מהתא שמשמאלו.",
+              "explanation": "זהו כיוון ההזזה ימינה."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-09",
+          "topic": "קיבולת קבועה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "מה נכון על הסרת איבר ממערך חד ממדי קיים באמצעות הזזה ואיפוס?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            9
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "איפוס התא האחרון מקטין אוטומטית את אורך המערך.",
+              "explanation": "איפוס משנה ערך בלבד."
+            },
+            {
+              "id": "b",
+              "text": "כדי לקבל אובייקט מערך קצר יותר יש להקצות מערך אחר.",
+              "explanation": "אורך אובייקט קיים אינו משתנה."
+            },
+            {
+              "id": "c",
+              "text": "אורך אובייקט המערך אינו משתנה.",
+              "explanation": "קיבולת מערך נקבעת בהקצאה."
+            },
+            {
+              "id": "d",
+              "text": "אסור לכתוב ערכים חדשים לתאי מערך.",
+              "explanation": "תאים ניתנים לעדכון."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-10",
+          "topic": "גבולות הוספה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "נתון מערך elements עם count איברים פעילים רצופים ומקום פנוי נוסף. רוצים להכניס ערך באינדקס חוקי k, כולל אפשרות k=count. מה נכון לגבי לולאת while המזיזה ימינה?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            10
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "כאשר k שווה count אין צורך בהזזה.",
+              "explanation": "ההכנסה נעשית ישירות בתא הפנוי הבא."
+            },
+            {
+              "id": "b",
+              "text": "מעתיקים מהתא שמימין ליעד ומתקדמים קדימה.",
+              "explanation": "זוהי הזזה שמאלה, לא ימינה."
+            },
+            {
+              "id": "c",
+              "text": "מתחילים ביעד count-1 ולכן לא כותבים לתא count.",
+              "explanation": "האיבר הפעיל האחרון לא יועבר למקום הפנוי."
+            },
+            {
+              "id": "d",
+              "text": "אינדקס היעד הראשון הוא count; כל עוד הוא גדול מן הערך k מעתיקים מהתא שמשמאל ומקטינים אותו.",
+              "explanation": "כך כל האיברים הנדרשים מועתקים לימין."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-11",
+          "topic": "הסרה באמצע",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה RemoveAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. מה נכון לאחר הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            11
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 30 0.",
+              "explanation": "אינדקס 1 מקבל 30 והתא האחרון מתאפס."
+            },
+            {
+              "id": "b",
+              "text": "אורך המערך נעשה 4.",
+              "explanation": "לא נוצר מערך קצר יותר."
+            },
+            {
+              "id": "c",
+              "text": "תוכן המערך הוא 10, 30, 40, 50, 0.",
+              "explanation": "כל האיברים מימין למקום 1 זזו שמאלה."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 20 50.",
+              "explanation": "שני התאים משתנים."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] arr = {10, 20, 30, 40, 50};\nRemoveAt(arr, 1);\nConsole.WriteLine(arr[1] + \" \" + arr[4]);"
+          }
+        },
+        {
+          "id": "ACS-12",
+          "topic": "הסרת איבר אחרון",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה RemoveAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. מה נכון לאחר הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            12
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 9.",
+              "explanation": "התא האחרון אינו נשאר ללא שינוי."
+            },
+            {
+              "id": "b",
+              "text": "אורך המערך נעשה 2.",
+              "explanation": "הקיבולת נשארת 3."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא 0.",
+              "explanation": "התא האחרון מאופס."
+            },
+            {
+              "id": "d",
+              "text": "שני האיברים הראשונים נשארים 7 וכן 8.",
+              "explanation": "אין צורך בהזזה כשמסירים את האיבר האחרון."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] a = {7, 8, 9};\nRemoveAt(a, 2);\nConsole.WriteLine(a[a.Length - 1]);"
+          }
+        },
+        {
+          "id": "ACS-13",
+          "topic": "הכנסה באמצע",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה InsertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. מה נכון לגבי הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            13
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 35 56.",
+              "explanation": "35 מוכנס באינדקס 2 והערך 56 מוזז לאינדקס 3."
+            },
+            {
+              "id": "b",
+              "text": "הפלט הוא 56 35.",
+              "explanation": "הערך החדש נכתב במקום 2, לא 3."
+            },
+            {
+              "id": "c",
+              "text": "התא באינדקס 6 נשאר אפס.",
+              "explanation": "נדרשת רק אחת משתי הקיבולות הפנויות."
+            },
+            {
+              "id": "d",
+              "text": "האיבר 36 נעלם מהמערך.",
+              "explanation": "הוא עובר לאינדקס 5."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] x = {25, 14, 56, 15, 36, 0, 0};\nInsertValueAtIndex(x, 2, 35);\nConsole.WriteLine(x[2] + \" \" + x[3]);"
+          }
+        },
+        {
+          "id": "ACS-14",
+          "topic": "הכנסה בסוף",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה InsertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            14
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "האינדקס 3 אינו חוקי להכנסה זו.",
+              "explanation": "מותר להכניס באינדקס count כשיש מקום."
+            },
+            {
+              "id": "b",
+              "text": "הפלט, ללא הרווח האחרון, הוא 1 2 3 9.",
+              "explanation": "k שווה count ולכן הערך נכתב ישירות בתא הפנוי."
+            },
+            {
+              "id": "c",
+              "text": "הערך 3 מוחלף בערך 9.",
+              "explanation": "הערך 3 נשאר באינדקס 2."
+            },
+            {
+              "id": "d",
+              "text": "אין צורך להזיז אף איבר פעיל.",
+              "explanation": "כל האיברים הקיימים נמצאים לפני k."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] x = {1, 2, 3, 0};\nInsertValueAtIndex(x, 3, 9);\nPrintArray(x);"
+          }
+        },
+        {
+          "id": "ACS-15",
+          "topic": "תנאי תקינות",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "נתון count שאינו שלילי ואינו גדול מהקיבולת len. הפעולה בודקת אם אפשר להכניס באינדקס k. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            15
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מספיק לבדוק ש-k קטן מן הערך count.",
+              "explanation": "יש לבדוק גם קיבולת ואינדקס שאינו שלילי, ולאפשר שוויון."
+            },
+            {
+              "id": "b",
+              "text": "אם count קטן מן הערך len, מותר להכניס גם כאשר k שווה count.",
+              "explanation": "הכנסה בקצה הפעיל מותרת."
+            },
+            {
+              "id": "c",
+              "text": "התנאי נכון כאשר יש מקום פנוי וכן k אינו שלילי ואינו גדול מן הערך count.",
+              "explanation": "חוקי דה מורגן נותנים את שלושת התנאים יחד."
+            },
+            {
+              "id": "d",
+              "text": "הפעולה מחזירה אמת כאשר המערך מלא.",
+              "explanation": "count >= len שולל הכנסה."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "static bool CanInsert(int count, int len, int k)\n{\n    return !(count >= len || k \u003c 0 || k > count);\n}"
+          }
+        },
+        {
+          "id": "ACS-16",
+          "topic": "הדפסה גנרית",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). טיפוס char נתמך כפרמטר טיפוס גנרי. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            16
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "שלושת האיברים מודפסים לפי סדר הופעתם במערך.",
+              "explanation": "הסריקה שומרת על הסדר."
+            },
+            {
+              "id": "b",
+              "text": "הפלט כולל פסיקים בין התווים.",
+              "explanation": "לא מוגדר מפריד פסיק."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא ABC ללא רווחים.",
+              "explanation": "הפעולה מוסיפה רווחים."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא A B C עם רווח לאחר C.",
+              "explanation": "החוזה מדפיס כל איבר ואחריו רווח."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "char[] c = {'A', 'B', 'C'};\nPrintArray\u003cchar>(c);"
+          }
+        },
+        {
+          "id": "ACS-17",
+          "topic": "ספירת ציונים",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "מה נכון לגבי הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            17
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 3 2.",
+              "explanation": "7 מופיע שלוש פעמים והציון 4 פעמיים."
+            },
+            {
+              "id": "b",
+              "text": "כל הציונים השונים מופיעים בדיוק פעם אחת.",
+              "explanation": "יש ציונים חוזרים."
+            },
+            {
+              "id": "c",
+              "text": "התא באינדקס 10 מכיל 1.",
+              "explanation": "הציון 10 מופיע פעם אחת."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 2 3.",
+              "explanation": "סדר ההדפסה הוא מונה 7 ואז מונה 4."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] grades = {4, 7, 6, 7, 10, 4, 7, 6};\nint[] counters = new int[11];\nint i = 0;\nwhile (i \u003c grades.Length)\n{\n    counters[grades[i]]++;\n    i++;\n}\nConsole.WriteLine(counters[7] + \" \" + counters[4]);"
+          }
+        },
+        {
+          "id": "ACS-18",
+          "topic": "צבירת מכירות",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "נתונים ימי המכירה וסכומיה. מה נכון לגבי הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            18
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 340 200.",
+              "explanation": "ביום 2 נצבר גם 60."
+            },
+            {
+              "id": "b",
+              "text": "התא באינדקס 0 מכיל רק 100.",
+              "explanation": "שתי רשומות נוספות של יום 1 נצברות בו."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא 340 260.",
+              "explanation": "יום 1: 100+150+90=340; יום 2: 200+60=260."
+            },
+            {
+              "id": "d",
+              "text": "התא באינדקס 2 מכיל 80.",
+              "explanation": "ליום 3 יש רשומה אחת של 80."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] salesDays = {1, 2, 1, 3, 2, 1};\nint[] amounts = {100, 200, 150, 80, 60, 90};\nint[] totalPerDay = new int[7];\nint i = 0;\nwhile (i \u003c salesDays.Length)\n{\n    int day = salesDays[i] - 1;\n    totalPerDay[day] += amounts[i];\n    i++;\n}\nConsole.WriteLine(totalPerDay[0] + \" \" + totalPerDay[1]);"
+          }
+        },
+        {
+          "id": "ACS-19",
+          "topic": "היסט אינדקס",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "יום מקודד במספר בין 1 לבין 7. בקוד הבא נעשה עדכון שגוי ללא היסט. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            19
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "בקוד הנתון התא באינדקס 3 גדל לערך 1 במקום התא באינדקס 2.",
+              "explanation": "יום 3 צריך להיות ממופה לאינדקס 2."
+            },
+            {
+              "id": "b",
+              "text": "העדכון נכון לכל יום כי הקיבולת 7.",
+              "explanation": "יש שגיאת היסט ואף חריגה עבור יום 7."
+            },
+            {
+              "id": "c",
+              "text": "אם day יהיה 7, העדכון יגרום לחריגה מסוג IndexOutOfRangeException.",
+              "explanation": "במערך באורך 7 אינדקס 7 אינו חוקי."
+            },
+            {
+              "id": "d",
+              "text": "סביבת הריצה תתקן את האינדקס אוטומטית.",
+              "explanation": "אין תיקון אינדקסים אוטומטי."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] totalPerDay = new int[7];\nint day = 3;\ntotalPerDay[day]++;"
+          }
+        },
+        {
+          "id": "ACS-20",
+          "topic": "תוצאת שכיחות",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה FindMostFrequent מקבלת שישה מונים, סורקת משמאל לימין, שומרת את האינדקס הראשון של הערך המקסימלי, ומחזירה את האינדקס ועוד 1. מה נכון לגבי הקוד והטווח האפשרי של הפעולה?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            20
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפעולה מחזירה אינדקס בין 0 לבין 5.",
+              "explanation": "החוזה מחזיר את תוצאת הקובייה, לא את האינדקס."
+            },
+            {
+              "id": "b",
+              "text": "ערך ההחזרה האפשרי הוא מספר בין 1 לבין 6 כולל.",
+              "explanation": "האינדקס החוקי 0 עד 5 מומר לתוצאה על ידי הוספת 1."
+            },
+            {
+              "id": "c",
+              "text": "תמיד מוחזר 6.",
+              "explanation": "המקסימום יכול להופיע בכל תא."
+            },
+            {
+              "id": "d",
+              "text": "בקוד הנתון הפלט הוא 2.",
+              "explanation": "המונים הגדולים ביותר הם באינדקסים 1 וכן 2; הראשון נבחר."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] counts = {0, 2, 2, 0, 1, 0};\nint most = FindMostFrequent(counts);\nConsole.WriteLine(most);"
+          }
+        },
+        {
+          "id": "ACS-21",
+          "topic": "שתי הסרות",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה RemoveAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            21
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הקיבולת הפיזית נעשית 3.",
+              "explanation": "אורך המערך נשאר 5."
+            },
+            {
+              "id": "b",
+              "text": "שני התאים האחרונים מכילים אפס.",
+              "explanation": "כל הסרה מזיזה שמאלה ומאפסת את האחרון."
+            },
+            {
+              "id": "c",
+              "text": "הפלט ללא הרווח האחרון הוא 7 8 9 0 0.",
+              "explanation": "לאחר הראשונה: 6 7 8 9 0; לאחר השנייה: 7 8 9 0 0."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 6 7 8 9 0.",
+              "explanation": "זה המצב אחרי הסרה אחת בלבד."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] a = {5, 6, 7, 8, 9};\nRemoveAt(a, 0);\nRemoveAt(a, 0);\nPrintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-22",
+          "topic": "הכנסה והסרה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה InsertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה RemoveAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            22
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הערך 3 נמצא בסיום באינדקס 1.",
+              "explanation": "הוא נכנס באינדקס 2 ואז זז שמאלה."
+            },
+            {
+              "id": "b",
+              "text": "הערך 3 נעלם בהסרה.",
+              "explanation": "ההסרה מתבצעת באינדקס 0."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא 1 3 4 0 0.",
+              "explanation": "הוסרה דווקא 1 מההתחלה."
+            },
+            {
+              "id": "d",
+              "text": "הפלט ללא הרווח האחרון הוא 2 3 4 0 0.",
+              "explanation": "אחרי ההכנסה: 1 2 3 4 0; אחרי ההסרה: 2 3 4 0 0."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] a = {1, 2, 4, 0, 0};\nInsertValueAtIndex(a, 2, 3);\nRemoveAt(a, 0);\nPrintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-23",
+          "topic": "מערך מלא",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה InsertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            23
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט ללא הרווח האחרון הוא 1 2 3 4.",
+              "explanation": "אין מקום פנוי ולכן החוזה משאיר את המערך ללא שינוי."
+            },
+            {
+              "id": "b",
+              "text": "הפעולה מגדילה את אורך המערך לאורך 5.",
+              "explanation": "אין הקצאה של מערך חלופי בחוזה הנתון."
+            },
+            {
+              "id": "c",
+              "text": "הערך 99 אינו מוכנס למערך.",
+              "explanation": "בדיקת הקיבולת נכשלת."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 1 2 99 3.",
+              "explanation": "אין לבצע הזזה או הכנסה כשהמערך מלא."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] a = {1, 2, 3, 4};\nInsertValueAtIndex(a, 2, 99);\nPrintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-24",
+          "topic": "דריסה בהזזה שגויה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). הקוד מנסה להזיז ימינה בסריקה קדימה. מה נכון לגבי תוצאתו בפועל?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            24
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 1 9 2 3.",
+              "explanation": "זו התוצאה של הזזה תקינה לאחור, לא של הקוד הנתון."
+            },
+            {
+              "id": "b",
+              "text": "הפלט הוא 1 2 2 3.",
+              "explanation": "ההשמה האחרונה משנה את התא 1 ל-9, והערך 3 כבר נדרס."
+            },
+            {
+              "id": "c",
+              "text": "הפלט ללא הרווח האחרון הוא 1 9 2 2.",
+              "explanation": "בצעד הראשון התא 2 מקבל 2; בשני התא 3 מקבל 2; לבסוף התא 1 מקבל 9."
+            },
+            {
+              "id": "d",
+              "text": "הערך המקורי 3 נדרס לפני שהועתק.",
+              "explanation": "סריקה קדימה כותבת לתא המשמש כמקור בצעד הבא."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] a = {1, 2, 3, 0};\nint k = 1;\nint n = 9;\nint i = k;\nwhile (i \u003c a.Length - 1)\n{\n    a[i + 1] = a[i];\n    i++;\n}\na[k] = n;\nPrintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-25",
+          "topic": "הכנסה בתחילת מערך",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה InsertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה PrintArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            25
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט ללא הרווח האחרון הוא 1 2 3 4.",
+              "explanation": "כל שלושת האיברים זזים ימינה והערך 1 נכנס בהתחלה."
+            },
+            {
+              "id": "b",
+              "text": "הערך 2 נשמר ועובר לאינדקס 1.",
+              "explanation": "ההזזה אינה מוחקת איבר פעיל."
+            },
+            {
+              "id": "c",
+              "text": "האיבר 4 עובר לאינדקס 3.",
+              "explanation": "זהו התא הפנוי האחרון."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 2 1 3 4.",
+              "explanation": "הכנסה באינדקס 0 מציבה את 1 בהתחלה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b",
+            "c"
+          ],
+          "code": {
+            "language": "csharp",
+            "text": "int[] a = {2, 3, 4, 0};\nInsertValueAtIndex(a, 0, 1);\nPrintArray(a);"
+          }
+        }
+      ]
+    },
+    "java": {
+      "schemaVersion": "1.1-dual-text",
+      "id": "array-counters-shifts-25-java",
+      "title": "מבחן מערכים — מונים, צוברים והזזות — Java",
+      "subject": "פעולות גנריות, מונים, צוברים, הוספה והסרה",
+      "language": "java",
+      "languageLabel": "Java",
+      "source": {
+        "file": "Pasted text(5).txt",
+        "sha256": "5dae0130f5eb7a23e3d35aee6419e0c2061eb94889c33f7b9e4ee6e711035a86",
+        "kind": "text",
+        "itemIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      },
+      "estimatedMinutes": 45,
+      "questions": [
+        {
+          "id": "ACS-01",
+          "topic": "פעולה גנרית",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "מהם היתרונות והמגבלות של פעולה גנרית printArray\u003cT> להדפסת מערכים? בוחנים טיפוסים הנתמכים בפרמטר הטיפוס.",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            1
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "אותו מימוש יכול לשמש מערכים מטיפוסים שונים.",
+              "explanation": "פרמטר טיפוס מאפשר שימוש חוזר."
+            },
+            {
+              "id": "b",
+              "text": "הקוד הגנרי תמיד מהיר יותר מקוד ספציפי.",
+              "explanation": "אין הבטחת ביצועים כזאת."
+            },
+            {
+              "id": "c",
+              "text": "אפשר לבצע בדיקת טיפוסים בזמן הידור.",
+              "explanation": "הגנריות שומרת על התאמת טיפוסי הפרמטרים."
+            },
+            {
+              "id": "d",
+              "text": "פרמטר הטיפוס מבטל את הצורך בסריקת האיברים להדפסתם.",
+              "explanation": "עדיין צריך לגשת לכל איבר שמדפיסים."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-02",
+          "topic": "מערך מונים",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "ציונים שלמים בין 0 לבין 10 (כולל) ממופים ישירות לאינדקסים במערך counters. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            2
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מערך באורך 10 מספיק לכל הציונים.",
+              "explanation": "אינדקס 10 אינו חוקי באורך 10."
+            },
+            {
+              "id": "b",
+              "text": "נדרש מערך באורך 11.",
+              "explanation": "יש אחד עשר ערכים אפשריים."
+            },
+            {
+              "id": "c",
+              "text": "צריך להשאיר את תא 0 פנוי.",
+              "explanation": "תא 0 סופר את הציון אפס."
+            },
+            {
+              "id": "d",
+              "text": "הציון 10 ממופה לאינדקס 10.",
+              "explanation": "האינדקס החוקי האחרון הוא 10."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-03",
+          "topic": "מיפוי תוצאות קובייה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "תוצאת הטלה roll היא מספר שלם בתחום 1 עד 6. למשל באמצעות nextInt(6) + 1. מערך counts מכיל שישה תאים. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            3
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "תוצאה 0 היא תוצאה אפשרית של ההטלה המתוארת.",
+              "explanation": "טווח ההטלה מתחיל בערך 1."
+            },
+            {
+              "id": "b",
+              "text": "תוצאה 6 ממופה לתא באינדקס 5.",
+              "explanation": "זהו התא האחרון."
+            },
+            {
+              "id": "c",
+              "text": "יש לעדכן את התא באינדקס roll-1.",
+              "explanation": "מיפוי 1 עד 6 אל 0 עד 5."
+            },
+            {
+              "id": "d",
+              "text": "עדכון באינדקס roll תקין לכל תוצאה.",
+              "explanation": "עבור 6 תתרחש חריגה."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-04",
+          "topic": "שכיחות ותיקו",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "הפעולה findMostFrequent מקבלת שישה מונים, סורקת משמאל לימין, שומרת את האינדקס הראשון של הערך המקסימלי, ומחזירה את האינדקס ועוד 1. מה נכון אם שתי תוצאות או יותר חולקות את השכיחות הגבוהה ביותר?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            4
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "עדכון המקסימום רק כאשר נמצא ערך גדול ממש שומר על הבחירה הראשונה.",
+              "explanation": "שוויון אינו גורם לעדכון."
+            },
+            {
+              "id": "b",
+              "text": "תיקו גורם לחריגה.",
+              "explanation": "השוואת ערכים שווים היא חוקית."
+            },
+            {
+              "id": "c",
+              "text": "הפעולה מחזירה אוטומטית את כל התוצאות השכיחות.",
+              "explanation": "החוזה מחזיר מספר יחיד."
+            },
+            {
+              "id": "d",
+              "text": "תוחזר התוצאה הקטנה ביותר מבין התוצאות בעלות שכיחות מקסימלית.",
+              "explanation": "הסריקה בסדר עולה ושינוי רק בערך גדול יותר."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-05",
+          "topic": "מערך צוברים",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "יום day הוא ערך בין 1 לבין 7, מתוך salesDays[i]. amounts[i] הוא סכום המכירה. totalPerDay הוא מערך באורך 7. מה נכון לגבי צבירה לפי יום?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            5
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "יש להוסיף את סכום המכירה לתא שמספרו day-1.",
+              "explanation": "ממפים את היום לאינדקס חוקי."
+            },
+            {
+              "id": "b",
+              "text": "יש לצבור לפי אינדקס הרשומה i במקום לפי היום.",
+              "explanation": "רשומות של אותו יום עשויות להימצא במקומות שונים."
+            },
+            {
+              "id": "c",
+              "text": "שתי מכירות באותו יום נצברות באותו תא.",
+              "explanation": "העדכון מוסיף לסכום שכבר נצבר."
+            },
+            {
+              "id": "d",
+              "text": "יש להוסיף לתא שמספרו day לכל יום.",
+              "explanation": "יום 7 חורג מגבולות המערך."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-06",
+          "topic": "מקסימום ואינדקס",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "נתון מערך dailyConsumption שאינו ריק, שבו האינדקס מייצג יום. מחפשים את אינדקס הצריכה המקסימלית הראשונה בסריקה אחת בלי לשנות את המערך. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            6
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "יש למיין את המערך לפני החיפוש.",
+              "explanation": "המיון משנה את שיוך הצריכה ליום."
+            },
+            {
+              "id": "b",
+              "text": "חובה לבצע שתי סריקות מלאות.",
+              "explanation": "סריקה אחת מספיקה בתנאים הנתונים."
+            },
+            {
+              "id": "c",
+              "text": "אפשר לאתחל את המקסימום ואת האינדקס לפי התא הראשון.",
+              "explanation": "התא הראשון הוא מועמד תקין גם אם הערכים שליליים."
+            },
+            {
+              "id": "d",
+              "text": "כאשר נמצא ערך גדול ממש, מעדכנים גם את הערך וגם את האינדקס.",
+              "explanation": "נשמר המיקום של המקסימום הראשון."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-07",
+          "topic": "הזזה שמאלה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "הפעולה removeAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. מה נכון לגבי גבולות לולאת ההזזה?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            7
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "אינדקסי היעד הם k עד arr.length-2 כולל, אם הטווח אינו ריק.",
+              "explanation": "כל יעד מקבל את התא שמימינו."
+            },
+            {
+              "id": "b",
+              "text": "לולאת ההעתקה כוללת גם את התא האחרון כיעד המקבל את התא שמימינו.",
+              "explanation": "קריאה מעבר לסוף המערך אינה חוקית."
+            },
+            {
+              "id": "c",
+              "text": "התא האחרון מאופס בנפרד.",
+              "explanation": "אין תא נוסף מימין לתא האחרון."
+            },
+            {
+              "id": "d",
+              "text": "ההעתקה מתחילה רק באינדקס k+1.",
+              "explanation": "כך התא המיועד להסרה לא יוחלף."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-08",
+          "topic": "הזזה ימינה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "במערך בעל מקום פנוי בסוף, מזיזים את האיברים הפעילים ימינה במקום, לפני הכנסת ערך. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            8
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "סריקה קדימה באותו מערך תמיד שומרת את כל הערכים.",
+              "explanation": "הכתיבה עלולה לדרוס מקור להעתקה הבאה."
+            },
+            {
+              "id": "b",
+              "text": "מעתיקים מן הסוף לכיוון אינדקס ההכנסה.",
+              "explanation": "כך לא נדרסים ערכים שטרם הועתקו."
+            },
+            {
+              "id": "c",
+              "text": "כיוון הסריקה משנה בהכרח את מספר ההעתקות.",
+              "explanation": "באותו טווח מספר ההעתקות זהה."
+            },
+            {
+              "id": "d",
+              "text": "כל יעד מקבל את הערך מהתא שמשמאלו.",
+              "explanation": "זהו כיוון ההזזה ימינה."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-09",
+          "topic": "קיבולת קבועה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "מה נכון על הסרת איבר ממערך חד ממדי קיים באמצעות הזזה ואיפוס?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            9
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "איפוס התא האחרון מקטין אוטומטית את אורך המערך.",
+              "explanation": "איפוס משנה ערך בלבד."
+            },
+            {
+              "id": "b",
+              "text": "כדי לקבל אובייקט מערך קצר יותר יש להקצות מערך אחר.",
+              "explanation": "אורך אובייקט קיים אינו משתנה."
+            },
+            {
+              "id": "c",
+              "text": "אורך אובייקט המערך אינו משתנה.",
+              "explanation": "קיבולת מערך נקבעת בהקצאה."
+            },
+            {
+              "id": "d",
+              "text": "אסור לכתוב ערכים חדשים לתאי מערך.",
+              "explanation": "תאים ניתנים לעדכון."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "id": "ACS-10",
+          "topic": "גבולות הוספה",
+          "difficulty": 1,
+          "type": "multiple_select",
+          "points": 3,
+          "question": "נתון מערך elements עם count איברים פעילים רצופים ומקום פנוי נוסף. רוצים להכניס ערך באינדקס חוקי k, כולל אפשרות k=count. מה נכון לגבי לולאת while המזיזה ימינה?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            10
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "כאשר k שווה count אין צורך בהזזה.",
+              "explanation": "ההכנסה נעשית ישירות בתא הפנוי הבא."
+            },
+            {
+              "id": "b",
+              "text": "מעתיקים מהתא שמימין ליעד ומתקדמים קדימה.",
+              "explanation": "זוהי הזזה שמאלה, לא ימינה."
+            },
+            {
+              "id": "c",
+              "text": "מתחילים ביעד count-1 ולכן לא כותבים לתא count.",
+              "explanation": "האיבר הפעיל האחרון לא יועבר למקום הפנוי."
+            },
+            {
+              "id": "d",
+              "text": "אינדקס היעד הראשון הוא count; כל עוד הוא גדול מן הערך k מעתיקים מהתא שמשמאל ומקטינים אותו.",
+              "explanation": "כך כל האיברים הנדרשים מועתקים לימין."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ]
+        },
+        {
+          "id": "ACS-11",
+          "topic": "הסרה באמצע",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה removeAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. מה נכון לאחר הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            11
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 30 0.",
+              "explanation": "אינדקס 1 מקבל 30 והתא האחרון מתאפס."
+            },
+            {
+              "id": "b",
+              "text": "אורך המערך נעשה 4.",
+              "explanation": "לא נוצר מערך קצר יותר."
+            },
+            {
+              "id": "c",
+              "text": "תוכן המערך הוא 10, 30, 40, 50, 0.",
+              "explanation": "כל האיברים מימין למקום 1 זזו שמאלה."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 20 50.",
+              "explanation": "שני התאים משתנים."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] arr = {10, 20, 30, 40, 50};\nremoveAt(arr, 1);\nSystem.out.println(arr[1] + \" \" + arr[4]);"
+          }
+        },
+        {
+          "id": "ACS-12",
+          "topic": "הסרת איבר אחרון",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה removeAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. מה נכון לאחר הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            12
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 9.",
+              "explanation": "התא האחרון אינו נשאר ללא שינוי."
+            },
+            {
+              "id": "b",
+              "text": "אורך המערך נעשה 2.",
+              "explanation": "הקיבולת נשארת 3."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא 0.",
+              "explanation": "התא האחרון מאופס."
+            },
+            {
+              "id": "d",
+              "text": "שני האיברים הראשונים נשארים 7 וכן 8.",
+              "explanation": "אין צורך בהזזה כשמסירים את האיבר האחרון."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] a = {7, 8, 9};\nremoveAt(a, 2);\nSystem.out.println(a[a.length - 1]);"
+          }
+        },
+        {
+          "id": "ACS-13",
+          "topic": "הכנסה באמצע",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה insertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. מה נכון לגבי הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            13
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 35 56.",
+              "explanation": "35 מוכנס באינדקס 2 והערך 56 מוזז לאינדקס 3."
+            },
+            {
+              "id": "b",
+              "text": "הפלט הוא 56 35.",
+              "explanation": "הערך החדש נכתב במקום 2, לא 3."
+            },
+            {
+              "id": "c",
+              "text": "התא באינדקס 6 נשאר אפס.",
+              "explanation": "נדרשת רק אחת משתי הקיבולות הפנויות."
+            },
+            {
+              "id": "d",
+              "text": "האיבר 36 נעלם מהמערך.",
+              "explanation": "הוא עובר לאינדקס 5."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] x = {25, 14, 56, 15, 36, 0, 0};\ninsertValueAtIndex(x, 2, 35);\nSystem.out.println(x[2] + \" \" + x[3]);"
+          }
+        },
+        {
+          "id": "ACS-14",
+          "topic": "הכנסה בסוף",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה insertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            14
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "האינדקס 3 אינו חוקי להכנסה זו.",
+              "explanation": "מותר להכניס באינדקס count כשיש מקום."
+            },
+            {
+              "id": "b",
+              "text": "הפלט, ללא הרווח האחרון, הוא 1 2 3 9.",
+              "explanation": "k שווה count ולכן הערך נכתב ישירות בתא הפנוי."
+            },
+            {
+              "id": "c",
+              "text": "הערך 3 מוחלף בערך 9.",
+              "explanation": "הערך 3 נשאר באינדקס 2."
+            },
+            {
+              "id": "d",
+              "text": "אין צורך להזיז אף איבר פעיל.",
+              "explanation": "כל האיברים הקיימים נמצאים לפני k."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] x = {1, 2, 3, 0};\ninsertValueAtIndex(x, 3, 9);\nprintArray(x);"
+          }
+        },
+        {
+          "id": "ACS-15",
+          "topic": "תנאי תקינות",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "נתון count שאינו שלילי ואינו גדול מהקיבולת len. הפעולה בודקת אם אפשר להכניס באינדקס k. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            15
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "מספיק לבדוק ש-k קטן מן הערך count.",
+              "explanation": "יש לבדוק גם קיבולת ואינדקס שאינו שלילי, ולאפשר שוויון."
+            },
+            {
+              "id": "b",
+              "text": "אם count קטן מן הערך len, מותר להכניס גם כאשר k שווה count.",
+              "explanation": "הכנסה בקצה הפעיל מותרת."
+            },
+            {
+              "id": "c",
+              "text": "התנאי נכון כאשר יש מקום פנוי וכן k אינו שלילי ואינו גדול מן הערך count.",
+              "explanation": "חוקי דה מורגן נותנים את שלושת התנאים יחד."
+            },
+            {
+              "id": "d",
+              "text": "הפעולה מחזירה אמת כאשר המערך מלא.",
+              "explanation": "count >= len שולל הכנסה."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "static boolean canInsert(int count, int len, int k)\n{\n    return !(count >= len || k \u003c 0 || k > count);\n}"
+          }
+        },
+        {
+          "id": "ACS-16",
+          "topic": "הדפסה גנרית",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). ב-Java משתמשים בטיפוס העטיפה Character כי פרמטר טיפוס גנרי אינו טיפוס פרימיטיבי. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            16
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "שלושת האיברים מודפסים לפי סדר הופעתם במערך.",
+              "explanation": "הסריקה שומרת על הסדר."
+            },
+            {
+              "id": "b",
+              "text": "הפלט כולל פסיקים בין התווים.",
+              "explanation": "לא מוגדר מפריד פסיק."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא ABC ללא רווחים.",
+              "explanation": "הפעולה מוסיפה רווחים."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא A B C עם רווח לאחר C.",
+              "explanation": "החוזה מדפיס כל איבר ואחריו רווח."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "Character[] c = {'A', 'B', 'C'};\nprintArray(c);"
+          }
+        },
+        {
+          "id": "ACS-17",
+          "topic": "ספירת ציונים",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "מה נכון לגבי הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            17
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 3 2.",
+              "explanation": "7 מופיע שלוש פעמים והציון 4 פעמיים."
+            },
+            {
+              "id": "b",
+              "text": "כל הציונים השונים מופיעים בדיוק פעם אחת.",
+              "explanation": "יש ציונים חוזרים."
+            },
+            {
+              "id": "c",
+              "text": "התא באינדקס 10 מכיל 1.",
+              "explanation": "הציון 10 מופיע פעם אחת."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 2 3.",
+              "explanation": "סדר ההדפסה הוא מונה 7 ואז מונה 4."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] grades = {4, 7, 6, 7, 10, 4, 7, 6};\nint[] counters = new int[11];\nint i = 0;\nwhile (i \u003c grades.length)\n{\n    counters[grades[i]]++;\n    i++;\n}\nSystem.out.println(counters[7] + \" \" + counters[4]);"
+          }
+        },
+        {
+          "id": "ACS-18",
+          "topic": "צבירת מכירות",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "נתונים ימי המכירה וסכומיה. מה נכון לגבי הקוד?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            18
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 340 200.",
+              "explanation": "ביום 2 נצבר גם 60."
+            },
+            {
+              "id": "b",
+              "text": "התא באינדקס 0 מכיל רק 100.",
+              "explanation": "שתי רשומות נוספות של יום 1 נצברות בו."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא 340 260.",
+              "explanation": "יום 1: 100+150+90=340; יום 2: 200+60=260."
+            },
+            {
+              "id": "d",
+              "text": "התא באינדקס 2 מכיל 80.",
+              "explanation": "ליום 3 יש רשומה אחת של 80."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] salesDays = {1, 2, 1, 3, 2, 1};\nint[] amounts = {100, 200, 150, 80, 60, 90};\nint[] totalPerDay = new int[7];\nint i = 0;\nwhile (i \u003c salesDays.length)\n{\n    int day = salesDays[i] - 1;\n    totalPerDay[day] += amounts[i];\n    i++;\n}\nSystem.out.println(totalPerDay[0] + \" \" + totalPerDay[1]);"
+          }
+        },
+        {
+          "id": "ACS-19",
+          "topic": "היסט אינדקס",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "יום מקודד במספר בין 1 לבין 7. בקוד הבא נעשה עדכון שגוי ללא היסט. מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            19
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "בקוד הנתון התא באינדקס 3 גדל לערך 1 במקום התא באינדקס 2.",
+              "explanation": "יום 3 צריך להיות ממופה לאינדקס 2."
+            },
+            {
+              "id": "b",
+              "text": "העדכון נכון לכל יום כי הקיבולת 7.",
+              "explanation": "יש שגיאת היסט ואף חריגה עבור יום 7."
+            },
+            {
+              "id": "c",
+              "text": "אם day יהיה 7, העדכון יגרום לחריגה מסוג ArrayIndexOutOfBoundsException.",
+              "explanation": "במערך באורך 7 אינדקס 7 אינו חוקי."
+            },
+            {
+              "id": "d",
+              "text": "סביבת הריצה תתקן את האינדקס אוטומטית.",
+              "explanation": "אין תיקון אינדקסים אוטומטי."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] totalPerDay = new int[7];\nint day = 3;\ntotalPerDay[day]++;"
+          }
+        },
+        {
+          "id": "ACS-20",
+          "topic": "תוצאת שכיחות",
+          "difficulty": 2,
+          "type": "multiple_select",
+          "points": 4,
+          "question": "הפעולה findMostFrequent מקבלת שישה מונים, סורקת משמאל לימין, שומרת את האינדקס הראשון של הערך המקסימלי, ומחזירה את האינדקס ועוד 1. מה נכון לגבי הקוד והטווח האפשרי של הפעולה?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            20
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפעולה מחזירה אינדקס בין 0 לבין 5.",
+              "explanation": "החוזה מחזיר את תוצאת הקובייה, לא את האינדקס."
+            },
+            {
+              "id": "b",
+              "text": "ערך ההחזרה האפשרי הוא מספר בין 1 לבין 6 כולל.",
+              "explanation": "האינדקס החוקי 0 עד 5 מומר לתוצאה על ידי הוספת 1."
+            },
+            {
+              "id": "c",
+              "text": "תמיד מוחזר 6.",
+              "explanation": "המקסימום יכול להופיע בכל תא."
+            },
+            {
+              "id": "d",
+              "text": "בקוד הנתון הפלט הוא 2.",
+              "explanation": "המונים הגדולים ביותר הם באינדקסים 1 וכן 2; הראשון נבחר."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] counts = {0, 2, 2, 0, 1, 0};\nint most = findMostFrequent(counts);\nSystem.out.println(most);"
+          }
+        },
+        {
+          "id": "ACS-21",
+          "topic": "שתי הסרות",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה removeAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            21
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הקיבולת הפיזית נעשית 3.",
+              "explanation": "אורך המערך נשאר 5."
+            },
+            {
+              "id": "b",
+              "text": "שני התאים האחרונים מכילים אפס.",
+              "explanation": "כל הסרה מזיזה שמאלה ומאפסת את האחרון."
+            },
+            {
+              "id": "c",
+              "text": "הפלט ללא הרווח האחרון הוא 7 8 9 0 0.",
+              "explanation": "לאחר הראשונה: 6 7 8 9 0; לאחר השנייה: 7 8 9 0 0."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 6 7 8 9 0.",
+              "explanation": "זה המצב אחרי הסרה אחת בלבד."
+            }
+          ],
+          "correctAnswers": [
+            "b",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] a = {5, 6, 7, 8, 9};\nremoveAt(a, 0);\nremoveAt(a, 0);\nprintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-22",
+          "topic": "הכנסה והסרה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה insertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה removeAt מקבלת מערך שלמים arr ואינדקס חוקי k, מזיזה את כל התאים שאחריו שמאלה ומאפסת את התא האחרון. אורך המערך אינו משתנה. הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            22
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הערך 3 נמצא בסיום באינדקס 1.",
+              "explanation": "הוא נכנס באינדקס 2 ואז זז שמאלה."
+            },
+            {
+              "id": "b",
+              "text": "הערך 3 נעלם בהסרה.",
+              "explanation": "ההסרה מתבצעת באינדקס 0."
+            },
+            {
+              "id": "c",
+              "text": "הפלט הוא 1 3 4 0 0.",
+              "explanation": "הוסרה דווקא 1 מההתחלה."
+            },
+            {
+              "id": "d",
+              "text": "הפלט ללא הרווח האחרון הוא 2 3 4 0 0.",
+              "explanation": "אחרי ההכנסה: 1 2 3 4 0; אחרי ההסרה: 2 3 4 0 0."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] a = {1, 2, 4, 0, 0};\ninsertValueAtIndex(a, 2, 3);\nremoveAt(a, 0);\nprintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-23",
+          "topic": "מערך מלא",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה insertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            23
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט ללא הרווח האחרון הוא 1 2 3 4.",
+              "explanation": "אין מקום פנוי ולכן החוזה משאיר את המערך ללא שינוי."
+            },
+            {
+              "id": "b",
+              "text": "הפעולה מגדילה את אורך המערך לאורך 5.",
+              "explanation": "אין הקצאה של מערך חלופי בחוזה הנתון."
+            },
+            {
+              "id": "c",
+              "text": "הערך 99 אינו מוכנס למערך.",
+              "explanation": "בדיקת הקיבולת נכשלת."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 1 2 99 3.",
+              "explanation": "אין לבצע הזזה או הכנסה כשהמערך מלא."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] a = {1, 2, 3, 4};\ninsertValueAtIndex(a, 2, 99);\nprintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-24",
+          "topic": "דריסה בהזזה שגויה",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). הקוד מנסה להזיז ימינה בסריקה קדימה. מה נכון לגבי תוצאתו בפועל?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            24
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט הוא 1 9 2 3.",
+              "explanation": "זו התוצאה של הזזה תקינה לאחור, לא של הקוד הנתון."
+            },
+            {
+              "id": "b",
+              "text": "הפלט הוא 1 2 2 3.",
+              "explanation": "ההשמה האחרונה משנה את התא 1 ל-9, והערך 3 כבר נדרס."
+            },
+            {
+              "id": "c",
+              "text": "הפלט ללא הרווח האחרון הוא 1 9 2 2.",
+              "explanation": "בצעד הראשון התא 2 מקבל 2; בשני התא 3 מקבל 2; לבסוף התא 1 מקבל 9."
+            },
+            {
+              "id": "d",
+              "text": "הערך המקורי 3 נדרס לפני שהועתק.",
+              "explanation": "סריקה קדימה כותבת לתא המשמש כמקור בצעד הבא."
+            }
+          ],
+          "correctAnswers": [
+            "c",
+            "d"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] a = {1, 2, 3, 0};\nint k = 1;\nint n = 9;\nint i = k;\nwhile (i \u003c a.length - 1)\n{\n    a[i + 1] = a[i];\n    i++;\n}\na[k] = n;\nprintArray(a);"
+          }
+        },
+        {
+          "id": "ACS-25",
+          "topic": "הכנסה בתחילת מערך",
+          "difficulty": 3,
+          "type": "multiple_select",
+          "points": 6,
+          "question": "הפעולה insertValueAtIndex מקבלת מערך שבו count איברים פעילים רצופים שאינם אפס מתחילת המערך, ואחריהם תאי אפס פנויים. אם יש מקום פנוי והאינדקס k בין אפס לבין count כולל, היא מזיזה ימינה ומכניסה ערך שאינו אפס; אחרת אינה משנה את המערך. הפעולה printArray מדפיסה כל איבר ואחריו רווח, באותה שורה (ולבסוף מעבר שורה). מה נכון?",
+          "hint": "בדקו את הטענה לפי האינדקסים, גבולות המערך והחוזה של הפעולה.",
+          "sourceItems": [
+            25
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "הפלט ללא הרווח האחרון הוא 1 2 3 4.",
+              "explanation": "כל שלושת האיברים זזים ימינה והערך 1 נכנס בהתחלה."
+            },
+            {
+              "id": "b",
+              "text": "הערך 2 נשמר ועובר לאינדקס 1.",
+              "explanation": "ההזזה אינה מוחקת איבר פעיל."
+            },
+            {
+              "id": "c",
+              "text": "האיבר 4 עובר לאינדקס 3.",
+              "explanation": "זהו התא הפנוי האחרון."
+            },
+            {
+              "id": "d",
+              "text": "הפלט הוא 2 1 3 4.",
+              "explanation": "הכנסה באינדקס 0 מציבה את 1 בהתחלה."
+            }
+          ],
+          "correctAnswers": [
+            "a",
+            "b",
+            "c"
+          ],
+          "code": {
+            "language": "java",
+            "text": "int[] a = {2, 3, 4, 0};\ninsertValueAtIndex(a, 0, 1);\nprintArray(a);"
+          }
+        }
+      ]
+    }
+  }
+}
+</script><script>(function(root){'use strict';
+function grade(q,selected,mode){if(!['learning','assessment'].includes(mode))throw Error('mode');const ids=new Set(q.options.map(x=>x.id)), truth=new Set(q.correctAnswers), s=new Set(selected);if(s.size!==selected.length||selected.some(x=>!ids.has(x))||truth.size===0||truth.size===ids.size)throw Error('invalid selection/key');const C=selected.filter(x=>truth.has(x)).length,W=s.size-C,T=truth.size,F=ids.size-T;const exact=C===T&&W===0;const n=Math.max(0,C*F-W*T),den=T*F;return {exact,cents:mode==='assessment'?(exact?q.points*100:0):Math.floor((2*q.points*100*n+den)/(2*den))};}
+function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const api={grade,shuffle};if(typeof module==='object')module.exports=api;else root.Scoring=api;
+})(globalThis);
+
+const EMAILJS_CONFIG=Object.freeze({
+                service_id:'deeptutor_service',
+                template_id:'deeptutor_results',
+                user_id:'-GuF9CP7N-a-Axocb'
+            });
+const LIVE_EMAIL_ENABLED=true; // Teacher-requested default for future CSQuiz assessment HTML. Live receipt/release remain unverified.
+
+'use strict';
+function buildPayload(data,report,name){const score_rows=report.rows.map((r,i)=>({number:i+1,topic:r.topic,score:(r.cents/100).toFixed(2),max:r.max}));return {...EMAILJS_CONFIG,template_params:{subject:'תוצאות מבדק — '+data.title,subject_label:data.subject+' • '+data.title,student_name:name,quiz_id:data.id,programming_language:data.languageLabel,grade:(report.cents/100).toFixed(2),total_points:String(report.max),completed_at:report.completed,submission_id:report.id,independent:String(report.rows.filter(r=>r.status==='independent').length),assisted:String(report.rows.filter(r=>r.status==='assisted').length),integrity_repairs:'0',has_score_rows:true,score_rows,has_details:true,message:['מצב: '+report.mode,'שפת תכנות: '+data.languageLabel,'שאלות מקור: '+data.source.itemIds[0]+'–'+data.source.itemIds.at(-1),...report.rows.map((r,i)=>`${i+1}. ${r.topic} | ${r.cents/100}/${r.max} | ${r.status}\n${r.errors.join('\n')}`),'הציון חושב בצד הלקוח ואינו מאומת חיצונית.'].join('\n')}};}
+async function sendPayload(payload,transport=fetch){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await transport('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'omit',cache:'no-store'});return r.ok?'sent':r.status>=400&&r.status<500?'failed':'unknown';}catch{return 'unknown';}finally{clearTimeout(timer);}}
+
+'use strict';
+// Fail closed without Web Locks and persistent storage. Locks coordinate tabs on one origin only.
+const Delivery=(()=>{
+ async function submit({id,payload,storage,locks,transport,allowUnknown=false}){
+  if(!id||!locks?.request||!storage)return 'unavailable';
+  const k='csquiz:delivery:'+id;
+  try{return await locks.request(k,{ifAvailable:true},async lock=>{
+   if(!lock)return 'busy';
+   let previous=storage.getItem(k);if(previous==='sent')return 'sent';
+   if(previous==='sending'||previous==='unknown'){if(!allowUnknown)return 'unknown';}
+   storage.setItem(k,'sending');if(storage.getItem(k)!=='sending')return 'unavailable';
+   let result;try{result=await transport(payload);}catch{result='unknown';}
+   if(!['sent','failed','unknown'].includes(result))result='unknown';
+   try{storage.setItem(k,result);}catch{return 'unknown';}return result;
+  });}catch{return 'unavailable';}
+ }
+ return {submit};
+})();
+if(typeof module!=='undefined')module.exports=Delivery;
+
+'use strict';
+const BANK=JSON.parse(document.getElementById('quiz-data').textContent);let language=null,DATA=BANK.variants.csharp,Q=DATA.questions;
+const $=id=>document.getElementById(id), key='csquiz:dual:v1:'+document.getElementById('quiz-data').dataset.hash;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+
+function mixed(tag,text,cls){const e=el(tag,undefined,cls);text=String(text);
+const he=/[\u0590-\u05ff]/;const hasCode=/\[I@|[A-Za-z][\w]*[.\[\(]|\b(?:int|string|String|bool|boolean|true|false|null)\b|C#|Exception\b|[=<>]|-\d/;
+function segment(v){const d=el('bdi',undefined,hasCode.test(v)?'inline-code':'numeric-sequence');d.dir='ltr';if(hasCode.test(v)){const c=el('code');let j=0;const isException=/^[A-Z][A-Za-z]+(?:Exception|Error)[.]?$/.test(v);if(isException)d.classList.add('exception-name');for(const m of v.matchAll(isException?/(?<=[a-z])(?=[A-Z])/g:/(?<=\w)(?=Exception\b|Error\b)/g)){c.append(document.createTextNode(v.slice(j,m.index)),el('wbr'));j=m.index;}c.append(document.createTextNode(v.slice(j)));d.append(c);}else d.textContent=v;return d;}
+if(!he.test(text)&&/[A-Za-z0-9]/.test(text)){e.append(segment(text));return e;}
+const pattern=/\[I@|[A-Za-z0-9+-](?:[A-Za-z0-9_#.,:;()\[\]{}<>+\-*/=!?&|%"' \t]*[A-Za-z0-9_#.)\]}"';])?/g;let start=0;
+for(const m of text.matchAll(pattern)){e.append(document.createTextNode(text.slice(start,m.index)),segment(m[0]));start=m.index+m[0].length;}e.append(document.createTextNode(text.slice(start)));return e;}
+function setMixed(target,text){target.replaceChildren(...mixed('span',text).childNodes);}
+const fmt=c=>(c/100).toLocaleString('he-IL',{maximumFractionDigits:2});
+function scoreDisplay(cents,max){const v=el('bdi',fmt(cents)+' / '+max,'score-fraction');v.dir='ltr';v.style.whiteSpace='nowrap';return v;}
+let state=null,storageOK=true,busy=false,autoName=null;const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{storageOK=false;}};
+function newState(mode){return {mode,language,index:0,id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),started:Date.now(),finished:null,delivery:'idle',items:Q.map(q=>({order:Scoring.shuffle(q.options.map(o=>o.id)),selected:[],first:null,firstSelected:null,attempts:0,hint:false,checked:false,exact:false}))};}
+function valid(s){try{if(!s||s.language!==language||s.mode!=='assessment'||!Number.isInteger(s.index)||s.index<0||s.index>=Q.length||!Array.isArray(s.items)||s.items.length!==Q.length||typeof s.id!=='string'||!s.id.trim()||!Number.isFinite(s.started)||s.started<=0||!['idle','sending','sent','unknown','failed'].includes(s.delivery))return false;if(s.finished!==null&&(typeof s.finished!=='string'||!Number.isFinite(Date.parse(s.finished))||Date.parse(s.finished)<s.started||!s.items.every(v=>Array.isArray(v.selected)&&v.selected.length>0)))return false;if(s.finished===null&&s.delivery!=='idle')return false;return s.items.every((v,i)=>{const q=Q[i],ids=q.options.map(o=>o.id);return v.order.length===ids.length&&new Set(v.order).size===ids.length&&ids.every(x=>v.order.includes(x))&&Array.isArray(v.selected)&&v.selected.every(x=>ids.includes(x))&&new Set(v.selected).size===v.selected.length&&(v.first===null||Number.isInteger(v.first)&&v.first>=0&&v.first<=100*q.points)&&(v.first===null?v.firstSelected===null:Array.isArray(v.firstSelected)&&new Set(v.firstSelected).size===v.firstSelected.length&&v.firstSelected.every(x=>ids.includes(x))&&Scoring.grade(q,v.firstSelected,'learning').cents===v.first)&&Number.isInteger(v.attempts)&&v.attempts>=0&&['hint','checked','exact'].every(k=>typeof v[k]==='boolean');});}catch{return false;}}
+try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Object.hasOwn(BANK.variants,saved.language)){language=saved.language;DATA=BANK.variants[language];Q=DATA.questions;if(valid(saved)){state=saved;if(state.delivery==='sending')state.delivery='unknown';}else{language=null;DATA=BANK.variants.csharp;Q=DATA.questions;}}}catch{storageOK=false;}
+const done=(v)=>state.mode==='assessment'?v.selected.length>0:v.checked&&v.exact;
+// Existing assessment sessions retain their original storage key. Learning sessions are not resumed in this assessment-only edition.
+const svgNS='http://www.w3.org/2000/svg';function svg(tag,props){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(props))e.setAttribute(k,v);return e;}
+function diagram(tree){const map=new Map(tree.nodes.map(n=>[n.id,n])),pos=new Map();function walk(id,x,y,span){if(id===null)return;pos.set(id,[x,y]);const n=map.get(id);walk(n.left,x-span,y+68,span/2);walk(n.right,x+span,y+68,span/2);}walk(tree.root,180,29,90);const maxY=Math.max(...[...pos.values()].map(p=>p[1]));const s=svg('svg',{viewBox:`0 0 360 ${maxY+28}`,role:'img','aria-label':'עץ בינארי',class:'tree',dir:'ltr'});for(const n of tree.nodes){let [x,y]=pos.get(n.id);for(const child of [n.left,n.right])if(child!==null){let [a,b]=pos.get(child);s.append(svg('line',{x1:x,y1:y,x2:a,y2:b,stroke:'#273f5b','stroke-width':2}));}}for(const [id,[x,y]] of pos){s.append(svg('circle',{cx:x,cy:y,r:19,fill:'#e1edfc',stroke:'#285c91','stroke-width':2}));const t=svg('text',{x,y:y+5,'text-anchor':'middle','font-size':16,fill:'#18375b'});t.textContent=id;s.append(t);}const d=el('details');d.append(el('summary','תיאור נגיש של העץ'));for(const n of tree.nodes)d.append(el('p',`${n.id}: ילד שמאלי ${n.left??'אין'}, ילד ימני ${n.right??'אין'}`));const box=el('div');box.append(s,d);return box;}
+function check(){const q=Q[state.index],v=state.items[state.index];if(v.checked||!v.selected.length)return;const r=Scoring.grade(q,v.selected,state.mode);if(v.first===null){v.first=r.cents;v.firstSelected=[...v.selected];}v.attempts++;v.checked=true;v.exact=r.exact;save();render();$('feedback').focus();}
+function report(){let rows=Q.map((q,i)=>{const v=state.items[i],g=Scoring.grade(q,v.selected,state.mode);let status=state.mode==='assessment'?(g.exact?'independent':'incorrect'):(v.exact?(v.attempts===1&&!v.hint?'independent':'assisted'):'incorrect');return {questionId:q.id,topic:q.topic,max:q.points,cents:state.mode==='assessment'?g.cents:v.first,status,selected:[...(state.mode==='learning'?v.firstSelected:v.selected)].sort(),errorOptionIds:q.options.filter(o=>(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)!==q.correctAnswers.includes(o.id)).map(o=>o.id),errors:q.options.filter(o=>(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)!==q.correctAnswers.includes(o.id)).map(o=>`${(state.mode==='learning'?v.firstSelected:v.selected).includes(o.id)?'סומנה בטעות':'לא סומנה'}: ${o.text} — ${o.explanation}`)};});return {schemaVersion:2,quizId:DATA.id,bankSha256:document.getElementById('quiz-data').dataset.hash,title:DATA.title,language:language,languageLabel:DATA.languageLabel,rows,cents:rows.reduce((s,r)=>s+r.cents,0),max:Q.reduce((s,q)=>s+q.points,0),id:DATA.id+':'+state.id,mode:state.mode,completed:state.finished};}
+function navigate(i){if(busy||i<0||i>=Q.length||state.mode==='learning'&&!state.items.slice(0,i).every(done))return;state.index=i;save();render();$('question-title')?.focus();}
+function render(){ $('start').hidden=!!state;$('quiz').hidden=!state||!!state.finished;$('result').hidden=!state?.finished;if(!state)return;$('storage').textContent=storageOK?'':'שמירת התקדמות אינה זמינה בדפדפן זה.';if(state.finished){renderResult();return;}const i=state.index,q=Q[i],v=state.items[i],learn=state.mode==='learning';$('progress').value=state.items.filter(done).length;$('progress-label').textContent=`${state.items.filter(done).length} מתוך ${Q.length} שאלות`; setMixed($('question-title'),`שאלה ${i+1} — ${q.topic}`);setMixed($('source'),'שאלת מקור: '+q.sourceItems.join(', '));$('code-language').textContent=DATA.languageLabel;setMixed($('stem'),q.question);$('code-box').hidden=!q.code;$('code-content').textContent=q.code?.text||'';$('diagram').replaceChildren(...(q.tree?[diagram(q.tree)]:[]));$('options').replaceChildren();for(const id of v.order){const o=q.options.find(x=>x.id===id),label=el('label',undefined,'option'),input=el('input');input.type='checkbox';input.value=id;input.checked=v.selected.includes(id);input.disabled=learn&&v.checked;input.onchange=()=>{v.selected=input.checked?[...v.selected,id]:v.selected.filter(x=>x!==id);save();syncButtons();};label.append(input,mixed('span',o.text));$('options').append(label);}
+$('hint').hidden=!learn||v.checked;$('hint-text').hidden=!learn||!v.hint||v.checked;setMixed($('hint-text'),v.hint?q.hint:'');$('check').hidden=!learn||v.checked;$('retry').hidden=!learn||!v.checked||v.exact;$('feedback').hidden=!learn||!v.checked;$('feedback').replaceChildren();if(learn&&v.checked){$('feedback').append(el('h3',v.exact?'✓ כל הבחירות נכונות':'בדקו את ההסברים'));for(const o of q.options)$('feedback').append(mixed('p',(q.correctAnswers.includes(o.id)?'✓ נכון: ':'✗ לא נכון: ')+o.text+' — '+o.explanation));const firstScore=el('p','ניקוד ניסיון ראשון: ');firstScore.append(scoreDisplay(v.first,q.points));$('feedback').append(firstScore);}
+$('prev').disabled=i===0;$('next').hidden=i===Q.length-1;$('next').disabled=learn&&!done(v);$('finish').hidden=!state.items.every(done)||learn&&state.items.some(v=>!v.checked);$('route').replaceChildren();Q.forEach((q,j)=>{const b=el('button',String(j+1)+(done(state.items[j])?' ✓':''));b.setAttribute('aria-label','שאלה '+(j+1)+(done(state.items[j])?' — נענתה':' — טרם נענתה'));if(i===j)b.setAttribute('aria-current','step');b.disabled=learn&&!state.items.slice(0,j).every(done);b.onclick=()=>navigate(j);$('route').append(b);});syncButtons();}
+function syncButtons(){const v=state.items[state.index];[...$('route').children].forEach((b,j)=>{const answered=done(state.items[j]);b.textContent=String(j+1)+(answered?' ✓':'');b.setAttribute('aria-label','שאלה '+(j+1)+(answered?' — נענתה':' — טרם נענתה'));});$('check').disabled=!v.selected.length;$('finish').hidden=!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked);$('progress').value=state.items.filter(done).length;$('progress-label').textContent=`${state.items.filter(done).length} מתוך ${Q.length} שאלות`;}
+function renderResult(){const r=report();$('grade').replaceChildren(scoreDisplay(r.cents,r.max));$('summary').textContent=`פתרון עצמאי: ${r.rows.filter(x=>x.status==='independent').length} | בסיוע: ${r.rows.filter(x=>x.status==='assisted').length} | לא הושלם נכון: ${r.rows.filter(x=>x.status==='incorrect').length}`;$('review').replaceChildren();r.rows.forEach((x,i)=>{const d=el('details',undefined,'review-item');const summary=el('summary',`${i+1}. ${x.topic} — `);summary.append(scoreDisplay(x.cents,x.max));d.append(summary);const q=Q[i];for(const o of q.options)d.append(mixed('p',(q.correctAnswers.includes(o.id)?'✓ ':'✗ ')+o.text+' — '+o.explanation));if(x.errors.length)d.append(el('p','פערים בבחירה שהשפיעה על הציון: '+x.errors.join(' | ')));$('review').append(d);});const labels={idle:'מוכן לשליחה',sending:'שולח…',sent:'המבחן נשלח',failed:'הבקשה נדחתה; ניתן לנסות שוב',unknown:'מצב לא ידוע; בדקו עם המורה לפני ניסיון חוזר'};$('delivery-state').textContent=LIVE_EMAIL_ENABLED?labels[state.delivery]:'שליחת דוח אינה זמינה; ניתן להוריד דוח.';$('send').disabled=!LIVE_EMAIL_ENABLED||busy||state.delivery==='sent'||state.delivery==='sending';}
+function confirmAction(title,message,acceptLabel,destructive=false){
+ const dialog=$('confirm-dialog');if(dialog.open)return Promise.resolve(false);
+ $('confirm-title').textContent=title;$('confirm-message').textContent=message;
+ const accept=$('confirm-accept');accept.textContent=acceptLabel;accept.classList.toggle('destructive',destructive);
+ dialog.returnValue='cancel';const opener=document.activeElement;
+ return new Promise(resolve=>{dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept';if(opener?.isConnected)opener.focus();resolve(ok);},{once:true});dialog.showModal();$('confirm-cancel').focus();});
+}
+$('confirm-dialog').addEventListener('cancel',e=>{e.preventDefault();$('confirm-dialog').close('cancel');});
+function start(mode){if(mode!=='assessment'||!language||state)return;const name=$('start-student').value.trim();if(LIVE_EMAIL_ENABLED&&$('auto-consent').checked&&(!name||name.length>80)){$('auto-note').textContent='נדרש שם או מזהה.';return;}autoName=LIVE_EMAIL_ENABLED&&$('auto-consent').checked?name:null;$('start-student').value='';$('auto-consent').checked=false;state=newState(mode);save();render();$('question-title').focus();} $('start-assessment').onclick=()=>start('assessment');$('hint').onclick=()=>{state.items[state.index].hint=true;save();render();};$('check').onclick=check;$('retry').onclick=()=>{let v=state.items[state.index];v.checked=false;v.selected=[];save();render();};$('prev').onclick=()=>navigate(state.index-1);$('next').onclick=()=>navigate(state.index+1);$('finish').onclick=async()=>{if(!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked))return;if(!await confirmAction('סיום המבדק','לסיים את המבדק ולהציג את הציון? לאחר הסיום לא ניתן לשנות את התשובות.','סיום והצגת ציון'))return;if(!state||state.finished||!state.items.every(done))return;state.finished=new Date().toISOString();save();render();$('result-title').focus();if(autoName){const name=autoName;autoName=null;deliver(name,false);}};$('download').onclick=()=>{const r=report(),blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(blob);a.download=DATA.id+'-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};async function deliver(name,allowUnknown){if(!LIVE_EMAIL_ENABLED||busy||!state.finished||state.delivery==='sent')return;busy=true;state.delivery='sending';save();renderResult();let result;try{const r=report();result=await Delivery.submit({id:r.id,payload:buildPayload(DATA,r,name),storage:localStorage,locks:navigator.locks,transport:sendPayload,allowUnknown});}catch{result='unavailable';}state.delivery=['sent','failed','unknown'].includes(result)?result:'unknown';busy=false;save();renderResult();if(result==='busy'||result==='unavailable')$('delivery-state').textContent='שליחה לא בוצעה: נעילה או שמירה מקומית אינן זמינות. בדקו עם המורה.';}
+$('send').onclick=async()=>{if(!LIVE_EMAIL_ENABLED||busy||!state.finished||state.delivery==='sent')return;const name=$('student').value.trim();if(!name||name.length>80||!$('consent').checked){$('delivery-state').textContent='נדרש שם או מזהה ואישור שליחה.';return;}const unknown=state.delivery==='unknown';if(unknown&&!await confirmAction('שליחה חוזרת','ייתכן שהדוח כבר התקבל אצל המורה. שליחה נוספת עלולה ליצור כפילות. לשלוח שוב?','שליחה חוזרת'))return;deliver(name,unknown);};
+$('auto-note').textContent=LIVE_EMAIL_ENABLED?'האישור נשמר בזיכרון בלבד; טעינה מחדש דורשת אישור חדש.':'שליחת דוח אינה זמינה.';$('auto-consent').disabled=!LIVE_EMAIL_ENABLED;$('start-student').disabled=!LIVE_EMAIL_ENABLED;
+
+function showLanguage(){const title=language?DATA.title:'מבחן עיבוד מערכים';document.title='DeepTutor CS Quiz | '+title;setMixed($('quiz-heading'),title);setMixed($('quiz-subheading'),DATA.subject+' | '+Q.length+' שאלות | 100 נקודות');$('duration').textContent='זמן משוער: '+DATA.estimatedMinutes+' דקות.';$('progress').max=Q.length;$('start-assessment').disabled=!language;$('print-worksheet').disabled=!language;for(const r of document.querySelectorAll('input[name=language]')){r.checked=r.value===language;r.disabled=!!state;}if(language)setMixed($('language-note'),'נבחרה שפת '+DATA.languageLabel+'. הבחירה תינעל בתחילת המבחן.');}
+for(const r of document.querySelectorAll('input[name=language]'))r.addEventListener('change',()=>{if(state||!r.checked||!Object.hasOwn(BANK.variants,r.value))return;language=r.value;DATA=BANK.variants[language];Q=DATA.questions;showLanguage();});showLanguage();render();
+
+for(const icon of document.querySelectorAll('img[data-icon]')){icon.onload=()=>{icon.hidden=false;};icon.onerror=()=>{icon.hidden=true;};icon.src='https://philiparad.github.io/icons/'+icon.dataset.icon;}
+
+// Print-only worksheet: use the same text/diagram renderer, no answers or student data.
+function worksheetOrder(q) {
+    // Stable, question-specific ordering independent of answer truth values.
+    const hash = s => {let h=2166136261;for(const ch of s){h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;}return h;};
+    // Hash a fixed bank/question/option identity; avalanche to avoid adjacent-ID clustering.
+    const mix=s=>{let h=hash(s);h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);return (h^(h>>>16))>>>0;};
+    return [...q.options].sort((a,b)=>mix(DATA.id+':'+q.id+':'+a.id)-mix(DATA.id+':'+q.id+':'+b.id)||a.id.localeCompare(b.id));
+}
+function prepareWorksheet(){
+    $('worksheet-print')?.remove();if(!language)return null;
+    const root=el('div',undefined,'worksheet-print');root.id='worksheet-print';
+    const groups=[];for(let i=0;i<Q.length;){const end=Q[i].code||Q[i+1]?.code?i+1:Math.min(i+2,Q.length);groups.push([i,end]);i=end;}const pageCount=groups.length;
+    for(let pageIndex=0;pageIndex<groups.length;pageIndex++){const [i,end]=groups[pageIndex];
+        const page=el('article',undefined,'worksheet-page');
+        const top=el('div',undefined,'worksheet-top');top.append(mixed('h2',DATA.title),el('p','סמנו את כל הטענות הנכונות בכל שאלה. ייתכן שיש יותר מתשובה אחת.'));page.append(top);
+        for(let j=i;j<end;j++){
+            const q=Q[j], item=el('div',undefined,'worksheet-item');item.dataset.question=q.id;
+            const title=el('h3',undefined,'worksheet-heading');title.append(mixed('span',`שאלה ${j+1} — ${q.topic}`),el('bdi',q.id,'worksheet-id'));item.append(title,mixed('p',`ניקוד: ${q.points} | שאלת מקור: ${q.sourceItems.join(', ')}`,'worksheet-meta'),mixed('p',q.question,'worksheet-stem'));
+            if(q.tree){const graphic=diagram(q.tree);graphic.querySelector('details').remove();item.append(graphic);}
+            if(q.code){const pre=el('pre',undefined,'code-block');pre.dir='ltr';pre.append(el('code',q.code.text));item.append(pre);}
+            const list=el('div',undefined,'worksheet-options');for(const o of worksheetOrder(q)){const line=el('div',undefined,'worksheet-option');line.dataset.option=o.id;const square=el('span',undefined,'worksheet-square');square.setAttribute('aria-hidden','true');line.append(square,mixed('span',o.text));list.append(line);}item.append(list);page.append(item);
+        }
+        const footer=el('div',undefined,'worksheet-footer');footer.append(el('span',`עמוד ${pageIndex+1} מתוך ${pageCount}`));page.append(footer);root.append(page);
+    }
+    document.body.append(root);return root;
+}
+window.addEventListener('beforeprint',prepareWorksheet);
+window.addEventListener('afterprint',()=>$('worksheet-print')?.remove());
+$('print-worksheet').addEventListener('click',()=>{if(language)window.print();});
+</script></body></html>
