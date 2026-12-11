@@ -1,6 +1,6 @@
 # Question bank release checks
 
-Open **Actions → Question bank release checks** to see the five bank results and a single **Question bank technical QA** check. The workflow runs on pull requests to `main`, on pushes to `main` that touch a bank, the shared asset directories or the checker, and on demand. It does not deploy, merge, or grant approval.
+Open **Actions → Question bank release checks** to see the six bank results and a single **Question bank technical QA** check. The workflow runs on pull requests to `main`, on pushes to `main` that touch a bank, the shared asset directories or the checker, and on demand. It does not deploy, merge, or grant approval.
 
 ## Release order
 
@@ -17,7 +17,7 @@ Use [the question bank PR template](../../.github/PULL_REQUEST_TEMPLATE/question
 * Uses the public print buttons to generate all supported full-bank exports. It checks exercise coverage in the print DOM, solution visibility by mode, A4 size, blank pages, page numbering, and extractable text outside page bounds. It does not perform a pixel-by-pixel or mathematical review.
 * Saves a small JSON report for each bank with the source SHA-256 and results. PDFs are not uploaded by default.
 
-For local diagnosis from the repo root:
+For local diagnosis from the repo root (replace `recursion` with `matrices` for the Matrices bank):
 
 ```sh
 python -m pip install -r tools/bank-release/requirements.txt

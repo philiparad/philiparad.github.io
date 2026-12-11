@@ -129,26 +129,35 @@ INVENTORY = """cfg => {
   function collect(id, node) {
     links(node);
     const diagrams=[...node.querySelectorAll(cfg.diagram)];
-    rows.push({id, diagrams:diagrams.length, unstyled:diagrams.filter(d=>!d.matches('.diagram[data-edd-style="gallery"]')&&!d.querySelector('svg[data-edd-style="gallery"]')).length, invalid:diagrams.filter(d=>{
+    const validNative=d=>{
+      const t=d.querySelector('table');
+      if(t) return t.tBodies.length>0 && [...t.tBodies].some(b=>b.rows.length>0) &&
+        [...t.tBodies].every(b=>[...b.rows].every(r=>[...r.cells].some(c=>c.tagName==='TD'&&c.textContent.trim())));
+      if(cfg.print_select && d.matches('.v-chart')) return d.querySelectorAll('.v-bar').length>=2 &&
+        [...d.querySelectorAll('.v-bar')].every(b=>b.textContent.trim() && Number.parseFloat(b.querySelector('div')?.style.width)>0);
+      return false;
+    };
+    rows.push({id, diagrams:diagrams.length, unstyled:diagrams.filter(d=>!d.matches('.diagram[data-edd-style="gallery"]')&&!(cfg.print_select && d.matches('[data-edd-style="gallery"]') && validNative(d))&&!d.querySelector('svg[data-edd-style="gallery"]')).length, invalid:diagrams.filter(d=>{
+      if(cfg.print_select && validNative(d)) return false;
       if(d.matches('.diagram')) return !d.childElementCount || !d.textContent.trim();
       const svg=d.querySelector('svg');
       return !svg || !svg.viewBox.baseVal.width || !svg.viewBox.baseVal.height ||
         !svg.querySelector('path,line,rect,circle,polyline,polygon,text,use,ellipse');
     }).length});
   }
-  if(cfg.static) for(const n of document.querySelectorAll(cfg.static)) collect(n.dataset.questionId||n.dataset.id,n);
+  if(cfg.static) for(const n of document.querySelectorAll(cfg.static)) collect(n.dataset.questionId||n.dataset.id||(cfg.print_select?n.id:undefined),n);
   else for(const q of Q) collect(q.id,card(q));
   return {refs,anchors:[...anchors],rows,overview:document.querySelectorAll('.bank-gallery-overview svg[data-edd-style="gallery"]').length};
 }"""
 
 
-def inspect_pdf(path, name, mode, count, issues):
+def inspect_pdf(path, name, mode, count, issues, id_pattern=None):
     with fitz.open(path) as pdf:
         bad = {k: [] for k in ('not_a4', 'blank', 'no_footer', 'outside')}
         printed = set()
         for i, p in enumerate(pdf, 1):
             if name != 'complexity':
-                pattern = r'Q-(\d{4})' if name in ('queue', 'linked-list') else r'(?<![0-9])\.(\d{1,3})(?![0-9])'
+                pattern = id_pattern or (r'Q-(\d{4})' if name in ('queue', 'linked-list') else r'(?<![0-9])\.(\d{1,3})(?![0-9])')
                 printed.update(map(int, re.findall(pattern, p.get_text())))
             width, height = p.rect.width, p.rect.height
             if abs(width - 595.28) > 2 or abs(height - 841.89) > 2:
@@ -189,6 +198,12 @@ def inspect_pdf(path, name, mode, count, issues):
 
 PRINT = """([name, cfg, mode]) => {
   const queue=name==='queue';
+  if(cfg.print_select){
+    const visible=n=>n.checkVisibility({visibilityProperty:true})&&n.getClientRects().length>0;
+    const rows=[...document.querySelectorAll(cfg.static)].filter(n=>!n.hidden&&!n.classList.contains('print-exclude')&&visible(n));
+    return {rows:rows.length, solutions:rows.filter(n=>[...n.querySelectorAll(cfg.solution)].some(visible)).length,
+            prompts:rows.filter(n=>[...n.querySelectorAll('.prompt')].some(visible)).length};
+  }
   const host=queue?document:document.querySelector('#printHost');
   const selector=queue?cfg.static:name==='complexity'?'.printPage':'article';
   const rows=[...host.querySelectorAll(selector)].filter(n=>!n.hidden);
@@ -290,6 +305,11 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
         for q, n in expected.items():
             if diagrams.get(q, 0) < n:
                 issues.append(f'{q}: expected at least {n} diagram(s), found {diagrams.get(q, 0)}')
+        if cfg.get('print_select'):
+            if diagrams != expected:
+                issues.append(f"{name}: exact per-question illustration inventory differs")
+            if ids != set(expected):
+                issues.append(f"{name}: exact question inventory differs")
         report['links'] = len(set(map(tuple, data['refs'])))
         report['external'] = check_links(root, cfg['file'], data['refs'], set(data['anchors']), issues, warnings)
         if cfg.get('math'):
@@ -298,13 +318,17 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
                 issues.append('MathJax reported a formula rendering error')
 
         for i, (mode, button) in enumerate(cfg['buttons'].items(), 1):
-            page.locator('#' + button).click(timeout=60000)
+            if cfg.get('print_select'):
+                page.locator('#' + cfg['print_select']).select_option(button)
+            page.locator('#' + cfg.get('print_button', button)).click(timeout=60000)
             page.wait_for_function('n => window.__requestedPrints===n', arg=i, timeout=45000)
             page.emulate_media(media='print')
             facts = page.evaluate(PRINT, [name, cfg, mode])
             if facts['rows'] != cfg['count']:
                 issues.append(f"{mode}: print rendered {facts['rows']} / {cfg['count']} exercise rows")
-            if mode == 'q' and (facts['solutions'] or facts['queueOpen']):
+            if cfg.get('print_select') and facts['prompts'] != (0 if mode == 's' else cfg['count']):
+                issues.append(f"{mode}: unexpected number of visible prompts: {facts['prompts']}")
+            if mode == 'q' and (facts['solutions'] or facts.get('queueOpen')):
                 issues.append('Questions-only print exposes solutions')
             if mode != 'q' and facts['solutions'] != cfg['count']:
                 issues.append(f'{mode}: print did not expose solutions for every exercise')
@@ -312,7 +336,7 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
                 issues.append(f'{mode}: MathJax rendering error in print')
             pdf = out / (mode + '.pdf')
             page.pdf(path=pdf, prefer_css_page_size=True, print_background=True)
-            report['print'][mode] = {**facts, **inspect_pdf(pdf, name, mode, cfg['count'], issues)}
+            report['print'][mode] = {**facts, **inspect_pdf(pdf, name, mode, cfg['count'], issues, cfg.get('id_pattern'))}
             if not keep_pdfs:
                 pdf.unlink()
             page.emulate_media(media='screen')

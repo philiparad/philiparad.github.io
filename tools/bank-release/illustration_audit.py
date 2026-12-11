@@ -1,4 +1,4 @@
-"""Seven-bank illustration evidence collector. Automated diagnostics are not visual approval."""
+"""Question-bank illustration evidence collector. Automated diagnostics are not visual approval."""
 import argparse, hashlib, json, re, traceback
 from pathlib import Path
 from contextlib import contextmanager
@@ -17,8 +17,8 @@ EXTRA={
  'arrays':{'file':'computers/Arrays/Arrays_Questions_Bank.html','count':270,'static':'article.question','diagram':'figure.array','buttons':{'q':'questions','s':'answers','both':'combined'}},
  'classes':{'file':'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html','count':314,'host':'#host','diagram':'figure.solution-diagram, figure.vqr-question-visual','buttons':{'q':'printQ','s':'printS','both':'printBoth'}},
 }
-EXPECTED={'complexity':12,'recursion':115,'queue':88,'linked-list':266,'binary-tree':114,'classes':252,'arrays':71}
-EXISTING_PINS={'complexity':4,'recursion':90,'queue':56,'linked-list':243,'binary-tree':106,'classes':241,'arrays':71}
+EXPECTED={'complexity':12,'recursion':115,'queue':88,'linked-list':266,'binary-tree':114,'classes':252,'arrays':71,'matrices':222}
+EXISTING_PINS={'complexity':4,'recursion':90,'queue':56,'linked-list':243,'binary-tree':106,'classes':241,'arrays':71,'matrices':222}
 WIDTHS=(360,390,768,1366)
 GEOMETRY=r'''n => {
  const visible = e => !!e && e.getClientRects().length>0 && getComputedStyle(e).visibility==='visible' && getComputedStyle(e).display!=='none';
@@ -147,16 +147,16 @@ def raster_pdf(pdf,out,issues):
 
 def native_print(page,bank,cfg,mode,button,out,issues):
     before=page.evaluate('window.__illustrationPrints')
-    if bank=='arrays':
+    if bank=='arrays' or cfg.get('print_select'):
         page.locator('#print-mode').select_option(button);page.locator('#print').click()
     else:
         page.locator('#'+button).click()
         if bank=='classes':page.locator('#printReviewConfirm').click()
     page.wait_for_function('n=>window.__illustrationPrints===n+1',arg=before,timeout=90000)
     page.emulate_media(media='print');page.evaluate('document.fonts.ready')
-    if bank=='arrays':
+    if bank=='arrays' or cfg.get('print_select'):
         info=page.evaluate("()=>({rows:document.querySelectorAll('article.question:not(.print-exclude)').length,solutions:[...document.querySelectorAll('article.question .solution')].filter(n=>n.checkVisibility()).length})")
-        if info['rows']!=cfg['count'] or info['solutions']!=(0 if mode=='q' else cfg['count']):issues.append(f'{mode}: unexpected Arrays print content {info}')
+        if info['rows']!=cfg['count'] or info['solutions']!=(0 if mode=='q' else cfg['count']):issues.append(f'{mode}: unexpected {bank} print content {info}')
     if bank=='classes':
         info=page.evaluate("()=>({rows:document.querySelectorAll('#printHost .printPage').length,solutions:document.querySelectorAll('#printHost .solution').length})")
         if info['rows']!=cfg['count'] or info['solutions']!=(0 if mode=='q' else cfg['count']):issues.append(f'{mode}: unexpected Classes print content {info}')
