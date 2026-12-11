@@ -1,0 +1,151 @@
+{
+  "version": "1.0",
+  "pairs": [
+    [
+      "<div id=\"options\" role=\"group\" aria-label=\"אפשרויות תשובה\"></div>",
+      "<div id=\"options\" role=\"group\" aria-label=\"אפשרויות תשובה\"></div><label class=\"option\" id=\"abstain-row\"><input id=\"abstain\" type=\"checkbox\">אינני יודע/ת — ללא נקודות בשאלה זו</label>"
+    ],
+    [
+      "<div id=\"review\"></div><div id=\"email-box\" class=\"panel\">",
+      "<div id=\"email-box\" class=\"panel\">"
+    ],
+    [
+      "<p id=\"delivery-state\" aria-live=\"polite\"></p></div></section>",
+      "<p id=\"delivery-state\" aria-live=\"polite\"></p><details id=\"manual-report\"><summary>לא ניתן לשלוח? העברת דוח ידנית למורה</summary><p>העתיקו או הורידו את הדוח. בפתיחת דוא״ל הזינו את כתובת המורה ושלחו בעצמכם. פעולה זו אינה אישור שליחה.</p><label for=\"report-text\">דוח תוצאות</label><textarea id=\"report-text\" readonly rows=\"6\" dir=\"rtl\" style=\"width:100%;max-width:100%;font:inherit\"></textarea><div class=\"actions\"><button id=\"copy-report\" type=\"button\">העתקת דוח</button><button id=\"download-text\" type=\"button\">הורדת דוח טקסט</button><button id=\"open-mail\" type=\"button\">פתיחת דוא״ל להעברה ידנית</button></div><p id=\"copy-status\" role=\"status\"></p></details></div><div id=\"review\"></div></section>"
+    ],
+    [
+      "let state=null,storageOK=true,busy=false,autoName=null;const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{storageOK=false;}};",
+      "let state=null,storageOK=true,busy=false,autoName=null,confirmPending=false;\nconst storageMessage=()=>{$('storage').textContent=storageOK?'':'שמירת התקדמות אינה זמינה. אפשר להמשיך ולסיים; אל תסגרו או תרעננו את הדף לפני שמירת הדוח.';};\nconst save=()=>{try{localStorage.setItem(key,JSON.stringify(state));storageOK=true;}catch{storageOK=false;}storageMessage();};"
+    ],
+    [
+      "selected:[],first:null",
+      "selected:[],abstained:false,first:null"
+    ],
+    [
+      "&&Array.isArray(v.selected)&&v.selected.every",
+      "&&Array.isArray(v.selected)&&(v.abstained===undefined||typeof v.abstained==='boolean')&&(!v.abstained||v.selected.length===0)&&v.selected.every"
+    ],
+    [
+      "state=saved;if(state.delivery==='sending')state.delivery='unknown';",
+      "state=saved;for(const v of state.items)v.abstained=v.abstained===true;if(state.delivery==='sending')state.delivery='unknown';"
+    ],
+    [
+      "state.mode==='assessment'?v.selected.length>0:v.checked&&v.exact",
+      "state.mode==='assessment'?(v.selected.length>0||v.abstained===true):v.checked&&v.exact"
+    ],
+    [
+      "selected:[...(state.mode",
+      "abstained:v.abstained===true,selected:[...(state.mode"
+    ],
+    [
+      "$('storage').textContent=storageOK?'':'שמירת התקדמות אינה זמינה בדפדפן זה.';",
+      "storageMessage();"
+    ],
+    [
+      "input.onchange=()=>{v.selected=input.checked?[...v.selected,id]:v.selected.filter(x=>x!==id);save();syncButtons();};",
+      "input.onchange=()=>{v.selected=input.checked?[...new Set([...v.selected,id])]:v.selected.filter(x=>x!==id);if(input.checked){v.abstained=false;$('abstain').checked=false;}save();syncButtons();};"
+    ],
+    [
+      "$('hint').hidden=!learn||v.checked;",
+      "$('abstain-row').hidden=learn;$('abstain').checked=v.abstained===true;$('abstain').onchange=()=>{v.abstained=$('abstain').checked;if(v.abstained){v.selected=[];for(const input of $('options').querySelectorAll('input'))input.checked=false;}save();syncButtons();};$('hint').hidden=!learn||v.checked;"
+    ],
+    [
+      "$('finish').hidden=!state.items.every(done)||learn&&state.items.some(v=>!v.checked);",
+      "$('finish').hidden=false;"
+    ],
+    [
+      "$('finish').hidden=!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked);",
+      "$('finish').hidden=false;const count=state.items.filter(done).length;$('finish-note').textContent=count===Q.length?'כל השאלות נענו. אפשר לסיים ולהציג ציון.':`נותרו ${Q.length-count} שאלות ללא מענה. לחיצה על סיום תעביר לשאלה הראשונה שנותרה.`;[...$('route').children].forEach((b,j)=>{b.textContent=String(j+1)+(done(state.items[j])?' ✓':'');b.setAttribute('aria-label','שאלה '+(j+1)+(done(state.items[j])?' — נענתה':' — טרם נענתה'));});"
+    ],
+    [
+      "if(!state.items.every(done)||state.mode==='learning'&&state.items.some(v=>!v.checked))return;if(!await confirmAction",
+      "if(!state||state.finished||confirmPending)return;const missing=state.items.findIndex(v=>!done(v));if(missing!==-1){navigate(missing);$('finish-note').textContent='הועברתם לשאלה שטרם נענתה. אפשר לסמן תשובה או אינני יודע/ת.';return;}if(!await confirmAction"
+    ],
+    [
+      "if(LIVE_EMAIL_ENABLED&&$('auto-consent').checked&&(!name||name.length>80)){$('auto-note').textContent='נדרש שם או מזהה.';return;}autoName=LIVE_EMAIL_ENABLED&&$('auto-consent').checked?name:null;",
+      "autoName=LIVE_EMAIL_ENABLED&&$('auto-consent').checked&&name&&name.length<=80?name:null;"
+    ],
+    [
+      "if(autoName){const name=autoName;autoName=null;deliver(name,false);}",
+      "if(autoName){const name=autoName;autoName=null;$('student').value=name;$('consent').checked=true;deliver(name,false);}"
+    ],
+    [
+      "const dialog=$('confirm-dialog');if(dialog.open)return Promise.resolve(false);",
+      "const dialog=$('confirm-dialog');if(dialog.open||confirmPending)return Promise.resolve(false);confirmPending=true;"
+    ],
+    [
+      "return new Promise(resolve=>{dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept';if(opener?.isConnected)opener.focus();resolve(ok);},{once:true});dialog.showModal();$('confirm-cancel').focus();});",
+      "return new Promise(resolve=>{const closed=()=>{confirmPending=false;const ok=dialog.returnValue==='accept';if(opener?.isConnected)opener.focus();resolve(ok);};dialog.addEventListener('close',closed,{once:true});try{dialog.showModal();$('confirm-cancel').focus();}catch{dialog.removeEventListener('close',closed);fallbackConfirm(title,message,acceptLabel,opener,resolve);}});"
+    ],
+    [
+      "$('confirm-dialog').addEventListener('cancel'",
+      "function fallbackConfirm(title,message,acceptLabel,opener,resolve){\n const overlay=el('div',undefined,'fallback-overlay'),panel=el('div',undefined,'fallback-panel'),heading=el('h2',title),body=el('p',message),actions=el('div',undefined,'modal-actions'),yes=el('button',acceptLabel,'primary'),no=el('button','ביטול');\n heading.id='fallback-title';body.id='fallback-message';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby',heading.id);panel.setAttribute('aria-describedby',body.id);yes.type=no.type='button';actions.append(yes,no);panel.append(heading,body,actions);overlay.append(panel);\n const siblings=[...document.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=>[e,e.inert]);for(const [e] of siblings)e.inert=true;document.body.append(overlay);\n const close=ok=>{overlay.remove();for(const [e,was] of siblings)e.inert=was;confirmPending=false;opener?.focus();resolve(ok);};yes.onclick=()=>close(true);no.onclick=()=>close(false);overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close(false);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===yes?no:yes).focus();}});no.focus();\n}\n$('confirm-dialog').addEventListener('cancel'"
+    ],
+    [
+      "const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await transport('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'omit',cache:'no-store'});return r.ok?'sent':r.status>=400&&r.status<500?'failed':'unknown';}catch{return 'unknown';}finally{clearTimeout(timer);}",
+      "const controller=new AbortController();let timer;try{const timeout=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(null);},15000);});const request=Promise.resolve().then(()=>transport('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'omit',cache:'no-store'}));const r=await Promise.race([request,timeout]);return !r?'unknown':r.ok?'sent':r.status>=400&&r.status<500&&r.status!==408?'failed':'unknown';}catch{return 'unknown';}finally{clearTimeout(timer);}"
+    ],
+    [
+      "try{storage.setItem(k,result);}catch{return 'unknown';}return result;",
+      "try{storage.setItem(k,result);}catch{return result==='sent'?'sent':'unknown';}return result;"
+    ],
+    [
+      "'idle','sending','sent','unknown','failed'].includes(s.delivery)",
+      "'idle','sending','sent','unknown','failed','unavailable','busy'].includes(s.delivery)"
+    ],
+    [
+      "unknown:'מצב לא ידוע; בדקו עם המורה לפני ניסיון חוזר'};",
+      "unknown:'מצב לא ידוע; בדקו עם המורה לפני ניסיון חוזר',unavailable:'שליחה לא בוצעה: הדפדפן אינו מאפשר נעילה או שמירה. נסו בדפדפן רגיל או העבירו את הדוח ידנית.',busy:'שליחה מתבצעת בחלון אחר. אפשר לנסות שוב לאחר סיומה.'};"
+    ],
+    [
+      "$('send').disabled=!LIVE_EMAIL_ENABLED||busy||state.delivery==='sent'||state.delivery==='sending';}",
+      "$('send').disabled=!LIVE_EMAIL_ENABLED||busy||state.delivery==='sent'||state.delivery==='sending';$('send').textContent=['failed','unknown','unavailable','busy'].includes(state.delivery)?'ניסיון שליחה נוסף':'שליחת דוח למורה';$('report-text').value=manualReport();if(['failed','unknown','unavailable','busy'].includes(state.delivery))$('manual-report').open=true;}"
+    ],
+    [
+      "busy=true;state.delivery='sending';save();renderResult();let result;",
+      "const previous=state.delivery;busy=true;state.delivery='sending';save();renderResult();let result;"
+    ],
+    [
+      "state.delivery=['sent','failed','unknown'].includes(result)?result:'unknown';busy=false;save();renderResult();if(result==='busy'||result==='unavailable')$('delivery-state').textContent='שליחה לא בוצעה: נעילה או שמירה מקומית אינן זמינות. בדקו עם המורה.';",
+      "state.delivery=['sent','failed','unknown'].includes(result)?result:previous==='unknown'?'unknown':result==='busy'?'busy':'unavailable';busy=false;save();renderResult();"
+    ],
+    [
+      "function renderResult(){const r=report();",
+      "function renderResult(){const r=report();if(!busy&&state.delivery!=='sent'){try{if(localStorage.getItem('csquiz:delivery:'+r.id)==='sent'){state.delivery='sent';save();}}catch{}}"
+    ],
+    [
+      "deliver(name,unknown);};",
+      "if(!busy&&state.finished&&state.delivery!=='sent'&&$('consent').checked&&$('student').value.trim()===name)deliver(name,unknown);};"
+    ],
+    [
+      " | בסיוע: ${r.rows.filter(x=>x.status==='assisted').length} | לא הושלם נכון: ${r.rows.filter(x=>x.status==='incorrect').length}",
+      " | שגויות: ${r.rows.filter(x=>x.status==='incorrect'&&!x.abstained).length} | אינני יודע/ת: ${r.rows.filter(x=>x.abstained).length}"
+    ],
+    [
+      "if(x.errors.length)d.append",
+      "if(x.abstained)d.append(el('p','נבחרה האפשרות אינני יודע/ת — 0 נקודות.'));if(x.errors.length)d.append"
+    ],
+    [
+      "$('auto-note').textContent=LIVE_EMAIL_ENABLED?",
+      "function manualReport(){const r=report(),name=$('student').value.trim();return [r.title,'שם או מזהה: '+(name||'לא הוזן'),...(r.languageLabel?['שפת תכנות: '+r.languageLabel]:[]),'ציון: '+fmt(r.cents)+' / '+r.max,'מועד סיום: '+r.completed,'מזהה דוח: '+r.id,...r.rows.map((row,i)=>`${i+1}. ${row.topic}: ${fmt(row.cents)} / ${row.max}${row.abstained?' — אינני יודע/ת':''}`),'הציון חושב בדפדפן ואינו מאומת חיצונית.'].join('\\n');}\n$('student').addEventListener('input',()=>{if(state?.finished)$('report-text').value=manualReport();});\n$('copy-report').onclick=async()=>{const t=$('report-text');t.value=manualReport();try{await navigator.clipboard.writeText(t.value);$('copy-status').textContent='הדוח הועתק. יש להעביר אותו למורה.';}catch{t.focus();t.select();$('copy-status').textContent='הטקסט סומן. העתיקו באמצעות Ctrl+C או פעולת ההעתקה במכשיר.';}};\n$('download-text').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([manualReport()],{type:'text/plain;charset=utf-8'}));a.download=DATA.id+'-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};\n$('open-mail').onclick=()=>{const name=$('student').value.trim();if(!name||name.length>80||!$('consent').checked){$('delivery-state').textContent='נדרש שם או מזהה ואישור שליחה.';$('student').focus();return;}const url='mailto:?subject='+encodeURIComponent('תוצאות מבדק — '+DATA.title)+'&body='+encodeURIComponent(manualReport());if(url.length>1800){$('copy-status').textContent='הדוח ארוך. העתיקו אותו והדביקו בהודעת הדוא״ל.';const t=$('report-text');t.focus();t.select();location.href='mailto:?subject='+encodeURIComponent('תוצאות מבדק — '+DATA.title);}else location.href=url;};\n$('auto-note').textContent=LIVE_EMAIL_ENABLED?"
+    ],
+    [
+      "'מצב: '+report.mode,",
+      "'מצב: '+report.mode,'מספר שאלות ללא פתרון שנבחר במפורש: '+report.rows.filter(r=>r.abstained).length,"
+    ]
+  ],
+  "finishNote": "<p id=\"finish-note\" role=\"status\" class=\"muted\"></p>",
+  "css": ".fallback-overlay{position:fixed;inset:0;background:#17213280;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px}.fallback-panel{box-sizing:border-box;width:min(440px,100%);max-height:90vh;overflow:auto;padding:20px;border:2px solid var(--blue-border);border-radius:16px;background:white;color:var(--text-primary);direction:rtl}.fallback-panel h2{color:var(--blue-accent)}.fallback-panel .modal-actions{display:flex;flex-wrap:wrap;gap:10px}.fallback-panel button{flex:1}#abstain-row{background:var(--blue-bg);border-color:var(--blue-border)}#manual-report{margin-top:12px}@media print{.fallback-overlay{display:none!important}}",
+  "dualPair": [
+    "s.items.every(v=>Array.isArray(v.selected)&&v.selected.length>0)",
+    "s.items.every(v=>Array.isArray(v.selected)&&(v.selected.length>0||v.abstained===true))"
+  ],
+  "singleValidation": [
+    "typeof s.id!=='string'||",
+    "typeof s.id!=='string'||!s.id.trim()||!Number.isFinite(s.started)||s.started<=0||"
+  ],
+  "singleFinishValidation": [
+    "return false;return s.items.every((v,i)=>",
+    "return false;if(s.finished!==null&&(typeof s.finished!=='string'||!Number.isFinite(Date.parse(s.finished))||Date.parse(s.finished)<s.started||!s.items.every(v=>Array.isArray(v.selected)&&(v.selected.length>0||v.abstained===true))))return false;if(s.finished===null&&s.delivery!=='idle')return false;return s.items.every((v,i)=>"
+  ]
+}
