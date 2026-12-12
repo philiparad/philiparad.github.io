@@ -68,8 +68,42 @@
         <script>
             window.MathJax = {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
         </script>
-        <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    </head>
+        <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+    <style>
+        #dt-workbook{display:none}
+        @page{size:A4;margin:15mm}
+        @media print{
+          html,body{margin:0!important;padding:0!important;display:block!important;background:#fff!important;color:#102746!important;overflow:visible!important;height:auto!important}
+          body>*:not(#dt-workbook){display:none!important}
+          #dt-workbook{display:block!important;font:14pt/1.45 Arial,sans-serif}
+          .dt-sheet{display:block!important;position:relative;break-after:page;min-height:257mm;border:0;padding:0 0 10mm;margin:0;background:white}
+          .dt-sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible!important;max-height:none!important;font:11pt/1.32 Consolas,monospace;text-align:left;color:#102746;background:#f0f4fa}
+          .dt-sheet:last-child{break-after:auto}
+          .dt-sheet footer{position:absolute;bottom:0;right:0;left:0;text-align:center;direction:ltr;font:11pt Arial}
+        }</style><meta name="deeptutor-qa-revision" content="2.0">
+<style id="deeptutor-qa-layout">
+@media screen{
+  html{scroll-padding-block:1rem}
+  main,section,article,aside,.layout,.panel,.card,.option,.actions>*{min-width:0}
+  #question-title,#stem,.option,.choice,#delivery-state,.feedback{overflow-wrap:anywhere}
+  pre,code{max-width:100%;tab-size:4}
+  #diagram svg,.option svg{max-width:100%;height:auto}
+  dialog{max-width:min(92vw, 40rem);max-height:90dvh;overflow:auto}
+  button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,
+  [tabindex="0"]:focus-visible{outline:3px solid #145baf;outline-offset:3px}
+  [tabindex="-1"]:focus-visible{outline:2px solid #145baf;outline-offset:3px}
+  @media(max-width:500px){
+    input[type=text],input[type=email],select,textarea{max-width:100%;box-sizing:border-box}
+    pre,#code-box pre,.code-block{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:clamp(13px,3.65vw,16px)}
+    .actions{flex-wrap:wrap}
+    button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
     <body>
         <header>
             <h1>🧠 תור (Queue) ב־#C — מסלול למידה ומבדק</h1>
@@ -77,7 +111,7 @@
         <main>
             <section class="panel" aria-labelledby="stageTitle">
                 <div class="eyebrow"><span class="pill" id="topicPill"></span><span class="pill" id="pagePill"></span></div>
-                <h2 id="stageTitle"></h2>
+                <h2 id="stageTitle" tabindex="-1"></h2>
                 <div id="content"></div>
                 <div id="feedback" class="feedback hide" aria-live="polite" aria-atomic="true"></div>
                 <div class="controls">
@@ -205,7 +239,7 @@
                     const first=$('choices').querySelector('button');if(first)first.focus();
                 });
                 $('next').addEventListener('click',()=>{
-                    if(stage===stages.length){stage=0;mistakes=0;hints=0;firstTry=0;show();return;}
+                    if(stage===stages.length){stage=0;mistakes=0;hints=0;firstTry=0;show();$('stageTitle').focus();return;}
                     if(!answered)return;
                     stage++;
                     if(stage<stages.length){show();$('stageTitle').focus();return;}
@@ -235,5 +269,23 @@
                 show();
             })();
         </script>
-    </body>
+    <div id="dt-workbook"><section class="dt-sheet"><h2>שאלה 1 · הגדרת תור</h2><p>תור הוא מבנה נתונים המכיל אוסף סדור של נתונים מאותו סוג. כמו תור של אנשים: יש משמעות למי הגיע קודם.</p><h3>מה מתאר בצורה הטובה ביותר תור?</h3><p>□ אוסף סדור של נתונים מאותו סוג</p><p>□ אוסף ללא סדר של נתונים</p><p>□ תמיד מערך של מספרים</p><footer>1 / 17</footer></section><section class="dt-sheet"><h2>שאלה 2 · עקרון FIFO</h2><p>ראשי התיבות FIFO הם First In, First Out: האיבר שנכנס ראשון יוצא ראשון.</p><p>נתונים <bdi dir="ltr">[4, 7, 9]</bdi></p><h3>נכנסו לתור לפי הסדר: 4, אחר כך 7, ואז 9. מי ייצא ראשון?</h3><p>□ 9</p><p>□ 4</p><p>□ 7</p><footer>2 / 17</footer></section><section class="dt-sheet"><h2>שאלה 3 · ראש וסוף</h2><p>בתור מוציאים איברים רק מראש התור (first). סוף התור הוא הצד השני.</p><p>נתונים <bdi dir="ltr">[1, 2, 3]</bdi></p><h3>באיזה צד מתבצעת הוצאה מהתור?</h3><p>□ בסוף התור</p><p>□ מכל צד שנבחר</p><p>□ בראש התור</p><footer>3 / 17</footer></section><section class="dt-sheet"><h2>שאלה 4 · ראש וסוף</h2><p>איבר חדש מצטרף תמיד לסוף התור (last). איברים קיימים אינם נעקפים.</p><p>נתונים <bdi dir="ltr">[2, 5, 8]</bdi></p><h3>אם התור כרגע 2, 5, 8 (מהראש לסוף), לאן ייכנס 10?</h3><p>□ לפני 2</p><p>□ אחרי 8</p><p>□ בין 2 ל־5</p><footer>4 / 17</footer></section><section class="dt-sheet"><h2>שאלה 5 · פעולות המחלקה</h2><p>הפעולה הבונה new Queue&amp;lt;int&amp;gt;() יוצרת תור ריק של מספרים שלמים.</p><p>נתונים <bdi dir="ltr">[]</bdi></p><pre dir="ltr">Queue&lt;int&gt; q = new Queue&lt;int&gt;();</pre><h3>מה מצבו של התור מיד לאחר יצירתו?</h3><p>□ התור מכיל את המספר 0</p><p>□ התור ריק</p><p>□ התור מכיל איבר אחד מסוג int</p><footer>5 / 17</footer></section><section class="dt-sheet"><h2>שאלה 6 · פעולות המחלקה</h2><p>הפעולה Insert(item) מוסיפה איבר לסוף התור.</p><p>נתונים <bdi dir="ltr">[3, 6]</bdi></p><pre dir="ltr">q.Insert(9);</pre><h3>איזה תור מתקבל לאחר הפעולה?</h3><p>□ 3, 6, 9</p><p>□ 9, 3, 6</p><p>□ 3, 9, 6</p><footer>6 / 17</footer></section><section class="dt-sheet"><h2>שאלה 7 · פעולות המחלקה</h2><p>הפעולה Remove() מוציאה את האיבר מראש התור ומחזירה את ערכו.</p><p>נתונים <bdi dir="ltr">[2, 5, 8]</bdi></p><pre dir="ltr">int x = q.Remove();</pre><h3>איזה ערך תחזיר הפעולה?</h3><p>□ 5</p><p>□ 2</p><p>□ 8</p><footer>7 / 17</footer></section><section class="dt-sheet"><h2>שאלה 8 · פעולות המחלקה</h2><p>הפעולה Head() מחזירה את הערך בראש התור, בלי להוציא אותו.</p><p>נתונים <bdi dir="ltr">[7, 9]</bdi></p><pre dir="ltr">int x = q.Head();</pre><h3>מה יישאר בתור אחרי Head?</h3><p>□ 7, 9</p><p>□ 9 בלבד</p><p>□ התור יתרוקן</p><footer>8 / 17</footer></section><section class="dt-sheet"><h2>שאלה 9 · פעולות המחלקה</h2><p>הפעולה IsEmpty() מחזירה ערך בוליאני: true כאשר התור ריק, ו־false כאשר יש בו איברים.</p><p>נתונים <bdi dir="ltr">[12]</bdi></p><pre dir="ltr">bool empty = q.IsEmpty();</pre><h3>מה תחזיר הפעולה עבור התור המצויר?</h3><p>□ true</p><p>□ false</p><p>□ 0</p><footer>9 / 17</footer></section><section class="dt-sheet"><h2>שאלה 10 · מקרי קצה</h2><p>לפי ההנחיה בעמוד 6, לפני קריאה ל־Remove() או Head() על המשתמש לוודא שהתור אינו ריק.</p><p>נתונים <bdi dir="ltr">[]</bdi></p><pre dir="ltr">if (!q.IsEmpty())
+{
+    Console.WriteLine(q.Remove());
+}</pre><h3>איזו בדיקה מתאימה לפני הוצאה?</h3><p>□ if (!q.IsEmpty())</p><p>□ if (q.IsEmpty())</p><p>□ if (q.Head() == 0)</p><footer>10 / 17</footer></section><section class="dt-sheet"><h2>שאלה 11 · ניתוח קוד</h2><p>בדוגמה בעמוד 7 מכניסים 1, 2, 3. לאחר מכן Remove מחזירה את הראשון ו־Head קוראת את הראשון שנותר.</p><p>נתונים <bdi dir="ltr">[1, 2, 3]</bdi></p><pre dir="ltr">Console.WriteLine(q.Remove());
+Console.WriteLine(q.Head());</pre><h3>מה יהיה הפלט של שתי שורות ההדפסה?</h3><p>□ 1 ואז 2</p><p>□ 1 ואז 1</p><p>□ 3 ואז 2</p><footer>11 / 17</footer></section><section class="dt-sheet"><h2>שאלה 12 · טיפוס גנרי</h2><p>מחלקת Queue&amp;lt;T&amp;gt; מאפשרת ליצור תור של מספרים או תור של מחרוזות. כל תור בדוגמאות מכיל ערכים מהסוג שהוגדר לו.</p><p>נתונים <bdi dir="ltr">[&#x27;A&#x27;]</bdi></p><pre dir="ltr">Queue&lt;string&gt; q = new Queue&lt;string&gt;();
+q.Insert(&quot;A&quot;);
+Console.WriteLine(q.Remove());</pre><h3>איזה ערך תפיק Remove?</h3><p>□ A</p><p>□ B</p><p>□ 0</p><footer>12 / 17</footer></section><section class="dt-sheet"><h2>שאלה 13 · מקרי קצה</h2><p>בדוגמה בעמוד 7, לאחר שכל האיברים הוצאו, ניסיון נוסף להוציא איבר או לקרוא את הראש מסומן כשגיאה.</p><p>נתונים <bdi dir="ltr">[5]</bdi></p><pre dir="ltr">q.Remove();
+// Now the queue is empty</pre><h3>לאחר הוצאת האיבר היחיד, מה נכון?</h3><p>□ אפשר תמיד לקרוא Head ללא בדיקה</p><p>□ התור ריק ואין לקרוא Head לפני בדיקת IsEmpty</p><p>□ Remove תחזיר אוטומטית 0</p><footer>13 / 17</footer></section><section class="dt-sheet"><h2>שאלה 14 · טיפוס נתונים מופשט</h2><p>טיפוס נתונים מופשט (ADT) מגדיר אילו פעולות ניתן לבצע על המבנה, בלי להיכנס לדרך שבה הן ממומשות בתוך המחלקה.</p><h3>מה חשוב למשתמש של Queue בשלב הזה?</h3><p>□ איך מאוחסנות החוליות בזיכרון</p><p>□ אילו פעולות קיימות ומה הן עושות</p><p>□ כמה שדות פרטיים יש במימוש הפנימי</p><footer>14 / 17</footer></section><section class="dt-sheet"><h2>שאלה 15 · יישום עצמאי</h2><p>כעת תשתמש במה שלמדת. חשוב לעקוב אחרי מצב התור לאחר כל פקודה.</p><p>נתונים <bdi dir="ltr">[10, 20, 30]</bdi></p><pre dir="ltr">q.Insert(10);
+q.Insert(20);
+q.Insert(30);
+q.Remove();
+Console.WriteLine(q.Head());</pre><h3>מהו הערך שיודפס?</h3><p>□ 10</p><p>□ 20</p><p>□ 30</p><footer>15 / 17</footer></section><section class="dt-sheet"><h2>שאלה 16 · יישום עצמאי</h2><p>הפעולה IsEmpty() מושפעת מהפעולות הקודמות על התור. חשוב לעקוב אחרי מספר האיברים.</p><p>נתונים <bdi dir="ltr">[]</bdi></p><pre dir="ltr">Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+q.Insert(6);
+q.Remove();
+Console.WriteLine(q.IsEmpty());</pre><h3>מה תהיה התוצאה של IsEmpty בסוף?</h3><p>□ true</p><p>□ false</p><p>□ לא ניתן לדעת</p><footer>16 / 17</footer></section><section class="dt-sheet"><h2>שאלה 17 · יישום עצמאי</h2><p>במבחן הסיום הקצר, שלב בין פעולות Insert, Remove ו־Head.</p><pre dir="ltr">q.Insert(4);
+q.Insert(7);
+q.Remove();
+q.Insert(9);
+Console.WriteLine(q.Head());</pre><h3>מה יודפס בשורה האחרונה?</h3><p>□ 4</p><p>□ 7</p><p>□ 9</p><footer>17 / 17</footer></section></div></body>
 </html>
