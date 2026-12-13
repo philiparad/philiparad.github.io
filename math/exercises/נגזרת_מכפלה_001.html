@@ -1,482 +1,65 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>דף תרגילים - גזירת פונקציות מכפלה</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="icon" type="image/png" href="philip_favicon.png"/>
+    <title>גזירת פונקציות מכפלה - דף עבודה</title>
+    <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'},startup:{ready:()=>{MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>{document.documentElement.dataset.mathReady='true';fitMath();});}}};function fitMath(){document.querySelectorAll('.math-line').forEach(el=>{el.style.fontSize='';const mj=el.querySelector('mjx-container');if(!mj)return;const svg=mj.querySelector('svg');if(!svg)return;const w=el.clientWidth;const natural=Math.max(svg.getBoundingClientRect().width,mj.getBoundingClientRect().width);if(w>0&&natural>w-2){const fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=(fs*(w-2)/natural)+'px';}});}window.addEventListener('resize',fitMath);window.addEventListener('beforeprint',fitMath);</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+    <style>:root {
+    --page-bg: #F1F6FF;
 
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']],
-        processEscapes: true
-      },
-      svg: { fontCache: 'global' }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    --text-primary: #172132;
+    --text-secondary: #526174;
+    --border-default: #D1DBE5;
 
-  <style>
-    :root {
-      --bg: #eef2f7;
-      --page: #ffffff;
-      --ink: #111827;
-      --muted: #4b5563;
-      --line: #d7deea;
-      --panel: #f8fafc;
-      --panel-2: #eef6ff;
-      --accent: #1d4ed8;
-      --accent-2: #0f766e;
-      --accent-3: #7c3aed;
-      --warning: #b45309;
-    }
+    --blue-bg: #DAE9FE;
+    --blue-accent: #244D87;
+    --blue-border: #B9D0ED;
 
-    * {
-      box-sizing: border-box;
-    }
+    --turquoise-bg: #CCFBF1;
+    --turquoise-accent: #14635E;
+    --turquoise-border: #A9E2D6;
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Segoe UI", Arial, sans-serif;
-      line-height: 1.55;
-    }
+    --pink-bg: #FDE4E7;
+    --pink-accent: #923A50;
+    --pink-border: #EDC2CB;
 
-    body {
-      padding: 18px 0;
-    }
+    --lavender-bg: #F4E8FE;
+    --lavender-accent: #654092;
+    --lavender-border: #DDC8F1;
 
-    .toolbar {
-      width: 210mm;
-      margin: 0 auto 14px auto;
-      display: flex;
-      justify-content: flex-start;
-      gap: 10px;
-      direction: rtl;
-    }
+    --green-bg: #DCFCE7;
+    --green-accent: #17623E;
+    --green-border: #B8E4C7;
 
-    .print-btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 18px;
-      background: var(--accent);
-      color: white;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
-    }
-
-    .sheet {
-      width: 210mm;
-      min-height: 297mm;
-      margin: 0 auto 18px auto;
-      padding: 16mm 15mm 14mm 15mm;
-      background: var(--page);
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
-      position: relative;
-      overflow: visible;
-      page-break-after: always;
-    }
-
-    .sheet:last-child {
-      page-break-after: auto;
-    }
-
-    header {
-      border-bottom: 3px solid var(--accent);
-      padding-bottom: 9px;
-      margin-bottom: 13px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 28px;
-      color: var(--accent);
-      letter-spacing: -0.4px;
-    }
-
-    .subtitle {
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    h2 {
-      margin: 14px 0 9px 0;
-      font-size: 19px;
-      color: var(--accent-2);
-      border-right: 6px solid var(--accent-2);
-      padding-right: 9px;
-    }
-
-    h3 {
-      margin: 12px 0 8px 0;
-      font-size: 16px;
-      color: var(--accent-3);
-    }
-
-    .instructions {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .box {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      border-radius: 14px;
-      padding: 10px 13px;
-      break-inside: avoid;
-    }
-
-    .box.blue {
-      background: var(--panel-2);
-      border-color: #bfdbfe;
-    }
-
-    .box-title {
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    ol.steps {
-      margin: 0;
-      padding-right: 22px;
-    }
-
-    .note {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-top: 5px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 12px;
-    }
-
-    .exercise {
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 8px 10px 8px 10px;
-      background: #ffffff;
-      min-height: 43px;
-      display: grid;
-      grid-template-columns: 32px 1fr;
-      align-items: center;
-      break-inside: avoid;
-    }
-
-    .num {
-      width: 25px;
-      height: 25px;
-      border-radius: 50%;
-      background: #e0ecff;
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
-      margin-left: 7px;
-    }
-
-    .formula {
-      direction: ltr;
-      text-align: left;
-      font-size: 17px;
-    }
-
-    .level {
-      margin-top: 10px;
-      break-inside: avoid;
-    }
-
-    .compact .exercise {
-      min-height: 40px;
-      padding-top: 6px;
-      padding-bottom: 6px;
-    }
-
-    .answer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px 12px;
-      margin-top: 8px;
-    }
-
-    .answer {
-      border-bottom: 1px dashed #cbd5e1;
-      padding: 4px 0 5px 0;
-      display: grid;
-      grid-template-columns: 32px 1fr;
-      align-items: start;
-      break-inside: avoid;
-    }
-
-    .answer .formula {
-      font-size: 15.7px;
-    }
-
-    .worked {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    .math-block {
-      direction: ltr;
-      text-align: left;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 15px;
-      overflow: visible;
-    }
-
-    .footer {
-      position: absolute;
-      bottom: 8mm;
-      left: 15mm;
-      right: 15mm;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      color: #64748b;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 5px;
-    }
-
-    mjx-container {
-      direction: ltr !important;
-      text-align: left !important;
-    }
-
-    @page {
-      size: A4;
-      margin: 0;
-    }
-
-    @media print {
-      html, body {
-        width: 210mm;
-        background: white;
-        padding: 0;
-      }
-
-      .toolbar {
-        display: none;
-      }
-
-      .sheet {
-        margin: 0;
-        width: 210mm;
-        min-height: 297mm;
-        box-shadow: none;
-        page-break-after: always;
-      }
-
-      .sheet:last-child {
-        page-break-after: auto;
-      }
-
-      a {
-        color: inherit;
-        text-decoration: none;
-      }
-    }
-  </style>
+    --peach-bg: #FCE3D2;
+    --peach-accent: #8E5334;
+    --peach-border: #E8C7B6;
+}
+*{box-sizing:border-box}html,body,.page,main{background:var(--page-bg);color:var(--text-primary);margin:0}html{scroll-behavior:smooth}body{font:17px/1.5 Arial,"Noto Sans Hebrew",sans-serif;padding:16px 10px}main{max-width:210mm;margin:auto}.page{width:100%;min-height:297mm;padding:12mm 12mm 9mm;display:flex;flex-direction:column;gap:9px;margin:0 auto 18px;border:2px solid var(--border-default);border-radius:12px;box-shadow:0 4px 14px #244d8718;overflow-wrap:anywhere}.page header{background:var(--blue-bg);border:2px solid var(--blue-border);border-radius:12px;padding:12px 16px}.page h1,.page header h2{color:var(--blue-accent);margin:0;line-height:1.25;font-size:27px}.page header h1 .icon{width:46px;height:46px}h2,h3{margin:0 0 6px;line-height:1.3;color:var(--element-accent,var(--blue-accent))}h2{font-size:20px;display:flex;align-items:center;gap:8px}h3{font-size:16px;display:flex;align-items:center;gap:8px}p{margin:3px 0 6px}ol{margin:4px 0;padding-inline-start:25px}.subtitle{color:var(--text-secondary);font-weight:bold}.icon{object-fit:contain;flex:none;vertical-align:middle}.draft{border:2px solid var(--pink-border);color:var(--pink-accent);background:var(--pink-bg);border-radius:8px;text-align:center;font-size:12px;font-weight:bold;padding:6px}.theme-blue{--element-bg:var(--blue-bg);--element-accent:var(--blue-accent);--element-border:var(--blue-border)}.theme-turquoise{--element-bg:var(--turquoise-bg);--element-accent:var(--turquoise-accent);--element-border:var(--turquoise-border)}.theme-pink{--element-bg:var(--pink-bg);--element-accent:var(--pink-accent);--element-border:var(--pink-border)}.theme-lavender{--element-bg:var(--lavender-bg);--element-accent:var(--lavender-accent);--element-border:var(--lavender-border)}.theme-green{--element-bg:var(--green-bg);--element-accent:var(--green-accent);--element-border:var(--green-border)}.theme-peach{--element-bg:var(--peach-bg);--element-accent:var(--peach-accent);--element-border:var(--peach-border)}.content-card,.exercise,.solution,.result{background:var(--element-bg);border:2px solid var(--element-border);border-radius:12px;padding:12px;min-width:0;break-inside:avoid}.toc,.exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nav-link,button{display:inline-block;background:var(--blue-bg);color:var(--blue-accent);border:2px solid var(--blue-border);border-radius:10px;padding:8px 12px;margin:2px;font:inherit;font-weight:bold;text-decoration:underline;cursor:pointer;max-width:100%}.nav-link:hover,button:hover{border-color:var(--blue-accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--blue-accent);outline-offset:3px}.exercise{display:flex;gap:8px;align-items:center;min-height:64px}.num{display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--element-accent,var(--blue-accent));color:white;width:29px;height:29px;border-radius:50%;font-size:13px;font-weight:bold}.math,.math-line{direction:ltr;unicode-bidi:isolate}.math-line{text-align:center;min-width:0;font-size:18px;line-height:1.5;margin:5px 0;overflow-wrap:normal}.exercise .math-line{flex:1;text-align:left;font-size:17px}.solution-list{display:grid;gap:8px}.solution{padding:8px 12px}.solution .math-line{margin:2px 0;font-size:16px}.result{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:8px}.result .math-line{flex:1}.page-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.footer{margin-top:auto;padding-top:7px;display:flex;justify-content:space-between;gap:8px;border-top:2px solid var(--border-default);color:var(--text-secondary);font-size:12px}.toolbar{max-width:210mm;margin:0 auto 12px}.math-line mjx-container{display:inline-block;max-width:none;direction:ltr!important}.math-line mjx-container svg{max-width:none;height:auto}.math mjx-container{direction:ltr!important}.skip{position:absolute;top:-100px}.skip:focus{top:5px;z-index:3}.solution .result strong{white-space:nowrap} @media(max-width:620px){body{padding:8px}.page{padding:14px 10px;min-height:0}.toc,.exercise-grid{grid-template-columns:minmax(0,1fr)}.page header h2,.page h1{font-size:23px}.math-line{font-size:16px}.solution .math-line{font-size:15px}.result{display:block}.result .math-line{width:100%}.exercise{min-height:54px}.page-nav a{font-size:15px}} @page{size:A4;margin:0}@media print{html,body,main,.page{background:var(--page-bg)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0}main{width:210mm;max-width:none}.toolbar,.skip{display:none}.page{width:210mm;height:297mm;min-height:297mm;padding:11mm 12mm 8mm;margin:0;border:0;border-radius:0;box-shadow:none;break-after:page;page-break-after:always;gap:8px}.page:last-child{break-after:auto;page-break-after:auto}.page-nav{font-size:13px}.toc,.exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-link{padding:4px 8px}.solution{padding:7px 11px}.solution .math-line{font-size:16px}.draft{font-size:11px}}</style>
 </head>
-
 <body>
-  <section class="sheet">
-    <header>
-      <h1>דף תרגילים - גזירת פונקציות מכפלה</h1>
-      <div class="subtitle">פונקציות שבהן כל גורם הוא פולינום פשוט בחזקה - תרגול מדורג</div>
-    </header>
-
-    <div class="instructions">
-      <div class="box blue">
-        <div class="box-title">הוראות עבודה</div>
-        <ol class="steps">
-          <li>גוזרים בעזרת כלל המכפלה.</li>
-          <li>משווים: \( f'(x)=0 \).</li>
-          <li>מוציאים גורמים משותפים מהנגזרת.</li>
-          <li>פותרים את המשוואה שהתקבלה.</li>
-          <li>אין צורך לפתוח את כל הסוגריים.</li>
-        </ol>
-      </div>
-
-      <div class="box">
-        <div class="box-title">תזכורת חשובה</div>
-        כאשר \( f(x)=u(x)\cdot v(x) \), אז:
-        \[
-          f'(x)=u'(x)v(x)+u(x)v'(x)
-        \]
-        <div class="note">המטרה המרכזית: לזהות גורם משותף ולא לפתוח ביטויים מיותרים.</div>
-      </div>
-    </div>
-
-    <div class="level">
-      <h2>רמה 1 - שני גורמים, חזקות פשוטות</h2>
-      <div class="grid">
-        <div class="exercise"><span class="num">1</span><div class="formula">\( f(x)=(x+1)^2(x-2) \)</div></div>
-        <div class="exercise"><span class="num">2</span><div class="formula">\( f(x)=(x-3)^2(x+4) \)</div></div>
-        <div class="exercise"><span class="num">3</span><div class="formula">\( f(x)=x^2(x-5) \)</div></div>
-        <div class="exercise"><span class="num">4</span><div class="formula">\( f(x)=(2x+1)^2(x-3) \)</div></div>
-        <div class="exercise"><span class="num">5</span><div class="formula">\( f(x)=(x+2)^3(x-1) \)</div></div>
-      </div>
-    </div>
-
-    <div class="level">
-      <h2>רמה 2 - שני גורמים, שתי חזקות</h2>
-      <div class="grid">
-        <div class="exercise"><span class="num">6</span><div class="formula">\( f(x)=(x-1)^2(x+3)^2 \)</div></div>
-        <div class="exercise"><span class="num">7</span><div class="formula">\( f(x)=(x+2)^3(x-4)^2 \)</div></div>
-        <div class="exercise"><span class="num">8</span><div class="formula">\( f(x)=(2x-1)^2(x+1)^3 \)</div></div>
-        <div class="exercise"><span class="num">9</span><div class="formula">\( f(x)=x^3(x-2)^4 \)</div></div>
-        <div class="exercise"><span class="num">10</span><div class="formula">\( f(x)=(3x+2)^2(x-5)^3 \)</div></div>
-      </div>
-    </div>
-
-    <div class="level">
-      <h2>דוגמת דרך פתרון</h2>
-      <div class="worked">
-        <div class="math-block">
-          \[
-          f(x)=(x+1)^2(x-2)
-          \]
-          \[
-          f'(x)=2(x+1)(x-2)+(x+1)^2
-          \]
-          \[
-          f'(x)=(x+1)\left[2(x-2)+(x+1)\right]
-          \]
-          \[
-          f'(x)=(x+1)(3x-3)=3(x+1)(x-1)
-          \]
-          \[
-          f'(x)=0 \quad \Rightarrow \quad x=-1,\;x=1
-          \]
-        </div>
-      </div>
-    </div>
-
-    <div class="footer">
-      <span>עמוד 1 מתוך 3</span>
-      <span>כלל המכפלה - תרגול מדורג</span>
-    </div>
-  </section>
-
-  <section class="sheet">
-    <header>
-      <h1>המשך דף התרגילים</h1>
-      <div class="subtitle">רמות מתקדמות: מקדמים בתוך הסוגריים ושלושה גורמים במכפלה</div>
-    </header>
-
-    <div class="level compact">
-      <h2>רמה 3 - מקדמים בתוך הסוגריים וחזקות גבוהות יותר</h2>
-      <div class="grid">
-        <div class="exercise"><span class="num">11</span><div class="formula">\( f(x)=(2x+3)^3(x-1)^2 \)</div></div>
-        <div class="exercise"><span class="num">12</span><div class="formula">\( f(x)=(x-4)^4(x+1)^3 \)</div></div>
-        <div class="exercise"><span class="num">13</span><div class="formula">\( f(x)=(3x-1)^2(x+2)^4 \)</div></div>
-        <div class="exercise"><span class="num">14</span><div class="formula">\( f(x)=(2x-5)^3(x+3)^3 \)</div></div>
-        <div class="exercise"><span class="num">15</span><div class="formula">\( f(x)=(4x+1)^2(x-2)^5 \)</div></div>
-      </div>
-    </div>
-
-    <div class="level compact">
-      <h2>רמה 4 - שלושה גורמים במכפלה</h2>
-      <div class="grid">
-        <div class="exercise"><span class="num">16</span><div class="formula">\( f(x)=(x-2)^2(x+2)(x+4)^2 \)</div></div>
-        <div class="exercise"><span class="num">17</span><div class="formula">\( f(x)=x^3(x+2)^2(x+4)^3 \)</div></div>
-        <div class="exercise"><span class="num">18</span><div class="formula">\( f(x)=(x-1)^4(x+2)^2(x+4)^3 \)</div></div>
-        <div class="exercise"><span class="num">19</span><div class="formula">\( f(x)=(x+2)^3(x+3)^2(x+4)^3 \)</div></div>
-        <div class="exercise"><span class="num">20</span><div class="formula">\( f(x)=(x-3)^4(x+2)^4(x+4) \)</div></div>
-      </div>
-    </div>
-
-    <div class="level">
-      <h2>תבנית פתרון מומלצת לתלמיד</h2>
-      <div class="box blue">
-        עבור פונקציה מהצורה:
-        \[
-          f(x)=(ax+b)^m(cx+d)^n
-        \]
-        אפשר לגזור כך:
-        \[
-          f'(x)=m\cdot a(ax+b)^{m-1}(cx+d)^n
-          +n\cdot c(ax+b)^m(cx+d)^{n-1}
-        \]
-        לאחר מכן מוציאים גורם משותף:
-        \[
-          f'(x)=(ax+b)^{m-1}(cx+d)^{n-1}\left[m\cdot a(cx+d)+n\cdot c(ax+b)\right]
-        \]
-        ואז פותרים:
-        \[
-          f'(x)=0
-        \]
-      </div>
-    </div>
-
-    <div class="level">
-      <h2>מקום לעבודה עצמית</h2>
-      <div class="box">
-        בכל תרגיל מומלץ לכתוב שלוש שורות בלבד:
-        <br />
-        <strong>נגזרת</strong> ← <strong>הוצאת גורם משותף</strong> ← <strong>פתרון המשוואה</strong>.
-      </div>
-    </div>
-
-    <div class="footer">
-      <span>עמוד 2 מתוך 3</span>
-      <span>כלל המכפלה - תרגול מדורג</span>
-    </div>
-  </section>
-
-  <section class="sheet">
-    <header>
-      <h1>תשובות סופיות</h1>
-      <div class="subtitle">ערכי \(x\) שמקיימים \( f'(x)=0 \)</div>
-    </header>
-
-    <div class="answer-grid">
-      <div class="answer"><span class="num">1</span><div class="formula">\(x=-1,\;1\)</div></div>
-      <div class="answer"><span class="num">2</span><div class="formula">\(x=-\frac{5}{3},\;3\)</div></div>
-      <div class="answer"><span class="num">3</span><div class="formula">\(x=0,\;\frac{10}{3}\)</div></div>
-      <div class="answer"><span class="num">4</span><div class="formula">\(x=-\frac{1}{2},\;\frac{11}{6}\)</div></div>
-      <div class="answer"><span class="num">5</span><div class="formula">\(x=-2,\;\frac{1}{4}\)</div></div>
-      <div class="answer"><span class="num">6</span><div class="formula">\(x=-3,\;-1,\;1\)</div></div>
-      <div class="answer"><span class="num">7</span><div class="formula">\(x=-2,\;\frac{8}{5},\;4\)</div></div>
-      <div class="answer"><span class="num">8</span><div class="formula">\(x=-1,\;-\frac{1}{10},\;\frac{1}{2}\)</div></div>
-      <div class="answer"><span class="num">9</span><div class="formula">\(x=0,\;\frac{6}{7},\;2\)</div></div>
-      <div class="answer"><span class="num">10</span><div class="formula">\(x=-\frac{2}{3},\;\frac{8}{5},\;5\)</div></div>
-      <div class="answer"><span class="num">11</span><div class="formula">\(x=-\frac{3}{2},\;0,\;1\)</div></div>
-      <div class="answer"><span class="num">12</span><div class="formula">\(x=-1,\;\frac{8}{7},\;4\)</div></div>
-      <div class="answer"><span class="num">13</span><div class="formula">\(x=-2,\;-\frac{4}{9},\;\frac{1}{3}\)</div></div>
-      <div class="answer"><span class="num">14</span><div class="formula">\(x=-3,\;-\frac{1}{4},\;\frac{5}{2}\)</div></div>
-      <div class="answer"><span class="num">15</span><div class="formula">\(x=-\frac{1}{4},\;\frac{11}{28},\;2\)</div></div>
-      <div class="answer"><span class="num">16</span><div class="formula">\(x=-4,\;-\frac{14}{5},\;0,\;2\)</div></div>
-      <div class="answer"><span class="num">17</span><div class="formula">\(x=-4,\;-3,\;-2,\;-1,\;0\)</div></div>
-      <div class="answer"><span class="num">18</span><div class="formula">\(x=-4,\;-3,\;-2,\;-\frac{2}{3},\;1\)</div></div>
-      <div class="answer"><span class="num">19</span><div class="formula">\(x=-4,\;-\frac{7}{2},\;-3,\;-\frac{5}{2},\;-2\)</div></div>
-      <div class="answer"><span class="num">20</span><div class="formula">\(x=-\frac{11}{3},\;-2,\;\frac{2}{3},\;3\)</div></div>
-    </div>
-
-    <div class="footer">
-      <span>עמוד 3 מתוך 3</span>
-      <span>תשובות סופיות</span>
-    </div>
-  </section>
+    <a class="skip" href="#start">דלגו לתוכן</a>
+    <div class="toolbar"><button type="button" id="print">הדפסה / שמירה כ־PDF</button></div>
+    <main>
+<section class="page" id="start" aria-labelledby="heading-start"><header><h1 id="heading-start"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" width="30" height="30">גזירת פונקציות מכפלה</h1></header><p class="subtitle">דף עבודה ללמידה עצמית | 20 תרגילי המקור + 10 תרגילי סיכום</p><div class="content-card theme-blue"><h2><img class="icon" src="https://philiparad.github.io/icons/goal.png" alt="" width="30" height="30">מטרות למידה</h2><p>לגזור מכפלות של פולינומים, להוציא גורם משותף ולמצוא את כל ערכי <span class="math" dir="ltr">\(x\)</span> שבהם שיפוע הפונקציה אפס.</p></div><nav aria-label="תוכן העניינים" class="toc"><a class="nav-link" href="#lesson1">1 | כלל המכפלה ושתי חזקות</a><a class="nav-link" href="#practice1">תרגילים 1–10</a><a class="nav-link" href="#lesson2">2 | מקדמים ושלושה גורמים</a><a class="nav-link" href="#practice2">תרגילים 11–20</a><a class="nav-link" href="#answers1">בדיקת פתרונות 1–20</a><a class="nav-link" href="#mixed">תרגול מסכם 21–30</a><a class="nav-link" href="#answers5">בדיקת פתרונות הסיכום</a></nav><div class="content-card theme-peach"><h2><img class="icon" src="https://philiparad.github.io/icons/explanation.png" alt="" width="30" height="30">דרך עבודה</h2><ol><li>גוזרים לפי כלל המכפלה.</li><li>מוציאים גורם משותף.</li><li>משווים את הנגזרת לאפס ופותרים כל גורם בנפרד.</li><li>אין צורך לפתוח את כל הסוגריים.</li></ol><p>כל הפונקציות בדף הן פולינומים: תחום ההגדרה הוא כל המספרים.</p></div><nav class="page-nav" aria-label="ניווט בעמוד"> </nav><footer class="footer"><span>עמוד 1 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="lesson1" aria-labelledby="heading-lesson1"><header><h2 id="heading-lesson1">שיעור 1 | כלל המכפלה</h2></header><div class="content-card theme-blue"><h2><img class="icon" src="https://philiparad.github.io/icons/remember.png" alt="" width="30" height="30">כלל המכפלה</h2><p>כאשר <span class="math" dir="ltr">\(f(x)=u(x)\cdot v(x)\)</span> מתקיים:</p><div class="math-line" dir="ltr">\(f&#x27;(x)=u&#x27;(x)v(x)+u(x)v&#x27;(x)\)</div><p>כשיש חזקה של ביטוי לינארי, מכפילים גם בנגזרת הביטוי שבתוך הסוגריים.</p><div class="math-line" dir="ltr">\(((ax+b)^m)&#x27;=ma(ax+b)^{m-1}\)</div><p>כאשר <span class="math" dir="ltr">\(m\ge 1\)</span> הוא מספר שלם והביטוי לינארי לא קבוע.</p></div><div class="content-card theme-turquoise"><h2><img class="icon" src="https://philiparad.github.io/icons/worked-example.png" alt="" width="30" height="30">דוגמה פתורה</h2><div class="math-line" dir="ltr">\(f(x)=(x+1)^2(x-2)\)</div><p>גוזרים כל גורם בתורו:</p><div class="math-line" dir="ltr">\(f&#x27;(x)=2(x+1)(x-2)+(x+1)^2\)</div><p>מוציאים גורם משותף:</p><div class="math-line" dir="ltr">\(f&#x27;(x)=(x+1)[2(x-2)+(x+1)]\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=3(x+1)(x-1)\)</div><p>מכפלה שווה לאפס כאשר לפחות אחד מגורמיה אפס:</p><div class="math-line" dir="ltr">\(f&#x27;(x)=0\Rightarrow x=-1,\;1\)</div></div><div class="content-card theme-pink"><h2><img class="icon" src="https://philiparad.github.io/icons/warning.png" alt="" width="30" height="30">טעות נפוצה</h2><p>אין לחלק בגורם המכיל <span class="math" dir="ltr">\(x\)</span> בלי לבדוק מתי הוא אפס. חלוקה כזו עלולה להעלים פתרונות.</p></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice1">לתרגול 1–10</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 2 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="practice1" aria-labelledby="heading-practice1"><header><h2 id="heading-practice1">תרגול 1 | שני גורמים</h2></header><p>בכל תרגיל: מצאו את הנגזרת בצורה מפורקת לגורמים ופתרו <span class="math" dir="ltr">\(f&#x27;(x)=0\)</span>.</p><h2><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" width="30" height="30">רמה 1 - חזקות פשוטות</h2><div class="exercise-grid"><article class="exercise theme-green" id="q1"><span class="num">1</span><div class="math-line" dir="ltr">\(f(x)=(x+1)^2(x-2)\)</div></article><article class="exercise theme-green" id="q2"><span class="num">2</span><div class="math-line" dir="ltr">\(f(x)=(x-3)^2(x+4)\)</div></article><article class="exercise theme-green" id="q3"><span class="num">3</span><div class="math-line" dir="ltr">\(f(x)=x^2(x-5)\)</div></article><article class="exercise theme-green" id="q4"><span class="num">4</span><div class="math-line" dir="ltr">\(f(x)=(2x+1)^2(x-3)\)</div></article><article class="exercise theme-green" id="q5"><span class="num">5</span><div class="math-line" dir="ltr">\(f(x)=(x+2)^3(x-1)\)</div></article></div><h2><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" width="30" height="30">רמה 2 - שתי חזקות</h2><div class="exercise-grid"><article class="exercise theme-green" id="q6"><span class="num">6</span><div class="math-line" dir="ltr">\(f(x)=(x-1)^2(x+3)^2\)</div></article><article class="exercise theme-green" id="q7"><span class="num">7</span><div class="math-line" dir="ltr">\(f(x)=(x+2)^3(x-4)^2\)</div></article><article class="exercise theme-green" id="q8"><span class="num">8</span><div class="math-line" dir="ltr">\(f(x)=(2x-1)^2(x+1)^3\)</div></article><article class="exercise theme-green" id="q9"><span class="num">9</span><div class="math-line" dir="ltr">\(f(x)=x^3(x-2)^4\)</div></article><article class="exercise theme-green" id="q10"><span class="num">10</span><div class="math-line" dir="ltr">\(f(x)=(3x+2)^2(x-5)^3\)</div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#answers1">בדיקת פתרונות 1–10</a> <a class="nav-link" href="#lesson2">לשיעור 2</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 3 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="lesson2" aria-labelledby="heading-lesson2"><header><h2 id="heading-lesson2">שיעור 2 | מקדמים ושלושה גורמים</h2></header><div class="content-card theme-blue"><h2><img class="icon" src="https://philiparad.github.io/icons/remember.png" alt="" width="30" height="30">תבנית לשני גורמים</h2><p>כאשר <span class="math" dir="ltr">\(m,n\)</span> מספרים שלמים חיוביים, והמקדמים <span class="math" dir="ltr">\(a,c\)</span> שונים מאפס:</p><div class="math-line" dir="ltr">\(f(x)=(ax+b)^m(cx+d)^n\)</div><p>לכתיבה קצרה נסמן:</p><div class="math-line" dir="ltr">\(A=ax+b,\quad B=cx+d\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=maA^{m-1}B^n+ncA^mB^{n-1}\)</div><p>מוציאים את החזקות המשותפות:</p><div class="math-line" dir="ltr">\(f&#x27;(x)=A^{m-1}B^{n-1}(maB+ncA)\)</div></div><div class="content-card theme-lavender"><h2><img class="icon" src="https://philiparad.github.io/icons/explanation.png" alt="" width="30" height="30">כלל המכפלה לשלושה גורמים</h2><p>גוזרים גורם אחד בכל פעם ומשאירים את שני האחרים ללא שינוי.</p><div class="math-line" dir="ltr">\((uvw)&#x27;=u&#x27;vw+uv&#x27;w+uvw&#x27;\)</div><p>מוציאים גורמים משותפים, ואז פותרים גם את המשוואה שנותרה בסוגריים.</p></div><div class="content-card theme-turquoise"><h2><img class="icon" src="https://philiparad.github.io/icons/worked-example.png" alt="" width="30" height="30">דוגמה משלושה גורמים</h2><div class="math-line" dir="ltr">\(f(x)=x^2(x-1)(x+2)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=2x(x-1)(x+2)+x^2(x+2)+x^2(x-1)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=x(4x^2+3x-4)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=0\Rightarrow x=0,\;\frac{-3\pm\sqrt{73}}{8}\)</div><p>פותרים את הגורם הריבועי בעזרת נוסחת השורשים.</p></div><div class="content-card theme-pink"><h2><img class="icon" src="https://philiparad.github.io/icons/warning.png" alt="" width="30" height="30">בדיקה חשובה</h2><p>ערך שמאפס גורם של הפונקציה אינו בהכרח מאפס את הנגזרת. בודקים את גורמי הנגזרת בלבד.</p></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice2">לתרגול 11–20</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 4 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="practice2" aria-labelledby="heading-practice2"><header><h2 id="heading-practice2">תרגול 2 | מקדמים ושלושה גורמים</h2></header><p>גזרו, הוציאו גורמים משותפים ומצאו את כל הפתרונות של <span class="math" dir="ltr">\(f&#x27;(x)=0\)</span>.</p><h2><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" width="30" height="30">רמה 3 - מקדמים וחזקות גבוהות</h2><div class="exercise-grid"><article class="exercise theme-green" id="q11"><span class="num">11</span><div class="math-line" dir="ltr">\(f(x)=(2x+3)^3(x-1)^2\)</div></article><article class="exercise theme-green" id="q12"><span class="num">12</span><div class="math-line" dir="ltr">\(f(x)=(x-4)^4(x+1)^3\)</div></article><article class="exercise theme-green" id="q13"><span class="num">13</span><div class="math-line" dir="ltr">\(f(x)=(3x-1)^2(x+2)^4\)</div></article><article class="exercise theme-green" id="q14"><span class="num">14</span><div class="math-line" dir="ltr">\(f(x)=(2x-5)^3(x+3)^3\)</div></article><article class="exercise theme-green" id="q15"><span class="num">15</span><div class="math-line" dir="ltr">\(f(x)=(4x+1)^2(x-2)^5\)</div></article></div><h2><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" width="30" height="30">רמה 4 - שלושה גורמים</h2><div class="exercise-grid"><article class="exercise theme-green" id="q16"><span class="num">16</span><div class="math-line" dir="ltr">\(f(x)=(x-2)^2(x+2)(x+4)^2\)</div></article><article class="exercise theme-green" id="q17"><span class="num">17</span><div class="math-line" dir="ltr">\(f(x)=x^3(x+2)^2(x+4)^3\)</div></article><article class="exercise theme-green" id="q18"><span class="num">18</span><div class="math-line" dir="ltr">\(f(x)=(x-1)^4(x+2)^2(x+4)^3\)</div></article><article class="exercise theme-green" id="q19"><span class="num">19</span><div class="math-line" dir="ltr">\(f(x)=(x+2)^3(x+3)^2(x+4)^3\)</div></article><article class="exercise theme-green" id="q20"><span class="num">20</span><div class="math-line" dir="ltr">\(f(x)=(x-3)^4(x+2)^4(x+4)\)</div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#answers3">בדיקת פתרונות 11–20</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 5 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="answers1" aria-labelledby="heading-answers1"><header><h2 id="heading-answers1">בדיקת פתרונות | תרגילים 1–5</h2></header><p>השוו את דרך הפתרון ואת כל ערכי <span class="math" dir="ltr">\(x\)</span> שמצאתם. צורות שקולות של הנגזרת מתקבלות.</p><div class="solution-list"><article class="solution theme-turquoise" id="a1"><h3><span class="num">1</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 1)(3 \cdot x - 3)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=3(x - 1)(x + 1)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-1,\;1\)</div></div></article><article class="solution theme-turquoise" id="a2"><h3><span class="num">2</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 3)(3 \cdot x + 5)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 3)(3 \cdot x + 5)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{5}{3},\;3\)</div></div></article><article class="solution theme-turquoise" id="a3"><h3><span class="num">3</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=x(3 \cdot x - 10)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=x(3 \cdot x - 10)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=0,\;\frac{10}{3}\)</div></div></article><article class="solution theme-turquoise" id="a4"><h3><span class="num">4</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(2 \cdot x + 1)(6 \cdot x - 11)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(2 \cdot x + 1)(6 \cdot x - 11)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{1}{2},\;\frac{11}{6}\)</div></div></article><article class="solution theme-turquoise" id="a5"><h3><span class="num">5</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 2)^{2}(4 \cdot x - 1)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(4 \cdot x - 1)(x + 2)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-2,\;\frac{1}{4}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice1">חזרה לתרגול</a> <a class="nav-link" href="#answers2">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 6 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="answers2" aria-labelledby="heading-answers2"><header><h2 id="heading-answers2">בדיקת פתרונות | תרגילים 6–10</h2></header><p>השוו את דרך הפתרון ואת כל ערכי <span class="math" dir="ltr">\(x\)</span> שמצאתם. צורות שקולות של הנגזרת מתקבלות.</p><div class="solution-list"><article class="solution theme-turquoise" id="a6"><h3><span class="num">6</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 1)(x + 3)(4 \cdot x + 4)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=4(x - 1)(x + 1)(x + 3)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-3,\;-1,\;1\)</div></div></article><article class="solution theme-turquoise" id="a7"><h3><span class="num">7</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 4)(x + 2)^{2}(5 \cdot x - 8)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 4)(5 \cdot x - 8)(x + 2)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-2,\;\frac{8}{5},\;4\)</div></div></article><article class="solution theme-turquoise" id="a8"><h3><span class="num">8</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(2 \cdot x - 1)(x + 1)^{2}(10 \cdot x + 1)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(2 \cdot x - 1)(10 \cdot x + 1)(x + 1)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-1,\;- \frac{1}{10},\;\frac{1}{2}\)</div></div></article><article class="solution theme-turquoise" id="a9"><h3><span class="num">9</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=x^{2}(x - 2)^{3}(7 \cdot x - 6)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(7 \cdot x - 6)x^{2}(x - 2)^{3}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=0,\;\frac{6}{7},\;2\)</div></div></article><article class="solution theme-turquoise" id="a10"><h3><span class="num">10</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(3 \cdot x + 2)(x - 5)^{2}(15 \cdot x - 24)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=3(3 \cdot x + 2)(5 \cdot x - 8)(x - 5)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{2}{3},\;\frac{8}{5},\;5\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice1">חזרה לתרגול</a> <a class="nav-link" href="#answers3">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 7 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="answers3" aria-labelledby="heading-answers3"><header><h2 id="heading-answers3">בדיקת פתרונות | תרגילים 11–15</h2></header><p>השוו את דרך הפתרון ואת כל ערכי <span class="math" dir="ltr">\(x\)</span> שמצאתם. צורות שקולות של הנגזרת מתקבלות.</p><div class="solution-list"><article class="solution theme-turquoise" id="a11"><h3><span class="num">11</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 1)(2 \cdot x + 3)^{2}(10 \cdot x)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=10(x - 1)x(2 \cdot x + 3)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{3}{2},\;0,\;1\)</div></div></article><article class="solution theme-turquoise" id="a12"><h3><span class="num">12</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 1)^{2}(x - 4)^{3}(7 \cdot x - 8)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(7 \cdot x - 8)(x + 1)^{2}(x - 4)^{3}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-1,\;\frac{8}{7},\;4\)</div></div></article><article class="solution theme-turquoise" id="a13"><h3><span class="num">13</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(3 \cdot x - 1)(x + 2)^{3}(18 \cdot x + 8)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=2(3 \cdot x - 1)(9 \cdot x + 4)(x + 2)^{3}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-2,\;- \frac{4}{9},\;\frac{1}{3}\)</div></div></article><article class="solution theme-turquoise" id="a14"><h3><span class="num">14</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 3)^{2}(2 \cdot x - 5)^{2}(12 \cdot x + 3)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=3(4 \cdot x + 1)(x + 3)^{2}(2 \cdot x - 5)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-3,\;- \frac{1}{4},\;\frac{5}{2}\)</div></div></article><article class="solution theme-turquoise" id="a15"><h3><span class="num">15</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(4 \cdot x + 1)(x - 2)^{4}(28 \cdot x - 11)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(4 \cdot x + 1)(28 \cdot x - 11)(x - 2)^{4}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{1}{4},\;\frac{11}{28},\;2\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice2">חזרה לתרגול</a> <a class="nav-link" href="#answers4">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 8 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="answers4" aria-labelledby="heading-answers4"><header><h2 id="heading-answers4">בדיקת פתרונות | תרגילים 16–20</h2></header><p>השוו את דרך הפתרון ואת כל ערכי <span class="math" dir="ltr">\(x\)</span> שמצאתם. צורות שקולות של הנגזרת מתקבלות.</p><div class="solution-list"><article class="solution theme-turquoise" id="a16"><h3><span class="num">16</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 2)(x + 4)(5 \cdot x^{2} + 14 \cdot x)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 2)x(x + 4)(5 \cdot x + 14)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-4,\;- \frac{14}{5},\;0,\;2\)</div></div></article><article class="solution theme-turquoise" id="a17"><h3><span class="num">17</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 2)x^{2}(x + 4)^{2}(8 \cdot x^{2} + 32 \cdot x + 24)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=8(x + 1)(x + 2)(x + 3)x^{2}(x + 4)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-4,\;-3,\;-2,\;-1,\;0\)</div></div></article><article class="solution theme-turquoise" id="a18"><h3><span class="num">18</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 2)(x + 4)^{2}(x - 1)^{3}(9 \cdot x^{2} + 33 \cdot x + 18)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=3(x + 2)(x + 3)(3 \cdot x + 2)(x + 4)^{2}(x - 1)^{3}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-4,\;-3,\;-2,\;- \frac{2}{3},\;1\)</div></div></article><article class="solution theme-turquoise" id="a19"><h3><span class="num">19</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 3)(x + 2)^{2}(x + 4)^{2}(8 \cdot x^{2} + 48 \cdot x + 70)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=2(x + 3)(2 \cdot x + 5)(2 \cdot x + 7)(x + 2)^{2}(x + 4)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-4,\;- \frac{7}{2},\;-3,\;- \frac{5}{2},\;-2\)</div></div></article><article class="solution theme-turquoise" id="a20"><h3><span class="num">20</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 3)^{3}(x + 2)^{3}(9 \cdot x^{2} + 27 \cdot x - 22)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(3 \cdot x - 2)(3 \cdot x + 11)(x - 3)^{3}(x + 2)^{3}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{11}{3},\;-2,\;\frac{2}{3},\;3\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice2">חזרה לתרגול</a> <a class="nav-link" href="#mixed">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 9 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="mixed" aria-labelledby="heading-mixed"><header><h2 id="heading-mixed">תרגול מסכם | אתגר</h2></header><p>עשרה תרגילים נוספים, המשלבים את כל המיומנויות. גזרו, פרקו לגורמים ומצאו את כל ערכי <span class="math" dir="ltr">\(x\)</span> המקיימים <span class="math" dir="ltr">\(f&#x27;(x)=0\)</span>. בחלק מהתרגילים מתקבלים שורשים עם שורש ריבועי.</p><div class="exercise-grid"><article class="exercise theme-green" id="q21"><span class="num">21</span><div class="math-line" dir="ltr">\(f(x)=(x-2)^3(x+5)^2\)</div></article><article class="exercise theme-green" id="q22"><span class="num">22</span><div class="math-line" dir="ltr">\(f(x)=(3x+1)^3(x-2)^2\)</div></article><article class="exercise theme-green" id="q23"><span class="num">23</span><div class="math-line" dir="ltr">\(f(x)=(2x-3)^4(x+1)^3\)</div></article><article class="exercise theme-green" id="q24"><span class="num">24</span><div class="math-line" dir="ltr">\(f(x)=(x-1)^2(x+2)^2(x+3)\)</div></article><article class="exercise theme-green" id="q25"><span class="num">25</span><div class="math-line" dir="ltr">\(f(x)=(x-2)^3(x+1)^2(x+4)\)</div></article><article class="exercise theme-green" id="q26"><span class="num">26</span><div class="math-line" dir="ltr">\(f(x)=x^2(x-3)^3(x+2)^2\)</div></article><article class="exercise theme-green" id="q27"><span class="num">27</span><div class="math-line" dir="ltr">\(f(x)=(2x+1)^2(x-1)^3(x+3)^2\)</div></article><article class="exercise theme-green" id="q28"><span class="num">28</span><div class="math-line" dir="ltr">\(f(x)=(x-4)^3(x+1)^4(x+3)^2\)</div></article><article class="exercise theme-green" id="q29"><span class="num">29</span><div class="math-line" dir="ltr">\(f(x)=(x-1)^2(x+1)^3(x+4)^4\)</div></article><article class="exercise theme-green" id="q30"><span class="num">30</span><div class="math-line" dir="ltr">\(f(x)=(3x-2)^3(x+2)^2(x-4)^3\)</div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#answers5">בדיקת פתרונות הסיכום</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 10 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="answers5" aria-labelledby="heading-answers5"><header><h2 id="heading-answers5">בדיקת פתרונות הסיכום | 21–25</h2></header><p>השוו את דרך הפתרון ואת כל ערכי <span class="math" dir="ltr">\(x\)</span> שמצאתם. צורות שקולות של הנגזרת מתקבלות.</p><div class="solution-list"><article class="solution theme-turquoise" id="a21"><h3><span class="num">21</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 5)(x - 2)^{2}(5 \cdot x + 11)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 5)(5 \cdot x + 11)(x - 2)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-5,\;- \frac{11}{5},\;2\)</div></div></article><article class="solution theme-turquoise" id="a22"><h3><span class="num">22</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 2)(3 \cdot x + 1)^{2}(15 \cdot x - 16)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 2)(15 \cdot x - 16)(3 \cdot x + 1)^{2}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{1}{3},\;\frac{16}{15},\;2\)</div></div></article><article class="solution theme-turquoise" id="a23"><h3><span class="num">23</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 1)^{2}(2 \cdot x - 3)^{3}(14 \cdot x - 1)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(14 \cdot x - 1)(x + 1)^{2}(2 \cdot x - 3)^{3}\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-1,\;\frac{1}{14},\;\frac{3}{2}\)</div></div></article><article class="solution theme-turquoise" id="a24"><h3><span class="num">24</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 1)(x + 2)(5 \cdot x^{2} + 15 \cdot x + 4)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 1)(x + 2)(5 \cdot x^{2} + 15 \cdot x + 4)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{3}{2} - \frac{\sqrt{145}}{10},\;-2,\;- \frac{3}{2} + \frac{\sqrt{145}}{10},\;1\)</div></div></article><article class="solution theme-turquoise" id="a25"><h3><span class="num">25</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 1)(x - 2)^{2}(6 \cdot x^{2} + 18 \cdot x - 6)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=6(x + 1)(x - 2)^{2}(x^{2} + 3 \cdot x - 1)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=- \frac{\sqrt{13}}{2} - \frac{3}{2},\;-1,\;- \frac{3}{2} + \frac{\sqrt{13}}{2},\;2\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#mixed">חזרה לתרגול המסכם</a> <a class="nav-link" href="#answers6">להמשך הפתרונות</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 11 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+<section class="page" id="answers6" aria-labelledby="heading-answers6"><header><h2 id="heading-answers6">בדיקת פתרונות הסיכום | 26–30</h2></header><p>השוו את דרך הפתרון ואת כל ערכי <span class="math" dir="ltr">\(x\)</span> שמצאתם. צורות שקולות של הנגזרת מתקבלות.</p><div class="solution-list"><article class="solution theme-turquoise" id="a26"><h3><span class="num">26</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=x(x + 2)(x - 3)^{2}(7 \cdot x^{2} - 2 \cdot x - 12)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=x(x + 2)(x - 3)^{2}(7 \cdot x^{2} - 2 \cdot x - 12)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-2,\;\frac{1}{7} - \frac{\sqrt{85}}{7},\;0,\;\frac{1}{7} + \frac{\sqrt{85}}{7},\;3\)</div></div></article><article class="solution theme-turquoise" id="a27"><h3><span class="num">27</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 3)(2 \cdot x + 1)(x - 1)^{2}(14 \cdot x^{2} + 27 \cdot x - 5)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 3)(2 \cdot x + 1)(x - 1)^{2}(14 \cdot x^{2} + 27 \cdot x - 5)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-3,\;- \frac{\sqrt{1009}}{28} - \frac{27}{28},\;- \frac{1}{2},\;- \frac{27}{28} + \frac{\sqrt{1009}}{28},\;1\)</div></div></article><article class="solution theme-turquoise" id="a28"><h3><span class="num">28</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 3)(x - 4)^{2}(x + 1)^{3}(9 \cdot x^{2} + 2 \cdot x - 47)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 3)(x - 4)^{2}(x + 1)^{3}(9 \cdot x^{2} + 2 \cdot x - 47)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-3,\;- \frac{2 \cdot \sqrt{106}}{9} - \frac{1}{9},\;-1,\;- \frac{1}{9} + \frac{2 \cdot \sqrt{106}}{9},\;4\)</div></div></article><article class="solution theme-turquoise" id="a29"><h3><span class="num">29</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 1)(x + 1)^{2}(x + 4)^{3}(9 \cdot x^{2} + 19 \cdot x - 8)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=(x - 1)(x + 1)^{2}(x + 4)^{3}(9 \cdot x^{2} + 19 \cdot x - 8)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-4,\;- \frac{\sqrt{649}}{18} - \frac{19}{18},\;-1,\;- \frac{19}{18} + \frac{\sqrt{649}}{18},\;1\)</div></div></article><article class="solution theme-turquoise" id="a30"><h3><span class="num">30</span>פתרון</h3><div class="math-line" dir="ltr">\(f&#x27;(x)=(x + 2)(x - 4)^{2}(3 \cdot x - 2)^{2}(24 \cdot x^{2} - 34 \cdot x - 68)\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=2(x + 2)(x - 4)^{2}(3 \cdot x - 2)^{2}(12 \cdot x^{2} - 17 \cdot x - 34)\)</div><div class="result theme-green"><strong>תוצאה:</strong><div class="math-line" dir="ltr">\(x=-2,\;\frac{17}{24} - \frac{\sqrt{1921}}{24},\;\frac{2}{3},\;\frac{17}{24} + \frac{\sqrt{1921}}{24},\;4\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#mixed">חזרה לתרגול המסכם</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 12 מתוך 12</span><span>כלל המכפלה</span></footer></section>
+    </main>
+    <script>document.getElementById('print').addEventListener('click',async()=>{if(window.MathJax?.startup?.promise)await MathJax.startup.promise;window.print();});</script>
 </body>
 </html>

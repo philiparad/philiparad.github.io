@@ -1,718 +1,425 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>נגזרות, קיצון, עלייה וירידה ומשיקים - 5 יחידות</title>
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="qa-status" content="BLOCKED"><meta name="qa-dynamic-math" content="g1:P;g9:P;g10:A"><link rel="icon" type="image/png" href="philip_favicon.png"><title>פונקציות פולינומיות — נגזרות, קיצון ומשיקים</title><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},svg:{fontCache:'local'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.1/distrib/jsxgraph.css"><script defer src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.1/distrib/jsxgraphcore.js"></script><style>:root {
+    --page-bg: #F1F6FF;
 
-<script>
-window.MathJax = {
-  tex: {
-    inlineMath: [['\\(','\\)']],
-    displayMath: [['\\[','\\]']],
-    processEscapes: true
-  },
-  svg: { fontCache: 'global' }
-};
-</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph/distrib/jsxgraph.css">
-<script src="https://cdn.jsdelivr.net/npm/jsxgraph/distrib/jsxgraphcore.js"></script>
+    --text-primary: #172132;
+    --text-secondary: #526174;
+    --border-default: #D1DBE5;
 
-<style>
-:root{
-  --bg:#eaf0f8;
-  --page:#fff;
-  --ink:#172033;
-  --muted:#5e687a;
-  --line:#d7e0ed;
-  --accent:#1f55b8;
-  --accent2:#0b7f82;
-  --soft:#f5f8fd;
-  --ok:#eefaf4;
-  --warn:#fff8e7;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
-body{line-height:1.42}
-.page{
-  width:210mm;
-  height:297mm;
-  margin:10mm auto;
-  padding:11mm 12mm 13mm;
-  background:var(--page);
-  border:1px solid var(--line);
-  box-shadow:0 12px 36px rgba(23,32,51,.12);
-  position:relative;
-  overflow:hidden;
-}
-.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.exercise-tag,.difficulty{
-  display:inline-block;border-radius:999px;padding:4px 11px;font-size:10pt;font-weight:700
-}
-.exercise-tag{background:var(--accent);color:#fff}
-.difficulty{background:#e9f1ff;color:#244e96;border:1px solid #c9daf7}
-h2{font-size:17.5pt;color:var(--accent);margin:0 0 9px;border-bottom:3px solid var(--accent);padding-bottom:5px}
-h3{font-size:12.8pt;color:#263650;margin:5px 0}
-p{margin:5px 0}
-.question{
-  background:var(--soft);border-right:5px solid var(--accent);border-radius:13px;
-  padding:9px 12px;margin:7px 0 9px;font-size:11.2pt
-}
-.solution-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
-.full{grid-column:1/-1}
-.box{
-  border:1px solid var(--line);border-radius:13px;background:#fff;padding:8px 10px;font-size:10.2pt
-}
-.box.highlight{background:var(--ok)}
-.box.note{background:var(--warn)}
-.formula{
-  direction:ltr;text-align:center;background:#f8fbff;border:1px dashed #c7d4e7;
-  border-radius:9px;padding:5px 7px;margin:5px 0
-}
-table{border-collapse:collapse;width:100%;margin:5px 0;font-size:9.7pt}
-th,td{border:1px solid var(--line);padding:4px 5px;text-align:center}
-th{background:#edf3ff;color:#1f438c}
-.compact{margin:3px 0;padding-right:20px}
-.compact li{margin:3px 0}
-.graph-panel{
-  border:1px solid var(--line);border-radius:13px;padding:7px;background:#fff
-}
-.graph-toolbar{display:flex;gap:6px;align-items:center;justify-content:flex-start;margin-bottom:5px}
-.graph-toolbar button{
-  border:1px solid #b9c7dc;background:#f6f9fe;color:#243a60;border-radius:8px;
-  min-width:34px;padding:4px 8px;font-weight:700;cursor:pointer
-}
-.graph-toolbar button:hover{background:#edf3ff}
-.jxgbox{width:100%;height:235px;border:0!important}
-.legend{font-size:9.2pt;color:var(--muted);margin-top:3px}
-.legend span{display:inline-block;margin-left:13px}
-.swatch{width:11px;height:3px;display:inline-block;vertical-align:middle;margin-left:4px}
-.footer{
-  position:absolute;bottom:6mm;left:12mm;right:12mm;border-top:1px solid var(--line);
-  padding-top:4px;display:flex;justify-content:space-between;color:var(--muted);font-size:9pt
-}
-.small{font-size:9.3pt;color:var(--muted)}
-.mjx-container{direction:ltr!important;unicode-bidi:isolate!important}
-@media print{
-  html,body{background:#fff}
-  .page{margin:0;border:0;box-shadow:none;page-break-after:always}
-  .page:last-child{page-break-after:auto}
-}
-@page{size:A4;margin:0}
-</style>
-</head>
-<body>
+    --blue-bg: #DAE9FE;
+    --blue-accent: #244D87;
+    --blue-border: #B9D0ED;
 
-<!-- 1 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 1</span><span class="difficulty">קושי 1/10</span></div>
-  <h2>משיק לפונקציית מכפלה</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=(x-2)^3(6-x)^4\). בנקודה שבה \(x=4\):<br>
-    א. מצאו את שיפוע המשיק.<br>
+    --turquoise-bg: #CCFBF1;
+    --turquoise-accent: #14635E;
+    --turquoise-border: #A9E2D6;
+
+    --pink-bg: #FDE4E7;
+    --pink-accent: #923A50;
+    --pink-border: #EDC2CB;
+
+    --lavender-bg: #F4E8FE;
+    --lavender-accent: #654092;
+    --lavender-border: #DDC8F1;
+
+    --green-bg: #DCFCE7;
+    --green-accent: #17623E;
+    --green-border: #B8E4C7;
+
+    --peach-bg: #FCE3D2;
+    --peach-accent: #8E5334;
+    --peach-border: #E8C7B6;
+}
+*{box-sizing:border-box}html,body{margin:0;background:var(--page-bg);color:var(--text-primary);font-family:Arial,"Noto Sans Hebrew",sans-serif;line-height:1.4}body{padding:12px 0}.page{width:min(210mm,100%);min-height:297mm;margin:0 auto 20px;padding:12mm 13mm 9mm;display:flex;flex-direction:column;gap:9px;background:var(--page-bg);box-shadow:0 4px 20px #244d8714;break-after:page;position:relative}.page:last-child{break-after:auto}.header{border:2px solid var(--blue-border);border-radius:12px;background:var(--blue-bg);padding:12px 14px;color:var(--blue-accent);display:flex;align-items:center;gap:10px}.header h1,.header h2{margin:0;line-height:1.2;font-size:23px}.header p{margin:3px 0 0}.header img[hidden]{display:none!important}.header img{width:42px;height:42px;object-fit:contain;flex:none}.subtitle{font-size:14px;color:var(--text-secondary)}h2,h3,p{margin:0 0 5px}h3{font-size:16px;color:var(--blue-accent)}.question,.box,.graph-panel,.practice-card,.note{border:2px solid var(--element-border,var(--border-default));border-radius:12px;padding:9px 12px;background:var(--element-bg,var(--page-bg));min-width:0;break-inside:avoid}.question{--element-bg:var(--peach-bg);--element-border:var(--peach-border);font-size:16px;margin:4px 0}.box{--element-bg:var(--turquoise-bg);--element-border:var(--turquoise-border);font-size:14px}.box h3{color:var(--turquoise-accent)}.box.highlight{--element-bg:var(--green-bg);--element-border:var(--green-border)}.box.highlight h3{color:var(--green-accent)}.signbox{--element-bg:var(--blue-bg);--element-border:var(--blue-border)}.note{--element-bg:var(--pink-bg);--element-border:var(--pink-border);color:var(--pink-accent)}.solution-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}.full{grid-column:1/-1}.formula{direction:ltr;unicode-bidi:isolate;text-align:center;margin:4px 0;padding:3px 0;max-width:100%;font-size:15px}.formula mjx-container{margin:0!important}.formula svg{max-width:100%;height:auto}.question mjx-container{direction:ltr;unicode-bidi:isolate}mjx-container{direction:ltr!important;unicode-bidi:isolate!important;max-width:100%}mjx-container svg{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin:3px 0}th,td{border:1px solid var(--border-default);padding:3px 5px;text-align:center}th{background:var(--blue-bg);color:var(--blue-accent)}td{background:var(--page-bg)}.signbox td:first-child{direction:ltr}.graph-panel{--element-bg:var(--turquoise-bg);--element-border:var(--turquoise-border);padding:7px}.jxgbox{width:100%;height:220px;direction:ltr;position:relative;background:white;border:2px solid var(--border-default);border-radius:9px;overflow:hidden}.jxgbox>svg{display:block;width:100%;height:100%}.graph-toolbar,.nav,.toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.graph-toolbar{margin-bottom:5px}.graph-toolbar button,button,a{font:inherit;color:var(--blue-accent);background:var(--blue-bg);border:2px solid var(--blue-border);border-radius:9px;padding:6px 11px;font-weight:700;text-decoration:none;cursor:pointer}a:visited{color:var(--blue-accent)}a:hover,button:hover{border-color:var(--blue-accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--blue-accent);outline-offset:2px}.toolbar{max-width:210mm;margin:0 auto 12px;padding:0 10px}.footer{margin-top:auto;border-top:1px solid var(--border-default);padding-top:5px;display:flex;justify-content:space-between;gap:5px;font-size:12px;color:var(--text-secondary)}.draft{font-size:11px;color:var(--pink-accent);font-weight:700;direction:ltr;text-align:center}.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.toc a{display:block;min-width:0;padding:10px}.toc span{display:block;font-weight:400;font-size:13px}.practice-card{--element-bg:var(--green-bg);--element-border:var(--green-border);padding:12px}.practice-card h3{color:var(--green-accent);font-size:18px}.worklines{margin-top:10px;display:grid;gap:11px}.worklines span{height:19px;border-bottom:1px solid var(--green-accent);opacity:.55}.question .formula{font-size:16px}.legend{font-size:12px;color:var(--text-secondary);display:flex;gap:16px;flex-wrap:wrap}.swatch{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-left:5px}.graph-status{font-size:11px;color:var(--pink-accent)}.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.meta span{min-width:120px;border-bottom:1px solid var(--text-secondary)}.solution .question{font-size:14px}.solution .header h2{font-size:20px}.solution .box{padding:7px 10px}.solution .formula{font-size:14px}.solution .box:not(.full){min-width:0}.solution-grid .box:not(.full){grid-column:auto}.solution-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.solution-grid .box:first-child .formula{font-size:13.5px}.compact li{margin:3px 0}.compact{padding-right:22px}.theme-blue{--element-bg:var(--blue-bg);--element-border:var(--blue-border)}.theme-turquoise{--element-bg:var(--turquoise-bg);--element-border:var(--turquoise-border)}.theme-green{--element-bg:var(--green-bg);--element-border:var(--green-border)}.theme-peach{--element-bg:var(--peach-bg);--element-border:var(--peach-border)}.theme-pink{--element-bg:var(--pink-bg);--element-border:var(--pink-border)}.theme-lavender{--element-bg:var(--lavender-bg);--element-border:var(--lavender-border)}
+@media(max-width:760px){body{padding:8px}.page{min-height:0;padding:14px;margin-bottom:14px;box-shadow:none;border:2px solid var(--border-default);border-radius:12px}.solution-grid,.toc{grid-template-columns:1fr}.header h1,.header h2{font-size:20px}.header img{width:34px;height:34px}.formula,.solution .formula,.solution-grid .box:first-child .formula{font-size:clamp(12px,3.6vw,16px)}.jxgbox{height:240px}.footer{flex-wrap:wrap}.toc a{padding:9px}.question{font-size:15px}.solution .box{padding:7px}.worklines{gap:7px}}
+@page{size:A4;margin:0}@media print{html,body{background:var(--page-bg);padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{width:210mm;min-height:297mm;margin:0;padding:10mm 12mm 8mm;box-shadow:none;border:0;border-radius:0;break-after:page;gap:6px}.page:last-child{break-after:auto}.toolbar,.nav,.graph-toolbar{display:none!important}.page .header{padding:8px 10px}.solution .header h2{font-size:19px}.solution .question{font-size:13px;padding:6px 9px;margin:0}.solution .box{font-size:12px;padding:5px 8px}.solution .formula,.solution-grid .box:first-child .formula{font-size:12.5px;margin:2px 0;padding:0}.solution-grid{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.solution table{font-size:11.5px;margin:2px 0}.solution td,.solution th{padding:2px 4px}.solution h3{font-size:14px;margin:0 0 3px}.jxgbox{height:200px}.graph-panel{padding:5px}.practice-card .worklines{gap:9px}.worksheet-only .page:not(.practice){display:none!important}.worksheet-only .page.practice.last-practice{break-after:auto}.worksheet-only .page.practice .full-number{display:none}.worksheet-only .page.practice .practice-number{display:inline}.practice-number{display:none}}.practice-number{display:none}@media print{.worksheet-only .page.practice .practice-number{display:inline}}</style></head><body><div class="toolbar" aria-label="הדפסה"><button type="button" id="print-all">הדפסת כל המסמך</button><button type="button" id="print-practice">הדפסת תרגילים בלבד</button></div><main><section class="page" id="toc"><header class="header"><img src="https://philiparad.github.io/icons/function_graphs.png" alt="" width="42" height="42"><div><h1>פונקציות פולינומיות</h1><p class="subtitle">נגזרות, קיצון, עלייה וירידה ומשיקים · 5 יחידות</p></div></header><div class="box theme-blue"><h3>כללי עבודה</h3><p>כל הפונקציות בדף הן פולינומים ולכן מוגדרות וגזירות לכל מספר ממשי.</p><ol class="compact"><li>גוזרים בעזרת כלל המכפלה, כלל השרשרת או כלל החזקה.</li><li>מפרקים לגורמים ומוצאים נקודות שבהן השיפוע אפס.</li><li>בודקים את סימן הנגזרת בכל תחום. שינוי סימן קובע קיצון מקומי.</li><li>במשיק מציבים את השיעור הנתון בפונקציה ובנגזרת.</li></ol><div class="formula" dir="ltr">\(y-f(a)=f\prime(a)(x-a)\)</div></div><div class="note"><strong>חשוב:</strong> שיפוע אפס אינו מספיק לקביעת קיצון. יש לבדוק אם הנגזרת מחליפה סימן.</div><h2>תוכן העניינים</h2><div class="toc"><a href="#q1">תרגיל 1<span>משיק לפונקציית מכפלה</span></a><a href="#q2">תרגיל 2<span>הוכחת ירידה בכל תחום ההגדרה</span></a><a href="#q3">תרגיל 3<span>שלוש נקודות קיצון בפולינום ממעלה רביעית</span></a><a href="#q4">תרגיל 4<span>שיפוע אפס שאינו בהכרח קיצון</span></a><a href="#q5">תרגיל 5<span>שורש כפול של הנגזרת והשלכתו על הגרף</span></a><a href="#q6">תרגיל 6<span>מכפלה ממעלה חמישית - נקודת שיפוע אפס ללא קיצון</span></a><a href="#q7">תרגיל 7<span>מכפלה ממעלה חמישית - שלוש נקודות שיפוע אפס</span></a><a href="#q8">תרגיל 8<span>פולינום זוגי ממעלה שישית - חמש נקודות קיצון</span></a><a href="#q9">תרגיל 9<span>משיק יחיד בשיפוע נתון והוכחת מגע יחיד</span></a><a href="#q10">תרגיל 10<span>שלושה משיקים העוברים דרך נקודה אחת</span></a></div><p>פתרו תחילה בעצמכם. לאחר מכן עברו לקישור בדיקת פתרונות בכל תרגיל. לכל פתרון מצורף גרף.</p><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 1 מתוך 16</span></footer></section><section class="page practice " id="practice-1"><header class="header"><img src="https://philiparad.github.io/icons/practice.png" alt="" width="42" height="42"><div><h2>תרגול עצמאי</h2><p class="subtitle">תרגילים 1–2 · כתבו דרך פתרון מלאה</p></div></header><div class="meta"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div><article class="practice-card" id="q1"><h3>תרגיל 1 · משיק לפונקציית מכפלה</h3><div class="question">
+    נתונה הפונקציה \(f(x)=(x-2)^3(6-x)^4\). בנקודה שבה \(x=4\):<br/>
+    א. מצאו את שיפוע המשיק.<br/>
     ב. מצאו את משוואת המשיק.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת</h3>
-      <div class="formula">\[
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s1">בדיקת פתרונות — תרגיל 1</a></div></article><article class="practice-card" id="q2"><h3>תרגיל 2 · הוכחת ירידה בכל תחום ההגדרה</h3><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-(x+2)^4\).<br/>
+    א. הראו שאין לפונקציה נקודה עם שיפוע אפס.<br/>
+    ב. קבעו את תחומי העלייה והירידה.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s2">בדיקת פתרונות — תרגיל 2</a></div></article><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 2 מתוך 16</span><span class="practice-number">עמוד 1 מתוך 5</span></footer></section><section class="page practice " id="practice-2"><header class="header"><img src="https://philiparad.github.io/icons/practice.png" alt="" width="42" height="42"><div><h2>תרגול עצמאי</h2><p class="subtitle">תרגילים 3–4 · כתבו דרך פתרון מלאה</p></div></header><div class="meta"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div><article class="practice-card" id="q3"><h3>תרגיל 3 · שלוש נקודות קיצון בפולינום ממעלה רביעית</h3><div class="question">
+    נתונה הפונקציה \(f(x)=(x+1)^2(x-1)^2\).<br/>
+    א. מצאו את כל נקודות הקיצון וסווגו אותן.<br/>
+    ב. מצאו את תחומי העלייה והירידה.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s3">בדיקת פתרונות — תרגיל 3</a></div></article><article class="practice-card" id="q4"><h3>תרגיל 4 · שיפוע אפס שאינו בהכרח קיצון</h3><div class="question">
+    נתונה הפונקציה \(f(x)=(x^2-4)^3\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. קבעו אילו מהן נקודות קיצון.<br/>
+    ג. מצאו את תחומי העלייה והירידה.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s4">בדיקת פתרונות — תרגיל 4</a></div></article><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 3 מתוך 16</span><span class="practice-number">עמוד 2 מתוך 5</span></footer></section><section class="page practice " id="practice-3"><header class="header"><img src="https://philiparad.github.io/icons/practice.png" alt="" width="42" height="42"><div><h2>תרגול עצמאי</h2><p class="subtitle">תרגילים 5–6 · כתבו דרך פתרון מלאה</p></div></header><div class="meta"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div><article class="practice-card" id="q5"><h3>תרגיל 5 · שורש כפול של הנגזרת והשלכתו על הגרף</h3><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-8x^3+18x^2\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br/>
+    ג. הסבירו מדוע אחת מנקודות השיפוע האפס אינה נקודת קיצון.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s5">בדיקת פתרונות — תרגיל 5</a></div></article><article class="practice-card" id="q6"><h3>תרגיל 6 · מכפלה ממעלה חמישית - נקודת שיפוע אפס ללא קיצון</h3><div class="question">
+    נתונה הפונקציה \(f(x)=x^3(x-5)^2\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. מצאו את נקודות הקיצון וסווגו אותן.<br/>
+    ג. מצאו את תחומי העלייה והירידה.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s6">בדיקת פתרונות — תרגיל 6</a></div></article><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 4 מתוך 16</span><span class="practice-number">עמוד 3 מתוך 5</span></footer></section><section class="page practice " id="practice-4"><header class="header"><img src="https://philiparad.github.io/icons/practice.png" alt="" width="42" height="42"><div><h2>תרגול עצמאי</h2><p class="subtitle">תרגילים 7–8 · כתבו דרך פתרון מלאה</p></div></header><div class="meta"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div><article class="practice-card" id="q7"><h3>תרגיל 7 · מכפלה ממעלה חמישית - שלוש נקודות שיפוע אפס</h3><div class="question">
+    נתונה הפונקציה \(f(x)=x^2(x-5)^3\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br/>
+    ג. קבעו איזו נקודה עם שיפוע אפס אינה נקודת קיצון והסבירו מדוע.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s7">בדיקת פתרונות — תרגיל 7</a></div></article><article class="practice-card" id="q8"><h3>תרגיל 8 · פולינום זוגי ממעלה שישית - חמש נקודות קיצון</h3><div class="question">
+    נתונה הפונקציה \(f(x)=2x^6-15x^4+24x^2\).<br/>
+    א. מצאו את כל נקודות הקיצון וסווגו אותן.<br/>
+    ב. מצאו את תחומי העלייה והירידה.<br/>
+    ג. מצאו את נקודות המינימום המוחלט.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s8">בדיקת פתרונות — תרגיל 8</a></div></article><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 5 מתוך 16</span><span class="practice-number">עמוד 4 מתוך 5</span></footer></section><section class="page practice last-practice" id="practice-5"><header class="header"><img src="https://philiparad.github.io/icons/practice.png" alt="" width="42" height="42"><div><h2>תרגול עצמאי</h2><p class="subtitle">תרגילים 9–10 · כתבו דרך פתרון מלאה</p></div></header><div class="meta"><span>שם:</span><span>כיתה:</span><span>תאריך:</span></div><article class="practice-card" id="q9"><h3>תרגיל 9 · משיק יחיד בשיפוע נתון והוכחת מגע יחיד</h3><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-4x^3\), והנקודה \(P\) שעל הגרף שעבורה \(x=4\).<br/>
+    א. מצאו את משוואת המשיק לגרף בנקודה \(P\).<br/>
+    ב. הוכיחו שאין על הגרף נקודה אחרת שבה המשיק מקביל למשיק שמצאתם.<br/>
+    ג. הוכיחו שהמשיק שמצאתם אינו חותך את גרף הפונקציה בנקודה ממשית נוספת.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s9">בדיקת פתרונות — תרגיל 9</a></div></article><article class="practice-card" id="q10"><h3>תרגיל 10 · שלושה משיקים העוברים דרך נקודה אחת</h3><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-6x^2+5\), והנקודה \(A=(0,5)\).<br/>
+    א. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br/>
+    ב. מצאו את כל הנקודות על גרף הפונקציה שבהן המשיק עובר דרך \(A\).<br/>
+    ג. מצאו את משוואות כל המשיקים האלה.
+  </div><div class="worklines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nav"><a href="#s10">בדיקת פתרונות — תרגיל 10</a></div></article><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 6 מתוך 16</span><span class="practice-number">עמוד 5 מתוך 5</span></footer></section><section class="page solution" id="s1"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 1 — משיק לפונקציית מכפלה</h2><p class="subtitle">פתרון מודרך · רמת קושי 1/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=(x-2)^3(6-x)^4\). בנקודה שבה \(x=4\):<br/>
+    א. מצאו את שיפוע המשיק.<br/>
+    ב. מצאו את משוואת המשיק.
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת</h3>
+<div class="formula">\[
       f'(x)=3(x-2)^2(6-x)^4-4(x-2)^3(6-x)^3
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=(x-2)^2(6-x)^3(26-7x)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(4)=2^2\cdot2^3\cdot(-2)=-64
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>נקודת ההשקה והמשיק</h3>
-      <div class="formula">\[
+</div>
+<div class="box highlight">
+<h3>נקודת ההשקה והמשיק</h3>
+<div class="formula">\[
       f(4)=2^3\cdot2^4=128
       \]</div>
-      <p>נקודת ההשקה היא \((4,128)\).</p>
-      <div class="formula">\[
+<p>נקודת ההשקה היא \((4,128)\).</p>
+<div class="formula">\[
       y-128=-64(x-4)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       \boxed{y=-64x+384}
       \]</div>
-    </div>
-    <div class="box full graph-panel">
-      <h3>גרף הפונקציה והמשיק</h3>
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g1',0.8)">+</button>
-        <button onclick="zoomBoard('g1',1.25)">−</button>
-        <button onclick="resetBoard('g1')">מרכז</button>
-      </div>
-      <div id="g1" class="jxgbox"></div>
-      <div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span><span><i class="swatch" style="background:#c23b3b"></i>המשיק</span></div>
-    </div>
-  </div>
-  <div class="footer"><span>נגזרות ומשיקים - 5 יחידות</span><span>1</span></div>
-</section>
+</div>
 
-<!-- 2 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 2</span><span class="difficulty">קושי 2/10</span></div>
-  <h2>הוכחת ירידה בכל תחום ההגדרה</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=x^4-(x+2)^4\).<br>
-    א. הראו שאין לפונקציה נקודה עם שיפוע אפס.<br>
+</div><div class="graph-panel"><h3>גרף הפונקציה והמשיק</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 1"><button type="button" data-graph="g1" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g1" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g1" data-action="reset">איפוס</button></div><div id="g1" class="jxgbox" role="img" aria-label="גרף תרגיל 1"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span><span><i class="swatch" style="background:#c23b3b"></i>משיקים</span></div><div class="graph-status" id="status-g1" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q1">חזרה לתרגיל 1</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 7 מתוך 16</span></footer></section><section class="page solution" id="s2"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 2 — הוכחת ירידה בכל תחום ההגדרה</h2><p class="subtitle">פתרון מודרך · רמת קושי 2/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-(x+2)^4\).<br/>
+    א. הראו שאין לפונקציה נקודה עם שיפוע אפס.<br/>
     ב. קבעו את תחומי העלייה והירידה.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת</h3>
+<div class="formula">\[
       f'(x)=4x^3-4(x+2)^3
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=-24x^2-48x-32
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=-8\left(3(x+1)^2+1\right)
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>סימן הנגזרת</h3>
-      <div class="formula">\[
+</div>
+<div class="box highlight">
+<h3>סימן הנגזרת</h3>
+<div class="formula">\[
       3(x+1)^2+1\gt0
       \]</div>
-      <div class="formula">\[
-      f'(x)\lt0 \qquad x\;\text{לכל }
-      \]</div>
-      <p><b>מסקנה:</b> אין נקודה עם שיפוע אפס, והפונקציה יורדת בכל \(\mathbb{R}\).</p>
-    </div>
-    <div class="box full graph-panel">
-      <h3>גרף הפונקציה</h3>
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g2',0.8)">+</button><button onclick="zoomBoard('g2',1.25)">−</button><button onclick="resetBoard('g2')">מרכז</button>
-      </div>
-      <div id="g2" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>נגזרות, עלייה וירידה - 5 יחידות</span><span>2</span></div>
-</section>
+<div class="formula">\[f\prime(x)\lt0\]</div>
+<p>מסקנה: אין נקודה עם שיפוע אפס, והפונקציה יורדת לכל מספר ממשי. אין תחום עלייה.</p>
+</div>
 
-<!-- 3 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 3</span><span class="difficulty">קושי 3/10</span></div>
-  <h2>שלוש נקודות קיצון בפולינום ממעלה רביעית</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=(x+1)^2(x-1)^2\).<br>
-    א. מצאו את כל נקודות הקיצון וסווגו אותן.<br>
+</div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 2"><button type="button" data-graph="g2" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g2" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g2" data-action="reset">איפוס</button></div><div id="g2" class="jxgbox" role="img" aria-label="גרף תרגיל 2"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g2" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q2">חזרה לתרגיל 2</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 8 מתוך 16</span></footer></section><section class="page solution" id="s3"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 3 — שלוש נקודות קיצון בפולינום ממעלה רביעית</h2><p class="subtitle">פתרון מודרך · רמת קושי 3/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=(x+1)^2(x-1)^2\).<br/>
+    א. מצאו את כל נקודות הקיצון וסווגו אותן.<br/>
     ב. מצאו את תחומי העלייה והירידה.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת ופירוק לגורמים</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת ופירוק לגורמים</h3>
+<div class="formula">\[
       f(x)=(x^2-1)^2
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=4x(x^2-1)=4x(x-1)(x+1)
       \]</div>
-      <div class="formula">\[
-      f'(x)=0 \quad\text{for}\quad x=-1,0,1
+<div class="formula">\[
+      f'(x)=0 \quad\Rightarrow\quad x=-1,0,1
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>קיצון</h3>
-      <table>
-        <tr><th>נקודה</th><th>סוג</th></tr>
-        <tr><td>\((-1,0)\)</td><td>מינימום</td></tr>
-        <tr><td>\((0,1)\)</td><td>מקסימום</td></tr>
-        <tr><td>\((1,0)\)</td><td>מינימום</td></tr>
-      </table>
-      <p>הסיווג מתקבל משינוי סימן הנגזרת בכל נקודה.</p>
-    </div>
-    <div class="box full">
-      <h3>תחומי עלייה וירידה</h3>
-      <table>
-        <tr><th>תחום</th><th>התנהגות</th></tr>
-        <tr><td>\(x\lt-1\)</td><td>ירידה</td></tr>
-        <tr><td>\(-1\lt x\lt0\)</td><td>עלייה</td></tr>
-        <tr><td>\(0\lt x\lt1\)</td><td>ירידה</td></tr>
-        <tr><td>\(x\gt1\)</td><td>עלייה</td></tr>
-      </table>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g3',0.8)">+</button><button onclick="zoomBoard('g3',1.25)">−</button><button onclick="resetBoard('g3')">מרכז</button>
-      </div>
-      <div id="g3" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>חקירת פולינום - 5 יחידות</span><span>3</span></div>
-</section>
+</div>
+<div class="box highlight">
+<h3>קיצון</h3>
+<table>
+<tr><th>נקודה</th><th>סוג</th></tr>
+<tr><td>\((-1,0)\)</td><td>מינימום מקומי</td></tr>
+<tr><td>\((0,1)\)</td><td>מקסימום מקומי</td></tr>
+<tr><td>\((1,0)\)</td><td>מינימום מקומי</td></tr>
+</table>
+<p>הסיווג מתקבל משינוי סימן הנגזרת בכל נקודה.</p>
+</div>
 
-<!-- 4 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 4</span><span class="difficulty">קושי 4/10</span></div>
-  <h2>שיפוע אפס שאינו בהכרח קיצון</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=(x^2-4)^3\).<br>
-    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br>
-    ב. קבעו אילו מהן נקודות קיצון.<br>
+
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt-1\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(-1\lt x\lt0\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(0\lt x\lt1\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(x\gt1\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 3"><button type="button" data-graph="g3" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g3" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g3" data-action="reset">איפוס</button></div><div id="g3" class="jxgbox" role="img" aria-label="גרף תרגיל 3"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g3" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q3">חזרה לתרגיל 3</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 9 מתוך 16</span></footer></section><section class="page solution" id="s4"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 4 — שיפוע אפס שאינו בהכרח קיצון</h2><p class="subtitle">פתרון מודרך · רמת קושי 4/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=(x^2-4)^3\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. קבעו אילו מהן נקודות קיצון.<br/>
     ג. מצאו את תחומי העלייה והירידה.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת</h3>
+<div class="formula">\[
       f'(x)=6x(x^2-4)^2
       \]</div>
-      <div class="formula">\[
-      f'(x)=0 \quad\text{for}\quad x=-2,0,2
+<div class="formula">\[
+      f'(x)=0 \quad\Rightarrow\quad x=-2,0,2
       \]</div>
-      <p>הגורם \((x^2-4)^2\) אינו שלילי, ולכן סימן הנגזרת נקבע למעשה לפי \(x\).</p>
-    </div>
-    <div class="box highlight">
-      <h3>סיווג הנקודות</h3>
-      <table>
-        <tr><th>נקודה</th><th>מסקנה</th></tr>
-        <tr><td>\((-2,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
-        <tr><td>\((0,-64)\)</td><td>מינימום</td></tr>
-        <tr><td>\((2,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
-      </table>
-    </div>
-    <div class="box full">
-      <div class="formula">\[
-      \text{תדרוי }x\lt0
-      \qquad
-      \text{הלוע }x\gt0
-      \]</div>
-      <p>ב-\(x=-2\) וב-\(x=2\) הנגזרת מתאפסת, אך אינה מחליפה סימן.</p>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g4',0.8)">+</button><button onclick="zoomBoard('g4',1.25)">−</button><button onclick="resetBoard('g4')">מרכז</button>
-      </div>
-      <div id="g4" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>שיפוע אפס וקיצון - 5 יחידות</span><span>4</span></div>
-</section>
+<p>הגורם \((x^2-4)^2\) אינו שלילי, ולכן סימן הנגזרת נקבע למעשה לפי \(x\). כאשר הגורם בריבוע שונה מאפס.</p>
+</div>
+<div class="box highlight">
+<h3>סיווג הנקודות</h3>
+<table>
+<tr><th>נקודה</th><th>מסקנה</th></tr>
+<tr><td>\((-2,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
+<tr><td>\((0,-64)\)</td><td>מינימום מקומי</td></tr>
+<tr><td>\((2,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
+</table>
+</div>
+<div class="box full">
 
-<!-- 5 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 5</span><span class="difficulty">קושי 5/10</span></div>
-  <h2>שורש כפול של הנגזרת והשלכתו על הגרף</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=x^4-8x^3+18x^2\).<br>
-    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br>
-    ב. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br>
+<p>ב-\(x=-2\) וב-\(x=2\) הנגזרת מתאפסת, אך אינה מחליפה סימן.</p>
+<p>ירידה: \(x\lt0\). עלייה: \(x\gt0\). בודקים בנפרד את נקודות השיפוע האפס; אין בהן שינוי סימן מלבד בנקודה שבה \(x=0\).</p></div>
+
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt-2\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(-2\lt x\lt0\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(0\lt x\lt2\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(x\gt2\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 4"><button type="button" data-graph="g4" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g4" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g4" data-action="reset">איפוס</button></div><div id="g4" class="jxgbox" role="img" aria-label="גרף תרגיל 4"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g4" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q4">חזרה לתרגיל 4</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 10 מתוך 16</span></footer></section><section class="page solution" id="s5"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 5 — שורש כפול של הנגזרת והשלכתו על הגרף</h2><p class="subtitle">פתרון מודרך · רמת קושי 5/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-8x^3+18x^2\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br/>
     ג. הסבירו מדוע אחת מנקודות השיפוע האפס אינה נקודת קיצון.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת</h3>
+<div class="formula">\[
       f'(x)=4x^3-24x^2+36x
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=4x(x-3)^2
       \]</div>
-      <div class="formula">\[
-      f'(x)=0 \quad\text{for}\quad x=0,3
+<div class="formula">\[
+      f'(x)=0 \quad\Rightarrow\quad x=0,3
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>סימן וקיצון</h3>
-      <p>מאחר ש-\((x-3)^2\ge0\), סימן הנגזרת נקבע על ידי \(x\).</p>
-      <div class="formula">\[
-      x\lt0:\ f'(x)\lt0
-      \qquad
-      x\gt0:\ f'(x)\gt0
-      \]</div>
-      <p>לכן \((0,0)\) היא נקודת מינימום.</p>
-      <p>בנקודה \((3,27)\) השיפוע אפס, אך אין שינוי סימן.</p>
-    </div>
-    <div class="box full">
-      <div class="formula">\[
-      \text{תדרוי }x\lt0
-      \qquad
-      \text{הלוע }x\gt0
-      \]</div>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g5',0.8)">+</button><button onclick="zoomBoard('g5',1.25)">−</button><button onclick="resetBoard('g5')">מרכז</button>
-      </div>
-      <div id="g5" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>שורשים כפולים בנגזרת - 5 יחידות</span><span>5</span></div>
-</section>
+</div>
+<div class="box highlight">
+<h3>סימן וקיצון</h3>
+<p>מאחר ש-\((x-3)^2\ge0\), סימן הנגזרת נקבע על ידי \(x\). כאשר הגורם בריבוע שונה מאפס.</p>
+<div class="formula">\[x\lt0:\ f\prime(x)\lt0\]</div><div class="formula" dir="ltr">\(x\gt0,\ x\ne3:\ f\prime(x)\gt0\)</div>
+<p>לכן \((0,0)\) היא נקודת מינימום.</p>
+<p>בנקודה \((3,27)\) השיפוע אפס, אך אין שינוי סימן.</p>
+</div>
+<div class="box full">
 
-<!-- 6 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 6</span><span class="difficulty">קושי 6/10</span></div>
-  <h2>מכפלה ממעלה חמישית - נקודת שיפוע אפס ללא קיצון</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=x^3(x-5)^2\).<br>
-    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br>
-    ב. מצאו את נקודות הקיצון וסווגו אותן.<br>
+<p>ירידה: \(x\lt0\). עלייה: \(x\gt0\). ב-\(x=3\) השיפוע אפס, אך הפונקציה ממשיכה לעלות.</p></div>
+
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt0\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(0\lt x\lt3\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(x\gt3\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 5"><button type="button" data-graph="g5" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g5" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g5" data-action="reset">איפוס</button></div><div id="g5" class="jxgbox" role="img" aria-label="גרף תרגיל 5"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g5" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q5">חזרה לתרגיל 5</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 11 מתוך 16</span></footer></section><section class="page solution" id="s6"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 6 — מכפלה ממעלה חמישית - נקודת שיפוע אפס ללא קיצון</h2><p class="subtitle">פתרון מודרך · רמת קושי 6/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=x^3(x-5)^2\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. מצאו את נקודות הקיצון וסווגו אותן.<br/>
     ג. מצאו את תחומי העלייה והירידה.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת מפורקת</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת מפורקת</h3>
+<div class="formula">\[
       f'(x)=3x^2(x-5)^2+2x^3(x-5)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=5x^2(x-5)(x-3)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       x=0,3,5
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>נקודות וסיווג</h3>
-      <table>
-        <tr><th>נקודה</th><th>סוג</th></tr>
-        <tr><td>\((0,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
-        <tr><td>\((3,108)\)</td><td>מקסימום</td></tr>
-        <tr><td>\((5,0)\)</td><td>מינימום</td></tr>
-      </table>
-    </div>
-    <div class="box full">
-      <div class="formula">\[
-      \text{הלוע }x\lt3,\ x\gt5
-      \qquad
-      \text{תדרוי }3\lt x\lt5
-      \]</div>
-      <p>הגורם \(x^2\) גורם לנגזרת להתאפס ב-\(x=0\), אך אינו גורם להחלפת סימן.</p>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g6',0.8)">+</button><button onclick="zoomBoard('g6',1.25)">−</button><button onclick="resetBoard('g6')">מרכז</button>
-      </div>
-      <div id="g6" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>פולינום ממעלה חמישית - 5 יחידות</span><span>6</span></div>
-</section>
+</div>
+<div class="box highlight">
+<h3>נקודות וסיווג</h3>
+<table>
+<tr><th>נקודה</th><th>סוג</th></tr>
+<tr><td>\((0,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
+<tr><td>\((3,108)\)</td><td>מקסימום מקומי</td></tr>
+<tr><td>\((5,0)\)</td><td>מינימום מקומי</td></tr>
+</table>
+</div>
+<div class="box full">
 
-<!-- 7 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 7</span><span class="difficulty">קושי 7/10</span></div>
-  <h2>מכפלה ממעלה חמישית - שלוש נקודות שיפוע אפס</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=x^2(x-5)^3\).<br>
-    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br>
-    ב. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br>
+<p>הגורם \(x^2\) גורם לנגזרת להתאפס ב-\(x=0\), אך אינו גורם להחלפת סימן.</p>
+<p>עלייה: \(x\lt3\) וכן \(x\gt5\). ירידה: \(3\lt x\lt5\).</p></div>
+
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt0\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(0\lt x\lt3\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(3\lt x\lt5\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(x\gt5\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 6"><button type="button" data-graph="g6" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g6" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g6" data-action="reset">איפוס</button></div><div id="g6" class="jxgbox" role="img" aria-label="גרף תרגיל 6"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g6" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q6">חזרה לתרגיל 6</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 12 מתוך 16</span></footer></section><section class="page solution" id="s7"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 7 — מכפלה ממעלה חמישית - שלוש נקודות שיפוע אפס</h2><p class="subtitle">פתרון מודרך · רמת קושי 7/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=x^2(x-5)^3\).<br/>
+    א. מצאו את כל הנקודות שבהן השיפוע שווה לאפס.<br/>
+    ב. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br/>
     ג. קבעו איזו נקודה עם שיפוע אפס אינה נקודת קיצון והסבירו מדוע.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת</h3>
+<div class="formula">\[
       f'(x)=2x(x-5)^3+3x^2(x-5)^2
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=5x(x-5)^2(x-2)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       x=0,2,5
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>נקודות וסיווג</h3>
-      <table>
-        <tr><th>נקודה</th><th>סוג</th></tr>
-        <tr><td>\((0,0)\)</td><td>מקסימום</td></tr>
-        <tr><td>\((2,-108)\)</td><td>מינימום</td></tr>
-        <tr><td>\((5,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
-      </table>
-    </div>
-    <div class="box full">
-      <div class="formula">\[
-      \text{הלוע }x\lt0,\ x\gt2
-      \qquad
-      \text{תדרוי }0\lt x\lt2
-      \]</div>
-      <p>ב-\(x=5\) הגורם \((x-5)^2\) אינו מחליף סימן, ולכן גם הנגזרת אינה מחליפה סימן.</p>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g7',0.8)">+</button><button onclick="zoomBoard('g7',1.25)">−</button><button onclick="resetBoard('g7')">מרכז</button>
-      </div>
-      <div id="g7" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>מכפלות וחזקות - 5 יחידות</span><span>7</span></div>
-</section>
+</div>
+<div class="box highlight">
+<h3>נקודות וסיווג</h3>
+<table>
+<tr><th>נקודה</th><th>סוג</th></tr>
+<tr><td>\((0,0)\)</td><td>מקסימום מקומי</td></tr>
+<tr><td>\((2,-108)\)</td><td>מינימום מקומי</td></tr>
+<tr><td>\((5,0)\)</td><td>שיפוע אפס, לא קיצון</td></tr>
+</table>
+</div>
+<div class="box full">
 
-<!-- 8 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 8</span><span class="difficulty">קושי 8/10</span></div>
-  <h2>פולינום זוגי ממעלה שישית - חמש נקודות קיצון</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=2x^6-15x^4+24x^2\).<br>
-    א. מצאו את כל נקודות הקיצון וסווגו אותן.<br>
-    ב. מצאו את תחומי העלייה והירידה.<br>
+<p>ב-\(x=5\) הגורם \((x-5)^2\) אינו מחליף סימן, ולכן גם הנגזרת אינה מחליפה סימן.</p>
+<p>עלייה: \(x\lt0\) וכן \(x\gt2\). ירידה: \(0\lt x\lt2\).</p></div>
+
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt0\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(0\lt x\lt2\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(2\lt x\lt5\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(x\gt5\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 7"><button type="button" data-graph="g7" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g7" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g7" data-action="reset">איפוס</button></div><div id="g7" class="jxgbox" role="img" aria-label="גרף תרגיל 7"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g7" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q7">חזרה לתרגיל 7</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 13 מתוך 16</span></footer></section><section class="page solution" id="s8"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 8 — פולינום זוגי ממעלה שישית - חמש נקודות קיצון</h2><p class="subtitle">פתרון מודרך · רמת קושי 8/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=2x^6-15x^4+24x^2\).<br/>
+    א. מצאו את כל נקודות הקיצון וסווגו אותן.<br/>
+    ב. מצאו את תחומי העלייה והירידה.<br/>
     ג. מצאו את נקודות המינימום המוחלט.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>נגזרת</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>נגזרת</h3>
+<div class="formula">\[
       f'(x)=12x^5-60x^3+48x
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(x)=12x(x^2-1)(x^2-4)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       x=-2,-1,0,1,2
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>ערכי הקיצון</h3>
-      <table>
-        <tr><th>\(x\)</th><th>\(f(x)\)</th><th>סוג</th></tr>
-        <tr><td>\(-2\)</td><td>\(-16\)</td><td>מינימום</td></tr>
-        <tr><td>\(-1\)</td><td>\(11\)</td><td>מקסימום</td></tr>
-        <tr><td>\(0\)</td><td>\(0\)</td><td>מינימום</td></tr>
-        <tr><td>\(1\)</td><td>\(11\)</td><td>מקסימום</td></tr>
-        <tr><td>\(2\)</td><td>\(-16\)</td><td>מינימום</td></tr>
-      </table>
-    </div>
-    <div class="box full">
-      <table>
-        <tr><th>ירידה</th><th>עלייה</th></tr>
-        <tr>
-          <td>\(x\lt-2,\ -1\lt x\lt0,\ 1\lt x\lt2\)</td>
-          <td>\(-2\lt x\lt-1,\ 0\lt x\lt1,\ x\gt2\)</td>
-        </tr>
-      </table>
-      <p>נקודות המינימום המוחלט הן \((-2,-16)\) ו-\((2,-16)\).</p>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g8',0.8)">+</button><button onclick="zoomBoard('g8',1.25)">−</button><button onclick="resetBoard('g8')">מרכז</button>
-      </div>
-      <div id="g8" class="jxgbox"></div>
-    </div>
-  </div>
-  <div class="footer"><span>חקירה מלאה - 5 יחידות</span><span>8</span></div>
-</section>
+</div>
+<div class="box highlight">
+<h3>ערכי הקיצון</h3>
+<table>
+<tr><th>\(x\)</th><th>\(f(x)\)</th><th>סוג</th></tr>
+<tr><td>\(-2\)</td><td>\(-16\)</td><td>מינימום מקומי</td></tr>
+<tr><td>\(-1\)</td><td>\(11\)</td><td>מקסימום מקומי</td></tr>
+<tr><td>\(0\)</td><td>\(0\)</td><td>מינימום מקומי</td></tr>
+<tr><td>\(1\)</td><td>\(11\)</td><td>מקסימום מקומי</td></tr>
+<tr><td>\(2\)</td><td>\(-16\)</td><td>מינימום מקומי</td></tr>
+</table>
+</div>
+<div class="box full">
 
-<!-- 9 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 9</span><span class="difficulty">קושי 9/10</span></div>
-  <h2>משיק יחיד בשיפוע נתון והוכחת מגע יחיד</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=x^4-4x^3\), והנקודה \(P\) שעל הגרף שעבורה \(x=4\).<br>
-    א. מצאו את משוואת המשיק לגרף בנקודה \(P\).<br>
-    ב. הוכיחו שאין על הגרף נקודה אחרת שבה המשיק מקביל למשיק שמצאתם.<br>
+<p>נקודות המינימום המוחלט הן \((-2,-16)\) ו-\((2,-16)\).</p>
+<p>כאשר שיעור ה-\(x\) שואף לפלוס או למינוס אינסוף, ערך הפונקציה שואף לפלוס אינסוף (האיבר הדומיננטי הוא \(2x^6\)). לכן משווים את ערכי המינימום המקומי, ומקבלים את המינימום המוחלט בשתי הנקודות.</p></div>
+
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt-2\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(-2\lt x\lt-1\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(-1\lt x\lt0\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(0\lt x\lt1\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(1\lt x\lt2\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(x\gt2\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 8"><button type="button" data-graph="g8" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g8" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g8" data-action="reset">איפוס</button></div><div id="g8" class="jxgbox" role="img" aria-label="גרף תרגיל 8"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span></div><div class="graph-status" id="status-g8" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q8">חזרה לתרגיל 8</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 14 מתוך 16</span></footer></section><section class="page solution" id="s9"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 9 — משיק יחיד בשיפוע נתון והוכחת מגע יחיד</h2><p class="subtitle">פתרון מודרך · רמת קושי 9/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-4x^3\), והנקודה \(P\) שעל הגרף שעבורה \(x=4\).<br/>
+    א. מצאו את משוואת המשיק לגרף בנקודה \(P\).<br/>
+    ב. הוכיחו שאין על הגרף נקודה אחרת שבה המשיק מקביל למשיק שמצאתם.<br/>
     ג. הוכיחו שהמשיק שמצאתם אינו חותך את גרף הפונקציה בנקודה ממשית נוספת.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>המשיק בנקודה \(P\)</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>המשיק בנקודה \(P\)</h3>
+<div class="formula">\[
       f(4)=0,\qquad f'(x)=4x^2(x-3)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       f'(4)=64
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       \boxed{y=64x-256}
       \]</div>
-    </div>
-    <div class="box highlight">
-      <h3>אין משיק מקביל נוסף</h3>
-      <div class="formula">\[
+</div>
+<div class="box highlight">
+<h3>אין משיק מקביל נוסף</h3>
+<div class="formula">\[
       4x^2(x-3)=64
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       x^3-3x^2-16=(x-4)(x^2+x+4)=0
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       \Delta=1-16=-15\lt0
       \]</div>
-      <p>לכן הפתרון הממשי היחיד הוא \(x=4\).</p>
-    </div>
-    <div class="box full">
-      <h3>בדיקת נקודות החיתוך של המשיק עם הגרף</h3>
-      <div class="formula">\[
+<p>לכן הפתרון הממשי היחיד הוא \(x=4\).</p>
+</div>
+<div class="box full">
+<h3>בדיקת נקודות החיתוך של המשיק עם הגרף</h3>
+<div class="formula">\[
       x^4-4x^3=64x-256
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       (x-4)^2(x^2+4x+16)=0
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       x^2+4x+16=(x+2)^2+12\gt0
       \]</div>
-      <p>לכן נקודת המגע \(P=(4,0)\) היא נקודת החיתוך הממשית היחידה.</p>
-    </div>
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g9',0.8)">+</button><button onclick="zoomBoard('g9',1.25)">−</button><button onclick="resetBoard('g9')">מרכז</button>
-      </div>
-      <div id="g9" class="jxgbox"></div>
-      <div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span><span><i class="swatch" style="background:#c23b3b"></i>המשיק</span></div>
-    </div>
-  </div>
-  <div class="footer"><span>משיקים והוכחה אלגברית - 5 יחידות</span><span>9</span></div>
-</section>
+<p>לכן נקודת המגע \(P=(4,0)\) היא נקודת החיתוך הממשית היחידה.</p>
+</div>
 
-<!-- 10 -->
-<section class="page">
-  <div class="topline"><span class="exercise-tag">תרגיל 10</span><span class="difficulty">קושי 10/10</span></div>
-  <h2>שלושה משיקים העוברים דרך נקודה אחת</h2>
-  <div class="question">
-    נתונה הפונקציה \(f(x)=x^4-6x^2+5\), והנקודה \(A=(0,5)\).<br>
-    א. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br>
-    ב. מצאו את כל הנקודות על גרף הפונקציה שבהן המשיק עובר דרך \(A\).<br>
+</div><div class="graph-panel"><h3>גרף הפונקציה והמשיק</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 9"><button type="button" data-graph="g9" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g9" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g9" data-action="reset">איפוס</button></div><div id="g9" class="jxgbox" role="img" aria-label="גרף תרגיל 9"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span><span><i class="swatch" style="background:#c23b3b"></i>משיקים</span></div><div class="graph-status" id="status-g9" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q9">חזרה לתרגיל 9</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 15 מתוך 16</span></footer></section><section class="page solution" id="s10"><header class="header"><img src="https://philiparad.github.io/icons/worked-example.png" alt="" width="42" height="42"><div><h2>תרגיל 10 — שלושה משיקים העוברים דרך נקודה אחת</h2><p class="subtitle">פתרון מודרך · רמת קושי 10/10</p></div></header><div class="question">
+    נתונה הפונקציה \(f(x)=x^4-6x^2+5\), והנקודה \(A=(0,5)\).<br/>
+    א. מצאו את נקודות הקיצון ואת תחומי העלייה והירידה.<br/>
+    ב. מצאו את כל הנקודות על גרף הפונקציה שבהן המשיק עובר דרך \(A\).<br/>
     ג. מצאו את משוואות כל המשיקים האלה.
-  </div>
-  <div class="solution-grid">
-    <div class="box">
-      <h3>קיצון ועלייה/ירידה</h3>
-      <div class="formula">\[
+  </div><div class="solution-grid">
+<div class="box">
+<h3>קיצון ועלייה/ירידה</h3>
+<div class="formula">\[
       f'(x)=4x(x^2-3)
       \]</div>
-      <p>נקודות הקיצון:</p>
-      <div class="formula">\[
+<p>נקודות הקיצון:</p>
+<div class="formula">\[
       (-\sqrt3,-4),\quad (0,5),\quad (\sqrt3,-4)
       \]</div>
-      <p>מינימום ב-\(x=\pm\sqrt3\), מקסימום ב-\(x=0\).</p>
-    </div>
-    <div class="box highlight">
-      <h3>תנאי שהמשיק יעבור דרך \(A\)</h3>
-      <p>נסמן את שיעור ה-\(x\) של נקודת ההשקה ב-\(t\). ערך המשיק ב-\(x=0\) חייב להיות \(5\):</p>
-      <div class="formula">\[
+<p>מינימום מוחלט ב-\(x=\pm\sqrt3\), מקסימום מקומי ב-\(x=0\).</p>
+</div>
+<div class="box highlight">
+<h3>תנאי שהמשיק יעבור דרך \(A\)</h3>
+<p>נסמן את שיעור ה-\(x\) של נקודת ההשקה ב-\(t\). ערך המשיק ב-\(x=0\) חייב להיות \(5\):</p>
+<div class="formula">\[
       5=f(t)-t f'(t)
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       5=-3t^4+6t^2+5
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       3t^2(2-t^2)=0
       \]</div>
-      <div class="formula">\[
+<div class="formula">\[
       t=0,\ \pm\sqrt2
       \]</div>
-    </div>
-    <div class="box full">
-      <h3>המשיקים</h3>
-      <table>
-        <tr><th>נקודת השקה</th><th>שיפוע</th><th>משיק</th></tr>
-        <tr><td>\((0,5)\)</td><td>\(0\)</td><td>\(y=5\)</td></tr>
-        <tr><td>\((\sqrt2,-3)\)</td><td>\(-4\sqrt2\)</td><td>\(y=-4\sqrt2\,x+5\)</td></tr>
-        <tr><td>\((-\sqrt2,-3)\)</td><td>\(4\sqrt2\)</td><td>\(y=4\sqrt2\,x+5\)</td></tr>
-      </table>
-      <div class="formula">\[
-      x\lt-\sqrt3,\ 0\lt x\lt\sqrt3 \;\text{תדרוי } 
-      \]</div>
-      <div class="formula">\[
-      \sqrt3\lt x\lt0,\ x\gt\sqrt3 \;\text{הלוע }
-      \]</div>
-    </div>
-   <div class="footer"><span>אתגר משיקים - 5 יחידות</span><span>10</span></div>
-</section>
+</div>
+<div class="box full">
+<h3>המשיקים</h3>
+<table>
+<tr><th>נקודת השקה</th><th>שיפוע</th><th>משיק</th></tr>
+<tr><td>\((0,5)\)</td><td>\(0\)</td><td>\(y=5\)</td></tr>
+<tr><td>\((\sqrt2,-3)\)</td><td>\(-4\sqrt2\)</td><td>\(y=-4\sqrt2\,x+5\)</td></tr>
+<tr><td>\((-\sqrt2,-3)\)</td><td>\(4\sqrt2\)</td><td>\(y=4\sqrt2\,x+5\)</td></tr>
+</table>
 
-<section class="page">
-    <div class="box full graph-panel">
-      <div class="graph-toolbar">
-        <button onclick="zoomBoard('g10',0.8)">+</button><button onclick="zoomBoard('g10',1.25)">−</button><button onclick="resetBoard('g10')">מרכז</button>
-      </div>
-      <div id="g10" class="jxgbox"></div>
-      <div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span><span><i class="swatch" style="background:#c23b3b"></i>המשיקים</span></div>
-    </div>
-  </div>
-  <div class="footer"><span>אתגר משיקים - 5 יחידות</span><span>10</span></div>
-</section>
 
-<script>
-const boards = {};
-const initialBoxes = {};
+<p>ירידה: \(x\lt-\sqrt{3}\) וכן \(0\lt x\lt\sqrt{3}\). עלייה: \(-\sqrt{3}\lt x\lt0\) וכן \(x\gt\sqrt{3}\).</p></div>
 
-function makeBoard(id, bbox) {
-  initialBoxes[id] = bbox.slice();
-  const b = JXG.JSXGraph.initBoard(id, {
-    boundingbox: bbox,
-    axis: true,
-    showCopyright: false,
-    showNavigation: false,
-    pan: {enabled: true},
-    zoom: {wheel: true, needshift: false}
-  });
-  boards[id] = b;
-  return b;
-}
-function resetBoard(id){ boards[id].setBoundingBox(initialBoxes[id], true); }
-function zoomBoard(id, factor){
-  const bb = boards[id].getBoundingBox();
-  const cx=(bb[0]+bb[2])/2, cy=(bb[1]+bb[3])/2;
-  const hw=(bb[2]-bb[0])*factor/2, hh=(bb[1]-bb[3])*factor/2;
-  boards[id].setBoundingBox([cx-hw,cy+hh,cx+hw,cy-hh], true);
-}
-function curve(b, fn, color='#1f55b8', width=2.5){
-  return b.create('functiongraph',[fn],{strokeColor:color,strokeWidth:width,highlight:false});
-}
-function mark(b, x, y, label){
-  return b.create('point',[x,y],{name:label,size:3,fixed:true,strokeColor:'#111',fillColor:'#fff',highlight:false});
-}
-function lineFn(b, fn, color='#c23b3b'){
-  return b.create('functiongraph',[fn],{strokeColor:color,strokeWidth:2.2,dash:2,highlight:false});
-}
-
-document.addEventListener('DOMContentLoaded', function(){
-  let b;
-
-  b=makeBoard('g1',[1.4,300,6.2,-80]);
-  curve(b,x=>(x-2)**3*(6-x)**4);
-  lineFn(b,x=>-64*x+384);
-  mark(b,4,128,'P');
-
-  b=makeBoard('g2',[-4.2,280,2.2,-280]);
-  curve(b,x=>x**4-(x+2)**4);
-
-  b=makeBoard('g3',[-2.2,7,2.2,-1]);
-  curve(b,x=>(x*x-1)**2);
-  mark(b,-1,0,'min'); mark(b,0,1,'max'); mark(b,1,0,'min');
-
-  b=makeBoard('g4',[-3.1,145,3.1,-80]);
-  curve(b,x=>(x*x-4)**3);
-  mark(b,-2,0,''); mark(b,0,-64,'min'); mark(b,2,0,'');
-
-  b=makeBoard('g5',[-1.2,65,6.2,-15]);
-  curve(b,x=>x**4-8*x**3+18*x**2);
-  mark(b,0,0,'min'); mark(b,3,27,'');
-
-  b=makeBoard('g6',[-1.3,230,6.1,-90]);
-  curve(b,x=>x**3*(x-5)**2);
-  mark(b,0,0,''); mark(b,3,108,'max'); mark(b,5,0,'min');
-
-  b=makeBoard('g7',[-0.8,70,6.1,-155]);
-  curve(b,x=>x**2*(x-5)**3);
-  mark(b,0,0,'max'); mark(b,2,-108,'min'); mark(b,5,0,'');
-
-  b=makeBoard('g8',[-2.8,35,2.8,-25]);
-  curve(b,x=>2*x**6-15*x**4+24*x**2);
-  [-2,-1,0,1,2].forEach(v=>mark(b,v,2*v**6-15*v**4+24*v**2,''));
-
-  b=makeBoard('g9',[-1.2,150,5.2,-350]);
-  curve(b,x=>x**4-4*x**3);
-  lineFn(b,x=>64*x-256);
-  mark(b,4,0,'P');
-
-  b=makeBoard('g10',[-3.1,36,3.1,-16]);
-  curve(b,x=>x**4-6*x**2+5);
-  lineFn(b,x=>5);
-  lineFn(b,x=>-4*Math.sqrt(2)*x+5);
-  lineFn(b,x=>4*Math.sqrt(2)*x+5);
-  mark(b,0,5,'A');
-  mark(b,Math.sqrt(2),-3,'');
-  mark(b,-Math.sqrt(2),-3,'');
-});
-</script>
-
-</body>
-</html>
+<div class="box full signbox"><h3>טבלת סימני הנגזרת</h3><table><thead><tr><th>תחום</th><th>סימן הנגזרת</th><th>התנהגות</th></tr></thead><tbody><tr><td dir="ltr">\(x\lt-\sqrt{3}\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(-\sqrt{3}\lt x\lt0\)</td><td dir="ltr">+</td><td>עלייה</td></tr><tr><td dir="ltr">\(0\lt x\lt\sqrt{3}\)</td><td dir="ltr">−</td><td>ירידה</td></tr><tr><td dir="ltr">\(x\gt\sqrt{3}\)</td><td dir="ltr">+</td><td>עלייה</td></tr></tbody></table></div></div><div class="graph-panel"><h3>גרף הפונקציה והמשיקים</h3><div class="graph-toolbar" role="group" aria-label="בקרת גרף 10"><button type="button" data-graph="g10" data-action="in" aria-label="הגדלה">+</button><button type="button" data-graph="g10" data-action="out" aria-label="הקטנה">−</button><button type="button" data-graph="g10" data-action="reset">איפוס</button></div><div id="g10" class="jxgbox" role="img" aria-label="גרף תרגיל 10"></div><div class="legend"><span><i class="swatch" style="background:#1f55b8"></i>הפונקציה</span><span><i class="swatch" style="background:#c23b3b"></i>משיקים</span></div><div class="graph-status" id="status-g10" aria-live="polite"></div></div><nav class="nav" aria-label="ניווט"><a href="#toc">חזרה לתוכן העניינים</a><a href="#q10">חזרה לתרגיל 10</a></nav><footer class="footer"><span>פונקציות פולינומיות · 5 יחידות</span><span class="full-number">עמוד 16 מתוך 16</span></footer></section></main><script>const specs={g1:{fn:x=>(x-2)**3*(6-x)**4,box:[1.4, 300, 6.2, -80],lines:[x=>-64*x+384],points:[[4, 128, "P"]]},g2:{fn:x=>x**4-(x+2)**4,box:[-4.2, 280, 2.2, -280],lines:[],points:[]},g3:{fn:x=>(x*x-1)**2,box:[-2.2, 7, 2.2, -1],lines:[],points:[[-1, 0, ""], [0, 1, ""], [1, 0, ""]]},g4:{fn:x=>(x*x-4)**3,box:[-3.1, 145, 3.1, -80],lines:[],points:[[-2, 0, ""], [0, -64, ""], [2, 0, ""]]},g5:{fn:x=>x**4-8*x**3+18*x**2,box:[-1.2, 65, 6.2, -15],lines:[],points:[[0, 0, ""], [3, 27, ""]]},g6:{fn:x=>x**3*(x-5)**2,box:[-1.3, 230, 6.1, -90],lines:[],points:[[0, 0, ""], [3, 108, ""], [5, 0, ""]]},g7:{fn:x=>x**2*(x-5)**3,box:[-0.8, 70, 6.1, -155],lines:[],points:[[0, 0, ""], [2, -108, ""], [5, 0, ""]]},g8:{fn:x=>2*x**6-15*x**4+24*x**2,box:[-2.8, 35, 2.8, -25],lines:[],points:[[-2, -16, ""], [-1, 11, ""], [0, 0, ""], [1, 11, ""], [2, -16, ""]]},g9:{fn:x=>x**4-4*x**3,box:[-1.2, 150, 5.2, -350],lines:[x=>64*x-256],points:[[4, 0, "P"]]},g10:{fn:x=>x**4-6*x**2+5,box:[-3.1, 36, 3.1, -16],lines:[x=>5,x=>-4*Math.sqrt(2)*x+5,x=>4*Math.sqrt(2)*x+5],points:[[0, 5, "A"], [1.4142135623730951, -3, ""], [-1.4142135623730951, -3, ""]]}};
+const views={},boards={};const NS='http://www.w3.org/2000/svg';
+function elem(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;parent.append(e);return e;}
+function fallback(id){const el=document.getElementById(id),s=specs[id],[l,t,r,b]=views[id],w=el.clientWidth||600,h=el.clientHeight||200,p=18,X=x=>p+(x-l)/(r-l)*(w-2*p),Y=y=>p+(t-y)/(t-b)*(h-2*p);el.replaceChildren();const svg=elem('svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':el.getAttribute('aria-label')},el);const defs=elem('defs',{},svg),clip=elem('clipPath',{id:'clip-'+id},defs);elem('rect',{x:p,y:p,width:w-2*p,height:h-2*p},clip);const g=elem('g',{'clip-path':`url(#clip-${id})`},svg);const nice=v=>{const a=10**Math.floor(Math.log10(v)),q=v/a;return a*(q<=1?1:q<=2?2:q<=5?5:10)};const fmt=v=>Number(v.toPrecision(4)).toString();let gx=nice((r-l)/7),gy=nice((t-b)/5);for(let x=Math.ceil(l/gx)*gx;x<=r+1e-9;x+=gx){elem('line',{x1:X(x),x2:X(x),y1:p,y2:h-p,stroke:'#D1DBE5'},g);elem('text',{x:X(x),y:Math.min(h-3,Math.max(12,Y(0)+13)),'text-anchor':'middle','font-size':10,fill:'#172132'},svg,fmt(x));}for(let y=Math.ceil(b/gy)*gy;y<=t+1e-9;y+=gy){elem('line',{x1:p,x2:w-p,y1:Y(y),y2:Y(y),stroke:'#D1DBE5'},g);if(Math.abs(y)>1e-9)elem('text',{x:Math.max(3,Math.min(w-32,X(0)+4)),y:Y(y)-2,'font-size':10,fill:'#172132'},svg,fmt(y));}if(l<=0&&r>=0)elem('line',{x1:X(0),x2:X(0),y1:p,y2:h-p,stroke:'#111','stroke-width':1.3},g);if(b<=0&&t>=0)elem('line',{x1:p,x2:w-p,y1:Y(0),y2:Y(0),stroke:'#111','stroke-width':1.3},g);elem('text',{x:w-8,y:Math.min(h-4,Math.max(12,Y(0)-5)),fill:'#111','font-size':12},svg,'x');elem('text',{x:Math.max(3,Math.min(w-14,X(0)+4)),y:12,fill:'#111','font-size':12},svg,'y');[s.fn,...s.lines].forEach((fn,j)=>{let d='';for(let k=0;k<=700;k++){const x=l+(r-l)*k/700,y=fn(x);d+=(k?'L':'M')+X(x).toFixed(2)+','+Y(y).toFixed(2)+' ';}elem('path',{d,fill:'none',stroke:j?'#c23b3b':'#1f55b8','stroke-width':j?1.8:2.5,'stroke-dasharray':j?'6 4':'none'},g);});s.points.forEach(([x,y,label])=>{elem('circle',{cx:X(x),cy:Y(y),r:2.6,fill:'#172132'},g);if(label)elem('text',{x:X(x)+5,y:Y(y)-5,'font-size':12,fill:'#172132'},g,label);});el.dataset.renderer='fallback';document.getElementById('status-'+id).textContent='תצוגת גיבוי בלבד — JSXGraph לא נטען';}
+function init(id){const s=specs[id],el=document.getElementById(id);views[id]=s.box.slice();if(window.JXG?.JSXGraph){try{const board=JXG.JSXGraph.initBoard(id,{boundingbox:s.box,axis:true,defaultAxes:{x:{strokeColor:'#111'},y:{strokeColor:'#111'}},showCopyright:false,showNavigation:false,keepaspectratio:false,pan:{enabled:false},zoom:{wheel:false,enabled:false}});board.create('functiongraph',[s.fn],{strokeColor:'#1f55b8',strokeWidth:2.5,highlight:false});s.lines.forEach(fn=>board.create('functiongraph',[fn],{strokeColor:'#c23b3b',strokeWidth:2,dash:2,highlight:false}));s.points.forEach(([x,y,label])=>board.create('point',[x,y],{name:label?'\\('+label+'\\)':'',size:2,fixed:true,strokeColor:'#111',fillColor:'#111',highlight:false,label:{useMathJax:true,fontSize:11,offset:[5,5]}}));boards[id]=board;el.dataset.renderer='jsxgraph';return;}catch(e){console.warn(id,e);}}fallback(id);}
+function adjust(id,action){let [l,t,r,b]=views[id];if(action==='reset')views[id]=specs[id].box.slice();else{const k=action==='in'?0.8:1.25,cx=(l+r)/2,cy=(t+b)/2,dx=(r-l)*k/2,dy=(t-b)*k/2;views[id]=[cx-dx,cy+dy,cx+dx,cy-dy];}if(boards[id]){boards[id].setBoundingBox(views[id],false);boards[id].fullUpdate();}else fallback(id);}
+function fitMath(){document.querySelectorAll('.formula mjx-container').forEach(m=>{m.style.fontSize='';const svg=m.querySelector('svg');if(svg){let w=svg.getBoundingClientRect().width,available=m.parentElement.clientWidth;if(w>available&&available>0)m.style.fontSize=(available/w*100)+'%';}});}
+window.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.header img').forEach(im=>{const hide=()=>im.hidden=true;im.addEventListener('error',hide);if(im.complete&&!im.naturalWidth)hide();});Object.keys(specs).forEach(init);document.querySelectorAll('[data-graph]').forEach(b=>b.addEventListener('click',()=>adjust(b.dataset.graph,b.dataset.action)));window.MathJax?.startup?.promise?.then(fitMath);});
+window.addEventListener('resize',()=>{fitMath();Object.keys(specs).forEach(id=>{if(!views[id])return;if(boards[id])boards[id].resizeContainer(document.getElementById(id).clientWidth,document.getElementById(id).clientHeight);else fallback(id);});});
+function printDoc(only){document.body.classList.toggle('worksheet-only',only);window.print();}document.getElementById('print-all').addEventListener('click',()=>printDoc(false));document.getElementById('print-practice').addEventListener('click',()=>printDoc(true));window.addEventListener('afterprint',()=>document.body.classList.remove('worksheet-only'));
+</script></body></html>

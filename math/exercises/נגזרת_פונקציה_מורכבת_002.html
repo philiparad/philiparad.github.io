@@ -1,502 +1,66 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="icon" type="image/png" href="philip_favicon.png"/>
+    <title>גזירת פונקציה מורכבת - דף עבודה</title>
+    <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'},startup:{ready:()=>{MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>{document.documentElement.dataset.mathReady='true';fitMath();});}}};function fitMath(){document.querySelectorAll('.math-line').forEach(el=>{el.style.fontSize='';const mj=el.querySelector('mjx-container');if(!mj)return;const svg=mj.querySelector('svg');if(!svg)return;const w=el.clientWidth;const natural=Math.max(svg.getBoundingClientRect().width,mj.getBoundingClientRect().width);if(w>0&&natural>w-2){const fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=(fs*(w-2)/natural)+'px';}});}window.addEventListener('resize',fitMath);window.addEventListener('beforeprint',fitMath);document.addEventListener('toggle',()=>requestAnimationFrame(fitMath),true);window.addEventListener('afterprint',fitMath);</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+    <style>:root {
+    --page-bg: #F1F6FF;
 
-  <title>דף תרגילים - פונקציה מורכבת</title>
+    --text-primary: #172132;
+    --text-secondary: #526174;
+    --border-default: #D1DBE5;
 
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(','\\)']],
-        displayMath: [['\\[','\\]']],
-        processEscapes: true
-      },
-      svg: {
-        fontCache: 'global'
-      }
-    };
-  </script>
+    --blue-bg: #DAE9FE;
+    --blue-accent: #244D87;
+    --blue-border: #B9D0ED;
 
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    --turquoise-bg: #CCFBF1;
+    --turquoise-accent: #14635E;
+    --turquoise-border: #A9E2D6;
 
-  <style>
+    --pink-bg: #FDE4E7;
+    --pink-accent: #923A50;
+    --pink-border: #EDC2CB;
 
-    :root{
-      --bg:#eef2f7;
-      --page:#ffffff;
-      --ink:#111827;
-      --muted:#4b5563;
-      --line:#d7deea;
-      --panel:#f8fafc;
-      --panel2:#eef6ff;
-      --accent:#1d4ed8;
-      --accent2:#0f766e;
-      --accent3:#7c3aed;
-    }
+    --lavender-bg: #F4E8FE;
+    --lavender-accent: #654092;
+    --lavender-border: #DDC8F1;
 
-    *{
-      box-sizing:border-box;
-    }
+    --green-bg: #DCFCE7;
+    --green-accent: #17623E;
+    --green-border: #B8E4C7;
 
-    html,body{
-      margin:0;
-      padding:0;
-      background:var(--bg);
-      color:var(--ink);
-      font-family:"Segoe UI",Arial,sans-serif;
-      line-height:1.55;
-    }
-
-    body{
-      padding:18px 0;
-    }
-
-    .toolbar{
-      width:210mm;
-      margin:0 auto 14px auto;
-      display:flex;
-      justify-content:flex-start;
-    }
-
-    .print-btn{
-      border:0;
-      border-radius:999px;
-      padding:10px 18px;
-      background:var(--accent);
-      color:white;
-      font-size:15px;
-      font-weight:700;
-      cursor:pointer;
-      box-shadow:0 8px 18px rgba(29,78,216,0.25);
-    }
-
-    .sheet{
-      width:210mm;
-      min-height:297mm;
-      margin:0 auto 18px auto;
-      padding:16mm 15mm 14mm 15mm;
-      background:var(--page);
-      box-shadow:0 16px 36px rgba(15,23,42,0.16);
-      position:relative;
-      overflow:visible;
-      page-break-after:always;
-    }
-
-    .sheet:last-child{
-      page-break-after:auto;
-    }
-
-    header{
-      border-bottom:3px solid var(--accent);
-      padding-bottom:9px;
-      margin-bottom:13px;
-    }
-
-    h1{
-      margin:0;
-      font-size:28px;
-      color:var(--accent);
-    }
-
-    .subtitle{
-      margin-top:6px;
-      color:var(--muted);
-      font-size:15px;
-      font-weight:600;
-    }
-
-    h2{
-      margin:14px 0 9px 0;
-      font-size:19px;
-      color:var(--accent2);
-      border-right:6px solid var(--accent2);
-      padding-right:9px;
-    }
-
-    .instructions{
-      display:grid;
-      grid-template-columns:1.1fr 0.9fr;
-      gap:10px;
-      margin-bottom:12px;
-    }
-
-    .box{
-      border:1px solid var(--line);
-      background:var(--panel);
-      border-radius:14px;
-      padding:10px 13px;
-    }
-
-    .box.blue{
-      background:var(--panel2);
-      border-color:#bfdbfe;
-    }
-
-    .box-title{
-      font-family: "Segoe UI", Arial, sans-serif;
-      font-weight:bold;
-      color:var(--accent);
-      margin-bottom:4px;
-    }
-
-    ol.steps{
-      margin:0;
-      padding-right:22px;
-    }
-
-    .note{
-      font-size:13.5px;
-      color:var(--muted);
-      margin-top:5px;
-    }
-
-    .grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px 12px;
-    }
-
-    .exercise{
-      border:1px solid var(--line);
-      border-radius:13px;
-      padding:8px 10px;
-      background:#ffffff;
-      min-height:43px;
-      display:grid;
-      grid-template-columns:32px 1fr;
-      align-items:center;
-    }
-
-    .num{
-      width:25px;
-      height:25px;
-      border-radius:50%;
-      background:#e0ecff;
-      color:var(--accent);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-weight:800;
-      font-size:13px;
-    }
-
-    .formula{
-      direction:ltr;
-      text-align:left;
-      font-size:17px;
-    }
-
-    .math-block{
-      text-align:right;
-      background:#ffffff;
-      border:1px solid var(--line);
-      border-radius:12px;
-      padding:8px 10px;
-      font-size:15px;
-    }
-
-    .answer-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:7px 12px;
-      margin-top:8px;
-    }
-
-    .answer{
-      border-bottom:1px dashed #cbd5e1;
-      padding:4px 0 5px 0;
-      display:grid;
-      grid-template-columns:32px 1fr;
-      align-items:start;
-    }
-
-    .footer{
-      position:absolute;
-      bottom:8mm;
-      left:15mm;
-      right:15mm;
-      display:flex;
-      justify-content:space-between;
-      font-size:11.5px;
-      color:#64748b;
-      border-top:1px solid #e2e8f0;
-      padding-top:5px;
-    }
-
-    mjx-container{
-      direction:ltr !important;
-      text-align:left !important;
-    }
-
-    @page{
-      size:A4;
-      margin:0;
-    }
-
-    @media print{
-
-      html,body{
-        width:210mm;
-        background:white;
-        padding:0;
-      }
-
-      .toolbar{
-        display:none;
-      }
-
-      .sheet{
-        margin:0;
-        width:210mm;
-        min-height:297mm;
-        box-shadow:none;
-      }
-    }
-
-  </style>
+    --peach-bg: #FCE3D2;
+    --peach-accent: #8E5334;
+    --peach-border: #E8C7B6;
+}
+*{box-sizing:border-box}html,body,.page,main{background:var(--page-bg);color:var(--text-primary);margin:0}html{scroll-behavior:smooth}body{font:17px/1.5 Arial,"Noto Sans Hebrew",sans-serif;padding:16px 10px}main{max-width:210mm;margin:auto}.page{width:100%;min-height:297mm;padding:12mm 12mm 9mm;display:flex;flex-direction:column;gap:9px;margin:0 auto 18px;border:2px solid var(--border-default);border-radius:12px;box-shadow:0 4px 14px #244d8718;overflow-wrap:anywhere}.page header{background:var(--blue-bg);border:2px solid var(--blue-border);border-radius:12px;padding:12px 16px}.page h1,.page header h2{color:var(--blue-accent);margin:0;line-height:1.25;font-size:27px}.page header h1 .icon{width:46px;height:46px}h2,h3{margin:0 0 6px;line-height:1.3;color:var(--element-accent,var(--blue-accent))}h2{font-size:20px;display:flex;align-items:center;gap:8px}h3{font-size:16px;display:flex;align-items:center;gap:8px}p{margin:3px 0 6px}ol{margin:4px 0;padding-inline-start:25px}.subtitle{color:var(--text-secondary);font-weight:bold}.icon{object-fit:contain;flex:none;vertical-align:middle}.draft{border:2px solid var(--pink-border);color:var(--pink-accent);background:var(--pink-bg);border-radius:8px;text-align:center;font-size:12px;font-weight:bold;padding:6px}.theme-blue{--element-bg:var(--blue-bg);--element-accent:var(--blue-accent);--element-border:var(--blue-border)}.theme-turquoise{--element-bg:var(--turquoise-bg);--element-accent:var(--turquoise-accent);--element-border:var(--turquoise-border)}.theme-pink{--element-bg:var(--pink-bg);--element-accent:var(--pink-accent);--element-border:var(--pink-border)}.theme-lavender{--element-bg:var(--lavender-bg);--element-accent:var(--lavender-accent);--element-border:var(--lavender-border)}.theme-green{--element-bg:var(--green-bg);--element-accent:var(--green-accent);--element-border:var(--green-border)}.theme-peach{--element-bg:var(--peach-bg);--element-accent:var(--peach-accent);--element-border:var(--peach-border)}.content-card,.exercise,.solution,.result{background:var(--element-bg);border:2px solid var(--element-border);border-radius:12px;padding:12px;min-width:0;break-inside:avoid}.toc,.exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nav-link,button{display:inline-block;background:var(--blue-bg);color:var(--blue-accent);border:2px solid var(--blue-border);border-radius:10px;padding:8px 12px;margin:2px;font:inherit;font-weight:bold;text-decoration:underline;cursor:pointer;max-width:100%}.nav-link:hover,button:hover{border-color:var(--blue-accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--blue-accent);outline-offset:3px}.exercise{display:flex;gap:8px;align-items:center;min-height:64px}.num{display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--element-accent,var(--blue-accent));color:white;width:29px;height:29px;border-radius:50%;font-size:13px;font-weight:bold}.math,.math-line{direction:ltr;unicode-bidi:isolate}.math-line{text-align:center;min-width:0;font-size:18px;line-height:1.5;margin:5px 0;overflow-wrap:normal}.exercise .math-line{flex:1;text-align:left;font-size:17px}.solution-list{display:grid;gap:8px}.solution{padding:8px 12px}.solution .math-line{margin:2px 0;font-size:16px}.result{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:8px}.result .math-line{flex:1}.page-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.footer{margin-top:auto;padding-top:7px;display:flex;justify-content:space-between;gap:8px;border-top:2px solid var(--border-default);color:var(--text-secondary);font-size:12px}.toolbar{max-width:210mm;margin:0 auto 12px}.math-line mjx-container{display:inline-block;max-width:none;direction:ltr!important}.math-line mjx-container svg{max-width:none;height:auto}.math mjx-container{direction:ltr!important}.skip{position:absolute;top:-100px}.skip:focus{top:5px;z-index:3}.solution .result strong{white-space:nowrap} @media(max-width:620px){body{padding:8px}.page{padding:14px 10px;min-height:0}.toc,.exercise-grid{grid-template-columns:minmax(0,1fr)}.page header h2,.page h1{font-size:23px}.math-line{font-size:16px}.solution .math-line{font-size:15px}.result{display:block}.result .math-line{width:100%}.exercise{min-height:54px}.page-nav a{font-size:15px}} @page{size:A4;margin:0}@media print{html,body,main,.page{background:var(--page-bg)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:0}main{width:210mm;max-width:none}.toolbar,.skip{display:none}.page{width:210mm;height:297mm;min-height:297mm;padding:11mm 12mm 8mm;margin:0;border:0;border-radius:0;box-shadow:none;break-after:page;page-break-after:always;gap:8px}.page:last-child{break-after:auto;page-break-after:auto}.page-nav{font-size:13px}.toc,.exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-link{padding:4px 8px}.solution{padding:7px 11px}.solution .math-line{font-size:16px}.draft{font-size:11px}}
+.icon[hidden]{display:none!important}.page header h1,.page header h2{display:flex;align-items:center;gap:10px}.solution-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.solution{padding:10px}.solution .math-line{text-align:left;font-size:17px}.solution-head{display:flex;gap:8px;align-items:center;font-weight:bold;color:var(--turquoise-accent)}.solution .step-label{font-size:13px;color:var(--text-secondary);margin:5px 0 0}.exercise-grid .exercise{min-height:76px}.page .solution-list .solution .result{display:block}.result .math-line{margin:0}.check-panel summary{cursor:pointer;font-weight:bold;color:var(--green-accent);padding:5px}.check-panel summary:focus-visible{outline:3px solid var(--blue-accent)}.check-panel[open] summary{margin-bottom:5px}.page-nav a{font-size:15px}.draft{font-size:12px}.nav-link img{vertical-align:middle;margin-inline-end:7px}.page header .icon{width:44px;height:44px}.toolbar{display:flex;gap:5px;flex-wrap:wrap}.level-label{font-size:17px;font-weight:bold;color:var(--green-accent);margin:8px 0 3px}.formula-note{font-size:14px}.math-line mjx-container svg{overflow:visible}@media(max-width:620px){.solution-list{grid-template-columns:minmax(0,1fr)}.solution .math-line{font-size:16px}.exercise-grid .exercise{min-height:62px}}@media print{.toolbar{display:none!important}.solution-list{grid-template-columns:repeat(2,minmax(0,1fr))}.solution .math-line{font-size:16px}.solution{padding:8px}.check-panel:not([open])>div{display:block!important}details.check-panel::details-content{display:block!important;content-visibility:visible!important}.page-nav{display:none}.exercise-grid .exercise{min-height:64px}}</style>
 </head>
-
 <body>
-
-<section class="sheet">
-
-<header>
-  <h1>דף תרגילים - פונקציה מורכבת</h1>
-  <div class="subtitle">כלל השרשרת - תרגול מדורג</div>
-</header>
-
-<div class="instructions">
-
-  <div class="box blue">
-
-    <div class="box-title">הוראות עבודה</div>
-
-    <ol class="steps">
-      <li>זהו את הפונקציה החיצונית והפנימית.</li>
-      <li>גזרו את הפונקציה החיצונית.</li>
-      <li>השאירו את הביטוי הפנימי ללא שינוי.</li>
-      <li>כפלו בנגזרת של הפונקציה הפנימית.</li>
-      <li>פשטו במידת הצורך.</li>
-    </ol>
-
-  </div>
-
-  <div class="box">
-
-    <div class="box-title">תזכורת - כלל השרשרת</div>
-
-    כאשר:
-
-    \[
-    y=f(g(x))
-    \]
-
-    אז:
-
-    \[
-    y'=f'(g(x))\cdot g'(x)
-    \]
-
-    <div class="note">
-      גוזרים את החיצונית ומשאירים את הפנימית כפי שהיא.
-    </div>
-
-  </div>
-
-</div>
-
-<h2>רמה 1 - פונקציות מורכבות בסיסיות</h2>
-
-<div class="grid">
-
-<div class="exercise"><span class="num">1</span><div class="formula">\( f(x)=(x^2+1)^3 \)</div></div>
-
-<div class="exercise"><span class="num">2</span><div class="formula">\( f(x)=(x-4)^5 \)</div></div>
-
-<div class="exercise"><span class="num">3</span><div class="formula">\( f(x)=(2x+1)^4 \)</div></div>
-
-<div class="exercise"><span class="num">4</span><div class="formula">\( f(x)=(x^2-5)^2 \)</div></div>
-
-<div class="exercise"><span class="num">5</span><div class="formula">\( f(x)=(3x-2)^6 \)</div></div>
-
-</div>
-
-<h2>רמה 2 - פונקציות מורכבות עם פולינומים</h2>
-
-<div class="grid">
-
-<div class="exercise"><span class="num">6</span><div class="formula">\( f(x)=(x^3+2x)^4 \)</div></div>
-
-<div class="exercise"><span class="num">7</span><div class="formula">\( f(x)=(x^2-3x+1)^5 \)</div></div>
-
-<div class="exercise"><span class="num">8</span><div class="formula">\( f(x)=(2x^2+1)^3 \)</div></div>
-
-<div class="exercise"><span class="num">9</span><div class="formula">\( f(x)=(x^3-1)^2 \)</div></div>
-
-<div class="exercise"><span class="num">10</span><div class="formula">\( f(x)=(x^2+4x)^4 \)</div></div>
-
-</div>
-
-<h2>דוגמת פתרון</h2>
-
-<div class="math-block">
-
-\[
-f(x)=(x^2+1)^3
-\]
-
-הפונקציה החיצונית:
-
-\[
-u^3
-\]
-
-הפונקציה הפנימית:
-
-\[
-u=x^2+1
-\]
-
-נגזור:
-
-\[
-f'(x)=3(x^2+1)^2\cdot 2x
-\]
-
-ולכן:
-
-\[
-f'(x)=6x(x^2+1)^2
-\]
-
-</div>
-
-<div class="footer">
-  <span>עמוד 1 מתוך 2</span>
-  <span>כלל השרשרת - תרגול מדורג</span>
-</div>
-
-</section>
-
-<section class="sheet">
-
-<header>
-  <h1>המשך דף התרגילים</h1>
-  <div class="subtitle">רמות מתקדמות ותשובות סופיות</div>
-</header>
-
-<h2>רמה 3 - פונקציות מורכבות מתקדמות</h2>
-
-<div class="grid">
-
-<div class="exercise"><span class="num">11</span><div class="formula">\( f(x)=(x^4+2x^2)^3 \)</div></div>
-
-<div class="exercise"><span class="num">12</span><div class="formula">\( f(x)=(3x^2-5x)^4 \)</div></div>
-
-<div class="exercise"><span class="num">13</span><div class="formula">\( f(x)=(x^3+2x^2-1)^5 \)</div></div>
-
-<div class="exercise"><span class="num">14</span><div class="formula">\( f(x)=(2x^3+1)^4 \)</div></div>
-
-<div class="exercise"><span class="num">15</span><div class="formula">\( f(x)=(x^2-1)^6 \)</div></div>
-
-<div class="exercise"><span class="num">16</span><div class="formula">\( f(x)=(x^5+2)^2 \)</div></div>
-
-<div class="exercise"><span class="num">17</span><div class="formula">\( f(x)=(4x^2-3)^5 \)</div></div>
-
-<div class="exercise"><span class="num">18</span><div class="formula">\( f(x)=(x^3+x)^4 \)</div></div>
-
-<div class="exercise"><span class="num">19</span><div class="formula">\( f(x)=(5x^2+1)^3 \)</div></div>
-
-<div class="exercise"><span class="num">20</span><div class="formula">\( f(x)=(x^4-2x)^5 \)</div></div>
-
-</div>
-
-<h2>תבנית פתרון כללית</h2>
-
-<div class="box blue">
-
-עבור פונקציה מהצורה:
-
-\[
-f(x)=(g(x))^n
-\]
-
-נקבל:
-
-\[
-f'(x)=n(g(x))^{n-1}\cdot g'(x)
-\]
-
-דוגמא:
-
-\[
-f(x)=(2x+1)^5
-\]
-
-\[
-f'(x)=5(2x+1)^4\cdot2
-\]
-
-\[
-f'(x)=10(2x+1)^4
-\]
-
-</div>
-
-<h2>תשובות סופיות</h2>
-
-<div class="answer-grid">
-
-<div class="answer"><span class="num">1</span><div class="formula">\(6x(x^2+1)^2\)</div></div>
-
-<div class="answer"><span class="num">2</span><div class="formula">\(5(x-4)^4\)</div></div>
-
-<div class="answer"><span class="num">3</span><div class="formula">\(8(2x+1)^3\)</div></div>
-
-<div class="answer"><span class="num">4</span><div class="formula">\(4x(x^2-5)\)</div></div>
-
-<div class="answer"><span class="num">5</span><div class="formula">\(18(3x-2)^5\)</div></div>
-
-<div class="answer"><span class="num">6</span><div class="formula">\(4(x^3+2x)^3(3x^2+2)\)</div></div>
-
-<div class="answer"><span class="num">7</span><div class="formula">\(5(x^2-3x+1)^4(2x-3)\)</div></div>
-
-<div class="answer"><span class="num">8</span><div class="formula">\(12x(2x^2+1)^2\)</div></div>
-
-<div class="answer"><span class="num">9</span><div class="formula">\(6x^2(x^3-1)\)</div></div>
-
-<div class="answer"><span class="num">10</span><div class="formula">\(8(x+2)(x^2+4x)^3\)</div></div>
-
-<div class="answer"><span class="num">11</span><div class="formula">\(3(x^4+2x^2)^2(4x^3+4x)\)</div></div>
-
-<div class="answer"><span class="num">12</span><div class="formula">\(4(3x^2-5x)^3(6x-5)\)</div></div>
-
-<div class="answer"><span class="num">13</span><div class="formula">\(5(x^3+2x^2-1)^4(3x^2+4x)\)</div></div>
-
-<div class="answer"><span class="num">14</span><div class="formula">\(24x^2(2x^3+1)^3\)</div></div>
-
-<div class="answer"><span class="num">15</span><div class="formula">\(12x(x^2-1)^5\)</div></div>
-
-<div class="answer"><span class="num">16</span><div class="formula">\(10x^4(x^5+2)\)</div></div>
-
-<div class="answer"><span class="num">17</span><div class="formula">\(40x(4x^2-3)^4\)</div></div>
-
-<div class="answer"><span class="num">18</span><div class="formula">\(4(x^3+x)^3(3x^2+1)\)</div></div>
-
-<div class="answer"><span class="num">19</span><div class="formula">\(30x(5x^2+1)^2\)</div></div>
-
-<div class="answer"><span class="num">20</span><div class="formula">\(5(x^4-2x)^4(4x^3-2)\)</div></div>
-
-</div>
-
-<div class="footer">
-  <span>עמוד 2 מתוך 2</span>
-  <span>תשובות סופיות</span>
-</div>
-
-</section>
-
+    <a class="skip" href="#start">דלגו לתוכן</a>
+    <div class="toolbar"><button type="button" id="print">הדפסה / שמירה כ־PDF</button></div>
+    <main>
+<section class="page" id="start" aria-labelledby="heading-start"><header><h1 id="heading-start"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">גזירת פונקציה מורכבת</h1></header><p class="subtitle">כלל השרשרת | 20 תרגילי מקור ו־10 תרגילי סיכום</p><div class="content-card theme-blue"><h2><img class="icon" src="https://philiparad.github.io/icons/goal.png" alt="" onerror="this.hidden=true" width="30" height="30">מטרות למידה</h2><p>לזהות פונקציה פנימית וחיצונית, לגזור חזקות של פולינומים בעזרת כלל השרשרת ולפשט את הנגזרת בלי לפתוח סוגריים מיותרים.</p></div><nav class="toc" aria-label="תוכן העניינים"><a class="nav-link" href="#lesson1"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="36" height="36">שיעור 1 | כלל השרשרת</a><a class="nav-link" href="#practice1"><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" onerror="this.hidden=true" width="36" height="36">תרגול 1–10</a><a class="nav-link" href="#lesson2"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="36" height="36">שיעור 2 | פולינומים מורכבים</a><a class="nav-link" href="#practice2"><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" onerror="this.hidden=true" width="36" height="36">תרגול 11–20</a><a class="nav-link" href="#answers1"><img class="icon" src="https://philiparad.github.io/icons/check.png" alt="" onerror="this.hidden=true" width="36" height="36">בדיקת פתרונות 1–10</a><a class="nav-link" href="#answers3"><img class="icon" src="https://philiparad.github.io/icons/check.png" alt="" onerror="this.hidden=true" width="36" height="36">בדיקת פתרונות 11–20</a><a class="nav-link" href="#mixed"><img class="icon" src="https://philiparad.github.io/icons/challenge.png" alt="" onerror="this.hidden=true" width="36" height="36">תרגול מסכם 21–30</a><a class="nav-link" href="#answers5"><img class="icon" src="https://philiparad.github.io/icons/check.png" alt="" onerror="this.hidden=true" width="36" height="36">בדיקת פתרונות הסיכום</a></nav><div class="content-card theme-peach"><h2><img class="icon" src="https://philiparad.github.io/icons/explanation.png" alt="" onerror="this.hidden=true" width="30" height="30">איך עובדים?</h2><ol><li>קראו את ההסבר ואת הדוגמה.</li><li>גזרו את הפונקציות במחברת.</li><li>עברו לבדיקת הפתרונות רק לאחר ניסיון עצמאי.</li></ol><p>כל הפונקציות בדף הן פולינומים. תחום ההגדרה שלהן הוא כל המספרים.</p></div><nav class="page-nav" aria-label="ניווט בעמוד"></nav><footer class="footer"><span>עמוד 1 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="lesson1" aria-labelledby="heading-lesson1"><header><h2 id="heading-lesson1"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">שיעור 1 | כלל השרשרת</h2></header><div class="content-card theme-lavender"><h2><img class="icon" src="https://philiparad.github.io/icons/explanation.png" alt="" onerror="this.hidden=true" width="30" height="30">מהי פונקציה מורכבת?</h2><p>בפונקציה מורכבת מבצעים פעולה על תוצאה של פעולה קודמת. למשל, תחילה מחשבים את הביטוי שבסוגריים ואז מעלים אותו בחזקה.</p><div class="math-line" dir="ltr">\(f(x)=(x^2+1)^3\)</div></div><div class="content-card theme-blue"><h2><img class="icon" src="https://philiparad.github.io/icons/remember.png" alt="" onerror="this.hidden=true" width="30" height="30">כלל השרשרת</h2><p>אם הפונקציה הפנימית והחיצונית גזירות בנקודות המתאימות, מתקיים:</p><div class="math-line" dir="ltr">\(y=f(g(x))\)</div><div class="math-line" dir="ltr">\(y&#x27;=f&#x27;(g(x))\cdot g&#x27;(x)\)</div><p>בפרט, כאשר <span class="math" dir="ltr">\(n\ge 2\)</span> מספר שלם והפונקציה הפנימית גזירה:</p><div class="math-line" dir="ltr">\(((g(x))^n)&#x27;=n(g(x))^{n-1}\cdot g&#x27;(x)\)</div><p>עבור חזקה ראשונה, הנגזרת היא פשוט נגזרת הביטוי הפנימי.</p></div><div class="content-card theme-turquoise"><h2><img class="icon" src="https://philiparad.github.io/icons/worked-example.png" alt="" onerror="this.hidden=true" width="30" height="30">דוגמה פתורה</h2><p>נתונה הפונקציה:</p><div class="math-line" dir="ltr">\(f(x)=(x^2+1)^3\)</div><p>הפנימית והנגזרת שלה:</p><div class="math-line" dir="ltr">\(u=x^2+1,\quad u&#x27;=2x\)</div><p>החיצונית היא <span class="math" dir="ltr">\(u^3\)</span>. גוזרים אותה, משאירים את הפנימית ומכפילים בנגזרת הפנימית:</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3(x^2+1)^2\cdot 2x\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=6x(x^2+1)^2\)</div></div><div class="content-card theme-pink"><h2><img class="icon" src="https://philiparad.github.io/icons/warning.png" alt="" onerror="this.hidden=true" width="30" height="30">טעות נפוצה</h2><p>לא מספיק להוריד את החזקה. יש לכפול גם בנגזרת הביטוי שבתוך הסוגריים.</p></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice1">לתרגול 1–10</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 2 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="practice1" aria-labelledby="heading-practice1"><header><h2 id="heading-practice1"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">תרגול 1 | פונקציות מורכבות בסיסיות</h2></header><div class="content-card theme-peach"><h2><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" onerror="this.hidden=true" width="30" height="30">הנחיה</h2><p>גזרו כל פונקציה. כתבו את הנגזרת הפנימית, הציבו בכלל השרשרת ופשטו.</p></div><h2 class="level-label">רמה 1 - פונקציות מורכבות בסיסיות</h2><div class="exercise-grid"><div class="exercise theme-green" id="q1"><span class="num">1</span><div class="math-line" dir="ltr">\(f(x)=(x^2+1)^3\)</div></div><div class="exercise theme-green" id="q2"><span class="num">2</span><div class="math-line" dir="ltr">\(f(x)=(x-4)^5\)</div></div><div class="exercise theme-green" id="q3"><span class="num">3</span><div class="math-line" dir="ltr">\(f(x)=(2x+1)^4\)</div></div><div class="exercise theme-green" id="q4"><span class="num">4</span><div class="math-line" dir="ltr">\(f(x)=(x^2-5)^2\)</div></div><div class="exercise theme-green" id="q5"><span class="num">5</span><div class="math-line" dir="ltr">\(f(x)=(3x-2)^6\)</div></div></div><h2 class="level-label">רמה 2 - פונקציות מורכבות עם פולינומים</h2><div class="exercise-grid"><div class="exercise theme-green" id="q6"><span class="num">6</span><div class="math-line" dir="ltr">\(f(x)=(x^3+2x)^4\)</div></div><div class="exercise theme-green" id="q7"><span class="num">7</span><div class="math-line" dir="ltr">\(f(x)=(x^2-3x+1)^5\)</div></div><div class="exercise theme-green" id="q8"><span class="num">8</span><div class="math-line" dir="ltr">\(f(x)=(2x^2+1)^3\)</div></div><div class="exercise theme-green" id="q9"><span class="num">9</span><div class="math-line" dir="ltr">\(f(x)=(x^3-1)^2\)</div></div><div class="exercise theme-green" id="q10"><span class="num">10</span><div class="math-line" dir="ltr">\(f(x)=(x^2+4x)^4\)</div></div></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#answers1">בדיקת פתרונות 1–10</a> <a class="nav-link" href="#lesson2">לשיעור 2</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 3 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="lesson2" aria-labelledby="heading-lesson2"><header><h2 id="heading-lesson2"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">שיעור 2 | פולינומים מורכבים</h2></header><div class="content-card theme-blue"><h2><img class="icon" src="https://philiparad.github.io/icons/remember.png" alt="" onerror="this.hidden=true" width="30" height="30">כאשר הביטוי הפנימי הוא פולינום</h2><p>גוזרים כל איבר של הפולינום הפנימי בנפרד. שימו לב למקדמים ולחזקות. אין צורך לפתוח את החזקה החיצונית.</p><div class="math-line" dir="ltr">\(g(x)=x^3+2x^2-1\)</div><div class="math-line" dir="ltr">\(g&#x27;(x)=3x^2+4x\)</div></div><div class="content-card theme-turquoise"><h2><img class="icon" src="https://philiparad.github.io/icons/worked-example.png" alt="" onerror="this.hidden=true" width="30" height="30">דוגמה פתורה - מקדם בתוך הסוגריים</h2><div class="math-line" dir="ltr">\(f(x)=(2x+1)^5\)</div><div class="math-line" dir="ltr">\(g&#x27;(x)=2\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=5(2x+1)^4\cdot2\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=10(2x+1)^4\)</div></div><div class="content-card theme-turquoise"><h2><img class="icon" src="https://philiparad.github.io/icons/worked-example.png" alt="" onerror="this.hidden=true" width="30" height="30">דוגמה פתורה - פולינום עם כמה איברים</h2><div class="math-line" dir="ltr">\(f(x)=(x^3+2x^2-1)^5\)</div><div class="math-line" dir="ltr">\(g&#x27;(x)=3x^2+4x\)</div><div class="math-line" dir="ltr">\(f&#x27;(x)=5(x^3+2x^2-1)^4\cdot(3x^2+4x)\)</div><p>אפשר להשאיר את הנגזרת כמכפלה. אין צורך לפתוח סוגריים.</p></div><div class="content-card theme-green"><h2><img class="icon" src="https://philiparad.github.io/icons/check.png" alt="" onerror="this.hidden=true" width="30" height="30">בדיקת הבנה</h2><p>מהי הנגזרת הפנימית של <span class="math" dir="ltr">\(g(x)=4x^2-3\)</span>?</p><details class="check-panel"><summary>בדיקת פתרון</summary><div><div class="math-line" dir="ltr">\(g&#x27;(x)=8x\)</div></div></details></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice2">לתרגול 11–20</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 4 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="practice2" aria-labelledby="heading-practice2"><header><h2 id="heading-practice2"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">תרגול 2 | פונקציות מורכבות מתקדמות</h2></header><div class="content-card theme-peach"><h2><img class="icon" src="https://philiparad.github.io/icons/practice.png" alt="" onerror="this.hidden=true" width="30" height="30">הנחיה</h2><p>גזרו כל פונקציה בעזרת כלל השרשרת. השאירו את הנגזרת כמכפלה כאשר הדבר נוח.</p></div><h2 class="level-label">רמה 3 - פולינומים וחזקות</h2><div class="exercise-grid"><div class="exercise theme-green" id="q11"><span class="num">11</span><div class="math-line" dir="ltr">\(f(x)=(x^4+2x^2)^3\)</div></div><div class="exercise theme-green" id="q12"><span class="num">12</span><div class="math-line" dir="ltr">\(f(x)=(3x^2-5x)^4\)</div></div><div class="exercise theme-green" id="q13"><span class="num">13</span><div class="math-line" dir="ltr">\(f(x)=(x^3+2x^2-1)^5\)</div></div><div class="exercise theme-green" id="q14"><span class="num">14</span><div class="math-line" dir="ltr">\(f(x)=(2x^3+1)^4\)</div></div><div class="exercise theme-green" id="q15"><span class="num">15</span><div class="math-line" dir="ltr">\(f(x)=(x^2-1)^6\)</div></div><div class="exercise theme-green" id="q16"><span class="num">16</span><div class="math-line" dir="ltr">\(f(x)=(x^5+2)^2\)</div></div><div class="exercise theme-green" id="q17"><span class="num">17</span><div class="math-line" dir="ltr">\(f(x)=(4x^2-3)^5\)</div></div><div class="exercise theme-green" id="q18"><span class="num">18</span><div class="math-line" dir="ltr">\(f(x)=(x^3+x)^4\)</div></div><div class="exercise theme-green" id="q19"><span class="num">19</span><div class="math-line" dir="ltr">\(f(x)=(5x^2+1)^3\)</div></div><div class="exercise theme-green" id="q20"><span class="num">20</span><div class="math-line" dir="ltr">\(f(x)=(x^4-2x)^5\)</div></div></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#answers3">בדיקת פתרונות 11–20</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 5 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="answers1" aria-labelledby="heading-answers1"><header><h2 id="heading-answers1"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">בדיקת פתרונות | תרגילים 1–5</h2></header><div class="solution-list"><article class="solution theme-turquoise" id="s1"><div class="solution-head"><span class="num">1</span>תרגיל 1</div><div class="math-line" dir="ltr">\(f(x)=(x^2+1)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(x^{2} + 1\right)^{2}\cdot\left(2 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=6 x \left(x^{2} + 1\right)^{2}\)</div></div></article><article class="solution theme-turquoise" id="s2"><div class="solution-head"><span class="num">2</span>תרגיל 2</div><div class="math-line" dir="ltr">\(f(x)=(x-4)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=1\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(x - 4\right)^{4}\cdot\left(1\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=5 \left(x - 4\right)^{4}\)</div></div></article><article class="solution theme-turquoise" id="s3"><div class="solution-head"><span class="num">3</span>תרגיל 3</div><div class="math-line" dir="ltr">\(f(x)=(2x+1)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(2 x + 1\right)^{3}\cdot\left(2\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=8 \left(2 x + 1\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s4"><div class="solution-head"><span class="num">4</span>תרגיל 4</div><div class="math-line" dir="ltr">\(f(x)=(x^2-5)^2\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=2\left(x^{2} - 5\right)^{1}\cdot\left(2 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 x \left(x^{2} - 5\right)\)</div></div></article><article class="solution theme-turquoise" id="s5"><div class="solution-head"><span class="num">5</span>תרגיל 5</div><div class="math-line" dir="ltr">\(f(x)=(3x-2)^6\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=3\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=6\left(3 x - 2\right)^{5}\cdot\left(3\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=18 \left(3 x - 2\right)^{5}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice1">חזרה לתרגול</a> <a class="nav-link" href="#answers2">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 6 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="answers2" aria-labelledby="heading-answers2"><header><h2 id="heading-answers2"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">בדיקת פתרונות | תרגילים 6–10</h2></header><div class="solution-list"><article class="solution theme-turquoise" id="s6"><div class="solution-head"><span class="num">6</span>תרגיל 6</div><div class="math-line" dir="ltr">\(f(x)=(x^3+2x)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=3 x^{2} + 2\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(x^{3} + 2 x\right)^{3}\cdot\left(3 x^{2} + 2\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 \left(3 x^{2} + 2\right) \left(x^{3} + 2 x\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s7"><div class="solution-head"><span class="num">7</span>תרגיל 7</div><div class="math-line" dir="ltr">\(f(x)=(x^2-3x+1)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2 x - 3\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(x^{2} - 3 x + 1\right)^{4}\cdot\left(2 x - 3\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=5 \left(2 x - 3\right) \left(x^{2} - 3 x + 1\right)^{4}\)</div></div></article><article class="solution theme-turquoise" id="s8"><div class="solution-head"><span class="num">8</span>תרגיל 8</div><div class="math-line" dir="ltr">\(f(x)=(2x^2+1)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=4 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(2 x^{2} + 1\right)^{2}\cdot\left(4 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=12 x \left(2 x^{2} + 1\right)^{2}\)</div></div></article><article class="solution theme-turquoise" id="s9"><div class="solution-head"><span class="num">9</span>תרגיל 9</div><div class="math-line" dir="ltr">\(f(x)=(x^3-1)^2\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=3 x^{2}\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=2\left(x^{3} - 1\right)^{1}\cdot\left(3 x^{2}\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=6 x^{2} \left(x^{3} - 1\right)\)</div></div></article><article class="solution theme-turquoise" id="s10"><div class="solution-head"><span class="num">10</span>תרגיל 10</div><div class="math-line" dir="ltr">\(f(x)=(x^2+4x)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2 x + 4\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(x^{2} + 4 x\right)^{3}\cdot\left(2 x + 4\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=8 \left(x + 2\right) \left(x^{2} + 4 x\right)^{3}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice1">חזרה לתרגול</a> <a class="nav-link" href="#answers3">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 7 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="answers3" aria-labelledby="heading-answers3"><header><h2 id="heading-answers3"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">בדיקת פתרונות | תרגילים 11–15</h2></header><div class="solution-list"><article class="solution theme-turquoise" id="s11"><div class="solution-head"><span class="num">11</span>תרגיל 11</div><div class="math-line" dir="ltr">\(f(x)=(x^4+2x^2)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=4 x^{3} + 4 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(x^{4} + 2 x^{2}\right)^{2}\cdot\left(4 x^{3} + 4 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=12 x \left(x^{2} + 1\right) \left(x^{4} + 2 x^{2}\right)^{2}\)</div></div></article><article class="solution theme-turquoise" id="s12"><div class="solution-head"><span class="num">12</span>תרגיל 12</div><div class="math-line" dir="ltr">\(f(x)=(3x^2-5x)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=6 x - 5\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(3 x^{2} - 5 x\right)^{3}\cdot\left(6 x - 5\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 \left(6 x - 5\right) \left(3 x^{2} - 5 x\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s13"><div class="solution-head"><span class="num">13</span>תרגיל 13</div><div class="math-line" dir="ltr">\(f(x)=(x^3+2x^2-1)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=3 x^{2} + 4 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(x^{3} + 2 x^{2} - 1\right)^{4}\cdot\left(3 x^{2} + 4 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=5 x \left(3 x + 4\right) \left(x^{3} + 2 x^{2} - 1\right)^{4}\)</div></div></article><article class="solution theme-turquoise" id="s14"><div class="solution-head"><span class="num">14</span>תרגיל 14</div><div class="math-line" dir="ltr">\(f(x)=(2x^3+1)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=6 x^{2}\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(2 x^{3} + 1\right)^{3}\cdot\left(6 x^{2}\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=24 x^{2} \left(2 x^{3} + 1\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s15"><div class="solution-head"><span class="num">15</span>תרגיל 15</div><div class="math-line" dir="ltr">\(f(x)=(x^2-1)^6\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=6\left(x^{2} - 1\right)^{5}\cdot\left(2 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=12 x \left(x^{2} - 1\right)^{5}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice2">חזרה לתרגול</a> <a class="nav-link" href="#answers4">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 8 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="answers4" aria-labelledby="heading-answers4"><header><h2 id="heading-answers4"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">בדיקת פתרונות | תרגילים 16–20</h2></header><div class="solution-list"><article class="solution theme-turquoise" id="s16"><div class="solution-head"><span class="num">16</span>תרגיל 16</div><div class="math-line" dir="ltr">\(f(x)=(x^5+2)^2\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=5 x^{4}\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=2\left(x^{5} + 2\right)^{1}\cdot\left(5 x^{4}\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=10 x^{4} \left(x^{5} + 2\right)\)</div></div></article><article class="solution theme-turquoise" id="s17"><div class="solution-head"><span class="num">17</span>תרגיל 17</div><div class="math-line" dir="ltr">\(f(x)=(4x^2-3)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=8 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(4 x^{2} - 3\right)^{4}\cdot\left(8 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=40 x \left(4 x^{2} - 3\right)^{4}\)</div></div></article><article class="solution theme-turquoise" id="s18"><div class="solution-head"><span class="num">18</span>תרגיל 18</div><div class="math-line" dir="ltr">\(f(x)=(x^3+x)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=3 x^{2} + 1\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(x^{3} + x\right)^{3}\cdot\left(3 x^{2} + 1\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 \left(3 x^{2} + 1\right) \left(x^{3} + x\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s19"><div class="solution-head"><span class="num">19</span>תרגיל 19</div><div class="math-line" dir="ltr">\(f(x)=(5x^2+1)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=10 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(5 x^{2} + 1\right)^{2}\cdot\left(10 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=30 x \left(5 x^{2} + 1\right)^{2}\)</div></div></article><article class="solution theme-turquoise" id="s20"><div class="solution-head"><span class="num">20</span>תרגיל 20</div><div class="math-line" dir="ltr">\(f(x)=(x^4-2x)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=4 x^{3} - 2\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(x^{4} - 2 x\right)^{4}\cdot\left(4 x^{3} - 2\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=10 \left(2 x^{3} - 1\right) \left(x^{4} - 2 x\right)^{4}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#practice2">חזרה לתרגול</a> <a class="nav-link" href="#mixed">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 9 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="mixed" aria-labelledby="heading-mixed"><header><h2 id="heading-mixed"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">תרגול מסכם | תרגילים 21–30</h2></header><div class="content-card theme-peach"><h2><img class="icon" src="https://philiparad.github.io/icons/challenge.png" alt="" onerror="this.hidden=true" width="30" height="30">תרגול נוסף</h2><p>גזרו את הפונקציות הבאות. זהו את החיצונית והפנימית, גזרו והציגו תשובה מפושטת.</p></div><div class="exercise-grid"><div class="exercise theme-green" id="q21"><span class="num">21</span><div class="math-line" dir="ltr">\(f(x)=(7x-3)^4\)</div></div><div class="exercise theme-green" id="q22"><span class="num">22</span><div class="math-line" dir="ltr">\(f(x)=(x^2+3x-2)^3\)</div></div><div class="exercise theme-green" id="q23"><span class="num">23</span><div class="math-line" dir="ltr">\(f(x)=(4x^2-7x+1)^4\)</div></div><div class="exercise theme-green" id="q24"><span class="num">24</span><div class="math-line" dir="ltr">\(f(x)=(x^3-3x^2+2)^5\)</div></div><div class="exercise theme-green" id="q25"><span class="num">25</span><div class="math-line" dir="ltr">\(f(x)=(2x^4-x^2+3)^3\)</div></div><div class="exercise theme-green" id="q26"><span class="num">26</span><div class="math-line" dir="ltr">\(f(x)=(3x^5-2x^2+x)^4\)</div></div><div class="exercise theme-green" id="q27"><span class="num">27</span><div class="math-line" dir="ltr">\(f(x)=(x^4-4x^3+2x)^6\)</div></div><div class="exercise theme-green" id="q28"><span class="num">28</span><div class="math-line" dir="ltr">\(f(x)=(2x^5-3x^3+4x)^5\)</div></div><div class="exercise theme-green" id="q29"><span class="num">29</span><div class="math-line" dir="ltr">\(f(x)=(x^6-3x^4+2x^2-1)^3\)</div></div><div class="exercise theme-green" id="q30"><span class="num">30</span><div class="math-line" dir="ltr">\(f(x)=(3x^6-2x^5+x^3-4x)^4\)</div></div></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#answers5">בדיקת פתרונות הסיכום</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 10 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="answers5" aria-labelledby="heading-answers5"><header><h2 id="heading-answers5"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">בדיקת פתרונות הסיכום | 21–25</h2></header><div class="solution-list"><article class="solution theme-turquoise" id="s21"><div class="solution-head"><span class="num">21</span>תרגיל 21</div><div class="math-line" dir="ltr">\(f(x)=(7x-3)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=7\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(7 x - 3\right)^{3}\cdot\left(7\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=28 \left(7 x - 3\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s22"><div class="solution-head"><span class="num">22</span>תרגיל 22</div><div class="math-line" dir="ltr">\(f(x)=(x^2+3x-2)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=2 x + 3\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(x^{2} + 3 x - 2\right)^{2}\cdot\left(2 x + 3\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=3 \left(2 x + 3\right) \left(x^{2} + 3 x - 2\right)^{2}\)</div></div></article><article class="solution theme-turquoise" id="s23"><div class="solution-head"><span class="num">23</span>תרגיל 23</div><div class="math-line" dir="ltr">\(f(x)=(4x^2-7x+1)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=8 x - 7\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(4 x^{2} - 7 x + 1\right)^{3}\cdot\left(8 x - 7\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 \left(8 x - 7\right) \left(4 x^{2} - 7 x + 1\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s24"><div class="solution-head"><span class="num">24</span>תרגיל 24</div><div class="math-line" dir="ltr">\(f(x)=(x^3-3x^2+2)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=3 x^{2} - 6 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(x^{3} - 3 x^{2} + 2\right)^{4}\cdot\left(3 x^{2} - 6 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=15 x \left(x - 2\right) \left(x^{3} - 3 x^{2} + 2\right)^{4}\)</div></div></article><article class="solution theme-turquoise" id="s25"><div class="solution-head"><span class="num">25</span>תרגיל 25</div><div class="math-line" dir="ltr">\(f(x)=(2x^4-x^2+3)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=8 x^{3} - 2 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(2 x^{4} - x^{2} + 3\right)^{2}\cdot\left(8 x^{3} - 2 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=6 x \left(4 x^{2} - 1\right) \left(2 x^{4} - x^{2} + 3\right)^{2}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#mixed">חזרה לתרגול המסכם</a> <a class="nav-link" href="#answers6">להמשך</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 11 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+<section class="page" id="answers6" aria-labelledby="heading-answers6"><header><h2 id="heading-answers6"><img class="icon" src="https://philiparad.github.io/icons/algebra_polynomial.png" alt="" onerror="this.hidden=true" width="44" height="44">בדיקת פתרונות הסיכום | 26–30</h2></header><div class="solution-list"><article class="solution theme-turquoise" id="s26"><div class="solution-head"><span class="num">26</span>תרגיל 26</div><div class="math-line" dir="ltr">\(f(x)=(3x^5-2x^2+x)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=15 x^{4} - 4 x + 1\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(3 x^{5} - 2 x^{2} + x\right)^{3}\cdot\left(15 x^{4} - 4 x + 1\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 \left(15 x^{4} - 4 x + 1\right) \left(3 x^{5} - 2 x^{2} + x\right)^{3}\)</div></div></article><article class="solution theme-turquoise" id="s27"><div class="solution-head"><span class="num">27</span>תרגיל 27</div><div class="math-line" dir="ltr">\(f(x)=(x^4-4x^3+2x)^6\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=4 x^{3} - 12 x^{2} + 2\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=6\left(x^{4} - 4 x^{3} + 2 x\right)^{5}\cdot\left(4 x^{3} - 12 x^{2} + 2\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=12 \left(2 x^{3} - 6 x^{2} + 1\right) \left(x^{4} - 4 x^{3} + 2 x\right)^{5}\)</div></div></article><article class="solution theme-turquoise" id="s28"><div class="solution-head"><span class="num">28</span>תרגיל 28</div><div class="math-line" dir="ltr">\(f(x)=(2x^5-3x^3+4x)^5\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=10 x^{4} - 9 x^{2} + 4\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=5\left(2 x^{5} - 3 x^{3} + 4 x\right)^{4}\cdot\left(10 x^{4} - 9 x^{2} + 4\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=5 \left(10 x^{4} - 9 x^{2} + 4\right) \left(2 x^{5} - 3 x^{3} + 4 x\right)^{4}\)</div></div></article><article class="solution theme-turquoise" id="s29"><div class="solution-head"><span class="num">29</span>תרגיל 29</div><div class="math-line" dir="ltr">\(f(x)=(x^6-3x^4+2x^2-1)^3\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=6 x^{5} - 12 x^{3} + 4 x\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=3\left(x^{6} - 3 x^{4} + 2 x^{2} - 1\right)^{2}\cdot\left(6 x^{5} - 12 x^{3} + 4 x\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=6 x \left(3 x^{4} - 6 x^{2} + 2\right) \left(x^{6} - 3 x^{4} + 2 x^{2} - 1\right)^{2}\)</div></div></article><article class="solution theme-turquoise" id="s30"><div class="solution-head"><span class="num">30</span>תרגיל 30</div><div class="math-line" dir="ltr">\(f(x)=(3x^6-2x^5+x^3-4x)^4\)</div><p class="step-label">נגזרת פנימית</p><div class="math-line" dir="ltr">\(g&#x27;(x)=18 x^{5} - 10 x^{4} + 3 x^{2} - 4\)</div><p class="step-label">הצבה בכלל השרשרת</p><div class="math-line" dir="ltr">\(f&#x27;(x)=4\left(3 x^{6} - 2 x^{5} + x^{3} - 4 x\right)^{3}\cdot\left(18 x^{5} - 10 x^{4} + 3 x^{2} - 4\right)\)</div><div class="result theme-green"><strong>תוצאה</strong><div class="math-line" dir="ltr">\(f&#x27;(x)=4 \left(18 x^{5} - 10 x^{4} + 3 x^{2} - 4\right) \left(3 x^{6} - 2 x^{5} + x^{3} - 4 x\right)^{3}\)</div></div></article></div><nav class="page-nav" aria-label="ניווט בעמוד"><a class="nav-link" href="#mixed">חזרה לתרגול המסכם</a> <a class="nav-link" href="#start">לתוכן העניינים</a></nav><footer class="footer"><span>עמוד 12 מתוך 12</span><span>כלל השרשרת</span></footer></section>
+    </main>
+    <script>document.getElementById('print').addEventListener('click',()=>window.print());</script>
 </body>
 </html>
