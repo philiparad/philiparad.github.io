@@ -99,6 +99,7 @@ p{margin:1.1mm 0}ul,ol{margin:1mm 0;padding-right:5mm}li{margin:.65mm 0}
  .jxgbox{touch-action:pan-y pinch-zoom!important;width:100%!important;height:auto!important;min-height:0;aspect-ratio:1/1;max-width:100%;margin-inline:auto}
  #board1,#board2,#board3{aspect-ratio:16/15}
  #board7{aspect-ratio:1/1.12}
+ #board7 .JXGtext[data-upper-y-tick]{translate:40px 0!important}
  #board8{aspect-ratio:325/407}
  .jxgbox .JXGtext[data-responsive-label]{font-size:var(--responsive-label-size)!important;translate:var(--mobile-label-shift,0px) 0}
 }
@@ -953,6 +954,7 @@ window.addEventListener('load',()=>{
        el.setAttribute('data-responsive-fit','');
      }
    }
+   markPeriodicityTicks();
    for(const graph of document.querySelectorAll('.jxgbox')){
      const factor=Math.min(1,Math.max(.65,graph.clientWidth/500));
      for(const label of graph.querySelectorAll('.JXGtext')){
@@ -965,6 +967,12 @@ window.addEventListener('load',()=>{
        }
      }
      clampGraphLabels(graph);
+   }
+ }
+ function markPeriodicityTicks(){
+   const axis=window.graphBoards?.board7?.defaultAxes?.y;
+   for(const label of axis?.defaultTicks?.labels||[]){
+     if(label?.rendNode)label.rendNode.toggleAttribute('data-upper-y-tick',Number(label.plaintext)>1);
    }
  }
  function clampGraphLabels(graph){
@@ -986,11 +994,11 @@ window.addEventListener('load',()=>{
  window.addEventListener('load',()=>{
    Promise.resolve(window.MathJax?.startup?.promise).then(()=>{requestFit();setTimeout(requestFit,350);});
    if(document.fonts)document.fonts.ready.then(requestFit);
-   for(const id of ['board4','board8']){
+   for(const id of ['board4','board7','board8']){
      const graph=window.graphBoards[id],node=document.getElementById(id);
      if(!graph||!node)continue;
      let tick=0;
-     graph.on('update',()=>{if(narrow.matches&&!inPrint&&!tick)tick=requestAnimationFrame(()=>{tick=0;clampGraphLabels(node);});});
+     graph.on('update',()=>{if(narrow.matches&&!inPrint&&!tick)tick=requestAnimationFrame(()=>{tick=0;if(id==='board7')markPeriodicityTicks();clampGraphLabels(node);});});
    }
  });
 })();
