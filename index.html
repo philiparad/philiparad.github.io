@@ -11,8 +11,9 @@
   <link rel="canonical" href="https://philiparad.github.io/">
   <link rel="icon" href="img/favicon.png">
   <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/site.js" defer></script>
+  <script src="assets/site.js?v=22" defer></script>
   <title>פיליפ ארד | מרכז למידה אינטראקטיבי</title>
+<link rel="stylesheet" href="assets/student.css">
 </head>
 <body>
   
@@ -52,57 +53,60 @@
         <a href="#explore" data-go-type="exam">בגרויות</a>
       </nav>
       <div class="header-actions">
-        <a class="header-tool" href="teaching-board/index.html"><svg class="icon" aria-hidden="true"><use href="#i-board"></use></svg><span>לוח ההוראה</span></a>
+        <a class="header-tool" aria-label="לוח ההוראה" href="teaching-board/index.html"><svg class="icon" aria-hidden="true"><use href="#i-board"></use></svg><span>לוח ההוראה</span></a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="פתיחת תפריט"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       </div>
     </div>
   </header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero section-shell" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg> מרחב למידה במתמטיקה ובמדעי המחשב</p>
-        <h1 id="hero-title">לומדים להבין.<br><span>מתרגלים להצליח.</span></h1>
-        <p class="hero-intro">שיעורים ברורים, תרגילים, סימולציות והכנה לבגרות — במקום אחד, בקצב שמתאים לכם.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#subjects">בחרו תחום לימוד <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-          <a class="button button-secondary" href="#explore">חיפוש בכל התכנים</a>
-        </div>
+        <h1 id="hero-title">מה תרצו <span>ללמוד היום?</span></h1>
+        <form id="finder" role="search">
+          <label for="query" class="sr-only">חיפוש בכל התכנים</label>
+          <input id="query" type="search" list="suggestions" placeholder="למשל תורים או נגזרות" autocomplete="off">
+          <button class="button button-primary">חיפוש</button>
+        </form>
+        <datalist id="suggestions"></datalist>
+        <div class="shortcuts"><a href="#subjects">תחומי לימוד</a><button data-panel="saved">מועדפים</button><button data-panel="recent">צפיתי לאחרונה</button><button data-panel="settings">תצוגה ונגישות</button></div>
+        <a id="resume" hidden></a><p id="notice" role="status"></p>
         <p class="hero-count" aria-live="polite"><strong id="hero-count">—</strong> חומרי למידה זמינים באתר</p>
       </div>
       <aside class="hero-aside" aria-label="גישה מהירה">
         <div class="aside-heading"><span class="eyebrow">מתחילים כאן</span><svg class="icon" aria-hidden="true"><use href="#i-squares"></use></svg></div>
         <h2>כל מה שצריך ללמידה עצמאית</h2>
-        <a class="quick-link" href="#explore" data-go-type="lesson"><span class="mini-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span><span><strong>לומדים נושא חדש</strong><small>שיעורים ומדריכים</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-        <a class="quick-link" href="#explore" data-go-type="exercise"><span class="mini-icon sand"><svg class="icon" aria-hidden="true"><use href="#i-notebook"></use></svg></span><span><strong>מתרגלים ומתחזקים</strong><small>תרגילים ושאלות</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-        <a class="quick-link" href="#explore" data-go-type="lab"><span class="mini-icon lavender"><svg class="icon" aria-hidden="true"><use href="#i-flask"></use></svg></span><span><strong>חוקרים ומגלים</strong><small>סימולציות ומעבדות</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-      </aside>
+        <a class="quick-link" href="#explore" data-go-type="lesson"><span class="mini-icon blue"><img src="icons/explanation.png" alt="" width="40" height="40"></span><span><strong>לומדים נושא חדש</strong><small>שיעורים ומדריכים</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        <a class="quick-link" href="#explore" data-go-type="exercise"><span class="mini-icon sand"><img src="icons/practice.png" alt="" width="40" height="40"></span><span><strong>מתרגלים ומתחזקים</strong><small>תרגילים ושאלות</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        <a class="quick-link" href="#explore" data-go-type="lab"><span class="mini-icon lavender"><img src="icons/lab.png" alt="" width="40" height="40"></span><span><strong>חוקרים ומגלים</strong><small>סימולציות ומעבדות</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      <a class="quick-link" href="#explore" data-go-type="exam"><span class="mini-icon"><img src="icons/goal.png" alt="" width="40" height="40"></span><span><strong>מתכוננים למבחן</strong><small>מבחנים ובגרויות</small></span>←</a></aside>
     </section>
     <section class="section-shell section-gap" id="subjects" aria-labelledby="subjects-title">
-      <div class="section-head"><div><p class="eyebrow">תחומי הלימוד</p><h2 id="subjects-title">מה תרצו ללמוד היום?</h2><p class="section-subtitle">בחרו נושא והגיעו לשיעורים המתאימים לכם.</p></div></div>
+      <div class="section-head"><div><p class="eyebrow">תחומי הלימוד</p><h2 id="subjects-title">בחירת תחום לימוד</h2><p class="section-subtitle">בחרו נושא והגיעו לשיעורים המתאימים לכם.</p></div></div>
       <div class="subject-grid">
         <a href="#explore" class="subject-card subject-math" data-go-subject="math">
-          <span class="subject-icon"><svg class="icon" aria-hidden="true"><use href="#i-sigma"></use></svg></span><span class="subject-copy"><strong>מתמטיקה</strong><small>פונקציות, טריגונומטריה, חשבון דיפרנציאלי ועוד</small><span class="card-meta"><b id="math-count">—</b> תכנים</span></span><span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+          <span class="subject-icon"><img src="icons/function_graphs.png" alt="" width="40" height="40"></span><span class="subject-copy"><strong>מתמטיקה</strong><small>פונקציות, טריגונומטריה, חשבון דיפרנציאלי ועוד</small><span class="card-meta"><b id="math-count">—</b> תכנים</span></span><span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
         </a>
         <a href="#explore" class="subject-card subject-cs" data-go-subject="cs">
-          <span class="subject-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></span><span class="subject-copy"><strong>מדעי המחשב</strong><small>תכנות, אלגוריתמים, רקורסיה ומבני נתונים</small><span class="card-meta"><b id="cs-count">—</b> תכנים</span></span><span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+          <span class="subject-icon"><img src="icons/computer.png" alt="" width="40" height="40"></span><span class="subject-copy"><strong>מדעי המחשב</strong><small>תכנות, אלגוריתמים, רקורסיה ומבני נתונים</small><span class="card-meta"><b id="cs-count">—</b> תכנים</span></span><span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
         </a>
         <a href="#explore" class="subject-card subject-tools" data-go-subject="tools">
-          <span class="subject-icon"><svg class="icon" aria-hidden="true"><use href="#i-flask"></use></svg></span><span class="subject-copy"><strong>כלים אינטראקטיביים</strong><small>מחשבון, לוח הוראה והדגמות ללמידה</small><span class="card-meta"><b id="tools-count">—</b> תכנים</span></span><span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+          <span class="subject-icon"><img src="icons/interactive.png" alt="" width="40" height="40"></span><span class="subject-copy"><strong>כלים אינטראקטיביים</strong><small>מחשבון, לוח הוראה והדגמות ללמידה</small><span class="card-meta"><b id="tools-count">—</b> תכנים</span></span><span class="card-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
         </a>
       </div>
     </section>
     <section class="section-shell section-gap" id="paths" aria-labelledby="paths-title">
       <div class="section-head"><div><p class="eyebrow">לומדים צעד אחר צעד</p><h2 id="paths-title">מסלולי למידה מומלצים</h2><p class="section-subtitle">מתחילים מהבסיס ומתקדמים בהדרגה.</p></div></div>
       <div class="path-grid">
-        <article class="path-card"><div class="path-top"><span class="mini-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span><span class="path-pill">מתמטיקה</span></div><h3>מבוא לפולינומים</h3><p>מכירים את הנושא, מתבוננים בגרפים וממשיכים לנגזרות.</p><ol><li><a href="math/lessons/%D7%9E%D7%A2%D7%A8%D7%9A_%D7%A9%D7%99%D7%A2%D7%95%D7%A8_%D7%A2%D7%A6%D7%9E%D7%99_%D7%9E%D7%91%D7%95%D7%90_%D7%9C%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9E%D7%99%D7%9D.html">שיעור: עצמי מבוא לפולינומים</a></li><li><a href="math/lessons/%D7%94%D7%AA%D7%A0%D7%94%D7%92%D7%95%D7%AA_%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9D_%D7%91%D7%90%D7%99%D7%A0%D7%A1%D7%95%D7%A3_%D7%91%D7%A1%D7%99%D7%A1.html">התנהגות פולינום באינסוף — רמת בסיס</a></li><li><a href="math/lessons/%D7%9E%D7%A2%D7%A8%D7%9A_%D7%A9%D7%99%D7%A2%D7%95%D7%A8_%D7%A0%D7%92%D7%96%D7%A8%D7%AA_%D7%A9%D7%9C_%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9D.html">שיעור: נגזרת של פולינום</a></li></ol><a class="path-action" href="math/lessons/%D7%9E%D7%A2%D7%A8%D7%9A_%D7%A9%D7%99%D7%A2%D7%95%D7%A8_%D7%A2%D7%A6%D7%9E%D7%99_%D7%9E%D7%91%D7%95%D7%90_%D7%9C%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9E%D7%99%D7%9D.html">להתחלת המסלול <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></article>
-        <article class="path-card"><div class="path-top"><span class="mini-icon sage"><svg class="icon" aria-hidden="true"><use href="#i-network"></use></svg></span><span class="path-pill">מדעי המחשב</span></div><h3>רשימות מקושרות</h3><p>מתחילים מהמבנה הבסיסי ועוברים לפעולות על הרשימה.</p><ol><li><a href="computers/LinkedList/Linked_List_Lessons_001.html">שיעור 1 — רשימות מקושרות</a></li><li><a href="computers/LinkedList/Linked_List_Lessons_002.html">שיעור 2 — רשימות מקושרות</a></li><li><a href="computers/LinkedList/Linked_List_Lessons_003.html">שיעור 3 — רשימות מקושרות</a></li></ol><a class="path-action" href="computers/LinkedList/Linked_List_Lessons_001.html">להתחלת המסלול <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></article>
-        <article class="path-card"><div class="path-top"><span class="mini-icon lavender"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span><span class="path-pill">מדעי המחשב</span></div><h3>תורים</h3><p>לומדים תורים באמצעות המחשה, מאגר שאלות ואתגר תרגול.</p><ol><li><a href="computers/queue/Queue_Visualization_Code.html">המחשה אינטראקטיבית</a></li><li><a href="computers/queue/Queue_100_Interactive_Learning_Portal.html">מאגר תרגול</a></li><li><a href="computers/queue/Queue_Quest_30_Questions.html">אתגר שאלות</a></li></ol><a class="path-action" href="computers/queue/Queue_Visualization_Code.html">להתחלת המסלול <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></article>
+        <article class="path-card"><div class="path-top"><span class="mini-icon blue"><img src="icons/algebra_polynomial.png" alt="" width="40" height="40"></span><span class="path-pill">מתמטיקה</span></div><h3>מבוא לפולינומים</h3><p>מכירים את הנושא, מתבוננים בגרפים וממשיכים לנגזרות.</p><ol><li><a href="math/lessons/%D7%9E%D7%A2%D7%A8%D7%9A_%D7%A9%D7%99%D7%A2%D7%95%D7%A8_%D7%A2%D7%A6%D7%9E%D7%99_%D7%9E%D7%91%D7%95%D7%90_%D7%9C%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9E%D7%99%D7%9D.html">שיעור: עצמי מבוא לפולינומים</a></li><li><a href="math/lessons/%D7%94%D7%AA%D7%A0%D7%94%D7%92%D7%95%D7%AA_%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9D_%D7%91%D7%90%D7%99%D7%A0%D7%A1%D7%95%D7%A3_%D7%91%D7%A1%D7%99%D7%A1.html">התנהגות פולינום באינסוף — רמת בסיס</a></li><li><a href="math/lessons/%D7%9E%D7%A2%D7%A8%D7%9A_%D7%A9%D7%99%D7%A2%D7%95%D7%A8_%D7%A0%D7%92%D7%96%D7%A8%D7%AA_%D7%A9%D7%9C_%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9D.html">שיעור: נגזרת של פולינום</a></li></ol><a class="path-action" href="math/lessons/%D7%9E%D7%A2%D7%A8%D7%9A_%D7%A9%D7%99%D7%A2%D7%95%D7%A8_%D7%A2%D7%A6%D7%9E%D7%99_%D7%9E%D7%91%D7%95%D7%90_%D7%9C%D7%A4%D7%95%D7%9C%D7%99%D7%A0%D7%95%D7%9E%D7%99%D7%9D.html">להתחלת המסלול <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></article>
+        <article class="path-card"><div class="path-top"><span class="mini-icon sage"><img src="icons/data_tables.png" alt="" width="40" height="40"></span><span class="path-pill">מדעי המחשב</span></div><h3>רשימות מקושרות</h3><p>מתחילים מהמבנה הבסיסי ועוברים לפעולות על הרשימה.</p><ol><li><a href="computers/LinkedList/Linked_List_Lessons_001.html">שיעור 1 — רשימות מקושרות</a></li><li><a href="computers/LinkedList/Linked_List_Lessons_002.html">שיעור 2 — רשימות מקושרות</a></li><li><a href="computers/LinkedList/Linked_List_Lessons_003.html">שיעור 3 — רשימות מקושרות</a></li></ol><a class="path-action" href="computers/LinkedList/Linked_List_Lessons_001.html">להתחלת המסלול <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></article>
+        <article class="path-card"><div class="path-top"><span class="mini-icon lavender"><img src="icons/challenge.png" alt="" width="40" height="40"></span><span class="path-pill">מדעי המחשב</span></div><h3>תורים</h3><p>לומדים תורים באמצעות המחשה, מאגר שאלות ואתגר תרגול.</p><ol><li><a href="computers/queue/Queue_Visualization_Code.html">המחשה אינטראקטיבית</a></li><li><a href="computers/queue/Queue_100_Interactive_Learning_Portal.html">מאגר תרגול</a></li><li><a href="computers/queue/Queue_Quest_30_Questions.html">אתגר שאלות</a></li></ol><a class="path-action" href="computers/queue/Queue_Visualization_Code.html">להתחלת המסלול <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></article>
       </div>
     </section>
     <section class="section-shell section-gap library" id="explore" aria-labelledby="explore-title">
       <div class="section-head"><div><p class="eyebrow">ספריית התכנים</p><h2 id="explore-title">מוצאים בדיוק מה שצריך</h2><p class="section-subtitle">חיפוש לפי נושא, סוג חומר ותחום לימוד.</p></div></div>
       <div class="explore-panel">
-        <div class="search-field"><label for="search" class="sr-only">חיפוש חומרי למידה</label><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="search" type="search" placeholder="חפשו למשל: רקורסיה, פולינומים, תורים..." autocomplete="off" enterkeyhint="search"><button type="button" class="clear-search" id="clear-search" aria-label="ניקוי החיפוש" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+        <div class="search-field"><label for="search" class="sr-only">חיפוש חומרי למידה</label><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="search" list="suggestions" type="search" placeholder="חפשו למשל: רקורסיה, פולינומים, תורים..." autocomplete="off" enterkeyhint="search"><button type="button" class="clear-search" id="clear-search" aria-label="ניקוי החיפוש" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
         <div class="filter-strip" role="group" aria-label="סינון לפי תחום לימוד">
           <button type="button" class="filter-chip is-active" data-subject="all" aria-pressed="true">כל התכנים</button>
           <button type="button" class="filter-chip" data-subject="math" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-sigma"></use></svg> מתמטיקה</button>
@@ -122,6 +126,21 @@
       <noscript><p class="no-script">כדי להשתמש בחיפוש ובסינון יש להפעיל JavaScript בדפדפן. ניתן להיכנס ישירות לתחומי הלימוד באמצעות הקישורים שלמעלה.</p></noscript>
     </section>
   </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <form method="dialog"><button class="button button-secondary">סגירה</button></form>
+    <h2 id="panelTitle"></h2>
+    <div id="collection"></div>
+    <div id="settings" hidden>
+      <label>מצב תצוגה <select id="theme"><option value="auto">לפי המכשיר</option><option value="light">בהיר</option><option value="dark">כהה</option><option value="contrast">ניגודיות גבוהה</option></select></label>
+      <label>גודל טקסט <select id="size"><option>100%</option><option>115%</option><option>130%</option><option>150%</option></select></label>
+      <label><input type="checkbox" id="space"> ריווח מוגדל</label>
+      <label><input type="checkbox" id="still"> הפחתת תנועה</label>
+      <button id="defaults" class="button button-secondary">איפוס תצוגה</button>
+    </div>
+    <p>ההעדפות, המועדפים וההיסטוריה נשמרים בדפדפן זה בלבד.</p>
+    <button id="erase" class="button button-secondary">מחיקת היסטוריית צפייה וחיפוש</button>
+  </dialog>
+  <nav class="dock" aria-label="קיצורי דרך"><a href="#main"><img src="icons/house.png" alt="" width="40" height="40">בית</a><a href="#explore"><img src="icons/search_translate.png" alt="" width="40" height="40">חיפוש</a><a href="#subjects"><img src="icons/data_tables.png" alt="" width="40" height="40">נושאים</a><button data-panel="saved"><img src="icons/remember.png" alt="" width="40" height="40">מועדפים</button><button data-panel="settings"><img src="icons/panel_help.png" alt="" width="40" height="40">תצוגה</button></nav>
   <footer class="site-footer" id="contact"><div class="section-shell footer-inner"><div><strong>פיליפ ארד</strong><p>שיעורים ותרגול במתמטיקה ובמדעי המחשב</p></div><div class="footer-links"><a href="https://wa.me/972528822462" rel="noopener noreferrer">יצירת קשר ב-WhatsApp</a><a href="https://github.com/philiparad/philiparad.github.io" rel="noopener noreferrer">קוד האתר ב-GitHub</a></div><small>© 2026 Philip Arad</small></div></footer>
 </body>
 </html>
