@@ -47,13 +47,16 @@
             .exercise:nth-child(even){background:#f5faf9}
             .sum-track{background:#fdf7ef}
             #metrics,#insight{display:none !important}
-        </style>
+        .metric .vfrac,.sum-term .vfrac,.sum-total .vfrac{max-width:100%;overflow-wrap:anywhere}
+.sum-term,.sum-total,.sum-update{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:15px}.sum-term,.sum-total{font-size:16px}.layout>*{min-width:0}}
+ .sidebar,.lessons,.settings,.chartpanel{min-width:0}.metric .vfrac{white-space:normal}.metric .vfrac>span{max-width:100%;overflow-wrap:anywhere}@media(max-width:1030px){.shell{grid-template-columns:minmax(0,1fr)}} </style>
     </head>
     <body>
         <div class="shell">
             <aside class="sidebar">
                 <div class="sidehead">
-                    6 דרכים לראות אינסוף
+                    11 דרכים לראות אינסוף
                 </div>
                 <div class="lessons" id="lessonNav">
                 </div>
@@ -132,7 +135,7 @@
             </main>
         </div>
         <script>
-            const visibleModules=[0,1,2,3,4,8];
+            const visibleModules=[0,1,2,3,4,8,9,10,11,12,13];
             const icons=['📏','🟦','⬛','📊','📐','↔️','🏀','🏛️','🔺'];
              const names=['ציר המספרים','ממלאים מלבן','ריבועים שחורים','איברים וסכומים חלקיים','מדרגות בין שני ישרים','מנה שלילית','כדור קופץ','שיטת ארכימדס','משולשי אמצעים'];
             const intros=['כל צעד חדש סוגר חלק מן המרחק שנותר עד 1.','צובעים בכל שלב חלק קבוע מהשטח הלבן שנותר.','אורכי צלעות קטנים פי 2, אך השטחים קטנים פי 4.','משווים את האיברים החדשים לסכומים שהצטברו.','מתקדמים בין הישרים y=x ו-y=qx+a.','סכומים חלקיים מתנדנדים סביב מספר קבוע.','המרחק כולל נפילה ראשונה וכל עלייה וירידה.','בכל שלב מוסיפים משולשים לתוך קטע פרבולי.','שטחי משולשים פנימיים הולכים וקטנים פי 4.'];
@@ -147,7 +150,14 @@
             'בשיטת המיצוי של ארכימדס סכומי קבוצות המשולשים הם T, T/4, T/16, ... ולכן השטח הכולל 4T/3.',
             'חיבור אמצעי הצלעות יוצר משולש ששטחו רבע מהמקורי. סכום שטחי כל המשולשים הפנימיים הוא שליש מהשטח המקורי.'
             ];
-            let mode='home', moduleId=0, step=0, params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:1}, playTimer=null, board=null, scaleFactor=1;
+            icons.push('🚶','🎨','📈','🌀','⚖️');
+names.push('קדימה ואחורה','צובעים ומוחקים','משני צידי הסכום','ספירלת ההתכנסות','השוואת מנות');
+intros.push('בכל צעד מחליפים כיוון. אורך הצעד החדש שווה לאורך הקודם כפול הערך המוחלט של המנה.',
+'צובעים את כל המלבן, ואז מוחקים וצובעים לסירוגין חלק קבוע מהשטח שהשתנה בצעד הקודם.',
+'עקבו אחרי הסכומים החלקיים במקומות הזוגיים ובמקומות האי־זוגיים. כיצד משתנה המרחק ביניהם?',
+'מתחילים בראשית הצירים. עולים או יורדים אל הישר הכתום ומשם נעים אופקית אל האלכסון הכחול.',
+'אותו איבר ראשון, אותו גודל מנה וסימנים מנוגדים. שנו את המנה השלילית ושני הגרפים יתעדכנו יחד.');
+let mode='home', moduleId=0, step=0, params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:1}, playTimer=null, board=null, scaleFactor=1;
             const $=id=>document.getElementById(id);
             // Rational approximation using continued fractions. All displayed numeric results use ordinary fractions.
             function fmt(x){
@@ -181,7 +191,7 @@
  }
             function goto(target){stopPlay();mode=target;['home','lab'].forEach(x=>$(x).classList.toggle('hidden',x!==target));
             window.scrollTo({top:0,behavior:'instant'});if(target==='lab')render();else if(board){try{JXG.JSXGraph.freeBoard(board)}catch(e){}board=null}}
-            function choose(i){moduleId=i;step=0;scaleFactor=1;params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:i===8?10:1};makeControls();$('lessonNav').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',visibleModules.indexOf(i)===j));goto('lab');}
+            function choose(i){moduleId=i;step=0;scaleFactor=1;params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:i===8?10:1};if(i>=9){params.a=8;params.q=-.5;}makeControls();$('lessonNav').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',visibleModules.indexOf(i)===j));goto('lab');}
             function changeStep(n){step=Math.max(0,Math.min(10,n));$('step').value=step;render();}
             function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}if($('playbtn'))$('playbtn').textContent='◀ הפעל'}
             function togglePlay(){if(playTimer){stopPlay();return}if(step>=+ $('step').max)changeStep(0);$('playbtn').textContent='⏸ השהה';playTimer=setInterval(()=>{if(step>=+$('step').max){stopPlay();return}changeStep(step+1);if(step>=+$('step').max)stopPlay()},850)}
@@ -191,31 +201,35 @@
  const slider=$('param-'+k);
  slider.previousElementSibling.querySelector('output').innerHTML=fracHTML(fmt(v));
  render();}
-            function makeControls(){let i=moduleId;let s='';if(i===0||i===1)s=ctrl('p','חלק המרחק / השטח בכל צעד',.1,.9,.05);if(i===3||i===4||i===5)s=ctrl('a','האיבר הראשון',1,10,.5)+ctrl('q','מנת הסדרה',i===5?-.9:.05,i===5?-.1:.95,.05);if(i===6)s=ctrl('h','גובה התחלתי (מטר)',1,10,.5)+ctrl('r','יחס הקפיצה',.1,.9,.05);if(i===7)s=ctrl('T','שטח המשולש הראשון T',.5,6,.5);if(i===8)s=ctrl('A','שטח המשולש המקורי A',10,150,10);$('paramControls').innerHTML=s}
-            function render(){if(mode!=='lab')return;let i=moduleId;$('moduleTitle').textContent=names[i];$('moduleIntro').textContent=intros[i];$('step').max=10;if(step>+$('step').max)step=+$('step').max;$('step').value=step;$('stepValue').textContent=step;const d=data();window.MathJax?.typesetClear?.([$('formula')]);$('formula').innerHTML='\\['+d.formula+'\\]';$('metrics').innerHTML=d.metrics.map(([k,v])=>`<div class="metric"><small>${k}</small><strong>${fracHTML(v)}</strong></div>`).join('');$('insight').innerHTML=fracHTML(d.insight);renderSumBuilder();$('figureNote').textContent=d.note;renderGraphic();math();}
+            function makeControls(){let i=moduleId;let s='';if(i===0||i===1)s=ctrl('p','חלק המרחק / השטח בכל צעד',.1,.9,.05);if(i===3||i===4||i===5)s=ctrl('a','האיבר הראשון',1,10,.5)+ctrl('q','מנת הסדרה',i===5?-.9:.05,i===5?-.1:.95,.05);if(i>=9)s=ctrl('a','האיבר הראשון',1,10,.5)+ctrl('q','המנה השלילית',-.95,-.05,.05);if(i===9)s+='<label><input id="focusWalk" type="checkbox" onchange="renderGraphic()"> הגדלה אוטומטית סביב היעד</label>';if(i===6)s=ctrl('h','גובה התחלתי (מטר)',1,10,.5)+ctrl('r','יחס הקפיצה',.1,.9,.05);if(i===7)s=ctrl('T','שטח המשולש הראשון T',.5,6,.5);if(i===8)s=ctrl('A','שטח המשולש המקורי A',10,150,10);$('paramControls').innerHTML=s}
+            function render(){if(mode!=='lab')return;let i=moduleId;$('moduleTitle').textContent=names[i];$('moduleIntro').textContent=intros[i];$('step').max=10;if(step>+$('step').max)step=+$('step').max;$('step').value=step;$('stepValue').textContent=step;const d=data();window.MathJax?.typesetClear?.([$('formula')]);$('formula').innerHTML='\\['+d.formula+'\\]';$('metrics').innerHTML=d.metrics.map(([k,v])=>`<div class="metric"><small>${k}</small><strong>${fracHTML(v)}</strong></div>`).join('');$('insight').innerHTML=fracHTML(d.insight);renderSumBuilder();if(i===13){
+ const panel=$('sumBuilder'),neg=panel.innerHTML;
+ params.q=-params.q;try{renderSumBuilder()}finally{params.q=-params.q}
+ panel.innerHTML='<b>מנה חיובית</b>'+panel.innerHTML+'<b>מנה שלילית</b>'+neg;
+ }$('figureNote').textContent=d.note;renderGraphic();math();}
             // Sliders use twentieths. Keep powers and sums exact through step ten.
  function fraction(num,den){
-   let x=num,y=den;
+   let x=num<0n?-num:num,y=den;
    while(y){[x,y]=[y,x%y]}
    return den===x?String(num/x):String(num/x)+'/'+String(den/x);
  }
- function exactSeries(n){
-   if(![0,1,3,4].includes(moduleId))return null;
+ function exactSeries(n,ratio=params.q){
+   if(moduleId<9&&![0,1,3,4].includes(moduleId))return null;
    const unit=moduleId<2;
    const a=BigInt(Math.round(20*(unit?params.p:params.a)));
-   const q=unit?20n-a:BigInt(Math.round(20*params.q));
+   const q=unit?20n-a:BigInt(Math.round(20*ratio));
    const k=BigInt(n), d=20n**k, power=q**k, diff=20n-q;
    return {term:n?fraction(a*q**(k-1n),d):'0',
      sum:fraction(a*(d-power),diff*d),limit:fraction(a,diff),
-     error:fraction(a*power,diff*d)};
+     error:fraction(a*(power<0n?-power:power),diff*d)};
  }
- function termAt(k){let {p,a,q,h,r,T,A}=params;switch(moduleId){case 0:case 1:return p*Math.pow(1-p,k-1);case 2:return Math.pow(.25,k);case 3:case 4:case 5:return a*Math.pow(q,k-1);case 6:return k===1?h:2*h*Math.pow(r,k-1);case 7:return T*Math.pow(.25,k-1);case 8:return A*Math.pow(.25,k);}}
+ function termAt(k){let {p,a,q,h,r,T,A}=params;switch(moduleId){case 0:case 1:return p*Math.pow(1-p,k-1);case 2:return Math.pow(.25,k);case 9:case 10:case 11:case 12:case 13:case 3:case 4:case 5:return a*Math.pow(q,k-1);case 6:return k===1?h:2*h*Math.pow(r,k-1);case 7:return T*Math.pow(.25,k-1);case 8:return A*Math.pow(.25,k);}}
             function renderSumBuilder(){let n=step;let baseline=0;let run=baseline,all=[];for(let k=1;k<=n;k++){let t=termAt(k);run+=t;all.push(t)}let start=Math.max(0,n-10),prior=baseline;for(let j=0;j<start;j++)prior+=all[j];let terms=[];if(start>0)terms.push(`<span class="sum-term earlier" title="סכום ${start} האיברים הקודמים">S<sub>${start}</sub> = ${fracHTML(fmt(prior))}</span>`);else if(baseline)terms.push(`<span class="sum-term earlier" title="שטח הצורה הראשונית">A = ${fracHTML(fmt(baseline))}</span>`);for(let j=start;j<n;j++){if(terms.length)terms.push('<span class="sum-plus">+</span>');terms.push(`<span class="sum-term ${j===n-1?'latest':''}" title="איבר ${j+1}"><small>a<sub>${j+1}</sub></small>${fracHTML(exactSeries(j+1)?.term??fmt(all[j]))}</span>`)}let label=moduleId===6?'הדרך המצטברת':'הסכום החלקי';let total=exactSeries(n)?.sum??fmt(run);
 $('sumBuilder').innerHTML=`<h2 style="display:none;">כיצד האיברים מתחברים לסכום?</h2><p class="muted" style="display:none;">${n===0?'טרם נוסף איבר. לחצו על ״צעד קדימה״ כדי להוסיף את האיבר הראשון.':`נוסף איבר מספר ${n}; האיבר החדש מודגש, והסכום המצטבר מתעדכן.`}</p><div class="sum-track" dir="ltr">${terms.join('')||'<span class="sum-empty">0 — עדיין לא נוספו איברים</span>'}<span class="sum-equals">=</span><span class="sum-total"><small>${label} ${n===0?'':`(${n})`}</small>${fracHTML(total)}</span></div>${n?`<div class="sum-update" dir="ltr">${fracHTML(exactSeries(n-1)?.sum??fmt(run-all[n-1]))} + (${fracHTML(exactSeries(n)?.term??fmt(all[n-1]))}) = <strong>${fracHTML(total)}</strong></div>`:''}`}
             function data(){let {p,a,q,h,r,T,A}=params,n=step;let term,s,limit,err,formula,metrics,insight,note;const m=(t,ss,ll,ee)=>[['האיבר / התוספת האחרונה',fmt(t)],['סכום לאחר '+n+' שלבים',fmt(ss)],['הסכום האינסופי',fmt(ll)],['מרחק מן הסכום',fmt(ee)]];
             switch(moduleId){case 0:case 1:term=n?p*Math.pow(1-p,n-1):0;s=1-Math.pow(1-p,n);limit=1;err=1-s;formula=`S_n=1-(${fmtTex(1-p)})^n,\\quad S=1`;metrics=m(term,s,limit,err);insight=`בשלב ${n} התמלאו ${fmtPercent(s)}% מן היחידה. נותרו ${fmtPercent(err)}%.`;note=moduleId===0?'':'';break;
             case 2:term=n?Math.pow(.25,n):0;s=(1-Math.pow(.25,n))/3;limit=1/3;err=limit-s;formula='\\frac14+\\frac1{16}+\\frac1{64}+\\cdots=\\frac13';metrics=m(term,s,limit,err);insight='אורך צלע קטן פי 2, שטח קטן פי 4. החלק השחור המצטבר מתקרב לשליש.';note='';break;
-            case 3:case 4:case 5:term=n?a*Math.pow(q,n-1):0;s=sum(a,q,n);limit=inf(a,q);err=Math.abs(limit-s);formula=`S_n=\\frac{${fmtTex(a)}(1-(${fmtTex(q)})^n)}{1-(${fmtTex(q)})},\\quad S=${fmtTex(limit)}`;metrics=m(term,s,limit,err);insight=q<0?'שימו לב: בכל שלב הסכום נמצא בצד אחר של הגבול. גודל התנודות קטן.':'האיבר החדש מתקרב ל־0; הסכום החלקי מתקרב למספר אחר.';note=moduleId===4?'נקודות המגע עם y=x מייצגות את הסכומים החלקיים.':'הקווים המקווקווים מציגים את הסכום האינסופי.';break;
+            case 9:case 10:case 11:case 12:case 13:case 3:case 4:case 5:term=n?a*Math.pow(q,n-1):0;s=sum(a,q,n);limit=inf(a,q);err=Math.abs(limit-s);formula=`S_n=\\frac{${fmtTex(a)}(1-(${fmtTex(q)})^n)}{1-(${fmtTex(q)})},\\quad S=${fmtTex(limit)}`;metrics=m(term,s,limit,err);insight=q<0?'שימו לב: בכל שלב הסכום נמצא בצד אחר של הגבול. גודל התנודות קטן.':'האיבר החדש מתקרב ל־0; הסכום החלקי מתקרב למספר אחר.';note=moduleId===4?'נקודות המגע עם y=x מייצגות את הסכומים החלקיים.':'הקווים המקווקווים מציגים את הסכום האינסופי.';break;
             case 6:term=n?termAt(n):0;s=n?h+2*h*r*(1-Math.pow(r,n-1))/(1-r):0;limit=h*(1+r)/(1-r);err=limit-s;formula=`D_n=h+2hr\\frac{1-r^n}{1-r},\\quad D=${fmtTex(limit)}\\text{ m}`;metrics=[['המרחק שנוסף בשלב',fmt(term)+' m'],['דרך אחרי '+n+' שלבים',fmt(s)+' m'],['מרחק כולל',fmt(limit)+' m'],['מרחק שטרם עבר',fmt(err)+' m']];insight='שלב 0: הכדור טרם נפל. שלב 1: נפילה ראשונה. מהשלב השני כל קפיצה מוסיפה עלייה וירידה.';note='ציר אופקי = מספר אירוע, לא זמן פיזיקלי מדויק.';break;
             case 7:term=n?T*Math.pow(.25,n-1):0;s=T*(1-Math.pow(.25,n))/(1-.25);limit=4*T/3;err=limit-s;formula=`T+\\frac T4+\\frac T{16}+\\cdots=\\frac{4T}{3}`;metrics=m(term,s,limit,err);insight='בכל שלב מוסיפים משולשים חדשים. סכום השטחים בכל קבוצת תוספת הוא רבע מהקבוצה הקודמת.';note='כל שלב מוסיף משולשים על פני תת־קטעים חדשים של הפרבולה.';break;
             
@@ -225,12 +239,23 @@ $('sumBuilder').innerHTML=`<h2 style="display:none;">כיצד האיברים מ�
    const values=[precise.term,precise.sum,precise.limit,precise.error];
    metrics.forEach((row,index)=>row[1]=values[index]);
  }
+ if(moduleId>=9){
+ note=['כחול ימינה, כתום שמאלה. הקו המקווקו מסמן את היעד.','כחול הוא השטח הצבוע. המסגרת הכתומה מסמנת את השטח שישתנה בצעד הבא.','כחול למקומות אי־זוגיים, כתום לזוגיים. הקו המקווקו מסמן את הסכום האינסופי.','כל נקודת מגע עם האלכסון היא זוג של סכומים חלקיים זהים.','לכל גרף קנה מידה אנכי משלו. הקווים המקווקווים מסמנים את שני הסכומים האינסופיים.'][moduleId-9];
+ insight=n?(n%2?'בשלב אי־זוגי הסכום החלקי גדול מהסכום האינסופי.':'בשלב זוגי הסכום החלקי קטן מהסכום האינסופי.')+' בכל צעד המרחק מהסכום מוכפל ב־<bdi dir="ltr">'+fmt(-q)+'</bdi>.':'לחצו על צעד קדימה. נסו לנבא באיזה צד של הסכום האינסופי יסתיים כל צעד.';
+ if(moduleId===12)formula=String.raw`S_0=0,\quad S_{n+1}=${fmtTex(a)}-${fmtTex(-q)}S_n,\quad S=${fmtTex(limit)}`;
+ if(moduleId===13){
+ const pos=exactSeries(n,-q);
+ formula=String.raw`S_{+}=${fmtTex(inf(a,-q))},\qquad S_{-}=${fmtTex(limit)}`;
+ metrics=[...['מנה חיובית','מנה שלילית'].flatMap((label,j)=>['term','sum','limit','error'].map((key,k)=>[label+' · '+['איבר אחרון','סכום חלקי','סכום אינסופי','מרחק מהסכום'][k],(j?precise:pos)[key]]))];
+ insight='במנה חיובית הסכומים עולים תמיד. במנה שלילית הם עוברים מצד לצד. בשני המקרים המרחק היחסי מהסכום קטן באותו יחס.';
+ }
+ }
  return{formula,metrics,insight,note,correct:moduleId===6?limit:limit};}
             function svgwrap(inner,view='0 0 760 380'){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" role="img">${inner}</svg>`}
             function line(x1,y1,x2,y2,c='#2563a5',w=2,d=''){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="'+d+'"':''}/>`}
             function textsvg(x,y,t,color='#233d5c',sz=14,anchor='middle'){return `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${anchor}" fill="${color}" font-family="Arial,sans-serif">${t}</text>`}
             function poly(points,fill,stroke='#fff',sw=1){return `<polygon points="${points.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
-            function renderGraphic(){let el=$('viz');if(board){try{JXG.JSXGraph.freeBoard(board)}catch(e){}board=null}let s='';switch(moduleId){case 0:s=drawNumber();break;case 1:s=drawSquare();break;case 2:s=drawBlack();break;case 3:case 5:s=drawPlots();break;case 4:s=drawStair();break;case 6:s=drawBounce();break;case 7:s=drawArch();break;case 8:s=drawMid();break;}el.innerHTML=s;if(![3,4,5].includes(moduleId)&&scaleFactor!==1){let v=el.querySelector('svg');if(v){let content=v.innerHTML;v.innerHTML=`<g transform="translate(380 190) scale(${scaleFactor}) translate(-380 -190)">${content}</g>`}}if((moduleId===3||moduleId===5||moduleId===4)&&window.JXG){try{plotJSX()}catch(e){console.warn(e)}}}
+            function renderGraphic(){let el=$('viz');if(board){try{JXG.JSXGraph.freeBoard(board)}catch(e){}board=null}let s='';switch(moduleId){case 0:s=drawNumber();break;case 1:s=drawSquare();break;case 2:s=drawBlack();break;case 3:case 5:s=drawPlots();break;case 4:s=drawStair();break;case 6:s=drawBounce();break;case 7:s=drawArch();break;case 8:s=drawMid();break;case 9:s=walk();break;case 10:s=paint();break;default:s=graphFrame();}el.innerHTML=s;if(moduleId>=11){newPlot();return}if(![3,4,5].includes(moduleId)&&scaleFactor!==1){let v=el.querySelector('svg');if(v){let content=v.innerHTML;v.innerHTML=`<g transform="translate(380 190) scale(${scaleFactor}) translate(-380 -190)">${content}</g>`}}if((moduleId===3||moduleId===5||moduleId===4)&&window.JXG){try{plotJSX()}catch(e){console.warn(e)}}}
             function drawNumber(){const p=params.p,shown=Math.min(step,10);let s=line(55,230,704,230,'#536e88',2);for(let x=0;x<=10;x++){let px=70+x*62;s+=line(px,225,px,235,'#829cb2',1)+textsvg(px,255,fmt(x/10),'#607891',12)}const goal=690;let left=70;s+=line(goal,72,goal,270,'#e08c33',2,'6 5')+textsvg(goal,62,'היעד: 1','#a05b08',16);for(let i=1;i<=shown;i++){let nx=70+(1-Math.pow(1-p,i))*620;s+=line(left,230,nx,230,i%2?'#1565C0':'#16B8AD',12);s+=`<circle cx="${nx}" cy="230" r="${i===shown?6:3}" fill="${i===shown?'#d47c20':'#2563a5'}"/>`;left=nx;}s+=textsvg(380,45,'הנקודות מציגות את הסכומים החלקיים', '#264c72',17);if(step)s+=textsvg(Math.max(85,Math.min(650,left)),205,'S'+step,'#0c7681',17);return svgwrap(s)}
             function drawSquare(){let s='',p=params.p,left=55,top=7,w=650,h=345;if(step===0)s+=`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="#fff" stroke="#345678" stroke-width="1.5"/>`;else{let at=0;for(let i=0;i<Math.min(step,10);i++){let area=p*Math.pow(1-p,i);let width=w*area;s+=`<rect x="${left+at*w}" y="${top}" width="${width}" height="${h}" fill="${i%3===0?'#2678b2':i%3===1?'#2ba69d':'#78c2af'}" stroke="white" stroke-width="1.5"><title>איבר ${i+1}: ${exactSeries(i+1).term}</title></rect>`;at+=area}s+=`<rect x="${left+at*w}" y="${top}" width="${w*(1-at)}" height="${h}" fill="#fff" stroke="#b9cfdf"/>`;s+=`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="none" stroke="#345678" stroke-width="1.5"/>`;}s+=textsvg(380,369,`שטח צבוע: ${fmtPercent(1-Math.pow(1-p,step))}%`,'#284d71',17);return svgwrap(s)}
             function drawBlack(){let s='',x=205,y=9,size=350;s+=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#f1f6fc" stroke="#234969" stroke-width="3"/>`;for(let i=0;i<Math.min(step,13);i++){let d=size/Math.pow(2,i+1);s+=`<rect x="${x}" y="${y}" width="${d}" height="${d}" fill="#192a41" stroke="#fff" stroke-width="1"><title>שטח ${fmt(Math.pow(.25,i+1))}</title></rect>`;x+=d;y+=d;}s+=textsvg(360,370,'','#244663',17);return svgwrap(s,'140 0 480 380')}
@@ -245,7 +270,69 @@ $('sumBuilder').innerHTML=`<h2 style="display:none;">כיצד האיברים מ�
             function toggleAllSolutions(show){document.querySelectorAll('.exercise details').forEach(d=>d.open=show);if(show)math()}
             const QUESTIONS=["<div class=\"question\"><strong>1.</strong> על ציר המספרים מבצעים צעדים באורכים \\(\\frac12,\\frac14,\\frac18,\\ldots\\). מצאו את המקום לאחר חמישה צעדים ואת המרחק שנותר עד \\(1\\).</div>", "<div class=\"question\"><strong>2.</strong> ריבוע ששטחו \\(81\\) סמ״ר מחולק לאזורים ששטחיהם \\(\\frac12,\\frac14,\\frac18,\\ldots\\) משטח הריבוע. מהו שטחם הכולל?</div>", "<div class=\"question\"><strong>3.</strong> בתרשים הריבועים השחורים אורך צלע הריבוע הגדול הוא \\(12\\) ס״מ. מהו השטח השחור הכולל?</div>", "<div class=\"question\"><strong>4.</strong> נתון \\(a_1=6\\) ו־\\(q=\\frac13\\). כתבו את ארבעת האיברים הראשונים ומצאו את סכום הטור.</div>", "<div class=\"question\"><strong>5.</strong> נתון הטור \\(10-5+\\frac{5}{2}-\\frac{5}{4}+\\cdots\\). קבעו אם הוא מתכנס ומצאו את סכומו.</div>", "<div class=\"question\"><strong>6.</strong> עבור \\(a_1=8\\), \\(q=\\frac12\\), חשבו את \\(a_5\\), את \\(S_5\\) ואת \\(S-S_5\\).</div>", "<div class=\"question\"><strong>7.</strong> כדור נופל מגובה \\(5\\) מטר וקופץ בכל פעם ל־\\(40\\%\\) מן הגובה הקודם. מהו המרחק הכולל שיעבור?</div>", "<div class=\"question\"><strong>8.</strong> קבעו אילו מן הטורים מתכנסים: <span class=\"ltr\">(a)</span> \\(3+6+12+\\cdots\\), <span class=\"ltr\">(b)</span> \\(4-3+\\frac94-\\cdots\\), <span class=\"ltr\">(c)</span> \\(7+\\frac{7}{10}+\\frac{7}{100}+\\cdots\\).</div>", "<div class=\"question\"><strong>9.</strong> בכל שלב צובעים \\(30\\%\\) מן השטח הלבן שנותר בריבוע יחידה. כתבו את שלושת השטחים הראשונים שנצבעו והוכיחו שסכומם האינסופי הוא \\(1\\).</div>", "<div class=\"question\"><strong>10.</strong> אורך צלע של ריבוע חדש הוא \(r\) מאורך צלע קודמו, כאשר \(0&lt;r&lt;1\). אם שטח הריבוע הראשון הוא \(A\), מצאו את סכום שטחי כל הריבועים.</div>", "<div class=\"question\"><strong>11.</strong> עבור \\(a_1=5\\), \\(q=-\\frac{3}{5}\\), מצאו את המספר הקטן ביותר של איברים הדרוש כדי ששגיאת הסכום החלקי תהיה קטנה מ־\\(\\frac{1}{100}\\).</div>", "<div class=\"question\"><strong>12.</strong> בשיטת ארכימדס סכום שלוש קבוצות המשולשים הראשונות הוא \\(T+\\frac14T+\\frac1{16}T\\). איזה חלק מן השטח המדויק עדיין חסר?</div>", "<div class=\"question\"><strong>13.</strong> כדור נופל מגובה \\(h\\) ועובר מרחק כולל \\(5h\\). מצאו את יחס הקפיצה \\(r\\).</div>", "<div class=\"question\"><strong>14.</strong> תלמיד טען: “אם \\(a_n\\to0\\), אז סכום כל האיברים חייב להיות סופי.” הסבירו מדוע הטענה שגויה, וציינו מה צריך לבדוק בטור הנדסי.</div>"];
             const ANSWERS=["<div class=\"answer\"><strong>1.</strong> \\(S_5=1-\\frac1{2^5}=\\frac{31}{32}\\). המרחק שנותר הוא \\(\\frac1{32}\\).</div>", "<div class=\"answer\"><strong>2.</strong> האזורים ממלאים את כל הריבוע, ולכן סכומם \\(81\\) סמ״ר. אלגברית: \\(81(\\frac12+\\frac14+\\cdots)=81\\).</div>", "<div class=\"answer\"><strong>3.</strong> שטח הריבוע הגדול הוא \\(144\\). השטח השחור הוא שליש ממנו: \\(48\\) סמ״ר.</div>", "<div class=\"answer\"><strong>4.</strong> האיברים: \\(6,2,\\frac23,\\frac29\\). הסכום: \\(S=\\frac6{1-\\frac13}=9\\).</div>", "<div class=\"answer\"><strong>5.</strong> \\(q=-\\frac12\\), ולכן הטור מתכנס. \\(S=\\frac{10}{1+\\frac12}=\\frac{20}{3}\\).</div>", "<div class=\"answer\"><strong>6.</strong> \\(a_5=8(\\frac12)^4=\\frac12\\). כמו כן \\(S=16\\), \\(S_5=16(1-\\frac1{32})=\\frac{31}{2}\\), ולכן \\(S-S_5=\\frac12\\).</div>", "<div class=\"answer\"><strong>7.</strong> \\(h=5\\), \\(r=\\frac{2}{5}\\). לכן \\(D=h\\frac{1+r}{1-r}=5\\cdot\\frac{\\frac{7}{5}}{\\frac{3}{5}}=\\frac{35}{3}\\) מטר.</div>", "<div class=\"answer\"><strong>8.</strong> <span class=\"ltr\">(a)</span> \\(q=2\\): מתבדר. <span class=\"ltr\">(b)</span> \\(q=-\\frac34\\): מתכנס וסכומו \\(\\frac{4}{1+\\frac34}=\\frac{16}{7}\\). <span class=\"ltr\">(c)</span> \\(q=\\frac{1}{10}\\): מתכנס וסכומו \\(\\frac7{\\frac{9}{10}}=\\frac{70}{9}\\).</div>", "<div class=\"answer\"><strong>9.</strong> השטחים הם \\(\\frac{3}{10},\\ \\frac{3}{10}(\\frac{7}{10})=\\frac{21}{100},\\ \\frac{3}{10}(\\frac{7}{10})^2=\\frac{147}{1000}\\). לכן \\(S=\\frac{\\frac{3}{10}}{1-\\frac{7}{10}}=1\\).</div>", "<div class=\"answer\"><strong>10.</strong> אורכים קטנים פי \\(r\\), ולכן שטחים קטנים פי \\(r^2\\). סכום השטחים הוא \\(A+Ar^2+Ar^4+\\cdots=\\frac{A}{1-r^2}\\).</div>", "<div class=\"answer\"><strong>11.</strong> \\(|S-S_n|=\\frac{5(\\frac{3}{5})^n}{\\frac{8}{5}}&lt;\\frac{1}{100}\\). מתקבל \\((\\frac{3}{5})^n&lt;\\frac{2}{625}\\), ולכן \\(n&gt;\\frac{\\ln(\\frac{2}{625})}{\\ln(\\frac{3}{5})}\\approx11.25\\). המספר הקטן ביותר הוא \\(n=12\\).</div>", "<div class=\"answer\"><strong>12.</strong> הסכום המדויק הוא \\(\\frac43T\\). הסכום הקיים הוא \\(\\frac{21}{16}T\\). החסר: \\(\\frac43T-\\frac{21}{16}T=\\frac1{48}T\\), כלומר \\(\\frac1{64}\\) מן השטח המדויק.</div>", "<div class=\"answer\"><strong>13.</strong> \\(h\\frac{1+r}{1-r}=5h\\). לאחר צמצום \\(h\\): \\(1+r=5-5r\\), ולכן \\(6r=4\\) ו־\\(r=\\frac23\\).</div>", "<div class=\"answer\"><strong>14.</strong> התקרבות האיברים לאפס היא הכרחית אך אינה מבטיחה שסכומם סופי. בטור הנדסי יש לזהות את המנה ולבדוק \\(|q|&lt;1\\); אז ורק אז הטור מתכנס.</div>"];
-            function init(){let nav=$('lessonNav'),showcase=$('showcase');visibleModules.forEach((originalId,position)=>{const name=names[originalId],number=position+1;const b=document.createElement('button');b.className='lesson-btn';b.textContent=icons[originalId]+'  '+number+'. '+name;b.onclick=()=>choose(originalId);nav.appendChild(b);const c=document.createElement('button');c.innerHTML=`<b><span aria-hidden="true" class="option-icon">${icons[originalId]}</span>${number}. ${name}</b><small>${intros[originalId]}</small>`;c.onclick=()=>choose(originalId);showcase.appendChild(c)});let hash=location.hash.slice(1);if(/^experiment-[1-9]\d*$/.test(hash)){let i=+hash.split('-')[1];if(i>=1&&i<=visibleModules.length)choose(visibleModules[i-1])}math()}
+            const blue='#1565b5',orange='#c55b14',red='#b63151',teal='#087d80';
+function walk(){
+ const {a,q}=params,S=inf(a,q),focus=$('focusWalk').checked&&step>1;
+ const x=k=>focus?380-285*(step%2?1:-1)*q**(k-step+1):65+630*sum(a,q,k)/a;
+ const g=focus?380:65+630*S/a, end=x(step),start=x(Math.max(0,step-1));
+ let v=line(40,318,720,318)+line(g,39,g,346,red,2,'6 5')+textsvg(g,27,'S = '+fmt(S),red,20);
+ if(!focus)v+=textsvg(65,348,'0')+textsvg(695,348,fmt(a));
+ for(let k=focus?step:1;k<=step;k++){
+ const u=x(k-1),w=x(k),y=48+21*k,c=k%2?blue:orange,d=Math.sign(w-u)*Math.min(12,Math.abs(w-u)*.45);
+ v+=line(u,y,w-d,y,c,7)+poly([[w,y],[w-d,y-7],[w-d,y+7]],c,c,0)+textsvg(22,y+5,k,c,16);
+ if(k===step)v+=line(w,y,w,318,c,1,'3 4');
+ }
+ const motion=step&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'<animateTransform attributeName="transform" type="translate" from="'+start+' 318" to="'+end+' 318" dur=".48s" fill="freeze"/>':'';
+ return svgwrap(v+'<g transform="translate('+end+' 318)">'+motion+'<circle cy="-36" r="7" fill="#183957"/><path d="M0 -26V-13L-9 -2M0 -13L9 -2M-11 -16L0 -24L11 -16" stroke="#183957" stroke-width="5" stroke-linecap="round" fill="none"/></g>'+textsvg(380,373,'S'+step+' = '+exactSeries(step).sum,teal,18));
+}
+function paint(){
+ const {a,q}=params,x=k=>60+640*sum(a,q,k)/a,u=x(step),v=x(step+1),g=60+640/(1-q);
+ return svgwrap('<rect x="60" y="78" width="640" height="220" fill="#f5f9fc"/><rect x="60" y="78" width="'+(u-60)+'" height="220" fill="'+blue+'"/><rect x="60" y="78" width="640" height="220" stroke="#284461" stroke-width="2" fill="none"/>'+
+ line(g,50,g,315,red,3,'7 4')+textsvg(g,35,'S = '+fmt(a/(1-q)),red,22)+
+ '<rect x="'+Math.min(u,v)+'" y="78" width="'+Math.abs(u-v)+'" height="220" fill="#ffac331f" stroke="#ef8720" stroke-width="4" stroke-dasharray="8 4"/>'+textsvg(380,353,'S'+step+' = '+exactSeries(step).sum,blue,23));
+}
+function newPlot(){
+ if(!window.JXG){$('viz').textContent='יש להתחבר לאינטרנט ולטעון מחדש כדי להציג את הגרף.';return}
+ const {a,q}=params,spiral=moduleId===12,compare=moduleId===13;
+ const box=spiral?[-.16*a,1.18*a,1.18*a,-.16*a]:[0,100,100,0];
+ board=JXG.JSXGraph.initBoard('jgraph',{boundingbox:box,axis:false,showCopyright:false,showNavigation:false,keepaspectratio:spiral,pan:{enabled:false},zoom:{enabled:false},renderer:'svg'});
+ board.suspendUpdate();
+ const make=(type,args,opts)=>board.create(type,args,{fixed:true,highlight:false,withLabel:false,name:'',...opts});
+ const seg=(x,y,X,Y,c,w=2,dash=0)=>make('segment',[[x,y],[X,Y]],{strokeColor:c,strokeWidth:w,dash});
+ const dot=(x,y,c,size=3)=>make('point',[x,y],{strokeColor:c,fillColor:c,size});
+ const label=(x,y,t,c='#294c70',size=14)=>make('text',[x,y,t],{anchorX:'middle',strokeColor:c,fontSize:size,display:'internal'});
+ if(spiral){
+ const S=inf(a,q);
+ seg(0,0,1.1*a,0,'#40546a');seg(0,0,0,1.1*a,'#40546a');
+ seg(0,0,1.07*a,1.07*a,blue);seg(0,a,a,a*(1+q),orange,3);
+ label(.98*a,1.12*a,'y = x',blue);label(.25*a,1.1*a,'y = '+fmt(a)+' − '+fmt(-q)+'x',orange);
+ label(.5*a,-.09*a,'S = '+fmt(S),red);
+ dot(0,0,teal);
+ for(let i=1;i<=step;i++){
+ const u=sum(a,q,i-1),v=sum(a,q,i);
+ seg(u,u,u,v,teal,3);seg(u,v,v,v,teal,3);dot(v,v,teal,2);
+ }
+ dot(S,S,red,3);
+ }else{
+ (compare?[-q,q]:[q]).forEach((r,j)=>{
+ const S=inf(a,r),left=compare?6+50*j:8,width=compare?40:87,top=Math.max(S,a);
+ const x=k=>left+width*k/10,y=v=>14+56*v/top;
+ seg(left,14,left,77,'#58728a',1);seg(left,14,x(10),14,'#58728a',1);
+ label(x(5),93,'q = '+fmt(r),blue,15);label(x(5),83,'S = '+fmt(S),red);
+ seg(left,y(S),x(10),y(S),red,2,2);
+ for(let k=0;k<=10;k+=compare?2:1)label(x(k),9,String(k),'#365470',12);
+ label(x(5),3,'n');label(left+3,75,fmt(top),blue,11);
+ dot(left,14,teal,2);
+ for(let k=1;k<=step;k++){
+ const v=y(sum(a,r,k));
+ seg(x(k-1),y(sum(a,r,k-1)),x(k),v,teal,2);dot(x(k),v,r<0&&k%2===0?orange:blue,compare?2:3);
+ }
+ });
+ }
+ board.unsuspendUpdate();
+}
+
+function init(){let nav=$('lessonNav'),showcase=$('showcase');visibleModules.forEach((originalId,position)=>{const name=names[originalId],number=position+1;const b=document.createElement('button');b.className='lesson-btn';b.textContent=icons[originalId]+'  '+number+'. '+name;b.onclick=()=>choose(originalId);nav.appendChild(b);const c=document.createElement('button');c.innerHTML=`<b><span aria-hidden="true" class="option-icon">${icons[originalId]}</span>${number}. ${name}</b><small>${intros[originalId]}</small>`;c.onclick=()=>choose(originalId);showcase.appendChild(c)});let hash=location.hash.slice(1);if(/^experiment-[1-9]\d*$/.test(hash)){let i=+hash.split('-')[1];if(i>=1&&i<=visibleModules.length)choose(visibleModules[i-1])}math()}
             const oldChoose=choose;choose=function(i){oldChoose(i);history.replaceState(null,'','#experiment-'+(visibleModules.indexOf(i)+1))};window.addEventListener('DOMContentLoaded',init);
         </script>
     </body>
