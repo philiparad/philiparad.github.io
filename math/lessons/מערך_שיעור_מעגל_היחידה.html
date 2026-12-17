@@ -51,6 +51,7 @@ p{margin:1.1mm 0}ul,ol{margin:1mm 0;padding-right:5mm}li{margin:.65mm 0}
 .addition-page .legend-chip{border:1px solid var(--line);border-radius:999px;padding:1.2mm 2.2mm;background:#fff}
 .addition-page .compact-tip{font-size:9.4pt;padding:2.2mm 2.6mm;margin-top:2mm}
 
+#board6 .JXGtext:has(mjx-container),#board7 .JXGtext:has(mjx-container){background-color:rgba(255,255,255,.96);border-radius:2px}
 .mobile-math,.mobile-graph-info,.mobile-graph-controls,.mobile-graph-btn,.jxgbox [data-mobile-only]{display:none!important}
  /* Responsive screen layout. The A4 print rules above remain untouched. */
 @media screen and (max-width:850px){
@@ -97,6 +98,7 @@ p{margin:1.1mm 0}ul,ol{margin:1mm 0;padding-right:5mm}li{margin:.65mm 0}
  .graph-controls button{min-width:44px;min-height:44px;font-size:14px;padding:6px 9px}
  .jxgbox{touch-action:pan-y pinch-zoom!important;width:100%!important;height:auto!important;min-height:0;aspect-ratio:1/1;max-width:100%;margin-inline:auto}
  #board1,#board2,#board3{aspect-ratio:16/15}
+ #board7{aspect-ratio:1/1.12}
  #board8{aspect-ratio:325/407}
  .jxgbox .JXGtext[data-responsive-label]{font-size:var(--responsive-label-size)!important;translate:var(--mobile-label-shift,0px) 0}
 }
@@ -444,11 +446,11 @@ function initGraphs(){if(!window.JXG||!JXG.JSXGraph)return;
   ];
   symmetryPoints.forEach(({t,n,color,rad,deg,r,start,end,labelT})=>{
    const x=Math.cos(t),y=Math.sin(t);
-   const P=b.create('point',[x,y],{name:`\\(${n}\\)`,size:2,fixed:true,strokeColor:color,fillColor:color,label:{useMathJax:true,offset:[7,7]}});
+   const P=b.create('point',[x,y],{name:`\\(${n}\\)`,size:2,fixed:true,strokeColor:color,fillColor:color,label:{useMathJax:true,offset:{P:[9,9],R:[-18,9],S:[-18,-12],Q:[9,-12]}[n]}});
    b.create('segment',[[0,0],P],{strokeColor:color,strokeWidth:2,fixed:true,highlight:false});
    b.create('curve',[u=>r*Math.cos(u),u=>r*Math.sin(u),start,end],{strokeColor:color,strokeWidth:3,fixed:true,highlight:false});
    // Keep angle captions clear of axes, arcs and neighbouring labels at print scale.
-   const labelPositions={P:[0.13,0.08],R:[0.28,0.54],S:[-0.40,0.61],Q:[0.49,-0.20]};
+   const labelPositions={P:[0.65,0.23],R:[0.35,0.57],S:[-0.35,0.72],Q:[0.54,-0.23]};
    const [labelX,labelY]=labelPositions[n]||[(r+0.12)*Math.cos(labelT),(r+0.12)*Math.sin(labelT)];
    b.create('text',[labelX,labelY,()=>`\\(${angle(rad,deg)}\\)`],{useMathJax:true,fontSize:15,strokeColor:color,fixed:true,highlight:false,anchorX:'middle',anchorY:'middle'});
   });
@@ -469,7 +471,7 @@ function initGraphs(){if(!window.JXG||!JXG.JSXGraph)return;
  //7 periodicity - unit circle only
  // Toggle the units only in Lesson 7; the underlying circle and slider stay in radians.
 
- {let b=mk('board7',[-1.55,1.55,1.55,-1.55]);
+ {let b=mk('board7',[-1.55,1.82,1.55,-1.92]);
   b.create('circle',[[0,0],1],{strokeColor:'#111',strokeWidth:2,fixed:true,highlight:false});
   let a=b.create('slider',[[-1.10,-1.28],[1.10,-1.28],[-2*Math.PI,Math.PI/3,2*Math.PI]],{name:'',withLabel:false,snapWidth:Math.PI/36});
   const x=()=>Math.cos(a.Value()), y=()=>Math.sin(a.Value());
@@ -509,10 +511,10 @@ function initGraphs(){if(!window.JXG||!JXG.JSXGraph)return;
   b.create('curve',[t=>0.24*Math.cos(t),t=>0.24*Math.sin(t),0,()=>a.Value()],{strokeColor:'#1565c0',strokeWidth:2,fixed:true,highlight:false});
   b.create('curve',[t=>0.34*Math.cos(t),t=>0.34*Math.sin(t),0,()=>a.Value()+Math.PI],{strokeColor:'#c62828',strokeWidth:2,dash:2,fixed:true,highlight:false});
 
-  b.create('text',[-1.43,1.42,()=>`\\(\\alpha=${angleText(a.Value())}\\)`],{useMathJax:true,fontSize:14,fixed:true,highlight:false});
-  b.create('text',[-1.43,1.23,()=>`\\(P=(x,y)\\approx(${x().toFixed(2)},\\ ${y().toFixed(2)})\\)`],{useMathJax:true,fontSize:13,strokeColor:'#1565c0',fixed:true,highlight:false});
-  b.create('text',[-1.43,1.05,()=>`\\(Q=(-x,-y)\\approx(${xo().toFixed(2)},\\ ${yo().toFixed(2)})\\)`],{useMathJax:true,fontSize:13,strokeColor:'#c62828',fixed:true,highlight:false});
-  b.create('text',[-1.43,-1.45,()=>{
+  b.create('text',[-1.43,1.64,()=>`\\(\\alpha=${angleText(a.Value())}\\)`],{useMathJax:true,fontSize:14,fixed:true,highlight:false});
+  b.create('text',[-1.43,1.43,()=>`\\(P=(x,y)\\approx(${x().toFixed(2)},\\ ${y().toFixed(2)})\\)`],{useMathJax:true,fontSize:13,strokeColor:'#1565c0',fixed:true,highlight:false});
+  b.create('text',[-1.43,1.22,()=>`\\(Q=(-x,-y)\\approx(${xo().toFixed(2)},\\ ${yo().toFixed(2)})\\)`],{useMathJax:true,fontSize:13,strokeColor:'#c62828',fixed:true,highlight:false});
+  b.create('text',[-1.43,-1.72,()=>{
    const full=isDeg()?'360^{\\circ}':'2\\pi';
    const half=isDeg()?'180^{\\circ}':'\\pi';
    return `\\(\\alpha=${angleText(a.Value())},\\quad \\alpha+${full}=${angleText(a.Value()+2*Math.PI)},\\quad \\alpha+${half}=${angleText(a.Value()+Math.PI)}\\)`;
