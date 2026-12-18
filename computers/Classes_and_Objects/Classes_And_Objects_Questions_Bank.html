@@ -236,24 +236,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 <link id="bank-gallery-style" rel="stylesheet" href="../../assets/diagram-gallery/banks-v1.css">
-<script src="../../assets/diagram-gallery/edd-2.0.0-alpha.14.js"></script>
-<script>
-(() => {
-  const v2=globalThis.EducationalVisualFoundation;
-  const io=globalThis.EducationalDiagramIntegration;
-  if (!v2?.tokens || typeof io?.toSVG !== 'function') return;
-  const root=document.documentElement;
-  for(const key of ['paper','ink','muted']) root.style.setProperty('--edd-v2-'+key,v2.tokens[key]);
-  root.dataset.eddCompatibility='2.0.0-alpha.14';
-})();
-</script>
-<style id="edd-v2-classes-compatibility">
-/* V2 Gallery palette around the untouched authored diagram, not an inheritance-only redraw. */
-html[data-edd-compatibility] figure.solution-diagram:has(>svg[data-edd-style="gallery"]) {
- background-color:var(--edd-v2-paper);
+<style id="edd-classes-gallery">
+/* EDD V1.3.0 Gallery palette; preserve authored diagrams and labels. */
+figure.solution-diagram:has(>svg[data-edd-style="gallery"]) {
+ background-color:#f5f5f5;
 }
-html[data-edd-compatibility] figure.solution-diagram:has(>svg[data-edd-style="gallery"]) figcaption {
- color:var(--edd-v2-ink);
+figure.solution-diagram:has(>svg[data-edd-style="gallery"]) figcaption {
+ color:#2d3142;
 }
 /* Restore the original font metrics only for Graphviz SVGs authored in Arial. */
 svg[data-edd-style="gallery"] g.graph text[font-family="Arial"] {font-family:Arial,sans-serif}
@@ -45095,9 +45084,7 @@ function diagram(q,forPrint=false){
         standalone.insertBefore(css,standalone.querySelector('defs'));
       }catch{ /* Local-file view can use the SVG's native fallback fonts. */ }
       const a=E('a');
-      const io=globalThis.EducationalDiagramIntegration;
-      const markup=document.documentElement.dataset.eddCompatibility&&!standalone.hasAttribute('style')
-        ? io.toSVG(standalone) : new XMLSerializer().serializeToString(standalone);
+      const markup=new XMLSerializer().serializeToString(standalone);
       const url=URL.createObjectURL(new Blob([markup],{type:'image/svg+xml'}));
       a.href=url;a.download=q.id+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
     },'diagram-download');
