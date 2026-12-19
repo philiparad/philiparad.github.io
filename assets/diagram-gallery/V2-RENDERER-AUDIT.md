@@ -9,13 +9,13 @@ The V2 palette and a V2 frame are not evidence of generation. The [baseline](htt
 | Arrays | 71 | 71 | 0 | 0 |
 | Strings | 1 | 1 | 0 | 0 |
 | Matrices | 222 | 222 | 0 | 0 |
-| Classes & Objects | 252 | 205 | 0 | 47 |
+| Classes & Objects | 252 | 215 | 0 | 37 |
 | Queue | 88 | 88 | 0 | 0 |
 | Linked List | 266 | 266 | 0 | 0 |
 | Binary Tree | 114 | 99 | 0 | 15 |
 | Recursion | 115 | 115 | 0 | 0 |
 | Complexity | 13 | 13 | 0 | 0 |
-| **Total** | **1,142** | **1,080** | **0** | **62** |
+| **Total** | **1,142** | **1,090** | **0** | **52** |
 
 Repeated uses of the same figure count as occurrences; print clones do not. V2 worksheets, trace tables and linked/tree SVGs were fit to bank layouts. In composites, source-specific links, arrows, labels, highlights, or page geometry remain where needed to preserve meaning. For example, the Matrices spiral retains its independently walked arrows, and Classes Q154 retains its exact association with native V2 panels. Source question data, solution text and code, input blanks, reveal behavior, and student paths are not changed. In Classes & Objects, the additional 22 solution graphics and six prompt graphics were verified separately; the prompt trace worksheets retain all 32 original unknown placeholders. Existing solutions are not promoted to question-side diagrams.
 
@@ -39,9 +39,13 @@ Sixteen further solution diagrams generate array relationships using source-deri
 
 35 more solution diagrams contain verified V2-derived output: 22 class figures preserve source-confirmed extended declarations in stock V2 panels with no inferred edges, and 11 array diagrams generate source-proved range or capacity relations. Q178 now identifies the Team array as local to Main, and Q308 displays the actual two argument types required by RunMenu; the existing exercise and code are unchanged. At ten inherited small-text widths the existing reading/enlarge control is made available in the screen layout only. Print data and responsive reading content are otherwise unchanged.
 
+## Classes source-proven references, allocations and board moves
+
+Ten solution figures across nine questions now contain V2-derived output: Q31, Q79, Q143 and Q161 preserve source-verified reference or state relationships; Q188, Q289 and Q295 expose literal array allocations confirmed in the code. Q240 matches the declared storage capacity and method signature. Q296 preserves the declared rectangular board and method signatures, and the worked figure shows five legal moves ending in the demonstrated win. The initial indexed board in the question is unchanged. The random-question button and existing page order, question-only output and solution-reveal controls are preserved.
+
 ## Remainder
 
-- **Classes & Objects (47):** includes typed UML relationships with multiplicities, roles and ownership; object/reference graphs with aliases, shared objects or null; and compound or state illustrations. A single native class box does not verify a whole relationship diagram. Finish migrations against independent C# or prompt models, with exact label, edge and endpoint comparison. All 47 remaining authored placements are solution-side; every existing question-side Classes diagram now contains verified V2-derived output. The release did not add unsupported associations or infer missing source states from the figures under review.
+- **Classes & Objects (37):** includes typed UML relationships with multiplicities, roles and ownership; object/reference graphs with aliases, shared objects or null; and compound or state illustrations. A single native class box does not verify a whole relationship diagram. Finish migrations against independent C# or prompt models, with exact label, edge and endpoint comparison. All 37 remaining authored placements are solution-side; every existing question-side Classes diagram now contains verified V2-derived output. The release did not add unsupported associations or infer missing source states from the figures under review.
 - **Binary Tree (15):** the remaining placements lack an exact independently established model. A transformation rule or a partial path does not uniquely determine a before-tree, and an authorized local adaptation is not necessarily an exact match to the original exam. Retain these diagrams until the precise model is independently verified.
 
 ## Binary Tree source-verification batch
