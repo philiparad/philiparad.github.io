@@ -12,7 +12,6 @@
     if (!hero || !heading || !search || !field || !controls || !filter) return;
 
     const id = name => document.getElementById(name);
-    const prefix = new URL('../../',location.href);
     const file = location.pathname.split('/').at(-1);
     const bankIcons = {
       'Arrays_Questions_Bank.html':'icons/data_tables.png',
@@ -38,7 +37,7 @@
     };
     const icon = (name,cls) => {
       const img=make('img',cls);
-      img.src=new URL(name,prefix).href;
+      img.setAttribute('src','../../'+name);
       img.width=img.height=32;
       img.alt='';
       img.setAttribute('aria-hidden','true');
@@ -55,7 +54,7 @@
     const bar=make('nav','upb-nav');
     bar.setAttribute('aria-label','ניווט במאגרי השאלות');
     const portal=make('a','upb-back','חזרה לכל המאגרים');
-    portal.href=new URL('computers/',prefix).href;
+    portal.setAttribute('href','../index.html');
     bar.append(portal);
     hero.before(bar);
     controls.classList.add('upb-controls');
