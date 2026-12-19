@@ -85,7 +85,84 @@
     };
     controls.prepend(toolbar);
     move(field,toolbar);
-    toolbar.append(filters[0],prints[0],filters[1],prints[1]);
+    toolbar.append(filters[0],prints[0]);
+    // Only the banks' adapters determine eligibility and navigate. No DOM
+    // search/reveal handler (including filter-clearing deep links) is reused.
+    const random=make('button','upb-toggle','שאלה רנדומלית');
+    random.type='button';
+    random.id='upb-random';
+    random.disabled=true;
+    const randomStatus=make('div','upb-random-status');
+    randomStatus.id='upb-random-status';
+    randomStatus.setAttribute('role','status');
+    randomStatus.setAttribute('aria-live','polite');
+    randomStatus.setAttribute('aria-atomic','true');
+    random.setAttribute('aria-describedby',randomStatus.id);
+    toolbar.append(random,randomStatus);
+    const noRandom='אין שאלות לבחירה בסינון הנוכחי.';
+    const sayRandom=text=>{
+      if(randomStatus.textContent!==text)randomStatus.textContent=text;
+    };
+    const cardKey=node=>node?.dataset.questionId||node?.dataset.id||node?.id;
+    let adapter, lastRandom, priorFocus;
+    const keyFor=item=>item instanceof Element?cardKey(item):item.id;
+    const findKey=(items,key)=>items.findIndex(item=>keyFor(item)===key);
+    const readHash=()=>{
+      try{
+        const hash=decodeURIComponent(location.hash.slice(1));
+        const node=document.getElementById(hash);
+        return cardKey(node?.closest('article,.question-card'))||hash;
+      }catch{return '';}
+    };
+    const refreshRandom=()=>{
+      if(!adapter)return;
+      const items=adapter.eligible();
+      random.disabled=items.length===0;
+      if(random.disabled)sayRandom(noRandom);
+      else if(randomStatus.textContent===noRandom||(lastRandom&&findKey(items,lastRandom)<0))sayRandom('');
+    };
+    window.PracticeBankRandom={
+      register(config){
+        if(adapter)return;
+        adapter=config;
+        // Observe only the native count, not the entire bank. Input/change
+        // keeps the availability fresh while a bank's filter is debounced.
+        if(config.watch)new MutationObserver(refreshRandom).observe(config.watch,{childList:true,subtree:true,characterData:true});
+        controls.addEventListener('input',()=>queueMicrotask(refreshRandom));
+        controls.addEventListener('change',()=>queueMicrotask(refreshRandom));
+        priorFocus=readHash();
+        document.addEventListener('focusin',e=>{
+          const card=e.target.closest('article,.question-card');
+          const id=cardKey(card);
+          if(id)priorFocus=id;
+        });
+        window.addEventListener('hashchange',()=>{priorFocus=readHash();lastRandom=null;});
+        refreshRandom();
+      }
+    };
+    random.addEventListener('click',()=>{
+      if(!adapter)return;
+      const items=adapter.eligible();
+      if(items.length===0){refreshRandom();return;}
+      const current=adapter.current?.()||priorFocus||lastRandom;
+      const omit=items.length>1?findKey(items,current):-1;
+      // Uniform index into the pool, skipping one existing index. No
+      // sampling loop, duplicate bias, or retries for a two-question pool.
+      let i=Math.floor(Math.random()*(items.length-(omit>=0?1:0)));
+      if(omit>=0&&i>=omit)i++;
+      const item=items[i], key=keyFor(item), node=adapter.show(item);
+      if(!node||node.hidden||node.classList.contains('hidden')){refreshRandom();return;}
+      lastRandom=priorFocus=key;
+      node.querySelectorAll('details.solution[open],details.solution-detail[open]').forEach(d=>{d.open=false;});
+      const focus=node.querySelector('h3,h2')||node;
+      if(!focus.hasAttribute('tabindex'))focus.tabIndex=-1;
+      focus.classList.add('upb-random-focus');
+      focus.focus({preventScroll:true});
+      try{focus.scrollIntoView({behavior:'instant',block:'start',inline:'nearest'});}
+      catch{focus.scrollIntoView({block:'start',inline:'nearest'});}
+      sayRandom('נבחרה שאלה רנדומלית: '+(focus.textContent.trim()||key));
+    });
+    toolbar.append(filters[1],prints[1]);
     move(filter,filters[1]);
     if(reset&&controls.contains(reset))move(reset,filters[1]);
     printNodes.forEach(node=>move(node,prints[1]));
