@@ -14,20 +14,19 @@ Classes and Objects content fingerprints are regenerated for records whose SVG b
 
 ## V2 runtime transition
 
-The nine bank pages already ship the SVG and CSS they render. None loads a V1.3.0 diagram runtime, so no redirect or script replacement is needed for these banks. Their student URLs and existing diagrams are unchanged. The stable Gallery stylesheet name remains `banks-v1.css`; it does not identify a JavaScript dependency.
+The nine bank pages already ship the SVG and CSS they render. None loads a V1.3.0 diagram runtime, so no redirect or script replacement is needed for these banks. The student URLs are unchanged; newer static V2 outputs are tracked below. The stable Gallery stylesheet name remains `banks-v1.css`; it does not identify a JavaScript dependency.
 
 The [Activity UML companion](../../computers/Classes_and_Objects/edd-pilot/index.html) now uses the pinned V2.0.0-alpha.14 bundle through the existing `edu-diagram` interface. Its [legacy version](../../computers/Classes_and_Objects/edd-pilot/legacy.html) and original script remain available. The same class name, fields and methods were verified at 320, 390 and 1366 pixels, with fit/readable/zoom, exports and one-page A4 print tested locally. This does not promote the prerelease to a stable version or claim that existing static bank diagrams have been converted to native V2 components.
 
 Start new work from the [V2 CS Starter](https://philiparad.github.io/Educational-Diagram-Design/examples/cs-project-starter.html). If an existing static diagram is intentionally redesigned, validate its data against the exercise and compare solution visibility, mobile, print and exports before replacing it.
 
-## V2 gallery migration for embedded figures
+## V2 gallery profile and original rollout
 
 All nine CS bank documents load the V2.0.0-alpha.14 visual profile
 (`banks-v2.css`). Its colors and dotted paper derive from the pinned V2
 [visual tokens](https://github.com/philiparad/Educational-Diagram-Design/blob/f784b6a7017cd1eb5296f07a891796f694318792/src/visual-foundation.js)
 and [renderer](https://github.com/philiparad/Educational-Diagram-Design/blob/f784b6a7017cd1eb5296f07a891796f694318792/src/visual-renderer.js).
-The V2 profile changes the presentation of existing SVGs and accessible
-figure tables without regenerating their diagrams or guessing a model.
+The V2 stylesheet changes presentation only; renderer-generated outputs are tracked separately. The following examples describe the original styling rollout.
 The base stylesheet still provides existing fonts and figure compatibility;
 there is no additional browser renderer, no extra CDN, and no old runtime
 loaded by the banks.
