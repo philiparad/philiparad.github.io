@@ -19,3 +19,35 @@ The nine bank pages already ship the SVG and CSS they render. None loads a V1.3.
 The [Activity UML companion](../../computers/Classes_and_Objects/edd-pilot/index.html) now uses the pinned V2.0.0-alpha.14 bundle through the existing `edu-diagram` interface. Its [legacy version](../../computers/Classes_and_Objects/edd-pilot/legacy.html) and original script remain available. The same class name, fields and methods were verified at 320, 390 and 1366 pixels, with fit/readable/zoom, exports and one-page A4 print tested locally. This does not promote the prerelease to a stable version or claim that existing static bank diagrams have been converted to native V2 components.
 
 Start new work from the [V2 CS Starter](https://philiparad.github.io/Educational-Diagram-Design/examples/cs-project-starter.html). If an existing static diagram is intentionally redesigned, validate its data against the exercise and compare solution visibility, mobile, print and exports before replacing it.
+
+## V2 gallery migration for embedded figures
+
+All nine CS bank documents load the V2.0.0-alpha.14 visual profile
+(`banks-v2.css`). Its colors and dotted paper derive from the pinned V2
+[visual tokens](https://github.com/philiparad/Educational-Diagram-Design/blob/f784b6a7017cd1eb5296f07a891796f694318792/src/visual-foundation.js)
+and [renderer](https://github.com/philiparad/Educational-Diagram-Design/blob/f784b6a7017cd1eb5296f07a891796f694318792/src/visual-renderer.js).
+The V2 profile changes the presentation of existing SVGs and accessible
+figure tables without regenerating their diagrams or guessing a model.
+The base stylesheet still provides existing fonts and figure compatibility;
+there is no additional browser renderer, no extra CDN, and no old runtime
+loaded by the banks.
+
+- **Native-derived SVGs:** Queue Q-0001 uses the pinned native queue nodes for
+  its given state and retains the four operation prompts and blank answers.
+  Strings uses the native indexed-array nodes in a compact V2 artboard for
+  the existing C/O/D/E example. Three short Binary Tree examples (even levels, level maximum and genetic tree) use native V2 trees and keep their ASCII mobile paths. These examples remain static.
+- **Custom V2 SVG:** Classes & Objects Q146 uses V2 Gallery framing while
+  keeping the optional Car-to-Employee association. The pinned UML renderer
+  supports inheritance, not that association; the new arrow does not imply
+  inheritance. Both embedded copies of this solution SVG agree.
+- **Other embedded figures:** Preserve the authored geometry, semantic colors
+  where not assigned an existing Gallery paint role, captions, SVG labels,
+  DOM placement, accessible mobile alternatives and print behavior. Apply the
+  V2 paint roles to retained drawings and use V2 framing and colors for
+  semantic HTML grids, trace tables and the Matrices bar figure. These are not
+  described as native V2 redraws. In particular, do not turn blank trace inputs
+  into computed solutions; preserve shared references, sparse positions, game
+  board states and all sourced example data.
+- **Scope:** Exactly the nine banks linked by the CS portal. Original exercise
+  provenance references and UI icons are not diagram inputs. No embedded
+  source-scan or educational raster figures were found in this set.
