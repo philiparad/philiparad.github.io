@@ -318,6 +318,9 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
                 issues.append('MathJax reported a formula rendering error')
 
         for i, (mode, button) in enumerate(cfg['buttons'].items(), 1):
+            shared = page.locator('button[aria-controls="upb-print"]')
+            if shared.count() and shared.get_attribute('aria-expanded') == 'false':
+                shared.click()
             if cfg.get('print_select'):
                 page.locator('#' + cfg['print_select']).select_option(button)
             page.locator('#' + cfg.get('print_button', button)).click(timeout=60000)
