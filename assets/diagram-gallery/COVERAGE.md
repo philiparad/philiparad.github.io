@@ -51,3 +51,5 @@ loaded by the banks.
 - **Scope:** Exactly the nine banks linked by the CS portal. Original exercise
   provenance references and UI icons are not diagram inputs. No embedded
   source-scan or educational raster figures were found in this set.
+
+See the [exact V2 renderer audit and bank counts](V2-RENDERER-AUDIT.md) for the larger conversion pass and remaining authored exceptions. An earlier bullet's named examples describe the initial styling rollout, not the current native-output coverage.
