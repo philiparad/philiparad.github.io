@@ -8,22 +8,22 @@ The V2 palette and a V2 frame are not evidence of generation. The [baseline](htt
 |---|---:|---:|---:|---:|
 | Arrays | 71 | 71 | 0 | 0 |
 | Strings | 1 | 1 | 0 | 0 |
-| Matrices | 222 | 209 | 0 | 13 |
-| Classes & Objects | 252 | 30 | 1 | 221 |
+| Matrices | 222 | 222 | 0 | 0 |
+| Classes & Objects | 252 | 58 | 1 | 193 |
 | Queue | 88 | 88 | 0 | 0 |
 | Linked List | 266 | 266 | 0 | 0 |
 | Binary Tree | 114 | 86 | 0 | 28 |
 | Recursion | 115 | 115 | 0 | 0 |
 | Complexity | 13 | 13 | 0 | 0 |
-| **Total** | **1,142** | **879** | **1** | **262** |
+| **Total** | **1,142** | **920** | **1** | **221** |
 
-Repeated uses of the same figure count as occurrences; print clones do not. V2 worksheets, trace tables and linked/tree SVGs were fit to bank layouts. In composites, source-specific links, arrows, labels, highlights, or page geometry remain where needed to preserve meaning. For example, the Matrices spiral retains its independently walked arrows, and Classes Q154 retains its exact association with native V2 panels. Source question data, solution text and code, input blanks, reveal behavior, and student paths are not changed. Existing solutions are not promoted to question-side diagrams.
+Repeated uses of the same figure count as occurrences; print clones do not. V2 worksheets, trace tables and linked/tree SVGs were fit to bank layouts. In composites, source-specific links, arrows, labels, highlights, or page geometry remain where needed to preserve meaning. For example, the Matrices spiral retains its independently walked arrows, and Classes Q154 retains its exact association with native V2 panels. Source question data, solution text and code, input blanks, reveal behavior, and student paths are not changed. In Classes & Objects, the additional 22 solution graphics and six prompt graphics were verified separately; the prompt trace worksheets retain all 32 original unknown placeholders. Existing solutions are not promoted to question-side diagrams.
 
 ## Remainder
 
-- **Classes & Objects (221):** includes typed UML relationships with multiplicities, roles and ownership; object/reference graphs with aliases, shared objects or null; and compound or state illustrations. A single native class box does not verify a whole relationship diagram. Finish migrations against independent C# or prompt models, with exact label, edge and endpoint comparison.
+- **Classes & Objects (193):** includes typed UML relationships with multiplicities, roles and ownership; object/reference graphs with aliases, shared objects or null; and compound or state illustrations. A single native class box does not verify a whole relationship diagram. Finish migrations against independent C# or prompt models, with exact label, edge and endpoint comparison. Of the 193: 188 are solution-side (48 connected class, 23 connected object, 104 compound authored panels, five single panels, four custom composites, three state diagrams, one object trace). Five are question-side (two initial object/constraint diagrams and three route/interval/dimension sketches). The release did not add unsupported associations or infer missing source states from the figures under review.
 - **Binary Tree (28):** affected diagrams lack an exact independently established model. A transformation rule or a partial path does not determine an original tree. Obtain the corresponding source or separately reconstruct the intended topology before replacing it.
-- **Matrices (13):** 11 authored composite chess/Reversi boards and two interactive demo boards require V2 support for cell glyphs, state updates and print behavior. The 207 migrated static grids retain accessible HTML for print and forced colors.
+- **Matrices:** all 222 contain V2 output. Composite chess/Reversi boards retain their original glyphs, marked cells and semantics on V2 cells. Two interactive tables show V2 screen output for the exact existing selectable states; event handlers, focus, and state changes remain authored and unchanged. HTML fallback remains for high contrast, print, and any state outside the verified models.
 - **Classes Q146:** the existing custom V2 association is counted separately, not a native library export.
 
 The release workflow checks automatic illustration and A4 behavior, not independent review decisions. Check the exact pull-request revision before reporting a pass. Do not treat adopting the V2 visual profile, or running automated captures, as 100% migration.
