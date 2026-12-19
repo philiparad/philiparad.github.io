@@ -12,10 +12,10 @@ The V2 palette and a V2 frame are not evidence of generation. The [baseline](htt
 | Classes & Objects | 252 | 252 | 0 | 0 |
 | Queue | 88 | 88 | 0 | 0 |
 | Linked List | 266 | 266 | 0 | 0 |
-| Binary Tree | 114 | 99 | 0 | 15 |
+| Binary Tree | 114 | 114 | 0 | 0 |
 | Recursion | 115 | 115 | 0 | 0 |
 | Complexity | 13 | 13 | 0 | 0 |
-| **Total** | **1,142** | **1,127** | **0** | **15** |
+| **Total** | **1,142** | **1,142** | **0** | **0** |
 
 Repeated uses of the same figure count as occurrences; print clones do not. V2 worksheets, trace tables and linked/tree SVGs were fit to bank layouts. In composites, source-specific links, arrows, labels, highlights, or page geometry remain where needed to preserve meaning. For example, the Matrices spiral retains its independently walked arrows, and Classes Q154 retains its exact association with native V2 panels. Source question data, solution text and code, input blanks, reveal behavior, and student paths are not changed. In Classes & Objects, the additional 22 solution graphics and six prompt graphics were verified separately; the prompt trace worksheets retain all 32 original unknown placeholders. Existing solutions are not promoted to question-side diagrams.
 
@@ -59,10 +59,6 @@ Nine additional solution figures use V2 output. Q34 shows equal arrays in both i
 
 The last fifteen solution figures use V2-backed geometry or compartments. Where a size is an exercise constraint rather than a C# allocation, the new figure makes that distinction. Given class interfaces are shown without inventing private members. The wide and narrow alternatives retain the visible fields and method types in their accessible descriptions. All 252 authoritative Classes placements (241 solution and 11 question figures) are now V2-backed. Alternate renderings, mirrors and print clones are not counted again. Some typed composites retain authored paths or frames; the count does not imply automatic routing. Question-only A4 output is pixel-identical; all 1,712 page assignments are preserved. Written prompts, solution prose and C# remain unchanged.
 
-## Remainder
-
-- **Binary Tree (15):** the remaining placements lack an exact independently established model. A transformation rule or a partial path does not uniquely determine a before-tree, and an authorized local adaptation is not necessarily an exact match to the original exam. Retain these diagrams until the precise model is independently verified.
-
 ## Binary Tree source-verification batch
 
 Compared 13 placements against original exercise evidence, independent written constructors or published worked examples, preserving ordered path values, placement, and labels. Twelve match the deployed geometry. For Q194 (Wrap), the original source puts 4 and 1 under the node 6, at LRL and LRR; the visible diagram, model, accessible description and mobile fallback now agree. Question and solution text, code, and verified return are unchanged. There were 297 fixture checks across 320, 390 and 1366 px; question-only, solution-only and combined A4 prints retained 216, 213 and 276 pages and the original diagram placements. No original source scans are shipped.
@@ -73,6 +69,10 @@ The release workflow checks automatic illustration and A4 behavior, not independ
 
 ## Typed binary-tree node shapes
 
-The V2.0.0-alpha.15 shape rule was applied to the nine canonical CS banks wherever their native binary-tree SVGs contained true numeric values. The Binary Tree bank has 90 updated placements (521 numeric nodes); its nine other native trees contain text labels and need no change. Recursion's 13 native binary-tree diagrams contain text such as call signatures and already use rounded rectangles. No other canonical CS bank contains this typed binary-tree SVG. Numeric-looking strings remain text. All fifteen originally authored Binary Tree diagrams were explicitly left unchanged.
+The V2.0.0-alpha.15 shape rule was applied to the nine canonical CS banks wherever their native binary-tree SVGs contained true numeric values. The Binary Tree bank has 90 updated placements (521 numeric nodes); its nine other native trees contain text labels and need no change. Recursion's 13 native binary-tree diagrams contain text such as call signatures and already use rounded rectangles. No other canonical CS bank contains this typed binary-tree SVG. Numeric-looking strings remain text. At that stage the other fifteen Binary Tree diagrams remained authored; see the final migration below.
 
 The static migration keeps each SVG artboard and crop, node centers, visible labels, accessible descriptions, and graph topology. Only numeric outlines, connectors touching those outlines, and the provenance version change. The tool `tools/bank-release/typed_binary_tree_svg.py` operates on explicitly typed native SVGs; it is not a general drawing classifier.
+
+## Final Binary Tree migration
+
+The owner approved updating the remaining 15 illustrations across 11 questions. Their ordered label paths were checked against the original SVG endpoints and the previously reviewed comparison models. The V2.0.0-alpha.15 exports retain the original centers, artboards, accessible text and question/solution placements (nine prompts and six solutions). This preserves the bank’s local examples without claiming they are exact reproductions of historical exams. The 55 numeric nodes are circles. The five nodes of the character-expression example (Q192) are rounded rectangles, including the character digits, in keeping with its declared BinNode<char> input. The question statements, model records, solutions and other 99 SVGs are unchanged. All 114 Binary Tree placements are now V2-backed.
