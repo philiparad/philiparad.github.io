@@ -9,7 +9,7 @@
     const filter = search?.closest('.filters,.toolbar-grid,.toolbar');
     const field = search?.closest('.field,label');
     const controls = filter?.closest('#controls,#tools,.panel,.tools');
-    if (!hero || !heading || !search || !field || !controls || !filter) return;
+    if (root.dataset.upbMounted || !hero || !heading || !search || !field || !controls || !filter) return;
 
     const id = name => document.getElementById(name);
     const file = location.pathname.split('/').at(-1);
@@ -43,20 +43,14 @@
       img.setAttribute('aria-hidden','true');
       return img;
     };
-    root.classList.add('upb-active');
-    hero.classList.add('upb-hero');
-    heading.classList.add('upb-heading');
-    heading.prepend(icon(bankIcons[file] || 'icons/computer.png','upb-heading-icon'));
-    // Only decorate existing section headings that do not already have an icon.
-    for (const h of main.querySelectorAll(':scope > section > h2, :scope > section > .unit-banner > h2, #practice > section > h2')) {
-      if(!h.querySelector('img,svg,.library-icon'))h.prepend(icon(bankIcons[file] || 'icons/computer.png','upb-section-icon'));
-    }
-    const bar=make('nav','upb-nav');
-    bar.setAttribute('aria-label','ניווט במאגרי השאלות');
-    const portal=make('a','upb-back','חזרה לכל המאגרים');
-    portal.setAttribute('href','../index.html');
-    bar.append(portal);
-    hero.before(bar);
+    root.dataset.upbMounted='true';
+    const addSectionIcons=()=>{
+      for (const h of main.querySelectorAll(':scope > section > h2, :scope > section > .unit-banner > h2, #practice > section > h2')) {
+        if(!h.querySelector('img,svg,.library-icon'))h.prepend(icon(bankIcons[file] || 'icons/computer.png','upb-section-icon'));
+      }
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addSectionIcons,{once:true});
+    else addSectionIcons();
     controls.classList.add('upb-controls');
     filter.classList.add('upb-filter-grid');
     field.classList.add('upb-search-field');
@@ -125,11 +119,14 @@
       for(const [node,,target] of originals)target.append(node);
       toolbar.prepend(field);
     };
-    window.addEventListener('beforeprint',enablePrintLayout);
-    window.addEventListener('afterprint',restoreScreen);
-    media.addEventListener?.('change',event=>event.matches?enablePrintLayout():restoreScreen());
-    if(media.matches)enablePrintLayout();
+    const bindPrint=()=>{
+      window.addEventListener('beforeprint',enablePrintLayout);
+      window.addEventListener('afterprint',restoreScreen);
+      media.addEventListener?.('change',event=>event.matches?enablePrintLayout():restoreScreen());
+      if(media.matches)enablePrintLayout();
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindPrint,{once:true});
+    else bindPrint();
   };
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
-  else init();
+  init();
 })();

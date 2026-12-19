@@ -280,7 +280,10 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('response', on_response)
         page.add_init_script('window.__requestedPrints=0; window.print=()=>window.__requestedPrints++')
+        page.add_init_script("document.addEventListener('readystatechange',()=>{if(document.readyState==='interactive')window.__bankShellAtInteractive=!!document.querySelector('.upb-toolbar')&&!!document.querySelector('.upb-hero .upb-heading-icon')&&!document.documentElement.classList.contains('upb-pending');});")
         page.goto(f"{origin}/{cfg['file']}", wait_until='load', timeout=60000)
+        if page.locator('link[data-practice-bank][href*="banks.css?v=3"]').count() and not page.evaluate('window.__bankShellAtInteractive === true'):
+            issues.append('The bank toolbar was not ready when the document finished parsing')
         data = page.evaluate(INVENTORY, cfg)
         rows = data['rows']
         ids = {row['id'] for row in rows}

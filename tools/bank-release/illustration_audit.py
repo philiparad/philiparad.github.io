@@ -81,7 +81,10 @@ def setup(browser,origin,root,cfg,width,issues):
     page.on('requestfailed',lambda r:issues.append('Request failed: '+r.url))
     page.on('response',lambda r:issues.append(f'HTTP {r.status}: {r.url}') if r.status>=400 else None)
     page.add_init_script('window.__illustrationPrints=0;window.print=()=>window.__illustrationPrints++')
+    page.add_init_script("document.addEventListener('readystatechange',()=>{if(document.readyState==='interactive')window.__bankShellAtInteractive=!!document.querySelector('.upb-toolbar')&&!!document.querySelector('.upb-hero .upb-heading-icon')&&!document.documentElement.classList.contains('upb-pending');});")
     page.goto(origin+'/'+cfg['file'],wait_until='load',timeout=90000)
+    if page.locator('link[data-practice-bank][href*="banks.css?v=3"]').count() and not page.evaluate('window.__bankShellAtInteractive === true'):
+        issues.append('The bank toolbar was not ready when the document finished parsing')
     page.evaluate('document.fonts.ready')
     return page
 
