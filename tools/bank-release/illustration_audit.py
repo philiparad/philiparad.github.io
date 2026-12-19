@@ -147,6 +147,9 @@ def raster_pdf(pdf,out,issues):
 
 def native_print(page,bank,cfg,mode,button,out,issues):
     before=page.evaluate('window.__illustrationPrints')
+    shared=page.locator('button[aria-controls="upb-print"]')
+    if shared.count() and shared.get_attribute('aria-expanded')=='false':
+        shared.click()
     if bank=='arrays' or cfg.get('print_select'):
         page.locator('#print-mode').select_option(button);page.locator('#print').click()
     else:
