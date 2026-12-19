@@ -9,13 +9,13 @@ The V2 palette and a V2 frame are not evidence of generation. The [baseline](htt
 | Arrays | 71 | 71 | 0 | 0 |
 | Strings | 1 | 1 | 0 | 0 |
 | Matrices | 222 | 222 | 0 | 0 |
-| Classes & Objects | 252 | 228 | 0 | 24 |
+| Classes & Objects | 252 | 237 | 0 | 15 |
 | Queue | 88 | 88 | 0 | 0 |
 | Linked List | 266 | 266 | 0 | 0 |
 | Binary Tree | 114 | 99 | 0 | 15 |
 | Recursion | 115 | 115 | 0 | 0 |
 | Complexity | 13 | 13 | 0 | 0 |
-| **Total** | **1,142** | **1,103** | **0** | **39** |
+| **Total** | **1,142** | **1,112** | **0** | **30** |
 
 Repeated uses of the same figure count as occurrences; print clones do not. V2 worksheets, trace tables and linked/tree SVGs were fit to bank layouts. In composites, source-specific links, arrows, labels, highlights, or page geometry remain where needed to preserve meaning. For example, the Matrices spiral retains its independently walked arrows, and Classes Q154 retains its exact association with native V2 panels. Source question data, solution text and code, input blanks, reveal behavior, and student paths are not changed. In Classes & Objects, the additional 22 solution graphics and six prompt graphics were verified separately; the prompt trace worksheets retain all 32 original unknown placeholders. Existing solutions are not promoted to question-side diagrams.
 
@@ -51,9 +51,13 @@ Seven solution figures now contain V2-derived output. Q140, Q147 and Q160 use V2
 
 Six solution figures now contain V2-derived output. Q50 shows the three mutually exclusive aliasing cases and their two different mutations. Q61, Q69 and Q80 show parameter or method-use dependencies rather than ownership; Q80 shows the source-proved distinct indices. Q150 combines the illustrative active slices with the resulting linked list without assuming values for unused capacity. Q151 labels the supplied node interface instead of assuming private member names. Prompt/answer prose and code are untouched; the only changes to extracted solution-print text are figure wording in Q50, Q80, Q150 and Q151. All page-to-question assignments and question-only output remain unchanged.
 
+## Classes example states, flow phases and method inputs
+
+Nine additional solution figures use V2 output. Q34 shows equal arrays in both illustrative reference cases; Q155 and Q156 show the source-supported game phases; Q159 distinguishes the two new cards in the demonstrated operation from deck capacity and retains the method and field list in the accessible description. Q201, Q203, Q204 and Q209 distinguish method inputs from stored fields. Q299 shows the supplied date interface and the declared ticket storage. Author-written question and solution prose, C#, and random navigation are unchanged. All A4 page assignments are preserved; only the replaced figure regions differ in the solution-bearing print modes.
+
 ## Remainder
 
-- **Classes & Objects (24):** includes typed UML relationships with multiplicities, roles and ownership; object/reference graphs with aliases, shared objects or null; and compound or state illustrations. A single native class box does not verify a whole relationship diagram. Finish migrations against independent C# or prompt models, with exact label, edge and endpoint comparison. All 24 remaining authored placements are solution-side; every existing question-side Classes diagram now contains verified V2-derived output. The release did not add unsupported associations or infer missing source states from the figures under review.
+- **Classes & Objects (15):** includes typed UML relationships with multiplicities, roles and ownership; object/reference graphs with aliases, shared objects or null; and compound or state illustrations. A single native class box does not verify a whole relationship diagram. Finish migrations against independent C# or prompt models, with exact label, edge and endpoint comparison. All 15 remaining authored placements are solution-side; every existing question-side Classes diagram now contains verified V2-derived output. The release did not add unsupported associations or infer missing source states from the figures under review.
 - **Binary Tree (15):** the remaining placements lack an exact independently established model. A transformation rule or a partial path does not uniquely determine a before-tree, and an authorized local adaptation is not necessarily an exact match to the original exam. Retain these diagrams until the precise model is independently verified.
 
 ## Binary Tree source-verification batch
