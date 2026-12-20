@@ -45131,16 +45131,57 @@ for(const q of Q.slice(299)){
   for(const m of cs.matchAll(/\b(?:class|struct|interface|enum)\s+([A-Za-z_]\w*)/g))ZIP_1119_CODE_TYPES.add(m[1]);
 }
 let CODE_TYPES=BASE_CODE_TYPES;
-function withCodeTypes(q,draw){
-  const previous=CODE_TYPES;
+let codeQuestion=null, codeForPrint=false;
+const javaProseFeatures={"co-004-a":["toString"],"co-bag-899222-2017-3-2":["main"],"co-workshop-08-17":["main","out"],"co-027-1a":["random"],"co-workshop-04-01":["toString","money"],"co-workshop-30-09":["toString"],"co-workshop-08-19":["main","out"],"co-q4-domino-class":["toString"],"co-done-targil":["toString"],"co-workshop-08-20":["out"],"co-q4-static-debug":["main"],"co-done-student-three":["out"],"co-new-time":["toString"],"co-workshop-30-12":["toString"],"co-workshop-14-25":["toString"],"co-003-intro2":["out"],"co-workshop-08-22":["out"],"co-workshop-08-23":["out"],"co-003-1b":["out"],"co-bag-899381-2020B-2-4-1":["out"],"co-workshop-30-02":["toString","out"],"co-q4-bank-trace":["main"],"co-q4-bank-variants":["main"],"co-003-2c":["out"],"co-bag-899222-2017-4-4":["out"],"co-001-1c":["toString","out"],"co-bag-899381-2021B-3-2":["random"],"co-q4-gooddeeds":["main","out"],"co-q4-family":["main","out"],"co-q4-artwork":["out"],"co-q4-domino-practice":["toString","main","random","out"],"co-q4-domino-stock":["toString","random","out"],"co-done-targil-array":["toString","main","random","out"],"co-done-phone-main":["toString","main","out"],"co-bag-899381-2019-2-2":["out"],"co-010-3":["random"],"co-workshop-08-18":["main","out"],"co-q4-cinema":["out"],"co-q4-domino-hand":["toString","out"],"co-q4-domino-board":["toString","out"],"co-q4-domino-pack-stock":["toString","random"],"co-done-phone":["toString"],"co-done-student-grades":["toString"],"co-new-baby":["main","out"],"co-new-sequence":["random"],"co-new-basketball-five":["toString","main","out"],"co-004-f":["random"],"co-027-3d":["out"],"co-bag-899381-2019-3-3":["out"],"co-bag-899381-2021-4-7-2":["out"],"co-workshop-02-06":["toString","main","money","out"],"co-workshop-00-07":["toString"],"co-workshop-30-13":["toString"],"co-workshop-05-16":["toString","main","money","out"],"co-done-dvd-store":["out"],"co-done-points":["toString"],"co-done-student-main":["main","out"],"co-fleet-car":["toString"],"co-fleet-employee":["toString","out"],"co-q4-domino-game":["out"],"co-q4-domino-interactive":["toString","main","out"],"co-new-clash-main":["main","out"],"co-fleet-company":["toString","random","out"],"co-fleet-main":["main","random","out"],"co-080-addition-pair":["toString"],"co-080-room-lottery":["random"],"co-080-signed-pairs":["main"],"co-080-team-coin-trade":["main","random"],"co-080-drink-menu":["random"],"co-080-solitaire-piles":["random"],"co-080-gadget-premium":["toString"],"co-080-meal-minimum":["toString"],"co-080-flight-similarity":["out"],"co-080-sprinter-race":["out"],"co-080-room-house-power":["out"],"co-080-month-bill-alerts":["out"],"co-080-product-inventory":["money"],"co-080-building-floor-counts":["out"],"co-080-olympiad-candidates":["out"],"co-080-bus-company-same-city":["out"],"co-080-startend-range-trace":["out"],"co-080-picture-majority-color":["out"],"co-080-dividor-proper-divisor-average":["main","out"],"co-080-card-two-constructors-demo":["main","out"],"co-111-busline-city-groups":["out"],"co-111-traveler-read-summary":["toString","main","money","out"],"co-111-trip-accessible-itinerary":["toString"],"co-111-train-engine-and-mean":["main","money","out"],"co-111-chocolate-object-copy":["toString","main","money","out"],"co-111-speed-trap-roads":["out"],"co-111-bowling-prior-pair":["random"],"co-111-candle-factory":["main"],"co-111-bitcard-pay":["money","out"],"co-111-worker-payroll":["main","money","out"],"co-111-league-game-totals":["out"],"co-111-flag-ordered-insertion":["out"],"co-138-weekly-poll-history":["out"],"co-138-student-support-add-and-day-report":["out"],"co-138-dice-board-player-threat":["random","out"],"co-138-activities-room-planning":["main","random","out"],"co-138-cake-store-ingredient-consumption":["out"],"co-138-trip-family-pricing":["main","out"],"co-138-yard-fence-cost":["main","money","out"],"co-138-player-score-threshold":["main"],"co-138-ad-break-report":["main","out"],"co-138-book-sort-console":["toString","main","out"],"co-138-model-filter-tallest":["main","out"],"co-138-rational-group-sum":["main"],"co-138-task-manager-time":["main"],"co-138-pixel-image-blend":["main"],"co-138-contestant-score-penalties":["main","out"],"co-138-addition-pair-add-trace":["toString","main","out"],"co-138-gameplay-price-age-mode":["main","money"],"co-181-family-city-tax-reduction":["main","out"],"co-181-word-repetition-tostring-trace":["toString","main","out"],"co-181-soft-drink-box-stock-analysis":["money","out"],"co-181-student-marks-conditional-trace":["main","out"],"co-181-book-inclusive-year-trace":["main","out"],"co-181-cellular-branch-inventory":["money"],"co-181-transport-direction-day-totals":["out"],"co-181-city-school-survey":["main","out"],"co-181-school-donation-average":["out"],"co-181-two-deck-score-race":["main","random","out"],"co-181-court-booking-shifts":["out"],"co-181-toy-car-factory-stock":["toString","main","out"],"co-220-pen-default-update-nested-trace":["main","out"],"co-220-ball-game-player-state-trace":["random"],"co-220-button-size-overload-trace":["main","out"],"co-220-tic-tac-toe-complete-game":["toString","main","out"],"co-220-parking-entry-duration-and-fees":["out"],"co-220-workshop-schedule-capacity-popularity":["out"],"co-1119-fastest-runner":["main","out"],"co-1119-learning-status":["out"],"co-1119-community-centre-classes":["out"],"co-1119-cruise-party":["money","out"],"co-1119-movie-packages":["money"],"co-1119-basketball-union":["out"],"co-1119-second-price-auction":["money"],"co-1119-integer-array-lab":["toString","main","out"],"co-1119-dog-boarding":["out"],"co-1119-teacher-hours-and-subjects":["out"],"co-20261219-fun-trace":["main","out"]};
+function javaProse(q,t){
+  const features=javaProseFeatures[q.id]||[];
+  let u=t;
+  // These are wording changes only. Code bodies and literal input/output stay untouched.
+  if(q.id==='co-done-targil')u=u.replaceAll('חילוק שלמים של C#','חילוק שלמים המעוגל לכיוון אפס').replaceAll('לפי כללי C#','לפי כללי חילוק שלמים ושארית').replaceAll('את כללי C# לחילוק ולשארית','את כללי חילוק השלמים והשארית');
+  if(q.id==='co-111-flag-ordered-insertion')u=u.replace('UpdateFlags(flags, ref count, flag):','UpdateFlags(Flag[] flags, int[] count, Flag flag): העבירו את המונה במערך בן תא אחד; מצבו נשמר ב־count[0].');
+  if(q.id==='co-080-meal-inheritance')u=u.replace('הורשה ובנאי base','הורשה וקריאה לבנאי מחלקת האב באמצעות super');
+  if(q.id==='co-workshop-08-23')u=u.replace('הפרמטרים מועברים לפי ערך. אין שימוש ב־ref.','הערכים של הפרמטרים השלמים מועברים בהעתקה.');
+  if(q.id==='co-q4-domino-practice')u=u.replace('a.Length','a.length');
+  if(q.id==='co-q4-domino-hand')u=u.replace('int.MaxValue / 12','178956970');
+  if(q.id==='co-181-two-deck-score-race')u=u.replace('הגרילו שני מספרים באמצעות Next(36).','הגרילו שני אינדקסים באמצעות nextInt(36). שמרו את ניקוד שני המשתתפים בשני התאים של score.');
+  if(q.id==='co-003-intro2')u=u.replaceAll('NullReferenceException','NullPointerException');
+  const words={bool:'boolean',string:'String'};
+  if(features.includes('toString'))words.ToString='toString';
+  if(features.includes('main'))words.Main='main';
+  if(features.includes('money'))words.decimal='BigDecimal';
+  if(features.includes('random'))words.Next='nextInt';
+  if(features.includes('out'))words['Console.WriteLine']='System.out.println';
+  words['int.MaxValue']='Integer.MAX_VALUE';
+  words['int.MinValue']='Integer.MIN_VALUE';
+  // Keep original bounds in Java rather than silently dropping a C# range guarantee.
+  if(features.includes('money'))u=u.replaceAll('אינו חורג מ־decimal','אינו עולה על 79228162514264337593543950335').replaceAll('כל הכפל בתחום decimal','תוצאת כל כפל אינה עולה על 79228162514264337593543950335');
+  return u.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:Console\.WriteLine|int\.(?:Max|Min)Value|bool|string|ToString|Main|decimal|Next)\b/g,token=>words[token]??token);
+}
+function withCodeTypes(q,draw,forPrint=false){
+  const previous=CODE_TYPES, oldQuestion=codeQuestion, oldPrint=codeForPrint;
+  codeQuestion=q;codeForPrint=forPrint;
   CODE_TYPES=q.display_order<=161?BASE_CODE_TYPES:q.display_order<=216?EXPANSION_CODE_TYPES:q.display_order<=241?ZIP_111_CODE_TYPES:q.display_order<=268?ZIP_138_CODE_TYPES:q.display_order<=290?ZIP_181_CODE_TYPES:q.display_order<=299?ZIP_220_CODE_TYPES:ZIP_1119_CODE_TYPES;
-  try{return draw();} finally{CODE_TYPES=previous;}
+  try{return draw();} finally{CODE_TYPES=previous;codeQuestion=oldQuestion;codeForPrint=oldPrint;}
 }
 // Recognize whole C# expressions, not adjacent Hebrew punctuation or whole paragraphs.
-function rich(e,t) {
+function rich(e,t){
+  if(codeQuestion&&(verifiedJavaSolutions[codeQuestion.id]||verifiedJavaPrompts[codeQuestion.id])){
+    const alt=javaProse(codeQuestion,t);
+    if(alt!==t){
+      if(codeForPrint)return richText(e,document.documentElement.dataset.codeLanguage==='java'?alt:t);
+      for(const [lang,txt] of [['csharp',t],['java',alt]]){
+        const span=E('span');span.dataset.codeLang=lang;
+        e.append(richText(span,txt));
+      }
+      return e;
+    }
+  }
+  return richText(e,t);
+}
+function richText(e,t) {
   const ident=/[A-Za-z_][A-Za-z_0-9]*#?/y;
   const ops=/\s*(?:>=|<=|==|!=|&&|\|\||\+\+|--|[-+*/%=<>]|≤|≥|≠)\s*/y;
-  const keywords=/^(?:Main|C#|Java|bool|int|double|char|string|long|float|void|null|true|false|this|new|return|static|public|private|while|for|if|else|array|class|struct|enum|First|Last)$/;
+  const keywords=/^(?:Main|C#|Java|boolean|bool|BigDecimal|String|main|super|int|double|char|string|long|float|void|null|true|false|this|new|return|static|public|private|while|for|if|else|array|class|struct|enum|First|Last)$/;
   function balanced(i) {
     const close={'(':')','[':']','<':'>'}, stack=[close[t[i++]]];
     let quote='';
@@ -45483,10 +45524,6 @@ function solution(q,forPrint=false){
     for(const text of steps)items.append(rich(E('li'),text));
     d.append(items);
   }
-  if(q.id==='co-003-intro2'){
-    const answer=d.querySelector('.answer-text');
-    if(answer) answer.append(document.createTextNode(' (ב־Java: NullPointerException).'));
-  }
   if(q.solution.edge_cases?.length){
     const examples=E('div',undefined,'edge-cases');
     examples.append(E('h4','מקרי בדיקה'));
@@ -45617,7 +45654,7 @@ function preparePrint(kind,selected=questionsForPrint()){
       }
     }
     host.append(p);
-  });
+  },true);
   return selected.map(q=>q.id);
 }
 $('heading').prepend(icon('computer.png'));$('unit').append(new Option('כל הנושאים',''));for(const u of U){$('unit').append(new Option(u.title,u.unit_id));const b=button('',()=>{clear();$('unit').value=u.unit_id;list=false;render();$('practice').scrollIntoView()},'unit');b.append(decorate(E('strong',u.title),'practice.png'),E('small',Q.filter(q=>q.unit_id===u.unit_id).length+' שאלות · '+u.refresher));$('units').append(b)}
