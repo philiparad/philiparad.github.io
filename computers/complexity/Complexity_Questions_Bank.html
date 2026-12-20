@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl" class="upb-active" data-edd-bank-profile="2.0.0-alpha.14">
+<html data-dynamic-dual-code lang="he" dir="rtl" class="upb-active" data-edd-bank-profile="2.0.0-alpha.14">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,6 +57,8 @@
 .vqr-question-visual[data-visual-review="cx-pdf-4"]>svg{max-height:132px!important;width:auto!important}
 .vqr-question-visual[data-visual-review="cx-ws-17"]>svg{max-height:240px!important;width:auto!important}
 }</style>
+<link rel="stylesheet" href="../../assets/practice-bank/code-language.css">
+<script src="../../assets/practice-bank/code-language.js"></script>
 </head>
 <body>
 <main>
@@ -15869,7 +15871,17 @@ const $=id=>document.getElementById(id), key='csbank:complexity-csharp:1', map=n
 function E(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function icon(name){const i=E('img');i.className='icon';i.alt='';i.src=icons[name];return i}
 function decorate(e,name){e.prepend(icon(name));return e}
+const JAVA_CODE_WORDS=/(?:\bConsole\.WriteLine\b|\bConsole\.Write\b|\bMath\.Sqrt\b|\bbool\b|\.Length\b|C#)/g;
+const JAVA_CODE_MAP={'Console.WriteLine':'System.out.println','Console.Write':'System.out.print','Math.Sqrt':'Math.sqrt','bool':'boolean','.Length':'.length','C#':'Java'};
+function javaCode(text){return text.replace(JAVA_CODE_WORDS,word=>JAVA_CODE_MAP[word]);}
+function langPair(csharp,java){
+    csharp.dataset.codeLang='csharp';java.dataset.codeLang='java';
+    const pair=document.createDocumentFragment();pair.append(csharp,java);
+    return pair;
+}
 function rich(e,t){
+    const codeMention=/(?:\bConsole\.WriteLine\b|\bConsole\.Write\b|\bMath\.Sqrt\b|\bbool\b|C#)/;
+
     const run=/[\p{Script=Latin}\p{N}ΘΩ√⌊⌈()[\]#\-−≤≥≠<>][\p{Script=Latin}\p{N}ΘΩ√⌊⌋⌈⌉_.,:;!?+&|\-−–×·÷*/=<>≤≥≠^%…()\[\]#\u02B0-\u02FF\u2070-\u209F \t]*/gu;
     const anchor=/[\p{Script=Latin}\p{N}ΘΩ√≤≥≠<>]/u;
     let offset=0;
@@ -15890,8 +15902,13 @@ function rich(e,t){
             const csharp=/(?:&&|\|\||\.Length\b|\+=|\b[A-Za-z_]\w*\[[^\]]+\]|C#)/.test(token);
             const b=E('bdi',csharp?undefined:token,csharp?'cx-inline-code':(token==='(n−1)+(n−2)+…+1 = n(n−1)/2'||token.length<=22&&/[()ΘΩ√≥≤^=⌈⌊\u02B0-\u02FF\u2070-\u209F]/u.test(token))?'math-token':undefined);
             b.dir='ltr';
-            if(csharp)b.append(E('code',token));
-            e.append(b,document.createTextNode(m[0].slice(token.length)));
+            const j=javaCode(token);
+            if(csharp||codeMention.test(token))b.replaceChildren(E('code',token));
+            if(j!==token){
+                const jb=b.cloneNode(false);jb.append(E('code',j));
+                e.append(langPair(b,jb));
+            }else e.append(b);
+            e.append(document.createTextNode(m[0].slice(token.length)));
         }else e.append(document.createTextNode(m[0]));
         offset=m.index+m[0].length;
     }
@@ -15899,7 +15916,7 @@ function rich(e,t){
     return e;
 }
 function P(t,c){return rich(E('p',undefined,c),t)}
-function pre(t){const p=E('pre');p.dir='ltr';p.className='code-block';p.append(E('code',t));return p}
+function pre(t){const block=code=>{const p=E('pre');p.dir='ltr';p.className='code-block';p.append(E('code',code));return p};return langPair(block(t),block(javaCode(t)))}
 function button(t,fn,cls){const b=E('button',t,cls);b.type='button';b.onclick=fn;return b}
 let state={records:{},bookmarks:[],selected:[],last:null};
 try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&typeof v.records==='object'&&v.records&&!Array.isArray(v.records)&&Array.isArray(v.bookmarks)&&Array.isArray(v.selected)){for(const q of Q){const r=v.records[q.id];if(r&&['correct','wrong','self','review'].includes(r.status))state.records[q.id]={status:r.status,assisted:!!r.assisted,exposed:!!r.exposed};else if(r&&r.exposed)state.records[q.id]={exposed:true}}state.bookmarks=v.bookmarks.filter(x=>map.has(x));state.selected=v.selected.filter(x=>map.has(x));state.last=map.has(v.last)?v.last:null}}catch(e){$('storage').textContent='לא ניתן לקרוא התקדמות שמורה.'}
@@ -15934,6 +15951,7 @@ function prompt(q){
     if(!plan){
         c.append(P(q.statement),P(q.contract,'contract'));
         if(q.given_code)c.append(pre(q.given_code));
+        if(q.signature)c.append(pre(q.signature));
         addVqrVisual(c,q);return c;
     }
     c.classList.add('cx-readable');
@@ -15960,6 +15978,10 @@ function prompt(q){
         group.dataset.part='contract';
         group.append(E('h4','הנחות נוספות'),P(q.contract,'contract'));
         c.append(group);
+    }
+    if(q.signature&&!plan.some(([role])=>role==='signature')){
+        const g=E('div',undefined,'cx-prompt-group');g.dataset.part='signature';
+        g.append(E('h4',PROMPT_LABELS.signature),pre(q.signature));c.append(g);
     }
     addVqrVisual(c,q);return c;
 }
