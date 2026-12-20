@@ -5742,14 +5742,14 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
       "difficulty_basis": "expert_estimate",
       "difficulty_reason": "השוואת סכומים",
       "title": "שני התשלומים הגבוהים",
-      "statement": "קבלו את מספר הלקוחות, לפחות שלושה, וקראו לכל לקוח תשלום חיובי שלם בשקלים. התשלומים שונים זה מזה. המוסך חשוד אם סכום שני התשלומים הגבוהים הוא לפחות פי שניים מסכום השאר. החזירו אמת אם המוסך אינו חשוד. ב־Java השתמשו בסורק קלט משותף והגדירו אותו פעם אחת בלבד.",
+      "statement": "קבלו את מספר הלקוחות, לפחות שלושה, וקראו לכל לקוח תשלום חיובי שלם בשקלים. התשלומים שונים זה מזה. המוסך חשוד אם סכום שני התשלומים הגבוהים הוא לפחות פי שניים מסכום השאר. החזירו אמת אם המוסך אינו חשוד.",
       "contract": "האינדקס הראשון הוא 0. המערכים קיימים ואינם משתנים אלא אם נדרש עדכון. הקלט תקין, כל ערך בשורה נפרדת.",
       "signature": "public static boolean isHonest(int num)",
       "examples": [
         "[100, 200, 300, 400, 500] ⇒ true   •   [100, 600, 150, 700, 250] ⇒ false"
       ],
       "parts": [
-        "קבלו את מספר הלקוחות, לפחות שלושה, וקראו לכל לקוח תשלום חיובי שלם בשקלים. התשלומים שונים זה מזה. המוסך חשוד אם סכום שני התשלומים הגבוהים הוא לפחות פי שניים מסכום השאר. החזירו אמת אם המוסך אינו חשוד. ב־Java השתמשו בסורק קלט משותף והגדירו אותו פעם אחת בלבד."
+        "קבלו את מספר הלקוחות, לפחות שלושה, וקראו לכל לקוח תשלום חיובי שלם בשקלים. התשלומים שונים זה מזה. המוסך חשוד אם סכום שני התשלומים הגבוהים הוא לפחות פי שניים מסכום השאר. החזירו אמת אם המוסך אינו חשוד."
       ],
       "response_spec": {
         "kind": "manual"
@@ -8064,8 +8064,16 @@ function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{el('no
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),rtl=s=>esc(s).replace(/a [+] 2[*]b [+] 3[*]c [+] 4[*]d [+] 5[*]e|[A-Za-z][a-zA-Z0-9#\[\]]*/g,'<bdi dir="ltr"><code>$&</code></bdi>'),pre=(s,l)=>'<pre dir="ltr" data-code-lang="'+l+'"><code>'+esc(s)+'</code></pre>',unit=q=>U.find(u=>u.unit_id===q.unit_id)
 const names=q=>q.sources.map(x=>x.title).join(' + ')
 function codeValues(q, key){const orig=key==='solution'?q.solution.code:q[key];return q.language==='Java'?[q['cs_'+key],orig]:[orig,q['java_'+key]]}
-function codePair(q,key){const [cs,j]=codeValues(q,key);return pre(cs,'csharp')+pre(j,'java')}
-function question(q){return q.parts.map(x=>'<p class="prompt">'+rtl(x)+'</p>').join('')+(q.given_code?'<strong>נתון</strong>'+codePair(q,'given_code'):'')+(['ND-151','ND-155'].includes(q.id)?'':'<strong>כותרות הפעולות</strong>'+codePair(q,'signature'))+'<strong>דוגמה</strong><div class="example" dir="ltr">'+esc(q.examples[0]).replaceAll(' | ','<br>')+'</div>'}
+function codePair(q,key){const [cs,j]=codeValues(q,key);return (cs?pre(cs,'csharp'):'')+(j?pre(j,'java'):'')}
+function givenCode(q){
+ const [cs,j]=codeValues(q,'given_code');
+ if(!cs&&!j)return '';
+ const lang=cs&&j?'':cs?'csharp':'java';
+ return '<div class="given-code"'+(lang?' data-code-lang="'+lang+'"':'')+'><strong>נתון</strong>'
+   +(q.id==='ND-019'?'<p class="prompt" data-code-lang="java">השתמשו בסורק קלט משותף והגדירו אותו פעם אחת בלבד.</p>':'')
+   +codePair(q,'given_code')+'</div>';
+}
+function question(q){return q.parts.map(x=>'<p class="prompt">'+rtl(x)+'</p>').join('')+givenCode(q)+(['ND-151','ND-155'].includes(q.id)?'':'<strong>כותרות הפעולות</strong>'+codePair(q,'signature'))+'<strong>דוגמה</strong><div class="example" dir="ltr">'+esc(q.examples[0]).replaceAll(' | ','<br>')+'</div>'}
 function traceTables(q){return (q.solution.tables||[]).map(t=>'<table class="trace"><caption>'+esc(t.title)+'</caption><thead><tr>'+t.headers.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr>'+r.map(c=>'<td dir="ltr">'+esc(String(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('')}
 function answer(q){return q.solution.steps.map(x=>'<p>'+rtl(x)+'</p>').join('')+traceTables(q)+codePair(q,'solution')+'<p><b>בדיקה עצמית · </b>'+rtl(q.misconception)+'</p>'}
 function title(q){return '<div class="meta"><bdi dir="ltr">'+q.id+' · C# / Java'+'</bdi><span>'+unit(q).title+' · '+q.skill_ids[0]+' · רמה '+q.difficulty+' מתוך 5</span></div><h3>'+q.title+'</h3>'}
