@@ -48,6 +48,20 @@
     @media(max-width:55rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:34rem){.grid{grid-template-columns:minmax(0,1fr)}.bank{min-height:70px}}
     @media print{@page{size:A4;margin:14mm}.shell{width:100%}body,.hero,.bank{background:white;color:#142b49}.hero p{color:#405675}.hero,.bank{break-inside:avoid}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.skip,.top,.portal-search{display:none}.group[hidden]{display:block!important}.grid li[hidden]{display:flex!important}}
+
+    .portal-help-trigger{flex:none;margin-inline-start:auto;display:grid;place-items:center;width:46px;height:46px;padding:5px;border:2px solid #d6e6f7;border-radius:.75rem;background:white;color:var(--blue);cursor:pointer}
+    .portal-help-trigger[hidden]{display:none}
+    .hero .portal-help-trigger img{width:36px;height:36px;padding:0;border:0;border-radius:0;background:none;object-fit:contain}
+    .portal-help-trigger:hover{background:var(--blue-tint)}
+    .portal-help-trigger:focus-visible{outline:3px solid white;outline-offset:3px}
+    .portal-help-dialog{max-inline-size:none;inline-size:min(36rem,100% - 2rem);max-block-size:calc(100dvh - 2rem);padding:clamp(1rem,4vw,1.5rem);border:2px solid #245d94;border-radius:1rem;background:white;color:var(--ink);overflow:auto}
+    .portal-help-dialog::backdrop{background:rgb(20 43 73 / .66)}
+    .portal-help-dialog ol{margin-block:.65rem 1rem;padding-inline-start:1.5rem}
+    .portal-help-dialog li+li{margin-block-start:.5rem}
+    .portal-help-dialog button{min-height:44px;padding:.45rem 1rem;border:2px solid var(--blue);border-radius:.65rem;background:var(--blue);color:white;font:inherit;font-weight:bold;cursor:pointer}
+    .portal-help-dialog button:focus-visible{outline:3px solid #175b98;outline-offset:3px}
+    @media(max-width:34rem){.hero{position:relative;padding-inline-end:4.25rem}.portal-help-trigger{position:absolute;inset-inline-end:.75rem;inset-block-start:.75rem}}
+    @media print{.portal-help-trigger,.portal-help-dialog{display:none!important}}
   </style>
 </head>
 <body>
@@ -57,6 +71,7 @@
     <div class="hero">
       <img src="../icons/computer.png" alt="" width="72" height="72">
       <div><h1>מאגרי שאלות במדעי המחשב</h1><p>10 מאגרים · 1,824 תרגילים · בחרו נושא כדי לפתוח את מאגר התרגול המתאים.</p></div>
+      <button type="button" class="portal-help-trigger" id="portal-help-trigger" aria-label="איך משתמשים במאגרי השאלות?" aria-haspopup="dialog" aria-controls="portal-help" hidden><img src="../icons/panel_help.svg" alt="" width="36" height="36"></button>
     </div>
     <div class="portal-search" hidden>
       <label for="bank-search">חיפוש מאגר</label>
@@ -89,7 +104,28 @@
       </ul>
     </section>
   </main>
+
+  <dialog class="portal-help-dialog" id="portal-help" aria-labelledby="portal-help-title">
+    <h2 id="portal-help-title">איך משתמשים במאגרי השאלות?</h2>
+    <ol>
+      <li><strong>בחרו נושא.</strong> חפשו שם כמו ״מטריצות״ או ״רקורסיה״, או לחצו על אחד המאגרים.</li>
+      <li><strong>מצאו שאלה.</strong> בתוך המאגר, השתמשו בחיפוש ובמסננים הזמינים. אם מופיע הכפתור ״שאלה רנדומלית״, הוא בוחר שאלה מתוך התוצאות המוצגות.</li>
+      <li><strong>בחרו שפת קוד.</strong> בראש המאגר, תחת ״שפת קוד״, בחרו <bdi dir="ltr">C#</bdi> או <bdi dir="ltr">Java</bdi>. הבחירה חלה על הקוד בשאלות ובפתרונות. אם הגעתם מקישור ישיר ליחידה או לשאלה, גללו לראש המאגר כדי למצוא את הכפתורים.</li>
+      <li><strong>נסו לפתור בעצמכם.</strong> אם נתקעתם, פתחו רמז אם יש. בסוף פתחו את ״בדיקת פתרון״ או את ״פתרון והסבר״, והשוו לדרך שלכם.</li>
+    </ol>
+    <form method="dialog"><button autofocus>סגירה</button></form>
+  </dialog>
   <footer class="shell">פיליפ ארד · מדעי המחשב</footer>
   <script src="../assets/practice-bank/portal.js" defer></script>
+  <script>
+    (() => {
+      const dialog = document.getElementById('portal-help');
+      const trigger = document.getElementById('portal-help-trigger');
+      if (typeof dialog.showModal !== 'function') return;
+      trigger.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); });
+      dialog.addEventListener('close', () => { trigger.focus(); });
+      trigger.hidden = false;
+    })();
+  </script>
 </body>
 </html>
