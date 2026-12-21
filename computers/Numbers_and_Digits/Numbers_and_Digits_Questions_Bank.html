@@ -14690,6 +14690,504 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
       "response_spec": {
         "kind": "manual"
       }
+    },
+    {
+      "id": "ND-CC-326",
+      "revision": 1,
+      "family_id": "ND-CC-326",
+      "unit_id": "u4",
+      "objective_ids": [
+        "u4"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 2,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תנאי עצירה, עדכון מונים, שמירת תוצאה או זיכרון מצטבר",
+      "title": "חישוב שכר וממוצע שכר במפעל",
+      "statement": "בתרגיל, עובד בעל ותק של פחות מחמש שנים מקבל 45 ש״ח לשעה, ועובד בעל ותק של חמש שנים ומעלה מקבל 55 ש״ח לשעה. קלטו ותק בשנים שלמות לכל עובד. אם הוותק שלילי, סיימו בלי לקרוא שעות. אחרת קלטו שעות עבודה שלמות בחודש (0–744) והדפיסו Pay: <salary>. בסיום הדפיסו Average pay: <average> עם שתי ספרות אחרי הנקודה. אם אין עובדים הדפיסו No workers.",
+      "contract": "מובטחים עד 100,000 עובדים וזקיף בסוף. אין בקשות קלט. בעיגול, חצי מאית מעוגל כלפי מעלה.",
+      "signature": "public static void FactoryPayroll()",
+      "examples": [
+        "קלט בשורות: 4, 100, 5, 100, -1 | פלט: Pay: 4500, Pay: 5500, Average pay: 5000.00."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-326",
+        "locator": "משפטי תנאי ולולאות.html #q096 · 06Y3 · שאלה מקורית 2",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "בדקו את הוותק לפני קריאת שעות.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "ממוצע השכר הוא סכום המשכורות חלקי מספר העובדים; זקיף אינו עובד.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "כל עובד נקלט פעם אחת. עבור ותק קטן מחמש משתמשים ב־45, ועבור ותק של חמש או יותר ב־55. מספר העובדים וסכום המשכורות נצברים בנפרד. אם אין עובדים אין לחשב ממוצע."
+        ],
+        "answer": "כל עובד נקלט פעם אחת. עבור ותק קטן מחמש משתמשים ב־45, ועבור ותק של חמש או יותר ב־55. מספר העובדים וסכום המשכורות נצברים בנפרד. אם אין עובדים אין לחשב ממוצע.",
+        "code": "using System;\n\npublic class Program {\n    public static string FormatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 100 + denominator / 2) / denominator;\n        long fraction = rounded % 100;\n        if (fraction < 10)\n            return rounded / 100 + \".0\" + fraction;\n        return rounded / 100 + \".\" + fraction;\n    }\n    public static void FactoryPayroll() {\n        int years = int.Parse(Console.ReadLine());\n        long count = 0;\n        long total = 0;\n        while (years >= 0)\n        {\n            int hours = int.Parse(Console.ReadLine());\n            long pay = 45L * hours;\n            if (years >= 5)\n                pay = 55L * hours;\n            Console.WriteLine(\"Pay: \" + pay);\n            total += pay;\n            count++;\n            years = int.Parse(Console.ReadLine());\n        }\n        if (count == 0)\n            Console.WriteLine(\"No workers\");\n        else\n            Console.WriteLine(\"Average pay: \" + FormatNumber(total, count));\n    }\n\n    public static void Main() {\n        FactoryPayroll();\n    }\n}",
+        "edge_cases": [
+          "ממוצע השכר הוא סכום המשכורות חלקי מספר העובדים; זקיף אינו עובד."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "בתרגיל, עובד בעל ותק של פחות מחמש שנים מקבל 45 ש״ח לשעה, ועובד בעל ותק של חמש שנים ומעלה מקבל 55 ש״ח לשעה. קלטו ותק בשנים שלמות לכל עובד. אם הוותק שלילי, סיימו בלי לקרוא שעות. אחרת קלטו שעות עבודה שלמות בחודש (0–744) והדפיסו Pay: <salary>. בסיום הדפיסו Average pay: <average> עם שתי ספרות אחרי הנקודה. אם אין עובדים הדפיסו No workers.",
+        "מובטחים עד 100,000 עובדים וזקיף בסוף. אין בקשות קלט. בעיגול, חצי מאית מעוגל כלפי מעלה."
+      ],
+      "language": "C#",
+      "rubric": [
+        "כל עובד נקלט פעם אחת. עבור ותק קטן מחמש משתמשים ב־45, ועבור ותק של חמש או יותר ב־55. מספר העובדים וסכום המשכורות נצברים בנפרד. אם אין עובדים אין לחשב ממוצע."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-326",
+          "locator": "משפטי תנאי ולולאות.html #q096 · 06Y3 · שאלה מקורית 2",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static void factoryPayroll()",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static String formatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 100 + denominator / 2) / denominator;\n        long fraction = rounded % 100;\n        if (fraction < 10)\n            return rounded / 100 + \".0\" + fraction;\n        return rounded / 100 + \".\" + fraction;\n    }\n    public static void factoryPayroll() {\n        int years = Integer.parseInt(input.nextLine());\n        long count = 0;\n        long total = 0;\n        while (years >= 0)\n        {\n            int hours = Integer.parseInt(input.nextLine());\n            long pay = 45L * hours;\n            if (years >= 5)\n                pay = 55L * hours;\n            System.out.println(\"Pay: \" + pay);\n            total += pay;\n            count++;\n            years = Integer.parseInt(input.nextLine());\n        }\n        if (count == 0)\n            System.out.println(\"No workers\");\n        else\n            System.out.println(\"Average pay: \" + formatNumber(total, count));\n    }\n\n    public static void main(String[] args) {\n        factoryPayroll();\n    }\n}",
+      "misconception": "ממוצע השכר הוא סכום המשכורות חלקי מספר העובדים; זקיף אינו עובד.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-327",
+      "revision": 1,
+      "family_id": "ND-CC-327",
+      "unit_id": "u4",
+      "objective_ids": [
+        "u4"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 2,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תנאי עצירה, עדכון מונים, שמירת תוצאה או זיכרון מצטבר",
+      "title": "ספירת רישומים לפי שני קודים",
+      "statement": "קלטו מספרים שלמים, אחד בשורה. קוד 1 מציין בן, 2 מציין בת, ו־0 מסיים את הקלט. עבור קוד אחר הדפיסו Invalid code והמשיכו בלי לספור אותו. בסוף הדפיסו Boys: <count> ו־Girls: <count>. אם אין רישומים תקינים, הדפיסו No records. אחרת הדפיסו Boys: <percent>% ו־Girls: <percent>% באותה תבנית, עם שתי ספרות אחרי הנקודה; ולבסוף More boys, More girls או Equal counts לפי הספירה.",
+      "contract": "מובטחים עד 100,000 קריאות לפני 0. אין בקשות קלט. בעיגול, חצי מאית מעוגל כלפי מעלה.",
+      "signature": "public static void Babies()",
+      "examples": [
+        "קלט: 1, 2, 2, 0 | ספירות: 1 ו־2 | אחוזים: 33.33% ו־66.67% | More girls."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-327",
+        "locator": "משפטי תנאי ולולאות.html #q097 · 06Y3 · שאלה מקורית 3",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "נהלו מונה נפרד לכל קוד תקין.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "חשבו את האחוזים רק אם לפחות מונה אחד חיובי.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "הסכום של שני המונים הוא מכנה משותף. קוד לא תקין אינו משפיע על אף אחד מהם. במקרה שאין נרשמים, לא מחלקים באפס; אחרת משווים בין המונים גם אם אחוזים מעוגלים נראים שווים."
+        ],
+        "answer": "הסכום של שני המונים הוא מכנה משותף. קוד לא תקין אינו משפיע על אף אחד מהם. במקרה שאין נרשמים, לא מחלקים באפס; אחרת משווים בין המונים גם אם אחוזים מעוגלים נראים שווים.",
+        "code": "using System;\n\npublic class Program {\n    public static string FormatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 100 + denominator / 2) / denominator;\n        long fraction = rounded % 100;\n        if (fraction < 10)\n            return rounded / 100 + \".0\" + fraction;\n        return rounded / 100 + \".\" + fraction;\n    }\n    public static void Babies() {\n        int value = int.Parse(Console.ReadLine());\n        long boys = 0;\n        long girls = 0;\n        while (value != 0)\n        {\n            if (value == 1)\n                boys++;\n            else if (value == 2)\n                girls++;\n            else\n                Console.WriteLine(\"Invalid code\");\n            value = int.Parse(Console.ReadLine());\n        }\n        long total = boys + girls;\n        Console.WriteLine(\"Boys: \" + boys);\n        Console.WriteLine(\"Girls: \" + girls);\n        if (total == 0)\n            Console.WriteLine(\"No records\");\n        else\n        {\n            Console.WriteLine(\"Boys: \" + FormatNumber(boys * 100, total) + \"%\");\n            Console.WriteLine(\"Girls: \" + FormatNumber(girls * 100, total) + \"%\");\n            if (boys > girls)\n                Console.WriteLine(\"More boys\");\n            else if (girls > boys)\n                Console.WriteLine(\"More girls\");\n            else\n                Console.WriteLine(\"Equal counts\");\n        }\n    }\n\n    public static void Main() {\n        Babies();\n    }\n}",
+        "edge_cases": [
+          "חשבו את האחוזים רק אם לפחות מונה אחד חיובי."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "קלטו מספרים שלמים, אחד בשורה. קוד 1 מציין בן, 2 מציין בת, ו־0 מסיים את הקלט. עבור קוד אחר הדפיסו Invalid code והמשיכו בלי לספור אותו. בסוף הדפיסו Boys: <count> ו־Girls: <count>. אם אין רישומים תקינים, הדפיסו No records. אחרת הדפיסו Boys: <percent>% ו־Girls: <percent>% באותה תבנית, עם שתי ספרות אחרי הנקודה; ולבסוף More boys, More girls או Equal counts לפי הספירה.",
+        "מובטחים עד 100,000 קריאות לפני 0. אין בקשות קלט. בעיגול, חצי מאית מעוגל כלפי מעלה."
+      ],
+      "language": "C#",
+      "rubric": [
+        "הסכום של שני המונים הוא מכנה משותף. קוד לא תקין אינו משפיע על אף אחד מהם. במקרה שאין נרשמים, לא מחלקים באפס; אחרת משווים בין המונים גם אם אחוזים מעוגלים נראים שווים."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-327",
+          "locator": "משפטי תנאי ולולאות.html #q097 · 06Y3 · שאלה מקורית 3",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static void babies()",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static String formatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 100 + denominator / 2) / denominator;\n        long fraction = rounded % 100;\n        if (fraction < 10)\n            return rounded / 100 + \".0\" + fraction;\n        return rounded / 100 + \".\" + fraction;\n    }\n    public static void babies() {\n        int value = Integer.parseInt(input.nextLine());\n        long boys = 0;\n        long girls = 0;\n        while (value != 0)\n        {\n            if (value == 1)\n                boys++;\n            else if (value == 2)\n                girls++;\n            else\n                System.out.println(\"Invalid code\");\n            value = Integer.parseInt(input.nextLine());\n        }\n        long total = boys + girls;\n        System.out.println(\"Boys: \" + boys);\n        System.out.println(\"Girls: \" + girls);\n        if (total == 0)\n            System.out.println(\"No records\");\n        else\n        {\n            System.out.println(\"Boys: \" + formatNumber(boys * 100, total) + \"%\");\n            System.out.println(\"Girls: \" + formatNumber(girls * 100, total) + \"%\");\n            if (boys > girls)\n                System.out.println(\"More boys\");\n            else if (girls > boys)\n                System.out.println(\"More girls\");\n            else\n                System.out.println(\"Equal counts\");\n        }\n    }\n\n    public static void main(String[] args) {\n        babies();\n    }\n}",
+      "misconception": "חשבו את האחוזים רק אם לפחות מונה אחד חיובי.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-328",
+      "revision": 1,
+      "family_id": "ND-CC-328",
+      "unit_id": "u4",
+      "objective_ids": [
+        "u4"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 2,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תנאי עצירה, עדכון מונים, שמירת תוצאה או זיכרון מצטבר",
+      "title": "קפיצה לגובה: שיאים וממוצע",
+      "statement": "קלטו עבור כל מתחרה תו M או F המציין קטגוריה, ואז גובה קפיצה בסנטימטרים (שלם 1–300). תו S מסיים את הקלט; לא קוראים אחריו גובה. בסוף הדפיסו בשורות נפרדות Best M: <max>, Best F: <max>, Average height: <average>. כאשר אין משתתפים בקטגוריה, הדפיסו none במקום השיא; כשאין משתתפים כלל, הדפיסו none במקום הממוצע. אם יש ממוצע, הציגו שתי ספרות אחרי הנקודה.",
+      "contract": "הקלט תקין, כל ערך בשורה בפני עצמו, עד 100,000 מתחרים. אין בקשות קלט. בעיגול, חצי מאית מעוגל כלפי מעלה.",
+      "signature": "public static void Jumps()",
+      "examples": [
+        "קלט בשורות: M, 180, F, 170, M, 185, S | Best M: 185, Best F: 170, Average height: 178.33."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-328",
+        "locator": "משפטי תנאי ולולאות.html #q098 · 06Y3 · שאלה מקורית 4",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "שמרו שני שיאים נפרדים וסכום אחד.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "אפשר לאתחל כל שיא ל־0 כי גובה תקין חיובי.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "אפס בשיא מציין שעדיין לא התקבלה תוצאה בקטגוריה. בעת קריאת גובה מעדכנים רק את השיא של הקטגוריה שלו, ומוסיפים לסכום המשותף. כל המתחרים משפיעים באופן שווה על הממוצע."
+        ],
+        "answer": "אפס בשיא מציין שעדיין לא התקבלה תוצאה בקטגוריה. בעת קריאת גובה מעדכנים רק את השיא של הקטגוריה שלו, ומוסיפים לסכום המשותף. כל המתחרים משפיעים באופן שווה על הממוצע.",
+        "code": "using System;\n\npublic class Program {\n    public static string FormatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 100 + denominator / 2) / denominator;\n        long fraction = rounded % 100;\n        if (fraction < 10)\n            return rounded / 100 + \".0\" + fraction;\n        return rounded / 100 + \".\" + fraction;\n    }\n    public static void Jumps() {\n        char category = Console.ReadLine()[0];\n        int bestM = 0;\n        int bestF = 0;\n        long count = 0;\n        long sum = 0;\n        while (category != 'S')\n        {\n            int height = int.Parse(Console.ReadLine());\n            if (category == 'M' && height > bestM)\n                bestM = height;\n            if (category == 'F' && height > bestF)\n                bestF = height;\n            sum += height;\n            count++;\n            category = Console.ReadLine()[0];\n        }\n        if (bestM == 0)\n            Console.WriteLine(\"Best M: none\");\n        else\n            Console.WriteLine(\"Best M: \" + bestM);\n        if (bestF == 0)\n            Console.WriteLine(\"Best F: none\");\n        else\n            Console.WriteLine(\"Best F: \" + bestF);\n        if (count == 0)\n            Console.WriteLine(\"Average height: none\");\n        else\n            Console.WriteLine(\"Average height: \" + FormatNumber(sum, count));\n    }\n\n    public static void Main() {\n        Jumps();\n    }\n}",
+        "edge_cases": [
+          "אפשר לאתחל כל שיא ל־0 כי גובה תקין חיובי."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "קלטו עבור כל מתחרה תו M או F המציין קטגוריה, ואז גובה קפיצה בסנטימטרים (שלם 1–300). תו S מסיים את הקלט; לא קוראים אחריו גובה. בסוף הדפיסו בשורות נפרדות Best M: <max>, Best F: <max>, Average height: <average>. כאשר אין משתתפים בקטגוריה, הדפיסו none במקום השיא; כשאין משתתפים כלל, הדפיסו none במקום הממוצע. אם יש ממוצע, הציגו שתי ספרות אחרי הנקודה.",
+        "הקלט תקין, כל ערך בשורה בפני עצמו, עד 100,000 מתחרים. אין בקשות קלט. בעיגול, חצי מאית מעוגל כלפי מעלה."
+      ],
+      "language": "C#",
+      "rubric": [
+        "אפס בשיא מציין שעדיין לא התקבלה תוצאה בקטגוריה. בעת קריאת גובה מעדכנים רק את השיא של הקטגוריה שלו, ומוסיפים לסכום המשותף. כל המתחרים משפיעים באופן שווה על הממוצע."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-328",
+          "locator": "משפטי תנאי ולולאות.html #q098 · 06Y3 · שאלה מקורית 4",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static void jumps()",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static String formatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 100 + denominator / 2) / denominator;\n        long fraction = rounded % 100;\n        if (fraction < 10)\n            return rounded / 100 + \".0\" + fraction;\n        return rounded / 100 + \".\" + fraction;\n    }\n    public static void jumps() {\n        char category = input.nextLine().charAt(0);\n        int bestM = 0;\n        int bestF = 0;\n        long count = 0;\n        long sum = 0;\n        while (category != 'S')\n        {\n            int height = Integer.parseInt(input.nextLine());\n            if (category == 'M' && height > bestM)\n                bestM = height;\n            if (category == 'F' && height > bestF)\n                bestF = height;\n            sum += height;\n            count++;\n            category = input.nextLine().charAt(0);\n        }\n        if (bestM == 0)\n            System.out.println(\"Best M: none\");\n        else\n            System.out.println(\"Best M: \" + bestM);\n        if (bestF == 0)\n            System.out.println(\"Best F: none\");\n        else\n            System.out.println(\"Best F: \" + bestF);\n        if (count == 0)\n            System.out.println(\"Average height: none\");\n        else\n            System.out.println(\"Average height: \" + formatNumber(sum, count));\n    }\n\n    public static void main(String[] args) {\n        jumps();\n    }\n}",
+      "misconception": "אפשר לאתחל כל שיא ל־0 כי גובה תקין חיובי.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-329",
+      "revision": 1,
+      "family_id": "ND-CC-329",
+      "unit_id": "u4",
+      "objective_ids": [
+        "u4"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 1,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תנאי עצירה, עדכון מונים, שמירת תוצאה או זיכרון מצטבר",
+      "title": "מיון מספר מתחנת הגרלה לשלוש תכונות",
+      "statement": "קלטו מספר שלם מ־0 עד 36. עבור 0 הדפיסו רק Zero. עבור מספר אחר הדפיסו שלוש שורות: Group 1 עבור 1–12, Group 2 עבור 13–24 או Group 3 עבור 25–36; לאחר מכן Column 1 עבור הסדרה 1,4,7,…, Column 2 עבור 2,5,8,… או Column 3 עבור 3,6,9,…; אחר כך הדפיסו Even למספר זוגי או Odd למספר אי־זוגי.",
+      "contract": "ניתן להניח שהקלט בתחום. אין בקשות קלט.",
+      "signature": "public static void ClassifySpinner()",
+      "examples": [
+        "6 ⇒ Group 1, Column 3, Even | 13 ⇒ Group 2, Column 1, Odd."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-329",
+        "locator": "משפטי תנאי ולולאות.html #q099 · 06Y3 · שאלה מקורית 5",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "אפס הוא מקרה נפרד לפני הסיווג.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "השארית בחלוקה ל־3 קובעת את העמודה, פרט לשארית 0 שמציינת עמודה 3.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "תנאי הסף מחלקים את 1–36 לקבוצות ללא חפיפה. השארית בחלוקה ל־3 קובעת את העמודה, והשארית בחלוקה ל־2 קובעת את הזוגיות. כל אחת משלוש התכונות מחושבת בנפרד."
+        ],
+        "answer": "תנאי הסף מחלקים את 1–36 לקבוצות ללא חפיפה. השארית בחלוקה ל־3 קובעת את העמודה, והשארית בחלוקה ל־2 קובעת את הזוגיות. כל אחת משלוש התכונות מחושבת בנפרד.",
+        "code": "using System;\n\npublic class Program {\n    public static void ClassifySpinner() {\n        int value = int.Parse(Console.ReadLine());\n        if (value == 0)\n            Console.WriteLine(\"Zero\");\n        else\n        {\n            if (value <= 12)\n                Console.WriteLine(\"Group 1\");\n            else if (value <= 24)\n                Console.WriteLine(\"Group 2\");\n            else\n                Console.WriteLine(\"Group 3\");\n            int column = value % 3;\n            if (column == 0)\n                column = 3;\n            Console.WriteLine(\"Column \" + column);\n            if (value % 2 == 0)\n                Console.WriteLine(\"Even\");\n            else\n                Console.WriteLine(\"Odd\");\n        }\n    }\n\n    public static void Main() {\n        ClassifySpinner();\n    }\n}",
+        "edge_cases": [
+          "השארית בחלוקה ל־3 קובעת את העמודה, פרט לשארית 0 שמציינת עמודה 3."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "קלטו מספר שלם מ־0 עד 36. עבור 0 הדפיסו רק Zero. עבור מספר אחר הדפיסו שלוש שורות: Group 1 עבור 1–12, Group 2 עבור 13–24 או Group 3 עבור 25–36; לאחר מכן Column 1 עבור הסדרה 1,4,7,…, Column 2 עבור 2,5,8,… או Column 3 עבור 3,6,9,…; אחר כך הדפיסו Even למספר זוגי או Odd למספר אי־זוגי.",
+        "ניתן להניח שהקלט בתחום. אין בקשות קלט."
+      ],
+      "language": "C#",
+      "rubric": [
+        "תנאי הסף מחלקים את 1–36 לקבוצות ללא חפיפה. השארית בחלוקה ל־3 קובעת את העמודה, והשארית בחלוקה ל־2 קובעת את הזוגיות. כל אחת משלוש התכונות מחושבת בנפרד."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-329",
+          "locator": "משפטי תנאי ולולאות.html #q099 · 06Y3 · שאלה מקורית 5",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static void classifySpinner()",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static void classifySpinner() {\n        int value = Integer.parseInt(input.nextLine());\n        if (value == 0)\n            System.out.println(\"Zero\");\n        else\n        {\n            if (value <= 12)\n                System.out.println(\"Group 1\");\n            else if (value <= 24)\n                System.out.println(\"Group 2\");\n            else\n                System.out.println(\"Group 3\");\n            int column = value % 3;\n            if (column == 0)\n                column = 3;\n            System.out.println(\"Column \" + column);\n            if (value % 2 == 0)\n                System.out.println(\"Even\");\n            else\n                System.out.println(\"Odd\");\n        }\n    }\n\n    public static void main(String[] args) {\n        classifySpinner();\n    }\n}",
+      "misconception": "השארית בחלוקה ל־3 קובעת את העמודה, פרט לשארית 0 שמציינת עמודה 3.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-330",
+      "revision": 1,
+      "family_id": "ND-CC-330",
+      "unit_id": "u4",
+      "objective_ids": [
+        "u4"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 2,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תנאי עצירה, עדכון מונים, שמירת תוצאה או זיכרון מצטבר",
+      "title": "ממוצע ציונים משוקלל בסימולציה",
+      "statement": "קלטו את מספר הציונים n (שלם מ־1 עד 100,000). הגרילו לכל ציון שני מספרים שלמים: ציון מ־80 עד 100 ומספר יחידות מ־1 עד 3, כולל הקצוות. חשבו את סכום מכפלות הציון במספר היחידות וחלקו בסכום היחידות. הדפיסו רק Weighted average: <average>, עם שלוש ספרות אחרי הנקודה.",
+      "contract": "אין בקשות קלט. בעיגול, חצי אלפית מעוגלת כלפי מעלה.",
+      "signature": "public static void ScoreCard()",
+      "examples": [
+        "אם הוגרלו (80,1) ו־(100,3), הפלט הוא Weighted average: 95.000."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-330",
+        "locator": "משפטי תנאי ולולאות.html #q100 · 06Y3 · שאלה מקורית 6",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "סכמו את מכפלות הציונים במשקלים, לא רק את הציונים.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "המכנה הוא סכום היחידות, לא מספר הציונים.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "ציון במשקל של שלוש יחידות משפיע פי שלושה מציון במשקל יחידה אחת. הלולאה מחברת את התרומות ואת היחידות בנפרד; נדרש לפחות ציון אחד ולכן המכנה חיובי."
+        ],
+        "answer": "ציון במשקל של שלוש יחידות משפיע פי שלושה מציון במשקל יחידה אחת. הלולאה מחברת את התרומות ואת היחידות בנפרד; נדרש לפחות ציון אחד ולכן המכנה חיובי.",
+        "code": "using System;\n\npublic class Program {\n    public static string FormatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 1000 + denominator / 2) / denominator;\n        long fraction = rounded % 1000;\n        if (fraction < 10)\n            return rounded / 1000 + \".00\" + fraction;\n        if (fraction < 100)\n            return rounded / 1000 + \".0\" + fraction;\n        return rounded / 1000 + \".\" + fraction;\n    }\n    public static void ScoreCard() {\n        int n = int.Parse(Console.ReadLine());\n        Random random = new Random();\n        long weightedTotal = 0;\n        long unitsTotal = 0;\n        int i = 0;\n        while (i < n)\n        {\n            int grade = 80 + random.Next(21);\n            int units = 1 + random.Next(3);\n            weightedTotal += grade * units;\n            unitsTotal += units;\n            i++;\n        }\n        Console.WriteLine(\"Weighted average: \" + FormatNumber(weightedTotal, unitsTotal));\n    }\n\n    public static void Main() {\n        ScoreCard();\n    }\n}",
+        "edge_cases": [
+          "המכנה הוא סכום היחידות, לא מספר הציונים."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "קלטו את מספר הציונים n (שלם מ־1 עד 100,000). הגרילו לכל ציון שני מספרים שלמים: ציון מ־80 עד 100 ומספר יחידות מ־1 עד 3, כולל הקצוות. חשבו את סכום מכפלות הציון במספר היחידות וחלקו בסכום היחידות. הדפיסו רק Weighted average: <average>, עם שלוש ספרות אחרי הנקודה.",
+        "אין בקשות קלט. בעיגול, חצי אלפית מעוגלת כלפי מעלה."
+      ],
+      "language": "C#",
+      "rubric": [
+        "ציון במשקל של שלוש יחידות משפיע פי שלושה מציון במשקל יחידה אחת. הלולאה מחברת את התרומות ואת היחידות בנפרד; נדרש לפחות ציון אחד ולכן המכנה חיובי."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-330",
+          "locator": "משפטי תנאי ולולאות.html #q100 · 06Y3 · שאלה מקורית 6",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static void scoreCard()",
+      "java_solution": "import java.util.Scanner;\nimport java.util.Random;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static String formatNumber(long numerator, long denominator) {\n        long rounded = (numerator * 1000 + denominator / 2) / denominator;\n        long fraction = rounded % 1000;\n        if (fraction < 10)\n            return rounded / 1000 + \".00\" + fraction;\n        if (fraction < 100)\n            return rounded / 1000 + \".0\" + fraction;\n        return rounded / 1000 + \".\" + fraction;\n    }\n    public static void scoreCard() {\n        int n = Integer.parseInt(input.nextLine());\n        Random random = new Random();\n        long weightedTotal = 0;\n        long unitsTotal = 0;\n        int i = 0;\n        while (i < n)\n        {\n            int grade = 80 + random.nextInt(21);\n            int units = 1 + random.nextInt(3);\n            weightedTotal += grade * units;\n            unitsTotal += units;\n            i++;\n        }\n        System.out.println(\"Weighted average: \" + formatNumber(weightedTotal, unitsTotal));\n    }\n\n    public static void main(String[] args) {\n        scoreCard();\n    }\n}",
+      "misconception": "המכנה הוא סכום היחידות, לא מספר הציונים.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-331",
+      "revision": 1,
+      "family_id": "ND-CC-331",
+      "unit_id": "u2",
+      "objective_ids": [
+        "u2"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 2,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תנאי עצירה, עדכון מונים, שמירת תוצאה או זיכרון מצטבר",
+      "title": "ספרות עולות ואז יורדות",
+      "statement": "קלטו שלם חיובי בתחום int ובו שלוש ספרות לפחות. סרקו את הספרות מימין לשמאל. הדפיסו True אם יש לפחות צעד עולה אחד ואחריו לפחות צעד יורד אחד, ומרגע שהתחילה ירידה אין עוד עלייה. אם שתי ספרות סמוכות שוות, המספר נפסל. אחרת הדפיסו False. אין להמיר למחרוזת או להשתמש במערך.",
+      "contract": "אין בקשות קלט. סופרים צעדים מכיוון האחדות, לא משמאל לימין.",
+      "signature": "public static void Peak()",
+      "examples": [
+        "123420 ⇒ True | 12735 ⇒ False | 12321 ⇒ True | 1221 ⇒ False."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-331",
+        "locator": "משפטי תנאי ולולאות.html #q101 · 06Y3 · שאלה מקורית 7",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "שמרו את הספרה הקודמת כדי להשוות אליה את הבאה.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "אחרי הירידה הראשונה כל צעד חייב להיות ירידה ממש.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "דגל אחד מתעד שכבר הייתה עלייה ודגל נוסף שכבר הייתה ירידה. השוואה שווה, ירידה ללא עלייה קודמת או עלייה אחרי ירידה פוסלות מיד. בסוף נדרשים שני דגלים דולקים."
+        ],
+        "answer": "דגל אחד מתעד שכבר הייתה עלייה ודגל נוסף שכבר הייתה ירידה. השוואה שווה, ירידה ללא עלייה קודמת או עלייה אחרי ירידה פוסלות מיד. בסוף נדרשים שני דגלים דולקים.",
+        "code": "using System;\n\npublic class Program {\n    public static void Peak() {\n        int number = int.Parse(Console.ReadLine());\n        int previous = number % 10;\n        number /= 10;\n        bool rose = false;\n        bool fell = false;\n        bool valid = true;\n        while (number > 0 && valid)\n        {\n            int digit = number % 10;\n            if (digit > previous && !fell)\n                rose = true;\n            else if (digit < previous && rose)\n                fell = true;\n            else\n                valid = false;\n            previous = digit;\n            number /= 10;\n        }\n        if (valid && rose && fell)\n            Console.WriteLine(\"True\");\n        else\n            Console.WriteLine(\"False\");\n    }\n\n    public static void Main() {\n        Peak();\n    }\n}",
+        "edge_cases": [
+          "אחרי הירידה הראשונה כל צעד חייב להיות ירידה ממש."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "קלטו שלם חיובי בתחום int ובו שלוש ספרות לפחות. סרקו את הספרות מימין לשמאל. הדפיסו True אם יש לפחות צעד עולה אחד ואחריו לפחות צעד יורד אחד, ומרגע שהתחילה ירידה אין עוד עלייה. אם שתי ספרות סמוכות שוות, המספר נפסל. אחרת הדפיסו False. אין להמיר למחרוזת או להשתמש במערך.",
+        "אין בקשות קלט. סופרים צעדים מכיוון האחדות, לא משמאל לימין."
+      ],
+      "language": "C#",
+      "rubric": [
+        "דגל אחד מתעד שכבר הייתה עלייה ודגל נוסף שכבר הייתה ירידה. השוואה שווה, ירידה ללא עלייה קודמת או עלייה אחרי ירידה פוסלות מיד. בסוף נדרשים שני דגלים דולקים."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-331",
+          "locator": "משפטי תנאי ולולאות.html #q101 · 06Y3 · שאלה מקורית 7",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static void peak()",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static void peak() {\n        int number = Integer.parseInt(input.nextLine());\n        int previous = number % 10;\n        number /= 10;\n        boolean rose = false;\n        boolean fell = false;\n        boolean valid = true;\n        while (number > 0 && valid)\n        {\n            int digit = number % 10;\n            if (digit > previous && !fell)\n                rose = true;\n            else if (digit < previous && rose)\n                fell = true;\n            else\n                valid = false;\n            previous = digit;\n            number /= 10;\n        }\n        if (valid && rose && fell)\n            System.out.println(\"True\");\n        else\n            System.out.println(\"False\");\n    }\n\n    public static void main(String[] args) {\n        peak();\n    }\n}",
+      "misconception": "אחרי הירידה הראשונה כל צעד חייב להיות ירידה ממש.",
+      "response_spec": {
+        "kind": "manual"
+      }
     }
   ],
   "source_registry": [
@@ -16410,6 +16908,54 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
     {
       "title": "CodeClassroom · CC-325",
       "locator": "משפטי תנאי ולולאות.html #q095 · 06Y3 · שאלה מקורית 1",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-326",
+      "locator": "משפטי תנאי ולולאות.html #q096 · 06Y3 · שאלה מקורית 2",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-327",
+      "locator": "משפטי תנאי ולולאות.html #q097 · 06Y3 · שאלה מקורית 3",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-328",
+      "locator": "משפטי תנאי ולולאות.html #q098 · 06Y3 · שאלה מקורית 4",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-329",
+      "locator": "משפטי תנאי ולולאות.html #q099 · 06Y3 · שאלה מקורית 5",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-330",
+      "locator": "משפטי תנאי ולולאות.html #q100 · 06Y3 · שאלה מקורית 6",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-331",
+      "locator": "משפטי תנאי ולולאות.html #q101 · 06Y3 · שאלה מקורית 7",
       "source_kind": "adapted_attachment",
       "rights_status": "user_confirmed_public_adaptation",
       "access_date": "2026-12-21",
