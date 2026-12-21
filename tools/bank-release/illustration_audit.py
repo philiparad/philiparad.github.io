@@ -17,7 +17,7 @@ EXTRA={
  'arrays':{'file':'computers/Arrays/Arrays_Questions_Bank.html','count':297,'static':'article.question','diagram':'figure.array','buttons':{'q':'questions','s':'answers','both':'combined'}},
  'classes':{'file':'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html','count':321,'host':'#host','diagram':'figure.solution-diagram, figure.vqr-question-visual','buttons':{'q':'printQ','s':'printS','both':'printBoth'}},
 }
-EXPECTED={'complexity':12,'recursion':116,'queue':91,'linked-list':284,'binary-tree':120,'classes':262,'arrays':71,'matrices':227}
+EXPECTED={'complexity':12,'recursion':116,'queue':91,'linked-list':285,'binary-tree':120,'classes':262,'arrays':71,'matrices':227}
 EXISTING_PINS={'complexity':4,'recursion':90,'queue':59,'linked-list':243,'binary-tree':112,'classes':241,'arrays':71,'matrices':222}
 WIDTHS=(360,390,768,1366)
 GEOMETRY=r'''n => {
