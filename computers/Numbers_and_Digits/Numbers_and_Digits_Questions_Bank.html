@@ -15188,6 +15188,342 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
       "response_spec": {
         "kind": "manual"
       }
+    },
+    {
+      "id": "ND-CC-332",
+      "revision": 1,
+      "family_id": "ND-CC-332",
+      "unit_id": "u4",
+      "objective_ids": [
+        "u4"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 3,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תרגיל רב־שלבי הכולל שימוש חוזר בפעולות",
+      "title": "מספרים נרקיסיסטיים: חזקה לפי אורך המספר",
+      "statement": "א. מספר חיובי הוא נרקיסיסטי אם סכום ספרותיו, לאחר שכל ספרה הועלתה בחזקת מספר הספרות, שווה למספר המקורי. כתבו פעולה המקבלת מספר שלם חיובי ומחזירה אמת אם הוא נרקיסיסטי.|ב. כתבו פעולה המקבלת מספר שלם חיובי n ומדפיסה את כל המספרים הנרקיסיסטיים מ־1 עד n, כולל, בסדר עולה. השתמשו בפעולה מסעיף א.",
+      "contract": "אפשר להניח שהפרמטרים בתחום שנקבע בשאלה. פעולות הדפסה מציגות מספר אחד בכל שורה.",
+      "signature": "public static bool IsNarc(int number)\npublic static void TheNarc(int n)",
+      "examples": [
+        "407 מתאים: 64 + 0 + 343 = 407. המספר 58 אינו מתאים: 25 + 64 = 89. עבור n=10 יודפסו המספרים 1 עד 9."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-332",
+        "locator": "משפטי תנאי ולולאות.html #q102 · 09Y8 · שאלה מקורית 3 · נוסח PDF מקורי",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "מצאו תחילה את מספר הספרות.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "חשבו חזקה בעזרת כפל חוזר; אפס בחזקה חיובית נותן אפס.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "מחשבים שתי סריקות: בראשונה האורך, ובשנייה התרומה של כל ספרה. הסכום מחושב ב־long, משום שבמספרים בתחום int חזקה או סכום ביניים עלולים לחרוג מ־int. בסעיף ב קוראים לפעולה עבור כל מועמד כולל n."
+        ],
+        "answer": "מחשבים שתי סריקות: בראשונה האורך, ובשנייה התרומה של כל ספרה. הסכום מחושב ב־long, משום שבמספרים בתחום int חזקה או סכום ביניים עלולים לחרוג מ־int. בסעיף ב קוראים לפעולה עבור כל מועמד כולל n.",
+        "code": "using System;\npublic class Program {\n    public static bool IsNarc(int number) {\n        int count = 0;\n        int copy = number;\n        while (copy > 0) {\n            count++;\n            copy /= 10;\n        }\n        long sum = 0;\n        copy = number;\n        while (copy > 0) {\n            int digit = copy % 10;\n            long power = 1;\n            int used = 0;\n            while (used < count) {\n                power *= digit;\n                used++;\n            }\n            sum += power;\n            copy /= 10;\n        }\n        return sum == number;\n    }\n    public static void TheNarc(int n) {\n        long current = 1;\n        while (current <= n) {\n            if (IsNarc((int)current))\n                Console.WriteLine(current);\n            current++;\n        }\n    }\n    public static void Main() {\n        int a = int.Parse(Console.ReadLine());\n        int n = int.Parse(Console.ReadLine());\n        Console.WriteLine(IsNarc(a).ToString().ToLowerInvariant()); TheNarc(n);\n    }\n}",
+        "edge_cases": [
+          "חשבו חזקה בעזרת כפל חוזר; אפס בחזקה חיובית נותן אפס."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "א. מספר חיובי הוא נרקיסיסטי אם סכום ספרותיו, לאחר שכל ספרה הועלתה בחזקת מספר הספרות, שווה למספר המקורי. כתבו פעולה המקבלת מספר שלם חיובי ומחזירה אמת אם הוא נרקיסיסטי.",
+        "ב. כתבו פעולה המקבלת מספר שלם חיובי n ומדפיסה את כל המספרים הנרקיסיסטיים מ־1 עד n, כולל, בסדר עולה. השתמשו בפעולה מסעיף א."
+      ],
+      "language": "C#",
+      "rubric": [
+        "מחשבים שתי סריקות: בראשונה האורך, ובשנייה התרומה של כל ספרה. הסכום מחושב ב־long, משום שבמספרים בתחום int חזקה או סכום ביניים עלולים לחרוג מ־int. בסעיף ב קוראים לפעולה עבור כל מועמד כולל n."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-332",
+          "locator": "משפטי תנאי ולולאות.html #q102 · 09Y8 · שאלה מקורית 3 · נוסח PDF מקורי",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static boolean isNarc(int number)\npublic static void theNarc(int n)",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static boolean isNarc(int number) {\n        int count = 0;\n        int copy = number;\n        while (copy > 0) {\n            count++;\n            copy /= 10;\n        }\n        long sum = 0;\n        copy = number;\n        while (copy > 0) {\n            int digit = copy % 10;\n            long power = 1;\n            int used = 0;\n            while (used < count) {\n                power *= digit;\n                used++;\n            }\n            sum += power;\n            copy /= 10;\n        }\n        return sum == number;\n    }\n    public static void theNarc(int n) {\n        long current = 1;\n        while (current <= n) {\n            if (isNarc((int)current))\n                System.out.println(current);\n            current++;\n        }\n    }\n    public static void main(String[] args) {\n        int a = Integer.parseInt(input.nextLine());\n        int n = Integer.parseInt(input.nextLine());\n        System.out.println(isNarc(a)); theNarc(n);\n    }\n}",
+      "misconception": "חשבו חזקה בעזרת כפל חוזר; אפס בחזקה חיובית נותן אפס.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-333",
+      "revision": 1,
+      "family_id": "ND-CC-333",
+      "unit_id": "u5",
+      "objective_ids": [
+        "u5"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 3,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תרגיל רב־שלבי הכולל שימוש חוזר בפעולות",
+      "title": "מספרים מושלמים ובדיקה בטווח סופי",
+      "statement": "א(1). מספר שלם גדול מ־2 נקרא מושלם אם סכום כל המחלקים החיוביים שלו, בלי המספר עצמו, שווה לו. כתבו פעולה המחזירה אמת בדיוק במקרה זה.|א(2). כתבו פעולה המקבלת שני שלמים low ו־high, שניהם גדולים מ־2 ומקיימים low ≤ high, ומדפיסה את המספרים המושלמים בטווח כולל הקצוות. אפשר להשתמש בפעולה מסעיף א(1).|ב. כתבו פעולה המחזירה אמת אם אין מספר מושלם אי־זוגי בין 3 ל־999,999 כולל, ושקר אחרת. נדרשת רק בדיקה בטווח הזה, לא הוכחה לגבי כל המספרים.",
+      "contract": "אפשר להניח שהפרמטרים בתחום שנקבע בשאלה. פעולות הדפסה מציגות מספר אחד בכל שורה.",
+      "signature": "public static bool IsPerfect(int number)\npublic static void ThePerfects(int low, int high)\npublic static bool NoOdd()",
+      "examples": [
+        "6 מושלם כי 1+2+3=6; 8 אינו מושלם כי 1+2+4=7. עבור low=4 ו־high=10 יודפס רק 6."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-333",
+        "locator": "משפטי תנאי ולולאות.html #q103 · 09Y8 · שאלה מקורית 6 · נוסח PDF מקורי",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "אם d מחלק את המספר, גם המנה number/d מחלקת אותו.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "אם שני המחלקים של זוג שווים, מוסיפים אותו רק פעם אחת.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "מתחילים ב־1 ובודקים מחלקים מהצד הקטן של כל זוג. כל מחלק גדול מזוהה כבן זוג. סורקים את כל הטווח בסעיף א(2), ובסעיף ב בודקים רק מועמדים אי־זוגיים. תוצאה אמת מתארת רק את הטווח המצוין."
+        ],
+        "answer": "מתחילים ב־1 ובודקים מחלקים מהצד הקטן של כל זוג. כל מחלק גדול מזוהה כבן זוג. סורקים את כל הטווח בסעיף א(2), ובסעיף ב בודקים רק מועמדים אי־זוגיים. תוצאה אמת מתארת רק את הטווח המצוין.",
+        "code": "using System;\npublic class Program {\n    public static bool IsPerfect(int number) {\n        long sum = 1;\n        int d = 2;\n        while (d <= number / d) {\n            if (number % d == 0) {\n                int partner = number / d;\n                sum += d;\n                if (partner != d)\n                    sum += partner;\n            }\n            d++;\n        }\n        return sum == number;\n    }\n    public static void ThePerfects(int low, int high) {\n        long current = low;\n        while (current <= high) {\n            if (IsPerfect((int)current))\n                Console.WriteLine(current);\n            current++;\n        }\n    }\n    public static bool NoOdd() {\n        int candidate = 3;\n        bool noOddPerfect = true;\n        while (candidate <= 999999 && noOddPerfect) {\n            if (IsPerfect(candidate))\n                noOddPerfect = false;\n            candidate += 2;\n        }\n        return noOddPerfect;\n    }\n    public static void Main() {\n        int a = int.Parse(Console.ReadLine());\n        int low = int.Parse(Console.ReadLine());\n        int high = int.Parse(Console.ReadLine());\n        Console.WriteLine(IsPerfect(a).ToString().ToLowerInvariant()); ThePerfects(low, high);\n        Console.WriteLine(NoOdd().ToString().ToLowerInvariant());\n    }\n}",
+        "edge_cases": [
+          "אם שני המחלקים של זוג שווים, מוסיפים אותו רק פעם אחת."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "א(1). מספר שלם גדול מ־2 נקרא מושלם אם סכום כל המחלקים החיוביים שלו, בלי המספר עצמו, שווה לו. כתבו פעולה המחזירה אמת בדיוק במקרה זה.",
+        "א(2). כתבו פעולה המקבלת שני שלמים low ו־high, שניהם גדולים מ־2 ומקיימים low ≤ high, ומדפיסה את המספרים המושלמים בטווח כולל הקצוות. אפשר להשתמש בפעולה מסעיף א(1).",
+        "ב. כתבו פעולה המחזירה אמת אם אין מספר מושלם אי־זוגי בין 3 ל־999,999 כולל, ושקר אחרת. נדרשת רק בדיקה בטווח הזה, לא הוכחה לגבי כל המספרים."
+      ],
+      "language": "C#",
+      "rubric": [
+        "מתחילים ב־1 ובודקים מחלקים מהצד הקטן של כל זוג. כל מחלק גדול מזוהה כבן זוג. סורקים את כל הטווח בסעיף א(2), ובסעיף ב בודקים רק מועמדים אי־זוגיים. תוצאה אמת מתארת רק את הטווח המצוין."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-333",
+          "locator": "משפטי תנאי ולולאות.html #q103 · 09Y8 · שאלה מקורית 6 · נוסח PDF מקורי",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static boolean isPerfect(int number)\npublic static void thePerfects(int low, int high)\npublic static boolean noOdd()",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static boolean isPerfect(int number) {\n        long sum = 1;\n        int d = 2;\n        while (d <= number / d) {\n            if (number % d == 0) {\n                int partner = number / d;\n                sum += d;\n                if (partner != d)\n                    sum += partner;\n            }\n            d++;\n        }\n        return sum == number;\n    }\n    public static void thePerfects(int low, int high) {\n        long current = low;\n        while (current <= high) {\n            if (isPerfect((int)current))\n                System.out.println(current);\n            current++;\n        }\n    }\n    public static boolean noOdd() {\n        int candidate = 3;\n        boolean noOddPerfect = true;\n        while (candidate <= 999999 && noOddPerfect) {\n            if (isPerfect(candidate))\n                noOddPerfect = false;\n            candidate += 2;\n        }\n        return noOddPerfect;\n    }\n    public static void main(String[] args) {\n        int a = Integer.parseInt(input.nextLine());\n        int low = Integer.parseInt(input.nextLine());\n        int high = Integer.parseInt(input.nextLine());\n        System.out.println(isPerfect(a)); thePerfects(low, high);\n        System.out.println(noOdd());\n    }\n}",
+      "misconception": "אם שני המחלקים של זוג שווים, מוסיפים אותו רק פעם אחת.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-334",
+      "revision": 1,
+      "family_id": "ND-CC-334",
+      "unit_id": "u5",
+      "objective_ids": [
+        "u5"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 3,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תרגיל רב־שלבי הכולל שימוש חוזר בפעולות",
+      "title": "סכום ספרות עמוק והשוואה בין שני מספרים",
+      "statement": "נתונה פעולה DigitSum ב־C# וב־Java digitSum. היא מקבלת שלם אי־שלילי ומחזירה את סכום ספרותיו. אין צורך לממש אותה.|א(1). כתבו פעולה המקבלת שלם אי־שלילי ומחשבת את סכום הספרות שוב ושוב עד שנשארת ספרה אחת. זו התוצאה שיש להחזיר.|א(2). כתבו פעולה שמחזירה אמת אם בטווח 1–9999 כולל יש יותר מספרים שסכום הספרות העמוק שלהם זוגי מאשר כאלה שסכומם העמוק אי־זוגי. חובה להשתמש בא(1).|ב. כתבו פעולה המקבלת שני שלמים אי־שליליים a ו־b. בדקו שסכום הספרות העמוק של a מופיע בספרות b, וגם שסכום הספרות העמוק של b מופיע בספרות a. החזירו אמת רק אם שני התנאים מתקיימים. השתמשו בא(1) ובפעולה הנתונה DigitExists או digitExists. למספר 0 יש ספרה אחת: 0.",
+      "contract": "אפשר להניח שהפרמטרים בתחום שנקבע בשאלה. פעולות הדפסה מציגות מספר אחד בכל שורה.",
+      "signature": "public static int DeepSum(int number)\npublic static bool IsCorrect()\npublic static bool InBoth(int a, int b)",
+      "examples": [
+        "942378 ⇒ 33 ⇒ 6. עבור a=36 ו־b=942378 התוצאה אמת: 9 מופיעה ב־942378 ו־6 מופיעה ב־36."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-334",
+        "locator": "משפטי תנאי ולולאות.html #q104 · 09Y8 · שאלה מקורית 6 · נוסח PDF מקורי",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "כל עוד התוצאה דו־ספרתית או יותר, הפעילו את הפעולה הנתונה שוב.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "בסעיף ב השוו כל סכום עמוק לספרות המספר האחר, לא למספר שממנו חושב.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "סכום הספרות של מספר בן שתי ספרות או יותר קטן מן המספר, ולכן אחרי מספר סופי של צעדים נגיע לספרה אחת. בסעיף א(2) מתקבלים 4,444 זוגיים מול 5,555 אי־זוגיים, ולכן התשובה שקר. סעיף ב דורש שני מבחני חברות נפרדים ושניהם חייבים להחזיר אמת."
+        ],
+        "answer": "סכום הספרות של מספר בן שתי ספרות או יותר קטן מן המספר, ולכן אחרי מספר סופי של צעדים נגיע לספרה אחת. בסעיף א(2) מתקבלים 4,444 זוגיים מול 5,555 אי־זוגיים, ולכן התשובה שקר. סעיף ב דורש שני מבחני חברות נפרדים ושניהם חייבים להחזיר אמת.",
+        "code": "using System;\npublic class Program {\n    public static int DeepSum(int number) {\n        while (number >= 10)\n            number = DigitSum(number);\n        return number;\n    }\n    public static bool IsCorrect() {\n        int even = 0;\n        int odd = 0;\n        int number = 1;\n        while (number <= 9999) {\n            if (DeepSum(number) % 2 == 0)\n                even++;\n            else\n                odd++;\n            number++;\n        }\n        return even > odd;\n    }\n    public static bool InBoth(int a, int b) {\n        return DigitExists(b, DeepSum(a)) && DigitExists(a, DeepSum(b));\n    }\n    // Given helpers: included here only so the example can be run.\n    public static int DigitSum(int number) {\n        int sum = 0;\n        while (number > 0) {\n            sum += number % 10;\n            number /= 10;\n        }\n        return sum;\n    }\n    public static bool DigitExists(int number, int digit) {\n        bool found = number == 0 && digit == 0;\n        while (number > 0 && !found) {\n            found = number % 10 == digit;\n            number /= 10;\n        }\n        return found;\n    }\n    public static void Main() {\n        int a = int.Parse(Console.ReadLine());\n        int b = int.Parse(Console.ReadLine());\n        Console.WriteLine(DeepSum(a));\n        Console.WriteLine(IsCorrect().ToString().ToLowerInvariant());\n        Console.WriteLine(InBoth(a, b).ToString().ToLowerInvariant());\n    }\n}",
+        "edge_cases": [
+          "בסעיף ב השוו כל סכום עמוק לספרות המספר האחר, לא למספר שממנו חושב."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "נתונה פעולה DigitSum ב־C# וב־Java digitSum. היא מקבלת שלם אי־שלילי ומחזירה את סכום ספרותיו. אין צורך לממש אותה.",
+        "א(1). כתבו פעולה המקבלת שלם אי־שלילי ומחשבת את סכום הספרות שוב ושוב עד שנשארת ספרה אחת. זו התוצאה שיש להחזיר.",
+        "א(2). כתבו פעולה שמחזירה אמת אם בטווח 1–9999 כולל יש יותר מספרים שסכום הספרות העמוק שלהם זוגי מאשר כאלה שסכומם העמוק אי־זוגי. חובה להשתמש בא(1).",
+        "ב. כתבו פעולה המקבלת שני שלמים אי־שליליים a ו־b. בדקו שסכום הספרות העמוק של a מופיע בספרות b, וגם שסכום הספרות העמוק של b מופיע בספרות a. החזירו אמת רק אם שני התנאים מתקיימים. השתמשו בא(1) ובפעולה הנתונה DigitExists או digitExists. למספר 0 יש ספרה אחת: 0."
+      ],
+      "language": "C#",
+      "rubric": [
+        "סכום הספרות של מספר בן שתי ספרות או יותר קטן מן המספר, ולכן אחרי מספר סופי של צעדים נגיע לספרה אחת. בסעיף א(2) מתקבלים 4,444 זוגיים מול 5,555 אי־זוגיים, ולכן התשובה שקר. סעיף ב דורש שני מבחני חברות נפרדים ושניהם חייבים להחזיר אמת."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-334",
+          "locator": "משפטי תנאי ולולאות.html #q104 · 09Y8 · שאלה מקורית 6 · נוסח PDF מקורי",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static int deepSum(int number)\npublic static boolean isCorrect()\npublic static boolean inBoth(int a, int b)",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static int deepSum(int number) {\n        while (number >= 10)\n            number = digitSum(number);\n        return number;\n    }\n    public static boolean isCorrect() {\n        int even = 0;\n        int odd = 0;\n        int number = 1;\n        while (number <= 9999) {\n            if (deepSum(number) % 2 == 0)\n                even++;\n            else\n                odd++;\n            number++;\n        }\n        return even > odd;\n    }\n    public static boolean inBoth(int a, int b) {\n        return digitExists(b, deepSum(a)) && digitExists(a, deepSum(b));\n    }\n    // Given helpers: included here only so the example can be run.\n    public static int digitSum(int number) {\n        int sum = 0;\n        while (number > 0) {\n            sum += number % 10;\n            number /= 10;\n        }\n        return sum;\n    }\n    public static boolean digitExists(int number, int digit) {\n        boolean found = number == 0 && digit == 0;\n        while (number > 0 && !found) {\n            found = number % 10 == digit;\n            number /= 10;\n        }\n        return found;\n    }\n    public static void main(String[] args) {\n        int a = Integer.parseInt(input.nextLine());\n        int b = Integer.parseInt(input.nextLine());\n        System.out.println(deepSum(a));\n        System.out.println(isCorrect());\n        System.out.println(inBoth(a, b));\n    }\n}",
+      "misconception": "בסעיף ב השוו כל סכום עמוק לספרות המספר האחר, לא למספר שממנו חושב.",
+      "response_spec": {
+        "kind": "manual"
+      }
+    },
+    {
+      "id": "ND-CC-340",
+      "revision": 1,
+      "family_id": "ND-CC-340",
+      "unit_id": "u5",
+      "objective_ids": [
+        "u5"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 3,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "תרגיל רב־שלבי הכולל שימוש חוזר בפעולות",
+      "title": "מספר המחלק בסכום ספרותיו",
+      "statement": "א(1). מספר שלם חיובי נקרא מחלק־סכום אם הוא מתחלק בסכום ספרותיו ללא שארית. כתבו פעולה הבודקת אם המספר מחלק־סכום.|א(2). כתבו פעולה המקבלת שני שלמים חיוביים low ו־high, עם low ≤ high, ומדפיסה את כל המספרים מחלקי־הסכום בטווח כולל הקצוות. אפשר להיעזר בא(1).|ב. מספר הוא מחלק־סכום על אם הוא מחלק־סכום, וגם המנה שלו בסכום ספרותיו היא מחלק־סכום. כתבו פעולה המחזירה אמת בדיוק במקרה זה.",
+      "contract": "אפשר להניח שהפרמטרים בתחום שנקבע בשאלה. פעולות הדפסה מציגות מספר אחד בכל שורה.",
+      "signature": "public static bool IsHarshad(int number)\npublic static void PrintHarshads(int low, int high)\npublic static bool IsSuperHarshad(int number)",
+      "examples": [
+        "18 מתחלק ב־9 ולכן מתאים לסעיף א. 23 אינו מתחלק ב־5. 108 מתאים לסעיף ב: 108 מתחלק ב־9, ומנתו 12 מתחלקת ב־3."
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-340",
+        "locator": "משפטי תנאי ולולאות.html #q110 · 371Y1 · שאלה מקורית 6",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "שמרו את המספר המקורי בזמן חישוב סכום הספרות.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "בסעיף ב בדקו קודם שאין שארית; רק אז בדקו את המנה.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "לכל מספר חיובי סכום הספרות חיובי, ולכן אין חלוקה באפס. מתחלק־סכום נקבע לפי השארית. לאחר בדיקה מוצלחת בסעיף ב מקבלים מנה חיובית שלמה ומשתמשים בבודק הכללי פעם נוספת."
+        ],
+        "answer": "לכל מספר חיובי סכום הספרות חיובי, ולכן אין חלוקה באפס. מתחלק־סכום נקבע לפי השארית. לאחר בדיקה מוצלחת בסעיף ב מקבלים מנה חיובית שלמה ומשתמשים בבודק הכללי פעם נוספת.",
+        "code": "using System;\npublic class Program {\n    public static int DigitSum(int number) {\n        int sum = 0;\n        while (number > 0) {\n            sum += number % 10;\n            number /= 10;\n        }\n        return sum;\n    }\n    public static bool IsHarshad(int number) {\n        return number % DigitSum(number) == 0;\n    }\n    public static void PrintHarshads(int low, int high) {\n        long current = low;\n        while (current <= high) {\n            if (IsHarshad((int)current))\n                Console.WriteLine(current);\n            current++;\n        }\n    }\n    public static bool IsSuperHarshad(int number) {\n        int sum = DigitSum(number);\n        if (number % sum != 0)\n            return false;\n        return IsHarshad(number / sum);\n    }\n    public static void Main() {\n        int a = int.Parse(Console.ReadLine());\n        int low = int.Parse(Console.ReadLine());\n        int high = int.Parse(Console.ReadLine());\n        Console.WriteLine(IsHarshad(a).ToString().ToLowerInvariant()); PrintHarshads(low, high);\n        Console.WriteLine(IsSuperHarshad(a).ToString().ToLowerInvariant());\n    }\n}",
+        "edge_cases": [
+          "בסעיף ב בדקו קודם שאין שארית; רק אז בדקו את המנה."
+        ],
+        "complexity": "",
+        "origin": "פתרון מקורי בשתי השפות"
+      },
+      "assets": [],
+      "parts": [
+        "א(1). מספר שלם חיובי נקרא מחלק־סכום אם הוא מתחלק בסכום ספרותיו ללא שארית. כתבו פעולה הבודקת אם המספר מחלק־סכום.",
+        "א(2). כתבו פעולה המקבלת שני שלמים חיוביים low ו־high, עם low ≤ high, ומדפיסה את כל המספרים מחלקי־הסכום בטווח כולל הקצוות. אפשר להיעזר בא(1).",
+        "ב. מספר הוא מחלק־סכום על אם הוא מחלק־סכום, וגם המנה שלו בסכום ספרותיו היא מחלק־סכום. כתבו פעולה המחזירה אמת בדיוק במקרה זה."
+      ],
+      "language": "C#",
+      "rubric": [
+        "לכל מספר חיובי סכום הספרות חיובי, ולכן אין חלוקה באפס. מתחלק־סכום נקבע לפי השארית. לאחר בדיקה מוצלחת בסעיף ב מקבלים מנה חיובית שלמה ומשתמשים בבודק הכללי פעם נוספת."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-340",
+          "locator": "משפטי תנאי ולולאות.html #q110 · 371Y1 · שאלה מקורית 6",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static boolean isHarshad(int number)\npublic static void printHarshads(int low, int high)\npublic static boolean isSuperHarshad(int number)",
+      "java_solution": "import java.util.Scanner;\npublic class Main {\n    static Scanner input = new Scanner(System.in);\n    public static int digitSum(int number) {\n        int sum = 0;\n        while (number > 0) {\n            sum += number % 10;\n            number /= 10;\n        }\n        return sum;\n    }\n    public static boolean isHarshad(int number) {\n        return number % digitSum(number) == 0;\n    }\n    public static void printHarshads(int low, int high) {\n        long current = low;\n        while (current <= high) {\n            if (isHarshad((int)current))\n                System.out.println(current);\n            current++;\n        }\n    }\n    public static boolean isSuperHarshad(int number) {\n        int sum = digitSum(number);\n        if (number % sum != 0)\n            return false;\n        return isHarshad(number / sum);\n    }\n    public static void main(String[] args) {\n        int a = Integer.parseInt(input.nextLine());\n        int low = Integer.parseInt(input.nextLine());\n        int high = Integer.parseInt(input.nextLine());\n        System.out.println(isHarshad(a)); printHarshads(low, high);\n        System.out.println(isSuperHarshad(a));\n    }\n}",
+      "misconception": "בסעיף ב בדקו קודם שאין שארית; רק אז בדקו את המנה.",
+      "response_spec": {
+        "kind": "manual"
+      }
     }
   ],
   "source_registry": [
@@ -16960,6 +17296,38 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
       "rights_status": "user_confirmed_public_adaptation",
       "access_date": "2026-12-21",
       "adaptation_notes": "נוסח עצמאי עם קלט ופלט מפורשים; תרגילים מקבילים אוחדו ללא כפילות."
+    },
+    {
+      "title": "CodeClassroom · CC-332",
+      "locator": "משפטי תנאי ולולאות.html #q102 · 09Y8 · שאלה מקורית 3 · נוסח PDF מקורי",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+    },
+    {
+      "title": "CodeClassroom · CC-333",
+      "locator": "משפטי תנאי ולולאות.html #q103 · 09Y8 · שאלה מקורית 6 · נוסח PDF מקורי",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+    },
+    {
+      "title": "CodeClassroom · CC-334",
+      "locator": "משפטי תנאי ולולאות.html #q104 · 09Y8 · שאלה מקורית 6 · נוסח PDF מקורי",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
+    },
+    {
+      "title": "CodeClassroom · CC-340",
+      "locator": "משפטי תנאי ולולאות.html #q110 · 371Y1 · שאלה מקורית 6",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "נוסח עצמאי השומר על כל סעיפי התרגיל; ללא צילום המקור."
     }
   ],
   "curriculum_scope": "תיכון • מספרים וספרות • לולאות, פעולות ומערכים",
@@ -17061,7 +17429,7 @@ function direct(){let q=Q.find(x=>'#'+x.id===location.hash);if(q){reset();show(q
 addEventListener('hashchange',direct);direct()
 function prepare(){
  let list=Q.filter(pick);if(!list.length)list=eligible()
- el('paper').innerHTML=list.map(q=>'<section class="sheet"><b>מספרים וספרות · '+(mode==='s'?'פתרון':'תרגול')+'</b>'+title(q)+(mode==='s'?'':'<small>'+q.contract+'</small>'+question(q))+'</section>'+(mode==='q'?'':'<section class="sheet '+(q.id==="ND-CC-036"?"compact quadratic":["ND-1030","ND-152","ND-154","ND-151","ND-155","ND-CC-337","ND-CC-339"].includes(q.id)?"compact":"")+'"><b>מספרים וספרות · פתרון מוצע</b>'+title(q)+answer(q,true)+'</section>')).join('')
+ el('paper').innerHTML=list.map(q=>'<section class="sheet"><b>מספרים וספרות · '+(mode==='s'?'פתרון':'תרגול')+'</b>'+title(q)+(mode==='s'?'':'<small>'+q.contract+'</small>'+question(q))+'</section>'+(mode==='q'?'':'<section class="sheet '+(q.id==="ND-CC-036"?"compact quadratic":["ND-1030","ND-152","ND-154","ND-151","ND-155","ND-CC-337","ND-CC-339","ND-CC-332","ND-CC-333","ND-CC-334","ND-CC-340"].includes(q.id)?"compact":"")+'"><b>מספרים וספרות · פתרון מוצע</b>'+title(q)+answer(q,true)+'</section>')).join('')
  if(mode==='s')el('paper').querySelectorAll('.sheet:nth-child(odd)').forEach(x=>x.remove())
 }
 addEventListener('beforeprint',prepare);addEventListener('afterprint',()=>{mode='q';el('paper').replaceChildren()})
