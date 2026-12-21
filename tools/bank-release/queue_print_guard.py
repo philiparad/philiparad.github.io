@@ -18,8 +18,9 @@ class Titles(HTMLParser):
         if tag=='h3':self.h=False
 def norm(s):return ''.join(c for c in unicodedata.normalize('NFKC',s) if c.isalnum())
 parser=Titles();parser.feed(Path(sys.argv[1]).read_text())
-assert len(parser.titles)==100,len(parser.titles)
-focused={'Q-0018','Q-0023','Q-0091','Q-0085'}
+expected_count=json.loads(Path(__file__).with_name("banks.json").read_text())["queue"]["count"]
+assert len(parser.titles)==expected_count,(len(parser.titles),expected_count)
+focused={'Q-0018','Q-0023','Q-0091','Q-0085','Q-0101','Q-0102'}
 with fitz.open(sys.argv[2]) as doc:
     raw=[p.get_text() for p in doc]
     text=[norm(p) for p in raw]
