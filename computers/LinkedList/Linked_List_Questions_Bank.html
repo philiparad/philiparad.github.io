@@ -506,7 +506,7 @@ function renderAnswerTrace(q){
 }
 function card(q,index,printing=false){let article=document.createElement('article');article.className='question';article.id=printing?'print-'+q.identity:q.identity;article.tabIndex=-1;article.dataset.questionId=q.id;if((q.code&&q.code.split('\n').length>=18)||q.body.length>1200)article.classList.add('long-print');
                 let sig=q.signature?codePanel(q.signatureCSharp||q.signature,true,q.signatureJava):'';
-                let related=q.relatedQuestions?.length?'<div class="note"><b>פעולת עזר / שאלה קשורה:</b> '+q.relatedQuestions.map(id=>'<a href="#'+esc(id)+'" dir="ltr">'+esc(id)+'</a>').join(" · ")+'</div>':'';
+                let related=q.relatedQuestions?.length?'<div class="note"><b>פעולת עזר / שאלה קשורה:</b> '+q.relatedQuestions.map(id=>{const target=questions.find(x=>x.id===id);return target?'<a href="#'+esc(target.identity)+'" dir="ltr">'+esc(id)+'</a>':esc(id)}).join(" · ")+'</div>':'';
                 let ex=q.sample?`<div class="example"><strong>דוגמה לתרגול (מותאמת במידת הצורך)</strong><div class="sample-content">${para(q.sample)}</div></div>`:'';
                 let c=q.code?`<h4>קוד נתון במקור</h4>${codePanel(q.codeCSharp||q.code,false,q.codeJava)}<button class="copy">העתקת הקוד</button>`:'';
                 let note=q.note?`<div class="note"><b>הבהרות ותנאים:</b> ${formatInline(q.note)}</div>`:'';
