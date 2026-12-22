@@ -36,7 +36,11 @@
     .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
     @media(min-width:55.01rem){.basics .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
     .grid li{display:flex;min-width:0}
-    .bank{--tone:var(--blue-tint);width:100%;display:flex;align-items:center;gap:.75rem;min-height:84px;padding:.75rem;border:2px solid var(--line);border-radius:.9rem;background:#fff;text-decoration:none;color:var(--ink)}
+    .bank{--tone:var(--blue-tint);width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:minmax(2.7em,auto) auto minmax(2.8em,1fr);align-content:start;align-items:center;gap:.28rem .65rem;min-height:9.75rem;padding:.75rem;border:2px solid var(--line);border-radius:.9rem;background:#fff;text-decoration:none;color:var(--ink)}
+    .bank img{grid-row:1;grid-column:1;justify-self:start;align-self:center}
+    .bank strong{grid-column:2;grid-row:1;line-height:1.25;font-size:1rem;margin:0;overflow-wrap:anywhere}
+    .bank-count{grid-column:1/-1;grid-row:2;font-size:.94rem;line-height:1.45;font-weight:bold;color:var(--blue)}
+    .bank-desc{grid-column:1/-1;grid-row:3;align-self:start;line-height:1.4}
     .data .bank{--tone:var(--lilac)}
     .logic .bank{--tone:var(--peach)}
     .bank:hover,.bank:focus-visible{border-color:var(--blue);background:var(--tone)}
@@ -46,7 +50,7 @@
     .bank small{color:var(--muted);font-size:.9rem;line-height:1.4}
     footer{border-top:2px solid var(--line);padding:1rem 0 1.5rem;color:var(--muted);font-size:.9rem}
     @media(max-width:55rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:34rem){.grid{grid-template-columns:minmax(0,1fr)}.bank{min-height:70px}}
+    @media(max-width:34rem){.grid{grid-template-columns:minmax(0,1fr)}.bank{min-height:8rem;grid-template-rows:minmax(2.7em,auto) auto minmax(1.5em,1fr)}}
     @media print{@page{size:A4;margin:14mm}.shell{width:100%}body,.hero,.bank{background:white;color:#142b49}.hero p{color:#405675}.hero,.bank{break-inside:avoid}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.skip,.top,.portal-search{display:none}.group[hidden]{display:block!important}.grid li[hidden]{display:flex!important}}
 
     .portal-help-trigger{flex:none;margin-inline-start:auto;display:grid;place-items:center;width:46px;height:46px;padding:5px;border:2px solid #d6e6f7;border-radius:.75rem;background:white;color:var(--blue);cursor:pointer}
@@ -61,7 +65,16 @@
     .portal-help-dialog button{min-height:44px;padding:.45rem 1rem;border:2px solid var(--blue);border-radius:.65rem;background:var(--blue);color:white;font:inherit;font-weight:bold;cursor:pointer}
     .portal-help-dialog button:focus-visible{outline:3px solid #175b98;outline-offset:3px}
     @media(max-width:34rem){.hero{position:relative;padding-inline-end:4.25rem}.portal-help-trigger{position:absolute;inset-inline-end:.75rem;inset-block-start:.75rem}}
-    @media print{.portal-help-trigger,.portal-help-dialog{display:none!important}}
+    @media print{
+      .portal-help-trigger,.portal-help-dialog{display:none!important}
+      .hero{padding:.65rem;border-radius:.6rem}
+      .hero h1{font-size:1.5rem}.hero p{font-size:.85rem}
+      .group{margin-block:.65rem}h2{font-size:1.08rem;margin-bottom:.25rem}
+      .grid,.basics .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+      .bank{min-height:0;grid-template-rows:2.3rem auto auto;row-gap:.15rem;padding:.38rem;border-radius:.65rem}
+      .bank strong{font-size:.86rem}.bank-count,.bank small{font-size:.8rem}
+      footer{padding:.5rem 0}
+    }
   </style>
 </head>
 <body>
@@ -81,26 +94,26 @@
     <section class="group basics" aria-labelledby="basics">
       <h2 id="basics"><img src="../icons/computer.png" width="29" height="29" alt=""> יסודות התכנות</h2>
       <ul class="grid">
-        <li><a class="bank" href="Numbers_and_Digits/Numbers_and_Digits_Questions_Bank.html"><img src="../icons/computer.png" alt="" width="40" height="40"><span><strong>מספרים וספרות</strong><small>183 שאלות · חילוץ ספרות, בניית מספרים, דפוסים ושברים עשרוניים</small></span></a></li>
-        <li><a class="bank" href="Arrays/Arrays_Questions_Bank.html"><img src="../icons/data_tables.png" alt="" width="40" height="40"><span><strong>מערכים</strong><small>297 שאלות · מערכים חד־ממדיים</small></span></a></li>
-        <li><a class="bank" href="Strings/String_Questions_Bank.html"><img src="../icons/explanation.png" alt="" width="40" height="40"><span><strong>מחרוזות</strong><small>132 שאלות · עיבוד טקסט ותווים</small></span></a></li>
-        <li><a class="bank" href="Matrices/Matrices_Questions_Bank.html"><img src="../icons/matrices.png" alt="" width="40" height="40"><span><strong>מטריצות</strong><small>תרגול במערכים דו־ממדיים</small></span></a></li>
-        <li><a class="bank" href="Classes_and_Objects/Classes_And_Objects_Questions_Bank.html"><img src="../assets/practice-bank/classes.svg" alt="" width="40" height="40"><span><strong>מחלקות ואובייקטים</strong><small>תכנות מונחה עצמים</small></span></a></li>
+        <li><a class="bank" href="Numbers_and_Digits/Numbers_and_Digits_Questions_Bank.html"><img src="../icons/computer.png" alt="" width="40" height="40"><strong>מספרים וספרות</strong><span class="bank-count">183 שאלות</span><small class="bank-desc">חילוץ, בנייה ודפוסי ספרות</small></a></li>
+        <li><a class="bank" href="Arrays/Arrays_Questions_Bank.html"><img src="../icons/data_tables.png" alt="" width="40" height="40"><strong>מערכים</strong><span class="bank-count">297 שאלות</span><small class="bank-desc">מערכים חד־ממדיים</small></a></li>
+        <li><a class="bank" href="Strings/String_Questions_Bank.html"><img src="../icons/explanation.png" alt="" width="40" height="40"><strong>מחרוזות</strong><span class="bank-count">132 שאלות</span><small class="bank-desc">עיבוד טקסט ותווים</small></a></li>
+        <li><a class="bank" href="Matrices/Matrices_Questions_Bank.html"><img src="../icons/matrices.png" alt="" width="40" height="40"><strong>מטריצות</strong><span class="bank-count">166 שאלות</span><small class="bank-desc">מערכים דו־ממדיים</small></a></li>
+        <li><a class="bank" href="Classes_and_Objects/Classes_And_Objects_Questions_Bank.html"><img src="../assets/practice-bank/classes.svg" alt="" width="40" height="40"><strong>מחלקות ואובייקטים</strong><span class="bank-count">326 שאלות</span><small class="bank-desc">תכנות מונחה עצמים</small></a></li>
       </ul>
     </section>
     <section class="group data" aria-labelledby="structures">
       <h2 id="structures"><img src="../icons/domino.png" width="29" height="29" alt=""> מבני נתונים</h2>
       <ul class="grid">
-        <li><a class="bank" href="queue/Queue_Questions_Bank.html"><img src="../assets/practice-bank/queue.svg" alt="" width="40" height="40"><span><strong>תורים</strong><small>הכנסה, הוצאה ועיבוד תורים</small></span></a></li>
-        <li><a class="bank" href="LinkedList/Linked_List_Questions_Bank.html"><img src="../icons/sequences.png" alt="" width="40" height="40"><span><strong>רשימות מקושרות</strong><small>מעבר, הוספה והסרה</small></span></a></li>
-        <li><a class="bank" href="binaryTrees/Binary_Tree_Bank.html"><img src="../icons/transformations.png" alt="" width="40" height="40"><span><strong>עצים בינריים</strong><small>מבנה העץ, סריקות ופעולות</small></span></a></li>
+        <li><a class="bank" href="queue/Queue_Questions_Bank.html"><img src="../assets/practice-bank/queue.svg" alt="" width="40" height="40"><strong>תורים</strong><span class="bank-count">103 שאלות</span><small class="bank-desc">הכנסה, הוצאה ועיבוד</small></a></li>
+        <li><a class="bank" href="LinkedList/Linked_List_Questions_Bank.html"><img src="../icons/sequences.png" alt="" width="40" height="40"><strong>רשימות מקושרות</strong><span class="bank-count">199 שאלות</span><small class="bank-desc">מעבר, הוספה והסרה</small></a></li>
+        <li><a class="bank" href="binaryTrees/Binary_Tree_Bank.html"><img src="../icons/transformations.png" alt="" width="40" height="40"><strong>עצים בינריים</strong><span class="bank-count">217 שאלות</span><small class="bank-desc">מבנה העץ, סריקות ופעולות</small></a></li>
       </ul>
     </section>
     <section class="group logic" aria-labelledby="algorithms">
       <h2 id="algorithms"><img src="../icons/function_graphs.png" width="29" height="29" alt=""> אלגוריתמים</h2>
       <ul class="grid">
-        <li><a class="bank" href="recursion/Recursion_Bank.html"><img src="../icons/reset.png" alt="" width="40" height="40"><span><strong>רקורסיה</strong><small>תנאי עצירה וקריאות רקורסיביות</small></span></a></li>
-        <li><a class="bank" href="complexity/Complexity_Questions_Bank.html"><img src="../icons/function_graphs.png" alt="" width="40" height="40"><span><strong>יעילות וסיבוכיות</strong><small>ניתוח זמן ריצה והשוואת אלגוריתמים</small></span></a></li>
+        <li><a class="bank" href="recursion/Recursion_Bank.html"><img src="../icons/reset.png" alt="" width="40" height="40"><strong>רקורסיה</strong><span class="bank-count">240 שאלות</span><small class="bank-desc">תנאי עצירה וקריאות</small></a></li>
+        <li><a class="bank" href="complexity/Complexity_Questions_Bank.html"><img src="../icons/function_graphs.png" alt="" width="40" height="40"><strong>יעילות וסיבוכיות</strong><span class="bank-count">142 שאלות</span><small class="bank-desc">ניתוח והשוואת זמן ריצה</small></a></li>
       </ul>
     </section>
   </main>
