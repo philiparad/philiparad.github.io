@@ -15908,6 +15908,97 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
       "response_spec": {
         "kind": "manual"
       }
+    },
+    {
+      "id": "ND-CC-345",
+      "revision": 1,
+      "family_id": "ND-CC-345",
+      "unit_id": "u1",
+      "objective_ids": [
+        "u1"
+      ],
+      "skill_ids": [
+        "כתיבת קוד"
+      ],
+      "type": "כתיבת קוד",
+      "difficulty": 2,
+      "difficulty_basis": "editorial",
+      "difficulty_reason": "שלושה תנאים בלתי תלויים ובנייה של תוצאה לפי ערך המקום.",
+      "title": "קוד הנחות לתושב העיר",
+      "statement": "בתרגיל זה עירייה מעניקה שלוש הנחות בלתי תלויות: ארנונה לתושב שגילו 70 ומעלה; גני ילדים לתושב שיש לו 3 ילדים או יותר; חניה לתושב שמקום עבודתו בעיר.|כתבו פעולה חיצונית Discounts / discounts. הפעולה מקבלת גיל שלם age, מספר ילדים שלם num, ואת city, שערכו אמת אם מקום העבודה בעיר.|החזירו מספר שלם בן שלוש ספרות: מאות לארנונה, עשרות לגני ילדים ואחדות לחניה. בכל מקום הספרה היא 1 אם יש זכאות להנחה, או 2 אם אין זכאות.",
+      "contract": "הגיל ומספר הילדים אינם שליליים. city הוא ערך בוליאני. אין לקלוט נתונים בתוך הפעולה.",
+      "signature": "public static int Discounts(int age, int num, bool city)",
+      "examples": [
+        "age=70, num=2, city=false → 122 | age=69, num=3, city=true → 211"
+      ],
+      "source": {
+        "title": "CodeClassroom · CC-345",
+        "locator": "משפטי תנאי ולולאות.html #q115 · 371B2023-6 · שאלה מקורית 3",
+        "source_kind": "adapted_attachment",
+        "rights_status": "user_confirmed_public_adaptation",
+        "access_date": "2026-12-21",
+        "adaptation_notes": "עיבוד לימודי לפי שלושת הספים וסדר הספרות המקוריים; ללא צילום המקור."
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "לכל הנחה קבעו ספרה נפרדת. זכאות להנחה אחת אינה משפיעה על שתי האחרות.",
+          "skill": "כתיבת קוד"
+        },
+        {
+          "level": 2,
+          "text": "כדי ליצור את המספר, הכפילו את ספרת המאות ב־100 ואת ספרת העשרות ב־10.",
+          "skill": "כתיבת קוד"
+        }
+      ],
+      "solution": {
+        "steps": [
+          "התחילו עם 2 בכל אחד משלושת המקומות.",
+          "בדקו בנפרד את סף הגיל, סף מספר הילדים ומקום העבודה; החליפו את הספרה המתאימה ב־1 כשמתקיים התנאי.",
+          "הרכיבו את התוצאה: מאה פעמים ספרת הארנונה, עשר פעמים ספרת גני הילדים, ועוד ספרת החניה."
+        ],
+        "answer": "בדוגמה הראשונה רק ספרת המאות היא 1; בשנייה ספרות העשרות והאחדות הן 1.",
+        "code": "public class DiscountPractice\n{\n    public static int Discounts(int age, int num, bool city)\n    {\n        int hundreds = 2, tens = 2, units = 2;\n        if (age >= 70)\n            hundreds = 1;\n        if (num >= 3)\n            tens = 1;\n        if (city)\n            units = 1;\n\n        return 100 * hundreds + 10 * tens + units;\n    }\n}",
+        "edge_cases": [
+          "גיל 70 בדיוק מקנה הנחה בארנונה.",
+          "שלושה ילדים בדיוק מקנים הנחה בגני ילדים.",
+          "111 מציין זכאות לכולן; 222 מציין שאין זכאות לאף אחת."
+        ],
+        "complexity": "מספר הבדיקות והמשתנים קבוע.",
+        "origin": "Independent derivation and compiled C#/Java fixture, 2026-12-22."
+      },
+      "assets": [],
+      "parts": [
+        "בתרגיל זה עירייה מעניקה שלוש הנחות בלתי תלויות: ארנונה לתושב שגילו 70 ומעלה; גני ילדים לתושב שיש לו 3 ילדים או יותר; חניה לתושב שמקום עבודתו בעיר.",
+        "כתבו פעולה חיצונית Discounts / discounts. הפעולה מקבלת גיל שלם age, מספר ילדים שלם num, ואת city, שערכו אמת אם מקום העבודה בעיר.",
+        "החזירו מספר שלם בן שלוש ספרות: מאות לארנונה, עשרות לגני ילדים ואחדות לחניה. בכל מקום הספרה היא 1 אם יש זכאות להנחה, או 2 אם אין זכאות."
+      ],
+      "language": "C#",
+      "rubric": [
+        "גיל 70 ושלושה ילדים עומדים בספים בהתאמה.",
+        "שלושה תנאים שנבדקים בנפרד.",
+        "הרכבת הספרות בסדר הנכון והחזרת המספר."
+      ],
+      "status": "public",
+      "sources": [
+        {
+          "title": "CodeClassroom · CC-345",
+          "locator": "משפטי תנאי ולולאות.html #q115 · 371B2023-6 · שאלה מקורית 3",
+          "source_kind": "adapted_attachment",
+          "rights_status": "user_confirmed_public_adaptation",
+          "access_date": "2026-12-21",
+          "adaptation_notes": "עיבוד לימודי לפי שלושת הספים וסדר הספרות המקוריים; ללא צילום המקור."
+        }
+      ],
+      "given_code": "",
+      "subject": "מספרים וספרות",
+      "java_signature": "public static int discounts(int age, int num, boolean city)",
+      "java_solution": "public class DiscountPractice\n{\n    public static int discounts(int age, int num, boolean city)\n    {\n        int hundreds = 2, tens = 2, units = 2;\n        if (age >= 70)\n            hundreds = 1;\n        if (num >= 3)\n            tens = 1;\n        if (city)\n            units = 1;\n\n        return 100 * hundreds + 10 * tens + units;\n    }\n}",
+      "java_given_code": "",
+      "misconception": "אין להשתמש בשרשרת if/else שמאפשרת רק הנחה אחת: שלוש הנחות יכולות להתקיים יחד.",
+      "response_spec": {
+        "kind": "manual"
+      }
     }
   ],
   "source_registry": [
@@ -17744,6 +17835,14 @@ document.getElementById('controls').prepend(document.querySelector('#controls h2
       "rights_status": "user_confirmed_public_adaptation",
       "access_date": "2026-12-21",
       "adaptation_notes": "נוסח עצמאי השומר על דרישות התרגיל; ללא צילום המקור."
+    },
+    {
+      "title": "CodeClassroom · CC-345",
+      "locator": "משפטי תנאי ולולאות.html #q115 · 371B2023-6 · שאלה מקורית 3",
+      "source_kind": "adapted_attachment",
+      "rights_status": "user_confirmed_public_adaptation",
+      "access_date": "2026-12-21",
+      "adaptation_notes": "עיבוד לימודי לפי שלושת הספים וסדר הספרות המקוריים; ללא צילום המקור."
     }
   ],
   "curriculum_scope": "תיכון • מספרים וספרות • לולאות, פעולות ומערכים",
