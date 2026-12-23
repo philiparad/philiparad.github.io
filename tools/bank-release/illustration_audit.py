@@ -15,10 +15,10 @@ CDN_CACHE={}
 HERE=Path(__file__).resolve().parent
 EXTRA={
  'arrays':{'file':'computers/Arrays/Arrays_Questions_Bank.html','count':307,'static':'article.question','diagram':'figure.array','buttons':{'q':'questions','s':'answers','both':'combined'}},
- 'classes':{'file':'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html','count':359,'host':'#host','diagram':'figure.solution-diagram, figure.vqr-question-visual','buttons':{'q':'printQ','s':'printS','both':'printBoth'}},
+ 'classes':{'file':'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html','count':361,'host':'#host','diagram':'figure.solution-diagram, figure.vqr-question-visual','buttons':{'q':'printQ','s':'printS','both':'printBoth'}},
 }
-EXPECTED={'complexity':12,'recursion':116,'queue':91,'linked-list':309,'binary-tree':129,'classes':304,'arrays':71,'matrices':232}
-EXISTING_PINS={'complexity':4,'recursion':90,'queue':59,'linked-list':243,'binary-tree':112,'classes':258,'arrays':71,'matrices':222}
+EXPECTED={'complexity':12,'recursion':116,'queue':91,'linked-list':309,'binary-tree':129,'classes':309,'arrays':71,'matrices':232}
+EXISTING_PINS={'complexity':4,'recursion':90,'queue':59,'linked-list':243,'binary-tree':112,'classes':263,'arrays':71,'matrices':222}
 WIDTHS=(360,390,768,1366)
 GEOMETRY=r'''n => {
  const visible = e => !!e && e.getClientRects().length>0 && getComputedStyle(e).visibility==='visible' && getComputedStyle(e).display!=='none';
