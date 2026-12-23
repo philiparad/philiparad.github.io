@@ -17,8 +17,8 @@ EXTRA={
  'arrays':{'file':'computers/Arrays/Arrays_Questions_Bank.html','count':307,'static':'article.question','diagram':'figure.array','buttons':{'q':'questions','s':'answers','both':'combined'}},
  'classes':{'file':'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html','count':369,'host':'#host','diagram':'figure.solution-diagram, figure.vqr-question-visual','buttons':{'q':'printQ','s':'printS','both':'printBoth'}},
 }
-EXPECTED={'complexity':18,'recursion':123,'queue':93,'linked-list':326,'binary-tree':131,'classes':318,'arrays':71,'matrices':232}
-EXISTING_PINS={'complexity':5,'recursion':97,'queue':61,'linked-list':260,'binary-tree':114,'classes':272,'arrays':71,'matrices':222}
+EXPECTED={'complexity':18,'recursion':124,'queue':93,'linked-list':327,'binary-tree':135,'classes':318,'arrays':71,'matrices':232}
+EXISTING_PINS={'complexity':5,'recursion':98,'queue':61,'linked-list':261,'binary-tree':118,'classes':272,'arrays':71,'matrices':222}
 WIDTHS=(360,390,768,1366)
 GEOMETRY=r'''n => {
  const visible = e => !!e && e.getClientRects().length>0 && getComputedStyle(e).visibility==='visible' && getComputedStyle(e).display!=='none';
