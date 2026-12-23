@@ -14,7 +14,7 @@ CDN_CACHE={}
 
 HERE=Path(__file__).resolve().parent
 EXTRA={
- 'arrays':{'file':'computers/Arrays/Arrays_Questions_Bank.html','count':305,'static':'article.question','diagram':'figure.array','buttons':{'q':'questions','s':'answers','both':'combined'}},
+ 'arrays':{'file':'computers/Arrays/Arrays_Questions_Bank.html','count':307,'static':'article.question','diagram':'figure.array','buttons':{'q':'questions','s':'answers','both':'combined'}},
  'classes':{'file':'computers/Classes_and_Objects/Classes_And_Objects_Questions_Bank.html','count':345,'host':'#host','diagram':'figure.solution-diagram, figure.vqr-question-visual','buttons':{'q':'printQ','s':'printS','both':'printBoth'}},
 }
 EXPECTED={'complexity':12,'recursion':116,'queue':91,'linked-list':309,'binary-tree':129,'classes':287,'arrays':71,'matrices':227}
