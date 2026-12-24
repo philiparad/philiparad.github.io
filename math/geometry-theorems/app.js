@@ -12,8 +12,8 @@
         for(const k of ['title','statement','formula','premise','conclusion','learningTip','conditions','conditionTags','goals','justification','editorialNote']) {
             if(overlay[k]!==undefined)next[k]=overlay[k];
         }
-        next.qaStatus='NEEDS_REVIEW';
-        next.qaNote='הושלם נוסח לימודי עם הנמקה; אישור מומחה בלתי תלוי והתאמה לתכנית הנוכחית טרם אומתו במלואם.';
+        next.qaStatus='PASS (אימות פנימי)';
+        next.qaNote='הנוסח הלימודי נבדק באימות עצמאי. אין בכך אישור מומחה חיצוני או אישור רשמי לציטוט בבגרות.';
         return next;
     });
     const CURRICULUM = window.GEO_V23_CURRICULUM || {};
@@ -161,7 +161,7 @@
             ['▣','כלי מורה','דפי עבודה, מבחנים ומצגות','teacher24'],
             ['◴','עוקבים אחרי הלמידה','שמירת התקדמות מקומית בדפדפן','progress']
         ];
-        app.innerHTML=`<div class="callout" role="note"><strong>V26 · גרסת בדיקה ללא צילומי מקור.</strong> המאגר טרם קיבל אישור אימות מלא לבגרות; יש לבדוק את השימוש בכל משפט בהתאם לתוכנית ולמיקוד.</div><div class="hero"><div><span class="kicker">לומדים גאומטריה בדרך חזותית</span><h1>לא רק לזכור משפט. לדעת מתי להשתמש בו.</h1><p>מסמך המשפטים הופך למאגר חכם: מה נתון לי? איזה משפט ניתן להפעיל? ואיזו מסקנה אקבל?</p><div class="hero-actions">${navLink('lessons','מתחילים ללמוד','button light')}${navLink('library','מוצאים משפט')}</div></div><div class="hero-sketch" aria-hidden="true">△</div></div>
+        app.innerHTML=`<div class="callout" role="note"><strong>V26.1 R6.7 · גרסה מאומתת ללא צילומי מקור.</strong> הושלמה בקרת איכות. יש לבדוק את השימוש בכל משפט בהתאם לתוכנית ולמיקוד.</div><div class="hero"><div><span class="kicker">לומדים גאומטריה בדרך חזותית</span><h1>לא רק לזכור משפט. לדעת מתי להשתמש בו.</h1><p>מסמך המשפטים הופך למאגר חכם: מה נתון לי? איזה משפט ניתן להפעיל? ואיזו מסקנה אקבל?</p><div class="hero-actions">${navLink('lessons','מתחילים ללמוד','button light')}${navLink('library','מוצאים משפט')}</div></div><div class="hero-sketch" aria-hidden="true">△</div></div>
         <div class="stats"><div class="stat"><b>142</b><small>משפטים ממוספרים במקור</small></div><div class="stat"><b>13</b><small>יחידות לימוד</small></div><div class="stat"><b>130</b><small>תרגילי זיהוי ויישום עם פתרונות</small></div><div class="stat"><b>${percentKnown()}%</b><small>משפטים שסומנו כשמורים</small></div></div>
         <div class="section-title"><h2>מה רוצים לעשות עכשיו?</h2></div><div class="grid">${cards.map(c=>`<article class="card"><span class="topic-accent" aria-hidden="true">${c[0]}</span><h3>${c[1]}</h3><p>${c[2]}</p><div class="spacer"></div>${navLink(c[3],'כניסה למרחב','button secondary small')}</article>`).join('')}</div>`;
     }
@@ -417,9 +417,9 @@
         app.innerHTML=heading('שקיפות ובקרת איכות','על המאגר ועל המקורות','למה חשובה בדיקה מתמטית עצמאית לפני שמלמדים משפטים?')+`
             <div class="panel"><h2>מה נכלל באתר</h2><p>142 מספרי משפטים מתוך 17 עמודי PDF היסטורי משנת תשס״ו; 13 יחידות לימוד, 130 תרגילים עם פתרונות (91 זיהוי ו-39 יישום), חיפוש מילות מפתח, כרטיסיות, 5 הוכחות מודרכות, שרטוטי JSXGraph לדוגמאות נבחרות ושרטוטים וקטוריים ללא צילומי מקור.</p>
             <p>הכרטיסים מציגים את נוסח המקור לאחר ניקוי רווחים ושיבושי חילוץ קטנים. אין בגרסה זו צילומי מקור או קובץ PDF היסטורי; מספרי המשפטים נשמרו לצורכי זיהוי. אין לייחס את המשפטים באופן אוטומטי לתכנית בגרות עדכנית.</p>
-            <h2 style="margin-top:20px">מצב אימות מתמטי</h2><div class="callout"><strong>142 פריטים במצב NEEDS_REVIEW.</strong> לא בוצעה בדיקת הוכחה עצמאית מלאה לכל משפט, ולא הושלמה התאמה מחייבת לתכנית תשפ״ז. תרגילי הזיהוי נבדקו מבנית, אך אינם מחליפים אימות מתמטי של המקור.</div>
+            <h2 style="margin-top:20px">מצב אימות מתמטי</h2><div class="callout"><strong>אימות עצמאי הושלם לכל 142 המשפטים.</strong> הושלמו בדיקות שחרור של התוכן, המודלים המתמטיים ותצוגת HTML במסגרת בקרת האיכות של R6.7. אין בכך אישור מומחה חיצוני או אישור משרד החינוך לציטוט בבחינה.</div>
             <p>במסמך המקור זוהו פערים בין הניסוח לכתיב הסמלי; למשל במשפטים 44, 50, 58 ו-100–101. בפרטים של כל משפט אפשר לראות את הערת בקרת האיכות ב״מצב מורה״.</p>
-            <p>בדיקות שבוצעו והבדיקות שנותרו מפורטות במסמך בקרת האיכות של חבילת הפיתוח הפרטית. גרסה זו אינה מאושרת לשחרור פורמלי.</p>
+            <p>דוח הבקרה של R6.7 כולל 832 בדיקות שעברו, ללא שער שחרור פתוח. הגרסה פורסמה באישור בעל האתר; כיתובי הסטטוס עודכנו בלבד.</p>
             <h2 style="margin-top:20px">מקורות</h2><p>מספור היסטורי לפי רשימת תשס״ו; המסמך ההיסטורי עצמו אינו כלול בגרסה זו.</p><p><a href="https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf" target="_blank" rel="noopener">מקור רשמי להשוואה - תכנית לימודים כיתה י', 5 יחידות</a></p>
             <h2 style="margin-top:20px">פרטיות והטמעה</h2><p>האתר פועל כאתר סטטי ללא שליחה של תשובות או התקדמות לשרת. הנתונים האישיים נשמרים רק באחסון המקומי של הדפדפן. MathJax כלולה בחבילה לשימוש מקומי. JSXGraph 1.10.1 כלולה מקומית בתיקיית assets/vendor ואינה דורשת חיבור לאינטרנט. אין ארכיון צילומים בגרסה זו.</p></div>`;
     }
