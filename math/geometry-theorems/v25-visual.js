@@ -90,7 +90,12 @@ function layout(m,project,w,h,fontSize){
  const results=[];
  // Place crowded points first; stable ordering and deterministic tie break.
  for(const l of labels.slice().sort((a,b)=>labels.filter(x=>dist(x.xy,b.xy)<55).length-labels.filter(x=>dist(x.xy,a.xy)<55).length)){
-  const tw=Math.max(fontSize*.82,l.name.length*fontSize*.62)+6,th=fontSize+5;
+  // A merged MathJax name has relation spacing around each '='; for 4+ names
+  // in the narrowest chart the generic character estimate undercounts this.
+  // Reserve conservative actual glyph space without changing mathematical labels.
+  const genericWidth=Math.max(fontSize*.82,l.name.length*fontSize*.62)+6;
+  const longMergedWidth=l.names.length>=4&&w<250?fontSize*(l.names.join('').length*1.05+(l.names.length-1)*1.8)+10:0;
+  const tw=Math.max(genericWidth,longMergedWidth),th=fontSize+5;
   const v=sub(l.xy,center),outward=len(v)>1?Math.atan2(v[1],v[0]):-Math.PI/2;
   let best;
   for(const r of [14,20,28,36,47,60])for(let i=0;i<16;i++){
@@ -118,7 +123,37 @@ function guardPrint(JXG){
  proto.printListener=function(ev){if(this.renderer&&typeof this.renderer.resize==='function'&&this.containerObj)return original.call(this,ev);};
  Object.defineProperty(proto,'__geoV25PrintGuard',{value:true,configurable:true});
 }
-function draw(board,div,m){
+// Dynamic exploration-only label annotation. This is SVG decoration, not a
+// JSXGraph geometric segment or a point. Source positions and labels remain exact.
+function dynamicLabelAnnotation(div,result,l,fontSize,modelContext=null){
+ const d=len(l.offset),other=result.filter(g=>g!==l&&dist(g.xy,l.xy)>1e-3);
+ const nearest=Math.min(Infinity,...other.map(g=>dist(g.xy,l.screen)));
+ const pair=Math.min(Infinity,...other.map(g=>dist(g.xy,l.xy)));
+ const central=l.names.some(n=>['O','M','H','P','T'].includes(n)) ||
+  !!(modelContext&&l.names.some(n=>['O','I','M','H','P','T'].includes(n.replace(/[′']/g,''))||modelContext.model.circles.some(c=>c.center===n)));
+ const ambiguous=(d>32)||(d>22&&nearest+4<d)||(central&&d>22&&nearest+3<d)||(central&&d>27)||(d>15&&pair<11&&nearest+1<d);
+ if(!ambiguous)return false;
+ const svg=div.querySelector('svg');if(!svg)return false;
+ const u=mul(l.offset,1/d),halfW=(l.rect[2]-l.rect[0])/2,halfH=(l.rect[3]-l.rect[1])/2;
+ const edge=Math.min(Math.abs(u[0])>1e-9?halfW/Math.abs(u[0]):Infinity,Math.abs(u[1])>1e-9?halfH/Math.abs(u[1]):Infinity);
+ const travel=d-edge-1.5;if(travel<3)return false;
+ const end=add(l.xy,mul(u,travel)),line=div.ownerDocument.createElementNS('http://www.w3.org/2000/svg','path');
+ line.setAttribute('d','M '+l.xy[0]+' '+l.xy[1]+' L '+end[0]+' '+end[1]);
+ line.setAttribute('fill','none');line.setAttribute('stroke','#788b9c');line.setAttribute('stroke-width','0.85');
+ line.setAttribute('stroke-dasharray','1.5 2.5');line.setAttribute('stroke-linecap','round');line.setAttribute('pointer-events','none');
+ line.setAttribute('aria-hidden','true');line.setAttribute('data-geo-label-leader',l.name);
+ svg.append(line);
+ // Model worksheets can resize for actual print. Keep the decoration's
+ // anchor attached to the same mathematical point after JSXGraph updates.
+ // Existing dynamic explorations retain their exact renderer behavior.
+ if(modelContext){const board=modelContext.board;
+  const reposition=()=>{if(!line.isConnected||!board.origin?.scrCoords)return;const x=board.origin.scrCoords[1]+l.p[0]*board.unitX,y=board.origin.scrCoords[2]-l.p[1]*board.unitY;
+   line.setAttribute('d','M '+x+' '+y+' L '+(x+u[0]*travel)+' '+(y+u[1]*travel));};
+  board.on('update',reposition);reposition();
+ }
+ return true;
+}
+function draw(board,div,m,options={}){
  const W=Math.max(div.clientWidth||board.canvasWidth,60),H=Math.max(div.clientHeight||board.canvasHeight,60),fontsize=W<370?14:16;
  const regions=modelFaces(m);board.suspendUpdate();addFaces(board,regions);
  const p={};
@@ -130,9 +165,17 @@ function draw(board,div,m){
  for(const l of result){
   const dx=l.offset[0],dy=l.offset[1];
   const t=board.create('text',[()=>l.p[0]+dx/board.unitX,()=>l.p[1]-dy/board.unitY,'\\('+texName(l.name)+'\\)'],{fixed:true,highlight:false,anchorX:'middle',anchorY:'middle',fontSize:fontsize,useMathJax:true,parse:false,display:'html',strokeColor:'#000000',cssClass:'geo-v25-point-label',layer:9});
-  if(t.rendNode){t.rendNode.dataset.geoLabel=l.name;t.rendNode.dataset.geoOffset=JSON.stringify(l.offset);}
+  if(t.rendNode){t.rendNode.dataset.geoLabel=l.name;t.rendNode.dataset.geoOffset=JSON.stringify(l.offset);
+   // The diagonal-count illustration can put dense dashed ink behind O.
+   // An exact small glyph background keeps the existing label readable.
+   if(options.dynamicAnchors&&m.id===15&&l.name==='O'&&m.segments.length>=20){
+    t.rendNode.style.backgroundColor='rgba(255,255,255,.92)';t.rendNode.style.borderRadius='2px';t.rendNode.dataset.geoLabelHalo='true';
+   }
+  }
  }
  board.unsuspendUpdate();
+ if(options.dynamicAnchors)for(const l of result)dynamicLabelAnnotation(div,result,l,fontsize);
+ if(options.modelAnchors)for(const l of result)dynamicLabelAnnotation(div,result,l,fontsize,{board,model:m});
  div.dataset.geoV25='true';div.dataset.geoFaces=String(regions.length);div.dataset.geoLabels=String(result.length);
  div.setAttribute('data-geo-visual-policy','pastel regions for visual separation only');
  return board;

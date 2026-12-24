@@ -27,3 +27,57 @@
  .v24-print-card{direction:rtl!important;width:100%!important;box-sizing:border-box!important;}
  .v24-print-card .v24-board{width:100%!important;max-width:100%!important;}
 }
+
+/* Direct worksheet printing of a selected mixed exercise: keep its question,
+   drawing and any explicitly opened solution together, with no selector card. */
+@media print{
+  #app:has(#v24-mixed)>.section-title,#app:has(#v24-mixed)>.card:has(>#v24-mixed){display:none!important}
+  #app:has(#v24-mixed) .v24-content{border:0;box-shadow:none;margin:0;padding:0}
+  #app:has(#v24-mixed) .v24-content p{line-height:1.45;margin:.35rem 0}
+  #app:has(#v24-mixed) .v24-content .v24-figure{margin:.35rem 0}
+  #app:has(#v24-mixed) .v24-content .v24-board{height:65mm}
+  #app:has(#v24-mixed) .v24-content details{break-inside:avoid;padding:.4rem;margin:.4rem 0}
+  #app:has(#v24-mixed) .v24-content .math-box{break-inside:avoid;margin:.4rem 0}
+}
+
+/* Prevent Chromium shifting a previously RTL-sized mixed worksheet off paper. */
+@media print{
+ html:has(#v24-mixed),body:has(#v24-mixed){direction:ltr!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
+ body:has(#v24-mixed) .shell,body:has(#v24-mixed) .content,body:has(#v24-mixed) #app{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+ body:has(#v24-mixed) .v24-content{direction:rtl!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ body:has(#v24-mixed) .v24-content .v24-board{width:100%!important;max-width:100%!important}
+}
+
+/* Direct annex/proof/counterexample printing: keep selected educational content
+   with its explanation, independent of screen-only selectors and status controls. */
+@media print {
+  html:has(:is(#v24-select,#v24-proof,#v24-counter)),body:has(:is(#v24-select,#v24-proof,#v24-counter)){direction:ltr!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
+  body:has(:is(#v24-select,#v24-proof,#v24-counter)) .shell,body:has(:is(#v24-select,#v24-proof,#v24-counter)) .content,body:has(:is(#v24-select,#v24-proof,#v24-counter)) #app{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter))>.section-title,#app:has(:is(#v24-select,#v24-proof,#v24-counter))>.card:has(>:is(#v24-select,#v24-proof,#v24-counter)){display:none!important}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content{direction:rtl!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;border:0;box-shadow:none;margin:0;padding:0}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content p{line-height:1.4;margin:.25rem 0}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content .v24-figure{margin:.25rem 0;break-inside:avoid}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content .v24-board{height:80mm;width:100%!important;max-width:100%!important}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content details{break-inside:avoid;padding:.35rem;margin:.35rem 0}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content .math-box{break-inside:avoid;margin:.3rem 0}
+  #app:has(:is(#v24-select,#v24-proof,#v24-counter)) .v24-content .v24-links{break-inside:avoid;margin:.25rem 0}
+  #app:has(#v24-proof) .v24-content #v24-error{display:none!important}
+  #app:has(#v24-proof) .v24-solutions h3{margin:.3rem 0}
+  #app:has(#v24-proof) .v24-solutions ol{margin:.2rem 0;padding-inline-start:1.4rem}
+  #app:has(#v24-counter) .v24-figure::before{display:block;font-size:.85rem;font-weight:bold;text-align:center;content:"המחשה: מקרה שבו חסר תנאי"}
+  #app:has(#v24-compare option[value="valid"]:checked) .v24-figure::before{content:"המחשה להשוואה: מקרה שבו התנאי מתקיים"}
+}
+
+/* Narrow proof tables: keep each complete mathematical identity on its own readable row. */
+@media screen and (max-width:850px){
+ .v24-table{display:block;width:100%;max-width:100%}
+ .v24-table[hidden]{display:none}
+ .v24-table thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .v24-table tbody{display:block}
+ .v24-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 .6rem;border:1px solid #b8cde1;border-radius:8px;overflow:hidden}
+ .v24-table tbody td{display:block;min-width:0;border:0;padding:.45rem .65rem}
+ .v24-table tbody td:first-child{background:#edf5ff}
+ .v24-table tbody td::before{display:block;font-size:.78rem;font-weight:bold;color:#174d83}
+ .v24-table tbody td:first-child::before{content:"טענה"}
+ .v24-table tbody td:nth-child(2)::before{content:"נימוק"}
+}

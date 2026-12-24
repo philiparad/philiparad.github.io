@@ -100,9 +100,10 @@ const label=n=>n.id+' · '+n.title;
 const badges=n=>'<span class="v26-map-pill v26-map-'+esc(n.focus)+'">'+esc(FOCUS[n.focus])+'</span> <span class="v26-map-pill">'+esc(BASE[n.base])+'</span>';
 const heading=(title,sub)=>'<div class="section-title"><div><span class="kicker">מעבדת גאומטריה · V26</span><h1>'+esc(title)+'</h1><p class="muted">'+esc(sub)+'</p></div></div>';
 const scopeNote=()=>'<aside class="card v26-map-notice"><strong>מקורות הסמכות: תוכנית מלאה ≠ מיקוד שנתי</strong><p>המיקוד לשאלון 35571 תשפ״ז, עמ׳ 6, מחריג מרובע חוסם מעגל וכן יחסי היקפים, תיכונים, חוצי זוויות ורדיוסי מעגלים חוסמים וחסומים בדמיון משולשים. אין להסיק מהיעדר החרגה שכל תיאור במאגר מותר לציטוט. מרובע חסום במעגל (ולא חוסם מעגל), יחס שטחים ויחס גבהים בדמיון אינם מוזכרים באותה החרגה.</p><p>התוכנית המלאה נשמרת, כולל חומר מוחרג, בחומר העשרה. התאמות היסטוריות חלקיות ורשומות שאין להן אישור אינן הופכות למאומתות על ידי הסינון.</p><ul><li><a href="'+esc(MOE+'#page=41')+'" target="_blank" rel="noopener">תוכנית 5 יח״ל, נספח 3 · עמ׳ PDF 41–44 (מודפסים 40–43)</a></li><li><a href="'+esc(MIKUD)+'" target="_blank" rel="noopener">מיקוד משרד החינוך 35571, תשפ״ז · עמ׳ 6</a></li></ul></aside>';
+function mapProse(s){const H=root.GEO_ANGLE_TEXT;return H.prosePieces(s).some(p=>p.prose)?H.proseHtml(s):H.html(s);}
 function detail(n){
  let provenance=n.official?'<p>סעיף רשמי במיפוי: <bdi>'+esc(n.official)+'</bdi> · <a href="'+esc(n.sourceUrl)+'" target="_blank" rel="noopener">מקור'+(n.sourcePage?' (עמ׳ PDF '+esc(n.sourcePage)+')':'')+'</a></p>':'';
- return '<div class="v26-map-detail-text">'+badges(n)+'<h2 dir="auto" tabindex="-1">'+esc(label(n))+'</h2><p>'+esc(n.statement)+'</p>'+(n.premise?'<p><strong>נתון:</strong> '+esc(n.premise)+'</p>':'')+(n.conclusion&&n.conclusion!==n.statement?'<p><strong>מסקנה:</strong> '+esc(n.conclusion)+'</p>':'')+(n.formula?'<div dir="ltr" class="v26-map-math">\\('+esc(n.formula)+'\\)</div>':'')+'<p class="muted">'+esc(n.focusReason)+'</p>'+provenance+(n.baseNote?'<p class="muted">'+esc(n.baseNote)+'</p>':'')+'<a href="'+esc(n.url)+'">פתיחת '+esc(KINDS[n.kind])+(n.kind==='theorem'?'':' (בחרו '+esc(n.id)+')')+'</a></div>';
+ return '<div class="v26-map-detail-text">'+badges(n)+'<h2 dir="auto" tabindex="-1">'+esc(label(n))+'</h2><p>'+mapProse(n.statement)+'</p>'+(n.premise?'<p><strong>נתון:</strong> '+mapProse(n.premise)+'</p>':'')+(n.conclusion&&n.conclusion!==n.statement?'<p><strong>מסקנה:</strong> '+mapProse(n.conclusion)+'</p>':'')+(n.formula?'<div dir="ltr" class="v26-map-math">\\('+esc(root.GEO_ANGLE_TEXT.displayFormula(n.formula))+'\\)</div>':'')+'<p class="muted">'+esc(n.focusReason)+'</p>'+provenance+(n.baseNote?'<p class="muted">'+mapProse(n.baseNote)+'</p>':'')+'<a href="'+esc(n.url)+'">פתיחת '+esc(KINDS[n.kind])+(n.kind==='theorem'?'':' (בחרו '+esc(n.id)+')')+'</a></div>';
 }
 function mount(host,route){
  let alive=true;
@@ -122,7 +123,7 @@ function mount(host,route){
  }
  function node(n){return '<button type="button" class="v26-map-node" data-v26map-id="'+esc(n.id)+'">'+esc(label(n))+'</button>';}
  function pathCard(p){
-  return '<article class="v26-map-path"><div class="v26-map-chain"><div><b>כל משפטי העזר:</b>'+p.from.map(i=>node(index.get(i))).join('')+'</div><span class="v26-map-arrow" aria-hidden="true">←</span><div><b>מסקנה:</b>'+node(index.get(p.to))+'</div></div><p><strong>נימוק ותנאים:</strong> '+esc(p.proof)+'</p></article>';
+  return '<article class="v26-map-path"><div class="v26-map-chain"><div><b>כל משפטי העזר:</b>'+p.from.map(i=>node(index.get(i))).join('')+'</div><span class="v26-map-arrow" aria-hidden="true">←</span><div><b>מסקנה:</b>'+node(index.get(p.to))+'</div></div><p><strong>נימוק ותנאים:</strong> '+mapProse(p.proof)+'</p></article>';
  }
  function redraw(){
   if(!alive)return;

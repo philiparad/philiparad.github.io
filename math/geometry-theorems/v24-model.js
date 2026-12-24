@@ -18,6 +18,14 @@ function model(f,param=0){
  case 'tangents':{pt('O',[0,0]);circle('O',2.5);let a=20+param*50,v=polar(2.5,a),u=polar(2.9,a+90);pt('A',v);pt('B',K(v,-1));pt('T',A(v,u));pt('U',S(v,u));pt('V',A(pts.B,u));pt('W',S(pts.B,u));seg('T','U');seg('V','W');seg('A','B',true);break;}
  case 'tangentPoint':{pt('O',[0,0]);circle('O',2.5);pt('P',[4.5,0]);let x=6.25/4.5,y=Math.sqrt(6.25-x*x);pt('A',[x,y]);pt('B',[x,-y]);poly('O','A','P','B');seg('O','P',true);break;}
  case 'rightalt':{let b=1.6+param*1.2,c=3.6;pt('B',[-b,0]);pt('C',[c,0]);pt('D',[0,0]);pt('A',[0,Math.sqrt(b*c)]);poly('A','B','C');seg('A','D',true);break;}
+
+ case 'mixed1':{pt('A',[0,8]);pt('B',[0,0]);pt('C',[12,0]);poly('A','B','C');pt('D',K(A(pts.A,pts.B),.5));pt('E',K(A(pts.A,pts.C),.5));seg('D','E');break;}
+ case 'mixed2':{let t=Math.acos(.8)*180/Math.PI;pt('O',[0,0]);pt('A',polar(7,t));pt('B',polar(7,-t));pt('P',[5,0]);pt('H',P(pts.P,pts.O,pts.A));pt('K',P(pts.P,pts.O,pts.B));seg('O','A');seg('O','B');seg('O','P',true);seg('P','H',true);seg('P','K',true);break;}
+ case 'mixed3':{let h=2*Math.sqrt(3);pt('A',[-3,0]);pt('B',[3,0]);pt('C',[1,h]);pt('D',[-1,h]);poly('A','B','C','D');pt('O',[0,(h*h-8)/(2*h)]);circle('O',d(pts.O,pts.A));break;}
+ case 'mixed4':{pt('O',[0,0]);circle('O',5);pt('A',[-4,3]);pt('B',[4,3]);pt('C',[-3,-4]);pt('D',[3,-4]);pt('M',[0,3]);pt('N',[0,-4]);seg('A','B');seg('C','D');seg('O','M',true);seg('O','N',true);break;}
+ case 'mixed5':{let r=2.5,pp=r/Math.sin(35*Math.PI/180),x=r*r/pp,y=Math.sqrt(r*r-x*x);pt('O',[0,0]);circle('O',r);pt('P',[pp,0]);pt('A',[x,y]);pt('B',[x,-y]);poly('O','A','P','B');seg('O','P',true);break;}
+ case 'mixed6':{pt('B',[-4,0]);pt('C',[9,0]);pt('D',[0,0]);pt('A',[0,6]);poly('A','B','C');seg('A','D',true);break;}
+ case 'mixed7':{pt('A',[0,0]);pt('B',[4,0]);pt('C',[0,3]);['A','B','C'].forEach(n=>pt(n+'′',A(K(pts[n],1.5),[8,0])));poly('A','B','C');poly('A′','B′','C′');for(const suf of ['', '′']){let a=pts['A'+suf],b=pts['B'+suf],c=pts['C'+suf],o='O'+suf,i='I'+suf;pt(o,O(a,b,c));pt(i,I(a,b,c));circle(o,d(pts[o],a));circle(i,d(pts[i],P(pts[i],a,b)));}break;}
  case 'diameter':{pt('O=M',[0,0]);circle('O=M',3);pt('A',[-3,0]);pt('B',[3,0]);seg('A','B');break;}
  case 'twoCircles':{pt('A',[-2,0]);pt('B',[2,0]);pt('O₁',[0,0]);pt('O₂',[0,2]);circle('O₁',2);circle('O₂',Math.sqrt(8));seg('A','B');seg('O₁','O₂',true);break;}
  case 'slanted':{pt('A',[0,3]);pt('B',[-2,0]);pt('C',[4,0]);pt('D',[0,0]);poly('A','B','C');seg('A','D',true);break;}

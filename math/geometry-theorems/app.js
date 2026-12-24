@@ -46,8 +46,8 @@
     let chartResolution=null;
     const PROOF_SETS = [
         {id:'P01',name:'קטע אמצעים במשולש',given:'במשולש ABC הנקודות D ו-E הן אמצעי AB ו-AC בהתאמה.',goal:'הוכיחו ש-DE מקביל ל-BC וש-DE שווה למחצית BC.',steps:[
-            {claim:'AD = DB',reason:'given',detail:'לפי הנתון D הוא אמצע AB.'},
-            {claim:'AE = EC',reason:'given',detail:'לפי הנתון E הוא אמצע AC.'},
+            {claim:'AD = DB',reason:'given',acceptedReasons:['given','definition'],detail:'לפי הנתון D הוא אמצע AB.'},
+            {claim:'AE = EC',reason:'given',acceptedReasons:['given','definition'],detail:'לפי הנתון E הוא אמצע AC.'},
             {claim:'DE ∥ BC',reason:'87',detail:'הקטע המחבר את אמצעי שתי צלעות המשולש מקביל לשלישית.'},
             {claim:'DE = BC / 2',reason:'87',detail:'אורך קטע האמצעים שווה למחצית הצלע השלישית.'}
         ]},
@@ -62,7 +62,7 @@
             {claim:'∠C = 60°',reason:'arithmetic',detail:'180 פחות 120 שווה 60.'}
         ]},
         {id:'P04',name:'משיק ורדיוס',given:'ישר t משיק למעגל שמרכזו O בנקודה A.',goal:'הוכיחו שהזווית בין OA לבין t ישרה.',steps:[
-            {claim:'OA הוא רדיוס למקום ההשקה A',reason:'given',detail:'O הוא מרכז המעגל ו-A נקודת השקה.'},
+            {claim:'OA הוא רדיוס למקום ההשקה A',reason:'given',acceptedReasons:['given','definition'],detail:'O הוא מרכז המעגל ו-A נקודת השקה.'},
             {claim:'OA ⟂ t',reason:'110',detail:'רדיוס המעגל מאונך למשיק בנקודת ההשקה.'},
             {claim:'הזווית בין OA לבין t היא 90°',reason:'definition',detail:'זווית בין ישרים מאונכים היא זווית ישרה.'}
         ]},
@@ -79,6 +79,7 @@
         ['110','משפט 110 - רדיוס מאונך למשיק']
     ];
 
+    function validProofReason(step, selected){return selected===step.reason || (step.acceptedReasons||[]).includes(selected);}
     function freshProgress(){return {known:[],bookmarked:[],answers:{},flashResults:{},mode:'student',fontScale:1};}
     function loadProgress() {
         const clean=freshProgress();
@@ -93,11 +94,18 @@
         return clean;
     }
     function save() { try {localStorage.setItem(SAVE_KEY, JSON.stringify(progress));} catch (_) { showToast('שמירת ההתקדמות אינה זמינה בדפדפן זה.'); } }
+    function mathProse(value){const H=window.GEO_ANGLE_TEXT;return H.prosePieces(value).some(p=>p.prose)?H.proseHtml(value):esc(value);}
+    function angleText(value){const H=window.GEO_ANGLE_TEXT;return H.prosePieces(value).some(p=>p.prose)?H.proseHtml(value):H.html(value);}
+    function renderStatement(t) {
+        if(String(t.statement).includes('∠')||window.GEO_ANGLE_TEXT.prosePieces(t.statement).some(p=>p.prose))return angleText(t.statement);
+        return esc(t.statement).replace(/180°\(n-2\)|°\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*°/g, (all,before,after,offset,whole)=>((offset>0 && /[א-ת]/.test(whole[offset-1]))?' ':'')+'<bdi dir="ltr" style="white-space:nowrap">'+(all==='180°(n-2)'?all:(before||after)+'°')+'</bdi>');
+    }
+    function renderConclusion(t, fallback='') { return angleText(t.conclusion||fallback); }
     function esc(s) {return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
     function normalize(s) {return String(s ?? '').toLowerCase().normalize('NFKC').replace(/[\u0591-\u05C7]/g,'').replace(/["'׳״.,:;!?()[\]{}\-־]/g,' ').replace(/\s+/g,' ').trim();}
     function short(s, n=145) {return s && s.length>n?s.slice(0,n-1).trim()+'…':s||'';}
     function navLink(view, label, cls='button secondary') {return `<a class="${cls}" href="#${view}">${label}</a>`;}
-    function formulaLatex(t) {return t.formula ? `<div class="math-box" dir="ltr">\\[${t.formula}\\]</div>` : '';}
+    function formulaLatex(t) {return t.formula ? `<div class="math-box" dir="ltr">\\[${window.GEO_ANGLE_TEXT.displayFormula(t.formula)}\\]</div>` : '';}
     function showToast(message) {const box=$('#toast');box.textContent=message;box.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>box.hidden=true,3200);}
     function heading(kicker,title,subtitle='') {return `<div class="section-title"><div><span class="kicker">${esc(kicker)}</span><h1>${esc(title)}</h1>${subtitle?`<p class="muted">${esc(subtitle)}</p>`:''}</div></div>`;}
     async function typeset() {
@@ -165,12 +173,12 @@
         const conditions=Array.isArray(t.conditions)?t.conditions:[];
         if(!conditions.length)return '<p class="mini muted">טרם הוגדרו תנאים מובנים למשפט זה; יש לבדוק את נוסחו.</p>';
         const checked=state.conditionChecks[t.id]||new Set();
-        return `<div class="candidate-check" data-candidate="${t.id}"><p class="candidate-status" role="status">${checked.size===conditions.length?'כל התנאים סומנו לבדיקה; אין זה אישור להוכחה.':'נותרו '+(conditions.length-checked.size)+' תנאים לאימות.'}</p><fieldset><legend>אימות תנאים ביחס לשרטוט שלכם</legend>${conditions.map((c,i)=>`<label class="check-row"><input type="checkbox" data-cond="${i}" ${checked.has(i)?'checked':''}> <span>${esc(c)}</span></label>`).join('')}</fieldset><p class="mini muted">סימון עצמי אינו בדיקה מתמטית אוטומטית. יש להראות שכל תנאי מתקיים.</p></div>`;
+        return `<div class="candidate-check" data-candidate="${t.id}"><p class="candidate-status" role="status">${checked.size===conditions.length?'כל התנאים סומנו לבדיקה; אין זה אישור להוכחה.':'נותרו '+(conditions.length-checked.size)+' תנאים לאימות.'}</p><fieldset><legend>אימות תנאים ביחס לשרטוט שלכם</legend>${conditions.map((c,i)=>`<label class="check-row"><input type="checkbox" data-cond="${i}" ${checked.has(i)?'checked':''}> <span>${angleText(c)}</span></label>`).join('')}</fieldset><p class="mini muted">סימון עצמי אינו בדיקה מתמטית אוטומטית. יש להראות שכל תנאי מתקיים.</p></div>`;
     }
     function cardsMarkup(items,showConditions=false) {
         if(!items.length)return '<div class="panel">לא נמצאו משפטים. נסו מילות חיפוש אחרות או הסירו מסנן.</div>';
         // Full theorem once, without repeated title or abbreviated statement.
-        return items.map(t=>`<article class="card theorem-list-card"><span class="tag">משפט ${t.id} · ${esc(t.category)}</span><a class="title-link" href="#theorem-${t.id}">${esc(t.statement)}</a>${showConditions?conditionMarkup(t):''}<div class="spacer"></div><div class="foot"><span class="mini muted">עמוד ${t.sourcePage} במקור</span><a href="#theorem-${t.id}" class="button small secondary">כרטיס המשפט</a></div></article>`).join('');
+        return items.map(t=>`<article class="card theorem-list-card"><span class="tag">משפט ${t.id} · ${esc(t.category)}</span><a class="title-link" href="#theorem-${t.id}">${renderStatement(t)}</a>${showConditions?conditionMarkup(t):''}<div class="spacer"></div><div class="foot"><span class="mini muted">עמוד ${t.sourcePage} במקור</span><a href="#theorem-${t.id}" class="button small secondary">כרטיס המשפט</a></div></article>`).join('');
     }
     function optionsMarkup(arr,val) {return arr.map(([v,label])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(label)}</option>`).join('');}
     function library(){
@@ -228,7 +236,7 @@
     function lessons(){
         app.innerHTML=heading('למידה מדורגת','13 יחידות לימוד','כל יחידה כוללת משפטים, הסברים חזותיים ו-10 שאלות עם פתרונות.')+`<div class="grid">${LESSONS.map(l=>{
             const ts=THEOREMS.filter(t=>t.lesson===l.id);const known=ts.filter(t=>progress.known.includes(t.id)).length;
-            return `<article class="card"><span class="tag">יחידה ${Number(l.id.slice(1))}</span><h3>${esc(l.name)}</h3><p>משפטים ${l.from}–${l.to} · ${ts.length} משפטים · 10 תרגילים</p><div class="progress-line" aria-label="${known} מתוך ${ts.length} משפטים מוכרים"><div style="width:${100*known/ts.length}%"></div></div><p class="mini">${known}/${ts.length} משפטים שסומנו כשמורים</p><div class="spacer"></div><a class="button small" href="#lesson-${l.id}">ליחידה</a></article>`;}).join('')}</div>`;
+            return `<article class="card"><span class="tag">יחידה ${Number(l.id.slice(1))}</span><h3>${esc(l.name)}</h3><p>משפטים ${l.from}–${l.to} · ${ts.length} משפטים · 10 תרגילים</p><div class="progress-line" role="progressbar" aria-label="משפטים מוכרים ביחידה ${esc(l.name)}" aria-valuemin="0" aria-valuemax="${ts.length}" aria-valuenow="${known}"><div style="width:${100*known/ts.length}%"></div></div><p class="mini">${known}/${ts.length} משפטים שסומנו כשמורים</p><div class="spacer"></div><a class="button small" href="#lesson-${l.id}">ליחידה</a></article>`;}).join('')}</div>`;
     }
     function showLesson(id){
         const l=LESSONS.find(o=>o.id===id) || LESSONS[0];state.currentLesson=l.id;state.view='lesson';
@@ -243,20 +251,20 @@
         const known=progress.known.includes(id), book=progress.bookmarked.includes(id);
         const canExplore=Boolean(window.GEO_V23_DYNAMIC?.has(id));
         const curriculum=CURRICULUM[String(id)];
-        const safePremise=t.premise ? esc(t.premise) : 'זהו את התנאים המדויקים הרשומים במשפט ובשרטוט המקורי.';
-        const safeConclusion=t.conclusion ? esc(t.conclusion) : 'קראו את מסקנת המשפט בדקדקנות ונסחו אותה במשפט שלכם.';
+        const safePremise=t.premise ? angleText(t.premise) : 'זהו את התנאים המדויקים הרשומים במשפט ובשרטוט המקורי.';
+        const safeConclusion=t.conclusion ? renderConclusion(t) : 'קראו את מסקנת המשפט בדקדקנות ונסחו אותה במשפט שלכם.';
         app.innerHTML=`<div class="breadcrumbs"><a href="#library">מאגר המשפטים</a> / <a href="#lesson-${t.lesson}">${esc(t.category)}</a> / משפט ${id}</div>
         <div class="theorem-layout">
-            <section class="panel"><span class="tag">משפט ${id} · עמוד ${t.sourcePage} במקור</span><h1>${esc(t.statement)}</h1>${t.editorialNote?`<p class="inline-note">${esc(t.editorialNote)}</p>`:''}${formulaLatex(t)}
+            <section class="panel"><span class="tag">משפט ${id} · עמוד ${t.sourcePage} במקור</span><h1>${renderStatement(t)}</h1>${t.editorialNote?`<p class="inline-note">${angleText(t.editorialNote)}</p>`:''}${formulaLatex(t)}
                 <div class="study-steps"><div class="study-step"><strong>מה נתון?</strong><span>${safePremise}</span></div><div class="study-step"><strong>מה רוצים להוכיח?</strong><span>${safeConclusion}</span></div><div class="study-step"><strong>איזה נימוק כותבים?</strong><span>מצטטים את המשפט הזה, בתנאי שכל הנחותיו התקיימו.</span></div></div>
-                ${t.learningTip?`<div class="callout info"><strong>הסבר קצר:</strong> ${esc(t.learningTip)}</div>`:''}
-                ${t.justification?`<details class="v23-justification"><summary>למה המשפט נכון? הצגת הנמקה</summary><p dir="auto">${esc(t.justification)}</p></details>`:''}
+                ${t.learningTip?`<div class="callout info"><strong>הסבר קצר:</strong> ${angleText(t.learningTip)}</div>`:''}
+                ${t.justification?`<details class="v23-justification"><summary>למה המשפט נכון? הצגת הנמקה</summary><p dir="auto">${angleText(t.justification)}</p></details>`:''}
                 ${curriculum?`<details class="v23-curriculum"><summary>מיפוי לתכנית הלימודים — ${esc(curriculum.label)}</summary><p>${esc(curriculum.note)}</p>${Array.isArray(curriculum.refs)&&curriculum.refs.length?`<p>מספרי סעיפים בנספח משרד החינוך: ${curriculum.refs.map(esc).join(', ')} (לא מספרי המאגר).</p>`:''}<p><a href="${esc(curriculum.url)}" target="_blank" rel="noopener noreferrer">מסמך רשמי להשוואה</a></p>${curriculum.mikudLabel?`<p><strong>מיקוד תשפ״ז:</strong> ${esc(curriculum.mikudLabel)}${curriculum.mikudNote?` — ${esc(curriculum.mikudNote)}`:''}</p>${curriculum.mikudUrl?`<p><a href="${esc(curriculum.mikudUrl)}" target="_blank" rel="noopener noreferrer">מסמך המיקוד הרשמי</a></p>`:''}`:''}<p class="mini muted">מיפוי עזר; יש לבדוק את ההנחיות השנתיות המחייבות.</p></details>`:''}
                 <div class="action-bar no-print"><button class="button ${known?'secondary':''}" id="markKnown">${known?'✓ המשפט מוכר לי':'סמנו: המשפט מוכר לי'}</button><button class="button secondary" id="bookmark">${book?'★ הסרה ממועדפים':'☆ הוספה למועדפים'}</button><button class="button secondary" id="printTheorem">הדפסת כרטיס A4</button></div>
                 <p class="mini muted">מקור: רשימת המשפטים הגאומטריים משנת תשס״ו. זוהי הצגת תוכן מקור - אין כאן אישור לשימוש בלתי מסויג בבגרות הנוכחית.</p>
                 ${progress.mode==='teacher'?`<div class="callout"><strong>מצב בדיקת איכות: ${esc(t.qaStatus)}</strong><p>${esc(t.qaNote)}</p><p>מספר מזהה: ${t.uid}</p></div>`:''}
             </section>
-            <aside><div class="figure-panel"><div id="diagramMount"></div><p class="figure-caption">שרטוט וקטורי לימודי באמצעות JSXGraph. סימונים גאומטריים ותוויות נשמרו; הצבעים להבחנה בלבד. השרטוט אינו תחליף להוכחה.</p></div>
+            <aside><div class="figure-panel"><div id="diagramMount"></div><p class="figure-caption">שרטוט וקטורי לימודי באמצעות JSXGraph. סימונים גאומטריים ותוויות נשמרו; הצבעים להבחנה בלבד. השרטוט מיועד להמחשה ואינו בהכרח בקנה מידה. אין להסיק מידות, שוויונים או זוויות מן המראה בלבד. השרטוט אינו תחליף להוכחה.</p></div>
                 <div class="panel" style="margin-top:14px"><h3>על השרטוט</h3><p class="mini muted">השרטוט הוא המחשה לימודית שנוצרה באמצעות JSXGraph. אין בגרסה זו צילום או קובץ PDF היסטורי.</p></div></aside>
         </div>${canExplore?`<details class="panel v23-exploration" id="theoremExplore"><summary>המחשה אינטראקטיבית — בודקים מה נשמר כשמשנים את הצורה</summary><p class="mini muted">המחשה לימודית נפרדת מהשרטוט ההיסטורי; צבעים להבחנה בלבד, שינוי הצורה אינו הוכחה.</p><div id="dynamicMount"></div></details>`:''}<div class="section-title"><h2>ממשיכים ללמוד</h2></div><div class="action-bar">${id>1?`<a class="button secondary" href="#theorem-${id-1}">משפט קודם</a>`:''}<a class="button secondary" href="#lesson-${t.lesson}">כל משפטי היחידה</a>${id<142?`<a class="button" href="#theorem-${id+1}">המשפט הבא</a>`:''}</div>`;
         $('#markKnown').onclick=()=>{toggleId('known',id);theoremPage(id);showToast('ההתקדמות נשמרה בדפדפן');};
@@ -291,8 +299,8 @@
                 continue;
             }
             const t=pool[(i*3+Math.floor(i/Math.max(1,pool.length)))%pool.length];
-            const equivalents=[[96,104],[103,105]];
-            const same=pool.filter(x=>x.id!==t.id&&normalize(x.title)!==normalize(t.title)&&normalize(x.statement)!==normalize(t.statement)&&!equivalents.some(g=>g.includes(x.id)&&g.includes(t.id)));
+            const closeConcepts=[[96,104],[103,105]];
+            const same=pool.filter(x=>x.id!==t.id&&normalize(x.title)!==normalize(t.title)&&normalize(x.statement)!==normalize(t.statement)&&!closeConcepts.some(g=>g.includes(x.id)&&g.includes(t.id)));
             const distractors=[];
             for(let j=0;j<3;j++){
                 let choice=same[(i+j*2)%same.length];
@@ -301,7 +309,7 @@
             }
             const options=[...distractors,t.id].sort((a,b)=>hashInt(i+lid.charCodeAt(1),a)-hashInt(i+lid.charCodeAt(1),b));
             out.push({id:`${lid}-Q${String(i+1).padStart(2,'0')}`,index:i,answer:t.id,options,level:i<3?'בסיסי':i<7?'ביניים':'מתקדם',
-                kind:'recognition',question:i<3?`בחרו את המשפט המתאים לתיאור הבא: ${t.statement}`:i<7?`איזה משפט הייתם מצטטים כדי לנמק את הטענה הבאה? ${t.statement}`:`בעת כתיבת טבלת טענה ונימוק נדרש לזהות את המשפט העוסק בכך: ${t.statement}`,
+                kind:'recognition',question:`בחרו את שם המשפט שנוסחו מופיע כאן במדויק (לא משפט כללי אחר שממנו ניתן להסיק אותו): ${t.statement}`,
                 solution:`המשפט המתאים הוא משפט ${t.id}: ${t.title}. נוסחו: ${t.statement}`});
         }
         return out;
@@ -313,7 +321,7 @@
         app.innerHTML=`<div class="breadcrumbs"><a href="#practice">תרגול</a> / ${esc(lesson.name)}</div>`+heading('תרגול יחידה',lesson.name,'10 שאלות המלוות במשוב ובנימוקים מדויקים מתוך המאגר.')+`
             <div class="quiz-layout"><div class="quiz-head"><span class="tag" id="practiceCount" role="status" aria-live="polite">${answerCount} מתוך ${qs.length} נענו</span><button class="button secondary small" id="showAllSolutions">הצגת כל הפתרונות</button></div>
             <div class="callout info">בתרגילי הזיהוי בוחרים משפט מתאים, ובתרגילי היישום מחשבים ומנמקים את התוצאה. אל תסתפקו בזיהוי: הסבירו לעצמכם איזה נתון מאפשר להפעיל את המשפט.</div>
-            ${qs.map((q,i)=>`<section class="question" id="${q.id}"><span class="question-number">שאלה ${i+1} · ${q.level}</span><h3>${esc(q.question)}</h3><div class="choice-list" role="group" aria-label="אפשרויות לשאלה ${i+1}">${q.options.map((v,j)=>`<label class="choice"><input type="radio" name="${q.id}" value="${q.kind==='application'?j:v}" ${progress.answers[q.id]?.selected===(q.kind==='application'?j:v)?'checked':''}><span>${q.kind==='application'?esc(v):`${esc(BY_ID[v].title)} <small class="muted">(מס׳ ${v})</small>`}</span></label>`).join('')}</div><button class="button small" data-check="${q.id}" type="button">בדיקה</button><div id="feedback-${q.id}" aria-live="polite">${progress.answers[q.id]?feedbackHtml(q,progress.answers[q.id]):''}</div></section>`).join('')}
+            ${qs.map((q,i)=>`<section class="question" id="${q.id}"><span class="question-number">שאלה ${i+1} · ${q.level}</span><h3>${mathProse(q.question)}</h3><div class="choice-list" role="group" aria-label="אפשרויות לשאלה ${i+1}">${q.options.map((v,j)=>`<label class="choice"><input type="radio" name="${q.id}" value="${q.kind==='application'?j:v}" ${progress.answers[q.id]?.selected===(q.kind==='application'?j:v)?'checked':''}><span>${q.kind==='application'?mathProse(v):`${esc(BY_ID[v].title)} <small class="muted">(מס׳ ${v})</small>`}</span></label>`).join('')}</div><button class="button small" data-check="${q.id}" type="button">בדיקה</button><div id="feedback-${q.id}" aria-live="polite">${progress.answers[q.id]?feedbackHtml(q,progress.answers[q.id]):''}</div></section>`).join('')}
             <div class="action-bar"><button class="button secondary" id="clearPractice">מחיקת תשובות היחידה</button><a class="button" href="#lesson-${lesson.id}">חזרה ליחידה</a></div></div>`;
         $$('[data-check]').forEach(button=>button.onclick=()=>{
             const q=qs.find(x=>x.id===button.dataset.check);
@@ -325,10 +333,10 @@
             $(`#feedback-${q.id}`).innerHTML=feedbackHtml(q,progress.answers[q.id]);
             showToast(correct?'תשובה נכונה':'כדאי לקרוא את ההסבר ולנסות שוב');
         });
-        $('#showAllSolutions').onclick=()=>{qs.forEach(q=>{$(`#feedback-${q.id}`).innerHTML=`<div class="feedback"><strong>פתרון:</strong> ${esc(q.solution)}</div>`;});};
+        $('#showAllSolutions').onclick=()=>{qs.forEach(q=>{$(`#feedback-${q.id}`).innerHTML=`<div class="feedback"><strong>פתרון:</strong> ${mathProse(q.solution)}</div>`;});};
         $('#clearPractice').onclick=()=>{qs.forEach(q=>delete progress.answers[q.id]);save();showPractice(lesson.id);};
     }
-    function feedbackHtml(q,response){return `<div class="feedback ${response.correct?'':'error'}"><strong>${response.correct?'נכון.':'יש לתקן.'}</strong> ${esc(q.solution)} <a href="#theorem-${q.theoremId||q.answer}">פתחו את כרטיס המשפט</a></div>`;}
+    function feedbackHtml(q,response){return `<div class="feedback ${response.correct?'':'error'}"><strong>${response.correct?'נכון.':'יש לתקן.'}</strong> ${mathProse(q.solution)} <a href="#theorem-${q.theoremId||q.answer}">פתחו את כרטיס המשפט</a></div>`;}
     function advancedPractice(initialTab){
         app.innerHTML=heading('למידה פעילה',initialTab==='proofs'?'בניית הוכחות בשלבים':'תרגול מותאם',initialTab==='proofs'?'בחרו את רמת הליווי המתאימה לכם.':'חזרה ממוקדת על טעויות ותרגול משולב.')+`<p><a class="button secondary small" href="#proofs">5 ההוכחות המודרכות המקוריות</a> <a class="button secondary small" href="#practice">130 התרגילים המקוריים</a></p><div id="v23PracticeMount"></div>`;
         const mount=$('#v23PracticeMount');
@@ -336,27 +344,27 @@
         try{setSupplementCleanup(window.GEO_V23_PRACTICE.mount(mount,{initialTab}));}catch(e){console.warn('Practice module',e);mount.textContent='טעינת המודול נכשלה; התרגילים המקוריים זמינים.';}
     }
     function proofs(){
-        app.innerHTML=heading('חשיבה גאומטרית','בניית הוכחה','טבלת טענה ונימוק אינטראקטיבית: בוחרים את ההצדקה לכל צעד.')+`<p><a class="button" href="#proofwork">מסלול הוכחות מדורג (V23)</a></p><div class="grid">${PROOF_SETS.map(p=>`<article class="card"><span class="tag purple">${esc(p.id)}</span><h3>${esc(p.name)}</h3><p>${esc(p.goal)}</p><a class="button small" href="#proof-${p.id}">פתיחת ההוכחה</a></article>`).join('')}</div><div class="callout info">הוכחה דורשת נימוק לכל מעבר; שרטוט לבד, חישוב על פי מראה או היכרות כללית עם המשפט אינם מספיקים.</div>`;
+        app.innerHTML=heading('חשיבה גאומטרית','בניית הוכחה','טבלת טענה ונימוק אינטראקטיבית: בוחרים את ההצדקה לכל צעד.')+`<p><a class="button" href="#proofwork">מסלול הוכחות מדורג (V23)</a></p><div class="grid">${PROOF_SETS.map(p=>`<article class="card"><span class="tag purple">${esc(p.id)}</span><h3>${esc(p.name)}</h3><p>${angleText(p.goal)}</p><a class="button small" href="#proof-${p.id}">פתיחת ההוכחה</a></article>`).join('')}</div><div class="callout info">הוכחה דורשת נימוק לכל מעבר; שרטוט לבד, חישוב על פי מראה או היכרות כללית עם המשפט אינם מספיקים.</div>`;
     }
     function showProof(id){
         const p=PROOF_SETS.find(x=>x.id===id)||PROOF_SETS[0];state.view='proof-detail';
         freeBoard();
         state.currentTheorem=PROOF_DIAGRAMS[p.id];
         app.innerHTML=`<div class="breadcrumbs"><a href="#proofs">בניית הוכחות</a> / ${esc(p.name)}</div>`+heading('הוכחה מודרכת',p.name,'בחרו את הנימוק לכל שורה. ניתן להציג רמזים ופתרון מלא.')+`
-            <div class="proof-layout"><div class="panel"><p><strong>נתון:</strong> ${esc(p.given)}</p><p><strong>יש להוכיח:</strong> ${esc(p.goal)}</p>
-            <table class="proof-table"><thead><tr><th scope="col">טענה</th><th scope="col">נימוק</th></tr></thead><tbody>${p.steps.map((s,i)=>`<tr><td>${esc(s.claim)}<div><button class="small-text-button no-print" type="button" data-claim-chart="${i}" data-claim-index="${i}" disabled aria-label="שרטוט המקור לצעד ${i+1} (לאחר בדיקה או גילוי פתרון)">שרטוט לאחר בדיקה</button></div></td><td><label class="visually-hidden" for="reason-${i}">נימוק לשורה ${i+1}</label><select id="reason-${i}" data-reason="${i}">${optionsMarkup(REASON_OPTIONS,'')}</select><div id="reason-response-${i}" class="mini" aria-live="polite"></div></td></tr>`).join('')}</tbody></table>
+            <div class="proof-layout"><div class="panel"><p><strong>נתון:</strong> ${angleText(p.given)}</p><p><strong>יש להוכיח:</strong> ${angleText(p.goal)}</p>
+            <table class="proof-table" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">טענה</th><th role="columnheader" scope="col">נימוק</th></tr></thead><tbody role="rowgroup">${p.steps.map((s,i)=>`<tr role="row"><td role="cell">${angleText(s.claim)}<div><button class="small-text-button no-print" type="button" data-claim-chart="${i}" data-claim-index="${i}" disabled aria-label="שרטוט המקור לצעד ${i+1} (לאחר בדיקה או גילוי פתרון)">שרטוט לאחר בדיקה</button></div></td><td role="cell"><label class="visually-hidden" for="reason-${i}">נימוק לשורה ${i+1}</label><select id="reason-${i}" data-reason="${i}">${optionsMarkup(REASON_OPTIONS,'')}</select><div id="reason-response-${i}" class="mini" aria-live="polite"></div></td></tr>`).join('')}</tbody></table>
             <div class="action-bar no-print" style="margin-top:16px"><button class="button" id="checkProof">בדיקת הוכחה</button><button class="button secondary" id="hintProof">רמז לצעד הבא</button><button class="button secondary" id="solutionProof">הצגת פתרון מלא</button></div><div id="proofResult" aria-live="polite"></div></div>
             <aside class="figure-panel"><h2>השרטוט התומך בטענה</h2><p class="mini" id="claimChartSource" aria-live="polite">שרטוט המשפט המתאים עשוי לחשוף תשובה, לכן הוא זמין רק לאחר בדיקה נכונה של כל ההוכחה או הצגת פתרון מלא.</p><div id="diagramMount"></div></aside></div>`;
         let solutionRevealed=false;
         const chartButtons=$$('[data-claim-chart]');
         chartButtons.forEach(button=>button.onclick=()=>{
             const claimIndex=Number(button.dataset.claimIndex);
-            if(!solutionRevealed&&($(`#reason-${claimIndex}`).value!==p.steps[claimIndex].reason||button.disabled))return;
+            if(!solutionRevealed&&(!validProofReason(p.steps[claimIndex],$(`#reason-${claimIndex}`).value)||button.disabled))return;
             const reason=p.steps[claimIndex].reason;
             const theoremId=/^[0-9]+$/.test(reason)?Number(reason):PROOF_DIAGRAMS[p.id];
             if(!BY_ID[theoremId])return;
             freeBoard();state.currentTheorem=theoremId;
-            $('#claimChartSource').textContent=`צעד ${claimIndex+1}: ${p.steps[claimIndex].claim} | משפט ${theoremId}`;
+            window.GEO_ANGLE_TEXT.set($('#claimChartSource'),`צעד ${claimIndex+1}: ${p.steps[claimIndex].claim} | משפט ${theoremId}`);
             drawForTheorem(BY_ID[theoremId]);
             typeset().then(()=>scheduleLabelLayout());
         });
@@ -369,13 +377,13 @@
         });
         $('#checkProof').onclick=()=>{
             let correct=0;
-            p.steps.forEach((s,i)=>{const got=$(`#reason-${i}`).value;const el=$(`#reason-response-${i}`);if(got===s.reason){correct++;el.textContent='✓ נימוק נכון';el.style.color='#176b45';}else{el.textContent='הנימוק אינו תואם את הטענה. נסו שוב.';el.style.color='#944410';}});
+            p.steps.forEach((s,i)=>{const got=$(`#reason-${i}`).value;const el=$(`#reason-response-${i}`);if(validProofReason(s,got)){correct++;el.textContent='✓ נימוק נכון';el.style.color='#176b45';}else{el.textContent='הנימוק אינו תואם את הטענה. נסו שוב.';el.style.color='#944410';}});
             chartButtons.forEach(b=>b.disabled=!solutionRevealed&&correct!==p.steps.length);
             if(!solutionRevealed&&correct!==p.steps.length){freeBoard();$('#diagramMount').replaceChildren();$('#claimChartSource').textContent='שרטוט זמין לאחר בדיקה נכונה של כל ההוכחה או הצגת פתרון מלא.';}
             $('#proofResult').innerHTML=`<div class="score-result">${correct} מתוך ${p.steps.length} נימוקים נכונים</div>`;
         };
-        $('#hintProof').onclick=()=>{const i=p.steps.findIndex((s,j)=>$(`#reason-${j}`).value!==s.reason);showToast(i<0?'כל הצעדים נבחרו נכון':p.steps[i].detail);};
-        $('#solutionProof').onclick=()=>{solutionRevealed=true;chartButtons.forEach(b=>b.disabled=false);p.steps.forEach((s,i)=>{$(`#reason-${i}`).value=s.reason;$(`#reason-response-${i}`).textContent=s.detail;});$('#proofResult').innerHTML='<div class="callout good">הפתרון הוצג. הסבירו כעת במילים שלכם מדוע כל משפט מתאים לנתונים.</div>';};
+        $('#hintProof').onclick=()=>{const i=p.steps.findIndex((s,j)=>!validProofReason(s,$(`#reason-${j}`).value));showToast(i<0?'כל הצעדים נבחרו נכון':p.steps[i].detail);};
+        $('#solutionProof').onclick=()=>{solutionRevealed=true;chartButtons.forEach(b=>b.disabled=false);p.steps.forEach((s,i)=>{$(`#reason-${i}`).value=s.reason;$(`#reason-response-${i}`).innerHTML=mathProse(s.detail);});$('#proofResult').innerHTML='<div class="callout good">הפתרון הוצג. הסבירו כעת במילים שלכם מדוע כל משפט מתאים לנתונים.</div>';};
     }
     function flashcards(){
         const pool=progress.bookmarked.length?progress.bookmarked:THEOREMS.map(t=>t.id);
@@ -383,7 +391,7 @@
         const known=progress.flashResults[id]==='known';
         app.innerHTML=heading('חזרה פעילה','כרטיסיות לזכירת משפטים','לפני שהופכים כרטיס, נסחו בעצמכם את המשפט ואת התנאים לשימוש בו.')+`
             <p class="muted">${progress.bookmarked.length?'תרגול משפטים שסומנו במועדפים':'תרגול כל המשפטים במאגר'} · ${pool.length} כרטיסיות</p>
-            <button class="flashcard" id="flipFlash" aria-label="הפיכת כרטיסייה" aria-pressed="${state.flipped}"><div><span class="tag">משפט ${id}</span><h2 style="margin-top:14px">${state.flipped?esc(t.statement):esc(t.title)}</h2><p class="hint">${state.flipped?'האם הצלחתם לנסח את המשפט ואת התנאים?':'הקישו להצגת הנוסח המלא'}</p></div></button>
+            <button class="flashcard" id="flipFlash" aria-label="הפיכת כרטיסייה" aria-pressed="${state.flipped}"><div><span class="tag">משפט ${id}</span><h2 style="margin-top:14px">${state.flipped?renderStatement(t):angleText(t.title)}</h2><p class="hint">${state.flipped?'האם הצלחתם לנסח את המשפט ואת התנאים?':'הקישו להצגת הנוסח המלא'}</p></div></button>
             <div class="action-bar" style="justify-content:center"><button class="button ${known?'secondary':''}" id="flashKnown">✓ ידעתי</button><button class="button warn" id="flashAgain">אחזור עליו</button><button class="button secondary" id="flashNext">הכרטיס הבא</button><a class="button secondary" href="#theorem-${id}">כרטיס מפורט</a></div>`;
         $('#flipFlash').onclick=()=>{state.flipped=!state.flipped;flashcards();};
         $('#flashKnown').onclick=()=>{progress.flashResults[id]='known';save();nextFlash();};
@@ -396,7 +404,7 @@
         const review=Object.values(progress.flashResults).filter(x=>x==='review').length;
         app.innerHTML=heading('למידה לאורך זמן','ההתקדמות שלי','ההתקדמות נשמרת מקומית בדפדפן הזה, ללא חשבון משתמש וללא שרת.')+`
             <div class="stats"><div class="stat"><b>${progress.known.length}</b><small>משפטים שסומנו כמוכרים</small></div><div class="stat"><b>${progress.bookmarked.length}</b><small>משפטים במועדפים</small></div><div class="stat"><b>${answered.length}</b><small>שאלות שנבדקו</small></div><div class="stat"><b>${correct}</b><small>תשובות נכונות בסיום הבדיקה</small></div></div>
-            <div class="panel"><h2>התקדמות לפי יחידה</h2><table class="metadata-table"><thead><tr><th>יחידה</th><th>נלמדו</th><th>התקדמות</th></tr></thead><tbody>${LESSONS.map(l=>{const ts=THEOREMS.filter(t=>t.lesson===l.id),k=ts.filter(t=>progress.known.includes(t.id)).length;return `<tr><td><a href="#lesson-${l.id}">${esc(l.name)}</a></td><td>${k}/${ts.length}</td><td><div class="progress-line"><div style="width:${Math.round(100*k/ts.length)}%"></div></div></td></tr>`;}).join('')}</tbody></table></div>
+            <div class="panel"><h2>התקדמות לפי יחידה</h2><table class="metadata-table"><thead><tr><th>יחידה</th><th>נלמדו</th><th>התקדמות</th></tr></thead><tbody>${LESSONS.map(l=>{const ts=THEOREMS.filter(t=>t.lesson===l.id),k=ts.filter(t=>progress.known.includes(t.id)).length;return `<tr><td><a href="#lesson-${l.id}">${esc(l.name)}</a></td><td>${k}/${ts.length}</td><td><div class="progress-line" role="progressbar" aria-label="התקדמות ביחידה ${esc(l.name)}" aria-valuemin="0" aria-valuemax="${ts.length}" aria-valuenow="${k}"><div style="width:${Math.round(100*k/ts.length)}%"></div></div></td></tr>`;}).join('')}</tbody></table></div>
             <div class="panel" style="margin-top:15px"><h2>נתוני חזרה</h2><p>משפטים שסומנו לחזרה נוספת: ${review}</p><p class="mini muted">נתוני המעקב בתצוגה זו מתייחסים לתרגול המקורי. תרגול V23 מנהל התקדמות נפרדת. נתוני המעקב אינם מדד אוטומטי להוכחת שליטה במתמטיקה.</p>
             <div class="action-bar no-print"><button class="button secondary" id="exportProgress">יצוא התקדמות מקורית לקובץ JSON</button><a class="button secondary" href="#adaptive">מעבר לתרגול מותאם V23</a><button class="button warn" id="resetProgress">מחיקת התקדמות מקורית</button></div></div>`;
         $('#exportProgress').onclick=()=>{
@@ -466,7 +474,7 @@
             if(state.currentTheorem!==t.id||state.view!=='theorem')return;
             const live=$('#jxgboard');
             const boardCopy=state.board&&live?clonePrintBoard(live):null;
-            box.innerHTML=`<section><p>משפט ${t.id} | ${esc(t.category)} | עמוד ${t.sourcePage} במקור</p>${curriculumPrint}<h1>${esc(t.statement)}</h1>${t.formula?`<div class="formula" dir="ltr">\\[${t.formula}\\]</div>`:''}<div id="printChartArea"></div><div class="data-row"><strong>מה ידוע?</strong> ${esc(t.premise||'מזהים לפי ניסוח המשפט.')}</div><div class="data-row"><strong>מה יש להוכיח?</strong> ${esc(t.conclusion||'מנסחים את מסקנת המשפט.')}</div>${t.learningTip?`<div class="data-row"><strong>הסבר קצר:</strong> ${esc(t.learningTip)}</div>`:''}<p class="mini">דף לימוד מתוך מאגר המבוסס על מסמך היסטורי. אין זה אישור להתאמה מלאה לבגרות הנוכחית.</p></section>`;
+            box.innerHTML=`<section><p>משפט ${t.id} | ${esc(t.category)} | עמוד ${t.sourcePage} במקור</p>${curriculumPrint}<h1>${renderStatement(t)}</h1>${t.formula?`<div class="formula" dir="ltr">\\[${window.GEO_ANGLE_TEXT.displayFormula(t.formula)}\\]</div>`:''}<div id="printChartArea"></div><div class="data-row"><strong>מה ידוע?</strong> ${angleText(t.premise||'מזהים לפי ניסוח המשפט.')}</div><div class="data-row"><strong>מה יש להוכיח?</strong> ${renderConclusion(t, 'מנסחים את מסקנת המשפט.')}</div>${t.learningTip?`<div class="data-row"><strong>הסבר קצר:</strong> ${angleText(t.learningTip)}</div>`:''}<p class="mini">דף לימוד מתוך מאגר המבוסס על מסמך היסטורי. אין זה אישור להתאמה מלאה לבגרות הנוכחית.</p></section>`;
             const area=$('#printChartArea',box);
             // MathJax works on the offscreen preparation panel; cloned labels
             // are already typeset and must not be typeset a second time.
@@ -793,6 +801,7 @@
         cleanupSupplement();
         let hash=(location.hash||'#home').slice(1);
         let match;
+        if((match=/^annex24-(\d+(?:\.\d+)?)$/.exec(hash))){markNav('annex24');freeBoard();setSupplementCleanup(window.GEO_V24.mount(app,'annex24',match[1]));return;}
         if((match=/^theorem-(\d+)$/.exec(hash))){markNav('library');theoremPage(Number(match[1]));return;}
         if((match=/^lesson-(L\d\d)$/.exec(hash))){markNav('lessons');freeBoard();showLesson(match[1]);return;}
         if((match=/^practice-(L\d\d)$/.exec(hash))){markNav('practice');freeBoard();showPractice(match[1]);return;}

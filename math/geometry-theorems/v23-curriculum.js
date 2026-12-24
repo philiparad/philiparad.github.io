@@ -127,7 +127,7 @@ window.GEO_V23_CURRICULUM = {
       41
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי.",
+    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי. סעיף 24 מסומן חט״ע; אין חובה ללמדו בחט״ב.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -146,7 +146,7 @@ window.GEO_V23_CURRICULUM = {
       41
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי.",
+    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי. סעיף 25.3 מסומן חט״ע.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -653,7 +653,7 @@ window.GEO_V23_CURRICULUM = {
       42
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=42",
-    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי.",
+    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי. בסעיף 55 ההוכחה מסומנת כהעשרה (המשפט עצמו ברשימה).",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -977,8 +977,8 @@ window.GEO_V23_CURRICULUM = {
     "mikudNote": "המיקוד השנתי אינו רשימת משפטים מותרים לציטוט; אין להסיק ממנו הרשאה לציטוט לפי מספר."
   },
   "53": {
-    "status": "direct",
-    "label": "תואם לנספח התוכנית",
+    "status": "partial",
+    "label": "תואם חלקית / כיוון אחד",
     "refs": [
       "28",
       "37"
@@ -992,7 +992,7 @@ window.GEO_V23_CURRICULUM = {
       42
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי.",
+    "note": "סעיף 37 מתייחס במפורש לשוויון אלכסוני מלבן. חציית האלכסונים נובעת מהיות מלבן מקבילית לפי סעיף 28. רק חלק מההיגד המשולב מופיע ישירות.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -1158,13 +1158,19 @@ window.GEO_V23_CURRICULUM = {
     "mikudNote": "המיקוד השנתי אינו רשימת משפטים מותרים לציטוט; אין להסיק ממנו הרשאה לציטוט לפי מספר."
   },
   "63": {
-    "status": "not_listed",
-    "label": "לא נמצא כסעיף עצמאי בנספח",
-    "refs": [],
-    "printedPages": [],
-    "physicalPages": [],
+    "status": "derived",
+    "label": "נובע ממשפטים בתוכנית, אינו סעיף עצמאי",
+    "refs": [
+      "27"
+    ],
+    "printedPages": [
+      40
+    ],
+    "physicalPages": [
+      41
+    ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "צלעות נגדיות שוות במקבילית; עם שוויון סמוכות מתקבלת הגדרת מעוין.",
+    "note": "לפי סעיף 27 הצלעות הנגדיות במקבילית שוות; הנתון של שתי צלעות סמוכות שוות נותן ארבע צלעות שוות, ולכן מעוין. אין סעיף עצמאי כזה.",
     "mikudStatus": "not_certified",
     "mikudLabel": "אין אישור עצמאי לציטוט במיקוד תשפ״ז",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -1236,18 +1242,21 @@ window.GEO_V23_CURRICULUM = {
   },
   "68": {
     "status": "derived",
-    "label": "מסקנה נגזרת מן הנספח",
+    "label": "נובע ממשפטים בתוכנית, אינו סעיף עצמאי",
     "refs": [
-      "28"
+      "28",
+      "37"
     ],
     "printedPages": [
-      40
-    ],
-    "physicalPages": [
+      40,
       41
     ],
+    "physicalPages": [
+      41,
+      42
+    ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי.",
+    "note": "ריבוע הוא מקבילית ומלבן: חציית אלכסונים לפי סעיף 28 ושוויונם לפי סעיף 37. גם כל ארבעת חצאי האלכסונים שווים. אין סעיף עצמאי לריבוע.",
     "mikudStatus": "not_certified",
     "mikudLabel": "אין אישור עצמאי לציטוט במיקוד תשפ״ז",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -1311,13 +1320,20 @@ window.GEO_V23_CURRICULUM = {
     "mikudNote": "המיקוד השנתי אינו רשימת משפטים מותרים לציטוט; אין להסיק ממנו הרשאה לציטוט לפי מספר."
   },
   "72": {
-    "status": "not_listed",
-    "label": "לא נמצא כסעיף עצמאי בנספח",
-    "refs": [],
-    "printedPages": [],
-    "physicalPages": [],
+    "status": "derived",
+    "label": "נובע ממשפטים בתוכנית, אינו סעיף עצמאי",
+    "refs": [
+      "25.3",
+      "30"
+    ],
+    "printedPages": [
+      40
+    ],
+    "physicalPages": [
+      41
+    ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "נובע מהגדרת מעוין ומלבן; לא סעיף ממוספר עצמאי.",
+    "note": "ארבע צלעות שוות גוררות מקבילית לפי סעיף 30; זווית ישרה אחת וסכום זוויות חד-צדדיות לפי 25.3 נותנים ארבע זוויות ישרות. אין סעיף עצמאי.",
     "mikudStatus": "not_certified",
     "mikudLabel": "אין אישור עצמאי לציטוט במיקוד תשפ״ז",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -1447,13 +1463,19 @@ window.GEO_V23_CURRICULUM = {
     "mikudNote": "המיקוד השנתי אינו רשימת משפטים מותרים לציטוט; אין להסיק ממנו הרשאה לציטוט לפי מספר."
   },
   "79": {
-    "status": "not_listed",
-    "label": "לא נמצא כסעיף עצמאי בנספח",
-    "refs": [],
-    "printedPages": [],
-    "physicalPages": [],
+    "status": "derived",
+    "label": "נובע ממשפטים בתוכנית, אינו סעיף עצמאי",
+    "refs": [
+      "27"
+    ],
+    "printedPages": [
+      40
+    ],
+    "physicalPages": [
+      41
+    ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
-    "note": "מתכונת הגדרת ריבוע; לא סעיף ממוספר עצמאי.",
+    "note": "מלבן הוא מקבילית ולכן צלעות נגדיות שוות לפי 27. אם גם שתי צלעות סמוכות שוות, כל הצלעות שוות והמלבן ריבוע. אין סעיף עצמאי.",
     "mikudStatus": "not_certified",
     "mikudLabel": "אין אישור עצמאי לציטוט במיקוד תשפ״ז",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -1748,21 +1770,24 @@ window.GEO_V23_CURRICULUM = {
     "mikudNote": "המיקוד השנתי אינו רשימת משפטים מותרים לציטוט; אין להסיק ממנו הרשאה לציטוט לפי מספר."
   },
   "95": {
-    "status": "partial",
-    "label": "תואם חלקית / כיוון אחד",
+    "status": "derived",
+    "label": "נובע ממשפטים בתוכנית, אינו סעיף עצמאי",
     "refs": [
+      "19",
       "63"
     ],
     "printedPages": [
+      40,
       41
     ],
     "physicalPages": [
+      41,
       42
     ],
-    "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=42",
-    "note": "הנספח 63 מנוסח בכיוון זוויות מרכזיות שוות → מיתרים שווים; הכיוון ההפוך כאן נובע מחפיפה, אין להציג כשקילות רשמית אוטומטית.",
-    "mikudStatus": "not_explicitly_excluded",
-    "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
+    "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=41",
+    "note": "סעיף 63 מנוסח בכיוון זוויות מרכזיות שוות ⇒ מיתרים שווים. המשפט הנוכחי הפוך: מיתרים שווים ⇒ זוויות מרכזיות שוות. הוא נובע מחפיפה צ.צ.צ (19), ובמקרה של קוטר יש לנמק בנפרד; 63 הוא הכיוון ההפוך, לא התאמה ישירה.",
+    "mikudStatus": "not_certified",
+    "mikudLabel": "אין אישור עצמאי לציטוט במיקוד תשפ״ז",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
     "mikudNote": "המיקוד השנתי אינו רשימת משפטים מותרים לציטוט; אין להסיק ממנו הרשאה לציטוט לפי מספר."
   },
@@ -1922,19 +1947,16 @@ window.GEO_V23_CURRICULUM = {
     "status": "partial",
     "label": "תואם חלקית / כיוון אחד",
     "refs": [
-      "71",
-      "63"
+      "71"
     ],
     "printedPages": [
-      41,
       42
     ],
     "physicalPages": [
-      42,
       43
     ],
-    "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=42",
-    "note": "הנוסח ההיסטורי (זוויות היקפיות) מתאים לסעיף 71; תיקון התצוגה של השרטוט המרכזי מתאים לסעיף 63. אין להציג אותם כתואמים לאותו שרטוט ללא הבחנה.",
+    "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=43",
+    "note": "הנוסח והשרטוט הלימודיים המתוקנים עוסקים בזוויות היקפיות שוות ובמיתרים שווים — החלק המתאים מסעיף 71, הכולל גם שוויון קשתות. סעיף 63 (זוויות מרכזיות שוות) אינו התאמה לנוסח הנוכחי; הסתירה באיור ההיסטורי תוקנה.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2257,7 +2279,7 @@ window.GEO_V23_CURRICULUM = {
       42
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=42",
-    "note": "סעיף 59 בנספח מסווג במסגרת טריגונומטריה.",
+    "note": "סעיף 59 בנספח מסווג במסגרת טריגונומטריה. סעיף 59 מופיע במסגרת שיעורי הטריגונומטריה.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2276,7 +2298,7 @@ window.GEO_V23_CURRICULUM = {
       42
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=42",
-    "note": "סעיף 60 בנספח מסווג במסגרת טריגונומטריה.",
+    "note": "סעיף 60 בנספח מסווג במסגרת טריגונומטריה. סעיף 60 מופיע במסגרת שיעורי הטריגונומטריה.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2343,8 +2365,7 @@ window.GEO_V23_CURRICULUM = {
     "status": "partial",
     "label": "תואם חלקית / כיוון אחד",
     "refs": [
-      "93",
-      "98"
+      "93"
     ],
     "printedPages": [
       42
@@ -2353,7 +2374,7 @@ window.GEO_V23_CURRICULUM = {
       43
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=43",
-    "note": "היחסים עם הצלע המקבילה נובעים מדמיון; הנספח מציג גרסה רחבה יותר כולל המשכים.",
+    "note": "הנוסח הלימודי הוא מקרה פנימי של סעיף 93 (הנספח כולל גם המשכי צלעות). השוויון הנוסף ביחס DE/BC נובע מדמיון ז.ז לפי 98, אך סעיף 98 הוא נימוק ולא סעיף המתאים ישירות לנוסח.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2474,7 +2495,7 @@ window.GEO_V23_CURRICULUM = {
       43
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=43",
-    "note": "המשפט בתוכנית; הוכחתו מסווגת כהעשרה.",
+    "note": "המשפט בתוכנית; הוכחתו מסווגת כהעשרה. סעיף 97: ההוכחה מסומנת כהעשרה.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2512,7 +2533,7 @@ window.GEO_V23_CURRICULUM = {
       43
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=43",
-    "note": "המשפט בתוכנית; הוכחתו מסווגת כהעשרה.",
+    "note": "המשפט בתוכנית; הוכחתו מסווגת כהעשרה. סעיף 99: ההוכחה מסומנת כהעשרה.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2626,7 +2647,7 @@ window.GEO_V23_CURRICULUM = {
       44
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=44",
-    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי.",
+    "note": "ההשוואה מתייחסת לתוכן המשפט בלבד ולמספור בנספח; מספור המאגר היסטורי. סעיף 101 מסומן במסגרת התרגילים.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",
@@ -2646,7 +2667,7 @@ window.GEO_V23_CURRICULUM = {
       44
     ],
     "url": "https://meyda.education.gov.il/files/Mazkirut_Pedagogit/matematika/yod5.pdf#page=44",
-    "note": "משלב שני משפטים שונים, 102 ו-103, בנוסח היסטורי אחד.",
+    "note": "משלב שני משפטים שונים, 102 ו-103, בנוסח היסטורי אחד. סעיפים 102 ו־103 מסומנים במסגרת התרגול; חלק המשיק דורש משיק מהנקודה החיצונית.",
     "mikudStatus": "not_explicitly_excluded",
     "mikudLabel": "לא הוחרג במפורש במיקוד 35571 תשפ״ז; אינו אישור ציטוט",
     "mikudUrl": "https://meyda.education.gov.il/files/portal_talmidim/mikud/2027/math.pdf#page=6",

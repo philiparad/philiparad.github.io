@@ -151,11 +151,14 @@ define([87,88,89],[C.x,C.h],'שנו את המשולש והשוו את הקטע �
  const m=model(),[a,b,c]=tri(m,v),d=pt(m,'D',mid(c,a)),e=pt(m,'E',mid(c,b));seg(m,'D','E');
  metric(m,'DE',dist(d,e));metric(m,'AB',dist(a,b));eq(m,'מקביליות',cross(sub(e,d),sub(b,a)),0);eq(m,'מחצית הבסיס',dist(d,e),dist(a,b)/2);eq(m,'CD = DA',dist(c,d),dist(d,a));eq(m,'CE = EB',dist(c,e),dist(e,b));return m;
 });
-define([95,96,97,98,99,100,101,104],[C.p,C.l],'שנו את הרדיוס ואת הזווית המרכזית. השוו מיתרים שווים או את האנך למיתר.','',(v,id)=>{
+define([95,96,97,98,99,100,101],[C.p,C.l],'שנו את הרדיוס ואת הזווית המרכזית. השוו מיתרים שווים או את האנך למיתר.','',(v,id)=>{
  const m=model(),o=pt(m,'O',[0,0]),a=pt(m,'A',polar(v.l,v.p)),b=pt(m,'B',polar(v.l,-v.p)),h=pt(m,'H',mid(a,b));circ(m,'O',v.l);seg(m,'O','A');seg(m,'O','B');seg(m,'A','B');seg(m,'O','H',true);
- if([95,96,100,101,104].includes(id)){const c=pt(m,'C',polar(v.l,180-v.p)),d=pt(m,'D',polar(v.l,180+v.p)),k=pt(m,'K',mid(c,d));seg(m,'O','C');seg(m,'O','D');seg(m,'C','D');seg(m,'O','K',true);metric(m,'AB',dist(a,b));metric(m,'CD',dist(c,d));eq(m,'מיתרים שווים',dist(a,b),dist(c,d));eq(m,'זוויות מרכזיות',angle(a,o,b),angle(c,o,d));eq(m,'מרחק מהמרכז',dist(o,h),dist(o,k));}
+ if([95,96,100,101].includes(id)){const c=pt(m,'C',polar(v.l,180-v.p)),d=pt(m,'D',polar(v.l,180+v.p)),k=pt(m,'K',mid(c,d));seg(m,'O','C');seg(m,'O','D');seg(m,'C','D');seg(m,'O','K',true);metric(m,'AB',dist(a,b));metric(m,'CD',dist(c,d));eq(m,'מיתרים שווים',dist(a,b),dist(c,d));eq(m,'זוויות מרכזיות',angle(a,o,b),angle(c,o,d));eq(m,'מרחק מהמרכז',dist(o,h),dist(o,k));}
  else{eq(m,'∠OHA',angle(o,h,a),90);eq(m,'AH = HB',dist(a,h),dist(h,b));eq(m,'חוצה הזווית המרכזית',angle(a,o,h),angle(h,o,b));if(id===99){const p=pt(m,'P',polar(v.l,0));seg(m,'H','P',true);eq(m,'קשתות שוות דרך P (במעלות)',angle(a,o,p),angle(p,o,b));}}
  return m;
+});
+define([104],[C.p,C.l],'שנו את הרדיוס ואת מיקום קצות המיתרים. הזוויות כאן היקפיות, וקודקודן E על המעגל.','',(v)=>{
+ const m=model(),o=pt(m,'O',[0,0]),a=pt(m,'A',polar(v.l,v.p)),b=pt(m,'B',polar(v.l,-v.p)),c=pt(m,'C',polar(v.l,180-v.p)),d=pt(m,'D',polar(v.l,180+v.p)),e=pt(m,'E',polar(v.l,90));circ(m,'O',v.l);seg(m,'A','B');seg(m,'C','D');['A','B','C','D'].forEach(n=>seg(m,'E',n));const x=angle(a,e,b),y=angle(c,e,d);metric(m,'∠AEB',x,'°');metric(m,'∠CED',y,'°');metric(m,'AB',dist(a,b));metric(m,'CD',dist(c,d));eq(m,'זוויות היקפיות שוות',x,y);eq(m,'מיתרים שווים',dist(a,b),dist(c,d));return m;
 });
 define([102,103,105],[C.p,C.l],'שנו את הזווית המרכזית. הזוויות ההיקפיות נשענות כולן על אותה קשת קטנה AB.','',(v,id)=>{
  const m=model(),O=pt(m,'O',[0,0]),a=pt(m,'A',polar(v.l,v.p)),b=pt(m,'B',polar(v.l,-v.p)),c=pt(m,'C',polar(v.l,150)),d=pt(m,'D',polar(v.l,230));circ(m,'O',v.l);seg(m,'O','A',true);seg(m,'O','B',true);poly(m,['A','C','B','D']);
@@ -230,8 +233,8 @@ const formulaGroups=[
  [[2,3,4,5,6,11,12,20,22,26,42,47,57,60,71,81,85,95,96,98,103,105,113,114],String.raw`\alpha=\beta`],
  [[9],String.raw`\alpha+\beta+\gamma=180^\circ`],
  [[10,29],String.raw`\delta=\alpha+\gamma`],
- [[13],String.raw`\sum_{i=1}^{4}\alpha_i=360^\circ`],
- [[14],String.raw`\sum\alpha_i=(n-2)\cdot180^\circ`],
+ [[13],String.raw`\alpha_1+\alpha_2+\alpha_3+\alpha_4=360^\circ`],
+ [[14],String.raw`\alpha_1+\alpha_2+\cdots+\alpha_n=(n-2)\cdot180^\circ`],
  [[15],String.raw`d=\frac{n(n-3)}2`],
  [[16,17,18,19],String.raw`\triangle ABC\cong\triangle DEF`],
  [[21,23,24,25],String.raw`BD=DC,\quad AD\perp BC`],
@@ -251,7 +254,7 @@ const formulaGroups=[
  [[90,91],String.raw`EF=\frac{AB+CD}{2}`],
  [[97],String.raw`AH=HB`],
  [[102],String.raw`\angle AOB=2\angle ACB`],
- [[104],String.raw`\angle AOB=\angle COD\Rightarrow AB=CD`],
+ [[104],String.raw`\angle AEB=\angle CED\Rightarrow AB=CD`],
  [[110,111],String.raw`OA\perp AT`],[[112],String.raw`PA=PB`],
  [[115],String.raw`OP\perp CD,\quad CM=MD`],
  [[119],String.raw`AB+CD=BC+DA`],
@@ -293,6 +296,151 @@ define([109],[ctl('a','כיוון החותך',5,25,1,15,'°'),C.l],'שנו את 
 define([120],[C.a,C.l],'דוגמה למרובע קמור שבו מתקיים תנאי סכומי הצלעות, ובו המעגל החסום מצוי בפועל. שנו את זווית המשיקים.',String.raw`AB+CD=BC+DA`,(v)=>{
  const m=specs.get(119).build(v);const o=m.points.O,ns=['A','B','C','D'];ns.forEach((n,i)=>{const a=m.points[n],b=m.points[ns[(i+1)%4]],h=project(o,a,b);eq(m,'מרחק המרכז מהצלע '+n+ns[(i+1)%4],dist(o,h),v.l);});return m;
 });
+
+// V26_1_QA_059_087 — labels aligned with the independently checked historical illustrations.
+// Scoped overrides: no change to other model IDs. Parameters express only genuine freedoms.
+function reviewedQuad059087(v,id,square){
+ const m=model(),L=v.l,theta=(square?90:v.a)*R;
+ let a,b,c,d;
+ if(square){a=pt(m,'A',[-L/2,L/2]);b=pt(m,'B',[L/2,L/2]);c=pt(m,'C',[L/2,-L/2]);d=pt(m,'D',[-L/2,-L/2]);}
+ else{const x=L*Math.cos(theta/2),y=L*Math.sin(theta/2);a=pt(m,'A',[-x,0]);b=pt(m,'B',[0,y]);c=pt(m,'C',[x,0]);d=pt(m,'D',[0,-y]);}
+ poly(m,['A','B','C','D']);
+ const center=mid(a,c),diags=[59,60,61,64,65,68,69,70,71,73,74,75,76,78].includes(id);
+ if(diags){pt(m,'M',center);seg(m,'A','C',true);seg(m,'B','D',true);}
+ else if(id===80)seg(m,'A','C',true);
+ const ab=dist(a,b),bc=dist(b,c),cd=dist(c,d),da=dist(d,a),ac=dist(a,c),bd=dist(b,d);
+ const A=angle(d,a,b),B=angle(a,b,c),CC=angle(b,c,d),D=angle(c,d,a);
+ metric(m,'AB',ab);metric(m,'AD',da);metric(m,'BC',bc);metric(m,'CD',cd);
+ metric(m,'∠A',A,'°');metric(m,'∠B',B,'°');
+ eq(m,'AB = AD',ab,da);eq(m,'BC = CD',bc,cd);eq(m,'AB = BC',ab,bc);
+ eq(m,'מקבילות AB ו־DC',cross(sub(b,a),sub(c,d)),0);eq(m,'מקבילות AD ו־BC',cross(sub(d,a),sub(c,b)),0);
+ if(diags||id===80){metric(m,'AC',ac);if(diags)metric(m,'BD',bd);
+  if(diags){eq(m,'AM = MC',dist(a,center),dist(center,c));eq(m,'BM = MD',dist(b,center),dist(center,d));eq(m,'אלכסונים מאונכים',angle(a,center,b),90);}
+  eq(m,'חוצה ∠A',angle(d,a,center),angle(center,a,b));eq(m,'חוצה ∠C',angle(b,c,center),angle(center,c,d));
+  if(diags){eq(m,'חוצה ∠B',angle(a,b,center),angle(center,b,c));eq(m,'חוצה ∠D',angle(c,d,center),angle(center,d,a));}
+ }
+ if(square){for(const [n,x] of [['A',A],['B',B],['C',CC],['D',D]])eq(m,'∠'+n,x,90);
+  if(diags){eq(m,'AC = BD',ac,bd);if(id===68)eq(m,'AM = BM',dist(a,center),dist(b,center));}
+  m.notes.push('בריבוע הזוויות קבועות ב־90° וכל הצלעות שוות; משנים רק את אורך הצלע.');
+ }else m.notes.push('במעוין ארבע הצלעות שוות. משנים את אורכן ואת זווית A, בלי לשנות את תנאי המשפט.');
+ return m;
+}
+define([59,60,61,62,63,64,65],[C.l,ctl('a','זווית A',25,155,1,55,'°')],
+ 'שנו את צלע המעוין ואת זווית A. במצבים ההפוכים זו דוגמה שמקיימת את הנתונים, לא הוכחה.',
+ '',(v,id)=>reviewedQuad059087(v,id,false));
+define([66,67,68,69,70,71,72,73,74,75,76,77,78,79,80],[C.l],
+ 'שנו את אורך הצלע של הריבוע. במצבים ההפוכים זו דוגמה שמקיימת את הנתונים, לא הוכחה.',
+ '',(v,id)=>reviewedQuad059087(v,id,true));
+define([81,82,83,84,85,86],[C.l,C.h],
+ 'שנו את אורך הבסיס BC ואת הגובה. הסימון תואם לשרטוט המשפט: הבסיסים AD ו־BC, השוקיים AB ו־CD.',
+ '',(v,id)=>{
+ const m=model(),offset=id===82?.45:0;
+ const a=pt(m,'A',[-3,0]),b=pt(m,'B',[-v.l/2+offset,v.h]),c=pt(m,'C',[v.l/2+offset,v.h]),d=pt(m,'D',[3,0]);
+ poly(m,['A','B','C','D']);
+ const A=angle(d,a,b),B=angle(a,b,c),CC=angle(b,c,d),D=angle(c,d,a);
+ metric(m,'AD (בסיס)',dist(a,d));metric(m,'BC (בסיס)',dist(b,c));metric(m,'AB (שוק)',dist(a,b));metric(m,'CD (שוק)',dist(c,d));
+ eq(m,'מקבילות AD ו־BC',cross(sub(d,a),sub(c,b)),0);
+ eq(m,'זוויות ליד שוק AB',A+B,180);eq(m,'זוויות ליד שוק CD',CC+D,180);
+ if(id!==82){metric(m,'∠A',A,'°');metric(m,'∠D',D,'°');metric(m,'AC',dist(a,c));metric(m,'BD',dist(b,d));
+  eq(m,'שוקיים AB ו־CD',dist(a,b),dist(c,d));eq(m,'זוויות בסיס A ו־D',A,D);eq(m,'זוויות בסיס B ו־C',B,CC);
+  eq(m,'אלכסונים AC ו־BD',dist(a,c),dist(b,d));eq(m,'זוויות נגדיות A ו־C',A+CC,180);eq(m,'זוויות נגדיות B ו־D',B+D,180);
+  if(id===83||id===86){seg(m,'A','C',true);seg(m,'B','D',true);}
+ }
+ return m;
+});
+define([87],[C.x,C.h],
+ 'שנו את קודקוד A. הנקודה D היא אמצע AB, הנקודה E היא אמצע AC והבסיס הוא BC — בדיוק לפי סימון המשפט.',
+ String.raw`ED\parallel BC,\quad ED=\frac{BC}{2}`,(v)=>{
+ const m=model(),a=pt(m,'A',[v.x,v.h]),b=pt(m,'B',[4,0]),c=pt(m,'C',[0,0]),d=pt(m,'D',mid(a,b)),e=pt(m,'E',mid(a,c));
+ poly(m,['A','B','C']);seg(m,'D','E');
+ metric(m,'DE',dist(d,e));metric(m,'BC (בסיס)',dist(b,c));eq(m,'מקביליות DE ו־BC',cross(sub(e,d),sub(c,b)),0);eq(m,'DE = BC/2',dist(d,e),dist(b,c)/2);eq(m,'AD = DB',dist(a,d),dist(d,b));eq(m,'AE = EC',dist(a,e),dist(e,c));return m;
+});
+
+
+// V26_1_QA_030_058 — verified dynamic nomenclature and line visibility.
+// These demonstrations have their own independent A/B/C labels; every formula below
+// uses those labels and distinguishes known conditions from the desired implication.
+const rev030058Formulas={
+ 30:String.raw`BC>AC\Rightarrow\angle A>\angle B`,
+ 31:String.raw`\angle A>\angle B\Rightarrow BC>AC`,
+ 32:String.raw`\begin{gathered}AB+BC>AC\\AB+AC>BC\\AC+BC>AB\end{gathered}`,
+ 33:String.raw`\begin{gathered}\angle BAO=\angle OAC,\;\angle ABO=\angle OBC\\\angle ACO=\angle OCB\end{gathered}`,
+ 34:String.raw`AO=2OD,\quad BO=2OE,\quad CO=2OF`,
+ 35:String.raw`\begin{gathered}AD\perp BC,\;BE\perp CA,\;CF\perp AB\\O\in\overleftrightarrow{AD},\;O\in\overleftrightarrow{BE},\;O\in\overleftrightarrow{CF}\end{gathered}`,
+ 36:String.raw`OA=OB=OC`,
+ 37:String.raw`\begin{gathered}\angle BAC=90^\circ,\;\angle ABC=30^\circ\\\Rightarrow AC=\frac{BC}{2}\end{gathered}`,
+ 38:String.raw`\begin{gathered}\angle BAC=90^\circ,\;AC=\frac{BC}{2}\\\Rightarrow\angle ABC=30^\circ\end{gathered}`,
+ 39:String.raw`\angle ACB=90^\circ\Rightarrow CO=\frac{AB}{2}`,
+ 40:String.raw`CO=AO=BO\Rightarrow\angle ACB=90^\circ`,
+ 41:String.raw`\triangle ABC\sim\triangle ACH\sim\triangle CBH`,
+ 42:String.raw`\angle A=\angle C,\quad\angle B=\angle D`,
+ 43:String.raw`AB=CD,\quad AD=BC`,
+ 44:String.raw`\begin{gathered}\angle A+\angle B=\angle B+\angle C=180^\circ\\\angle C+\angle D=\angle D+\angle A=180^\circ\end{gathered}`,
+ 45:String.raw`AO=OC,\quad BO=OD`,
+ 46:String.raw`AB=CD,\;AB\parallel CD\Rightarrow AD\parallel BC`,
+ 47:String.raw`\begin{gathered}\angle A=\angle C,\;\angle B=\angle D\\\Rightarrow AB\parallel CD,\;AD\parallel BC\end{gathered}`,
+ 48:String.raw`\begin{gathered}AB=CD,\;AD=BC\\\Rightarrow AB\parallel CD,\;AD\parallel BC\end{gathered}`,
+ 49:String.raw`\begin{gathered}AO=OC,\;BO=OD\\\Rightarrow AB\parallel CD,\;AD\parallel BC\end{gathered}`,
+ 50:String.raw`\begin{gathered}\angle A+\angle B=180^\circ,\;\angle B+\angle C=180^\circ\\\Rightarrow AB\parallel CD,\;AD\parallel BC\end{gathered}`,
+ 51:String.raw`\angle A=\angle B=\angle C=\angle D=90^\circ`,
+ 52:String.raw`AB=CD,\quad AD=BC`,
+ 53:String.raw`AC=BD,\;AO=OC,\;BO=OD`,
+ 54:String.raw`\begin{gathered}AB\parallel CD,\;AD\parallel BC,\;\angle A=90^\circ\\\Rightarrow\angle B=\angle C=\angle D=90^\circ\end{gathered}`,
+ 55:String.raw`\begin{gathered}AB\parallel CD,\;AD\parallel BC,\;AC=BD\\\Rightarrow\angle A=\angle B=90^\circ\end{gathered}`,
+ 56:String.raw`AB=BC=CD=DA`,
+ 57:String.raw`\angle A=\angle C,\quad\angle B=\angle D`,
+ 58:String.raw`\begin{gathered}\angle A+\angle B=\angle B+\angle C=180^\circ\\\angle C+\angle D=\angle D+\angle A=180^\circ\end{gathered}`
+};
+for(const [id,f] of Object.entries(rev030058Formulas))specs.get(+id).formula=f;
+specs.get(37).prompt='שנו את אורך היתר BC. בדוגמה זו הזווית הישרה ב־A ו־30° ב־B; הניצב AC מול B.';
+specs.get(38).prompt='שנו את אורך היתר BC. בדוגמה זו AC חצי BC והזווית הישרה ב־A; בדקו את זווית B. הדגם אינו הוכחה כללית.';
+specs.get(39).prompt='שנו את C על חצי המעגל ואת הרדיוס. כאן AB היתר, O אמצע AB, והזווית הישרה ב־C.';
+specs.get(40).prompt='כאן AB הצלע החצויה, O אמצעה, CO שווה למחצית AB. בדקו את זווית C; הדגם אינו הוכחה כללית.';
+specs.get(41).prompt='שנו את C על חצי המעגל. CH גובה ליתר AB; השוו את זוויות שני המשולשים הקטנים למשולש ABC.';
+specs.get(35).prompt='שנו את המשולש ובדקו את מפגש ישרי הגבהים O. במשולש קהה מוצגים גם המשכים לגבהים מחוץ למשולש.';
+specs.get(36).prompt='שנו את המשולש ועקבו אחרי מרכז המעגל החוסם O. במשולש ישר זווית מרכז המעגל מתלכד עם אמצע היתר; האנך האמצעי עדיין ישר, לא קטע באורך אפס.';
+{
+ const s=specs.get(35),original=s.build;
+ s.build=(v,id)=>{const m=original(v,id),o=m.points.O;
+   ['ABC','BCA','CAB'].forEach((q,i)=>{
+      const a=m.points[q[0]],foot='DEF'[i],f=m.points[foot],w=sub(f,a),den=dot(w,w);
+      if(den<1e-18){
+       // A right-angle vertex can already lie on its opposite side only in a degenerate
+       // triangle (excluded); this branch is merely a protective assertion.
+       return;
+      }
+      const k=dot(sub(o,a),w)/den;
+      if(k< -1e-8&&dist(o,a)>1e-9)seg(m,'O',q[0],true);
+      else if(k>1+1e-8&&dist(o,f)>1e-9)seg(m,foot,'O',true);
+   });return m;};
+}
+{
+ const s=specs.get(36),original=s.build;
+ s.build=(v,id)=>{const m=original(v,id),o=m.points.O;
+   const assoc=['BC','CA','AB'];
+   m.segments=m.segments.filter(e=>{
+    if(e.a!=='O'||!assoc['DEF'.indexOf(e.b)])return true;
+    if(dist(o,m.points[e.b])>1e-9)return true;
+    const chars=assoc['DEF'.indexOf(e.b)],x=m.points[chars[0]],y=m.points[chars[1]],u=unit(sub(y,x)),perp=[-u[1],u[0]],f=m.points[e.b],h1='X'+e.b,h2='Y'+e.b;
+    pt(m,h1,add(f,scale(perp,.85)));pt(m,h2,add(f,scale(perp,-.85)));
+    (m.hiddenLabels||(m.hiddenLabels=[])).push(h1,h2);
+    return false;
+   });
+   for(const name of m.hiddenLabels||[])if(name[0]==='X')seg(m,name,'Y'+name.slice(1),true);
+   return m;};
+}
+for(let id=42;id<=58;id++){
+ const s=specs.get(id),original=s.build;
+ s.build=(v,modelId)=>{const m=original(v,modelId),a=m.points.A,b=m.points.B,c=m.points.C,d=m.points.D;
+   if(!m.metrics.some(x=>x.label==='∠C'))metric(m,'∠C',angle(b,c,d),'°');
+   if(!m.metrics.some(x=>x.label==='∠D'))metric(m,'∠D',angle(c,d,a),'°');
+   if(!m.metrics.some(x=>x.label==='CD'))metric(m,'CD',dist(c,d));
+   if(!m.metrics.some(x=>x.label==='DA'))metric(m,'DA',dist(d,a));
+   return m;};
+}
+
+// V26_1_QA_DYNAMIC_FORMULA_WRAP
+for(const [id,f] of Object.entries({"33": "\\begin{gathered}\\angle BAO=\\angle OAC\\\\\\angle ABO=\\angle OBC\\\\\\angle ACO=\\angle OCB\\end{gathered}", "34": "\\begin{gathered}AO=2OD\\\\BO=2OE\\\\CO=2OF\\end{gathered}", "35": "\\begin{gathered}AD\\perp BC,\\;O\\in\\overleftrightarrow{AD}\\\\BE\\perp CA,\\;O\\in\\overleftrightarrow{BE}\\\\CF\\perp AB,\\;O\\in\\overleftrightarrow{CF}\\end{gathered}", "40": "\\begin{gathered}CO=AO=BO\\\\\\Rightarrow\\angle ACB=90^\\circ\\end{gathered}", "46": "\\begin{gathered}AB=CD,\\;AB\\parallel CD\\\\\\Rightarrow AD\\parallel BC\\end{gathered}", "50": "\\begin{gathered}\\angle A+\\angle B=180^\\circ\\\\\\angle B+\\angle C=180^\\circ\\\\\\Rightarrow\\begin{cases}AB\\parallel CD\\\\AD\\parallel BC\\end{cases}\\end{gathered}", "53": "\\begin{gathered}AC=BD\\\\AO=OC\\\\BO=OD\\end{gathered}", "54": "\\begin{gathered}AB\\parallel CD,\\;AD\\parallel BC\\\\\\angle A=90^\\circ\\\\\\Rightarrow\\begin{cases}\\angle B=90^\\circ\\\\\\angle C=90^\\circ\\\\\\angle D=90^\\circ\\end{cases}\\end{gathered}", "55": "\\begin{gathered}AB\\parallel CD,\\;AD\\parallel BC\\\\AC=BD\\\\\\Rightarrow\\angle A=\\angle B=90^\\circ\\end{gathered}", "94": "\\begin{gathered}d(O,AB)=d(O,BC)\\\\d(O,BC)=d(O,CA)\\end{gathered}"}))specs.get(+id).formula=f;
 const noModel={};
 function simulate(id,values={}){
  const s=specs.get(Number(id));if(!s)return null;
@@ -339,7 +487,7 @@ function drawBoard(JXG,div,m){
  const visual=root.GEO_V25_VISUAL;
  visual.guardPrint(JXG);
  const b=JXG.JSXGraph.initBoard(div.id,{boundingbox:visual.normalizedBounds(m,div.clientWidth,div.clientHeight),axis:false,grid:false,keepaspectratio:true,showCopyright:false,showNavigation:false,showInfobox:false,pan:{enabled:false},zoom:{enabled:false,wheel:false,pinch:false},renderer:'svg',keyboard:{enabled:false},title:'שרטוט המחשה לימודית למשפט '+m.id,description:'שרטוט דינמי הנשלט באמצעות המחוונים הסמוכים; הצבעים להבחנה בלבד והמדידות מוצגות בטקסט בנפרד.'});
- return visual.draw(b,div,m);
+ return visual.draw(b,div,m,{dynamicAnchors:true});
 }
 function drawFallback(div,m){root.GEO_V25_VISUAL.svgFallback(div,m);}
 let count=0;
@@ -347,7 +495,7 @@ function mount(container,theoremId){
  const s=specs.get(Number(theoremId)),doc=container?.ownerDocument;if(!container||!doc)return ()=>{};
  if(!s){container.textContent='למשפט זה לא נוספה המחשה דינמית; ניתן לעיין בשרטוט המקורי ובהסבר.';return ()=>{};}
  const id='v23-explore-'+(++count),wrap=doc.createElement('section');wrap.className='v23-explore';wrap.setAttribute('aria-labelledby',id+'-title');container.replaceChildren(wrap);
- const el=(tag,cls,txt,parent=wrap)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;parent.append(e);return e;};
+ const el=(tag,cls,txt,parent=wrap)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!==undefined){if(String(txt).includes('∠'))root.GEO_ANGLE_TEXT.set(e,txt);else e.textContent=txt;}parent.append(e);return e;};
  const title=el('h2','', 'מעבדת חקר: המחשה משתנה');title.id=id+'-title';
  el('p','v23-explore-intro',s.prompt);
  el('p','v23-explore-note','המחשה לימודית חדשה, נפרדת מהשרטוט ההיסטורי. המדידות מחושבות מהדגם; דוגמה מספרית אינה הוכחה כללית.');
@@ -368,9 +516,15 @@ function mount(container,theoremId){
   measurement.replaceChildren();for(const x of latest.metrics){const row=el('div','v23-metric',undefined,measurement);el('span','',x.label,row);const v=el('b','',fmt(x.value)+x.unit,row);v.dir='ltr';}
   checkList.replaceChildren();
   const focus={42:[2,3],43:[0,1],44:[4],45:[5,6],46:[0,7,8],47:[2,3,7,8],48:[0,1,7,8],49:[5,6,7,8],50:[4,7,8],51:[7,8],52:[0,1],53:[5,6,9],54:[7,8],55:[9,7,8],56:[0,1,7],57:[2,3],58:[4],59:[5,6],60:[9,10],61:[8],62:[0,1,7],63:[7],64:[8,7],65:[9,10,7],66:[7,8],67:[0,1,10],68:[5,6],69:[9],70:[11],71:[12,13],72:[7,8,10],73:[5,6,9,11,10,7],74:[5,6,9,12,10,7],75:[9,11,10,7],76:[9,10,7],77:[7,10],78:[11,10,7],79:[10,7],80:[12,10,7]};
-  const selected=focus[s.id]?focus[s.id].map(i=>latest.checks[i]).filter(Boolean):latest.checks;
+  // V26_1_FOCUS_059_080: stable check labels for reviewed models, not old positional indexes.
+  const half=['AM = MC','BM = MD'],side=['AB = AD','AB = BC','BC = CD'],par=['מקבילות AB ו־DC','מקבילות AD ו־BC'], angles=['∠A','∠B','∠C','∠D'],bis=['חוצה ∠A','חוצה ∠B','חוצה ∠C','חוצה ∠D'],perp='אלכסונים מאונכים',equal='AC = BD';
+  const revisedFocus={59:half,60:bis,61:[perp],62:[...side,...par],63:side,64:[perp,...side],65:[...bis,...side],
+   66:angles,67:side,68:[...half,equal,'AM = BM'],69:[equal],70:[perp],71:[...angles,...bis],72:[...side,'∠D'],
+   73:[...half,equal,perp,...side],74:[...half,equal,'חוצה ∠A',...side],75:[equal,perp,...side],76:[equal,...angles],
+   77:[...side,...angles],78:[perp,...side],79:[...side,...angles],80:['חוצה ∠A','∠A',...side]};
+  const selected=revisedFocus[s.id]?revisedFocus[s.id].map(label=>latest.checks.find(c=>c.label===label)).filter(Boolean):focus[s.id]?focus[s.id].map(i=>latest.checks[i]).filter(Boolean):latest.checks;
   for(const c of selected){const row=el('li',c.pass?'v23-relation-ok':'v23-relation-error',undefined,checkList);el('span','',c.label,row);const text=el('b','',fmt(c.a)+' '+(c.relation||'≈')+' '+fmt(c.b),row);text.dir='ltr';if(!c.pass)el('span','',' (חריגה בדגם)',row);}
-  notes.textContent=latest.notes.join(' ');
+  root.GEO_ANGLE_TEXT.set(notes,latest.notes.join(' '));
   if(jx||fallback){cleanupBoard();try{if(jx)board=drawBoard(jx,figure,latest);else drawFallback(figure,latest);}catch(error){jx=null;fallback=true;figure.replaceChildren();drawFallback(figure,latest);state.textContent='JSXGraph לא נטען או לא הצליח לצייר; מוצגת המחשת SVG סטטית חלופית.';}}
  }
  function schedule(){if(frame)return;frame=root.requestAnimationFrame(redraw);}

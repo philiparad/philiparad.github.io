@@ -54,7 +54,7 @@ h1 { font-size: clamp(1.75rem,3vw,2.8rem); }
 h2 { font-size: 1.35rem; }
 h3 { font-size: 1.08rem; }
 p { margin: 8px 0 12px; }
-.hero { padding: clamp(22px,4vw,50px); border-radius: 24px; background: linear-gradient(125deg,#113f6f,#157c8f); color: #fff; display: grid; grid-template-columns: minmax(0,1.45fr) minmax(220px, .75fr); gap: 18px; align-items: center; }
+.hero { padding: clamp(22px,4vw,50px); border-radius: 24px; background: linear-gradient(125deg,#113f6f,#116477); color: #fff; display: grid; grid-template-columns: minmax(0,1.45fr) minmax(220px, .75fr); gap: 18px; align-items: center; }
 .hero h1 { max-width: 15em; margin: 8px 0 16px; }
 .hero p { color: #e1f7fa; max-width: 42rem; }
 .hero .hero-sketch { font-family: Georgia,serif; font-size: 9rem; line-height: 1; text-align: center; color: #c3f4f2; transform: rotate(-7deg); text-shadow: 14px 12px 0 #ffffff17; }
@@ -92,7 +92,7 @@ p { margin: 8px 0 12px; }
 .muted { color: var(--muted); }
 .mini { font-size: .82rem; }
 .breadcrumbs { font-size: .83rem; margin-bottom: 14px; color: var(--muted); }
-.breadcrumbs a { text-decoration: none; }
+.breadcrumbs a { text-decoration: underline; text-underline-offset: .15em; }
 .filters { display: grid; grid-template-columns: minmax(220px,2fr) repeat(3,minmax(130px,1fr)); gap: 12px; background: #fff; padding: 16px; border: 1px solid var(--line); border-radius: 16px; margin: 18px 0; }
 .field { display: grid; gap: 5px; min-width: 0; }
 .field label { font-size: .83rem; font-weight: 700; }
@@ -294,3 +294,21 @@ p { margin: 8px 0 12px; }
 }
 
 .vector-fallback{display:block;width:100%;height:auto;max-width:660px;margin:12px auto;background:white;border:1px solid #dbe4ee;border-radius:10px} @media print{#printChartArea img{max-height:92mm;max-width:100%;object-fit:contain}}
+
+/* Long source identities need the full grid row, not overlap a neighboring evidence cell. */
+@media screen { .study-step:has(bdi[data-prose-wide]) { grid-column:1 / -1; } }
+
+@media screen and (max-width:400px) { .v23-justification:has(bdi[data-prose-long]) { padding-inline:2px; } }
+
+/* Keep legacy claim/reason tables readable at phone widths as well. */
+@media screen and (max-width:500px) {
+ .proof-table{display:block;width:100%;max-width:100%}
+ .proof-table thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .proof-table tbody{display:block}
+ .proof-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 .6rem;border:1px solid #b8cde1;border-radius:8px;overflow:hidden}
+ .proof-table tbody td{display:block;min-width:0;border:0;padding:.45rem .65rem}
+ .proof-table tbody td:first-child{background:#edf5ff}
+ .proof-table tbody td::before{display:block;font-size:.78rem;font-weight:bold;color:#174d83}
+ .proof-table tbody td:first-child::before{content:"טענה"}
+ .proof-table tbody td:nth-child(2)::before{content:"נימוק"}
+}

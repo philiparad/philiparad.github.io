@@ -28,3 +28,39 @@
 @media print{.v23p-tabrow,.v23p-controls,.v23p-actions,.v23p-hint,.v23p-feedback{display:none!important}.v23p-problem{border:0;padding:0;box-shadow:none}.v23p figure,.v23p-model tr{break-inside:avoid}.v23p table{font-size:10pt}}
 .v23p [data-v23-math]{display:inline-block;max-width:100%;vertical-align:middle;direction:ltr}
 .v23p [data-v23-math] mjx-container[jax=SVG]>svg{max-width:100%;height:auto}
+
+/* Small screens: keep complete equations legible in full-width cells.
+   Explicit native table roles preserve table accessibility when stacked. */
+@media screen and (max-width:500px){
+  .v23p .v23p-table,.v23p .v23p-model table{display:block;width:100%;table-layout:auto}
+  .v23p .v23p-table thead,.v23p .v23p-model thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .v23p .v23p-table tbody,.v23p .v23p-model tbody{display:grid;gap:8px;min-width:0}
+  .v23p .v23p-table tr,.v23p .v23p-model tbody tr{display:block;min-width:0;border:1px solid #a4bfd4;border-radius:8px;overflow:visible}
+  .v23p .v23p-table td,.v23p .v23p-model td{display:block;box-sizing:border-box;width:100%;padding:.45em .55em;border:0;min-width:0}
+  .v23p .v23p-table td:first-child,.v23p .v23p-model td:first-child{border-bottom:1px solid #bed1e1}
+  .v23p [data-v23-math]{white-space:nowrap}
+}
+
+/* Print the selected task, not surrounding navigation and duplicate on-screen
+   input widgets. A revealed model prints fully; a hidden solution stays hidden. */
+@media print{
+  #app:has(#v23PracticeMount)>.section-title,
+  #app:has(#v23PracticeMount)>p,
+  .v23p-stats,.v23p-small,.v23p>p{display:none!important}
+  .v23p{display:block;gap:0}
+  .v23p h1{font-size:16pt;margin:0 0 5pt}
+  .v23p h2{font-size:13pt}
+  .v23p figure{margin:4pt auto}
+  .v23p-givens{margin:4pt 0;padding:6pt}
+  .v23p-problem:has(.v23p-model[open])>.v23p-response{display:none!important}
+  .v23p-model{break-inside:avoid;padding:5pt;margin-top:5pt}
+  .v23p-model table{margin-block:4pt}
+  .v23p-model td,.v23p-model th{padding:.3em}
+}
+
+/* Tablet sidebar leaves less room than the outer viewport suggests.
+   Give the complete order-step formula its own line before the position selector. */
+@media screen and (min-width:501px) and (max-width:900px){
+  .v23p-order li{grid-template-columns:minmax(0,1fr) minmax(100px,1fr)}
+  .v23p-order li>span{grid-column:1/-1;min-width:0}
+}
