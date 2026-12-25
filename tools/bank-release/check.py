@@ -163,7 +163,8 @@ def inspect_pdf(path, name, mode, count, issues, id_pattern=None):
             if abs(width - 595.28) > 2 or abs(height - 841.89) > 2:
                 bad['not_a4'].append(i)
             footer = content = clipped = False
-            expected = f'{i} / {count}' if name == 'complexity' else str(i)
+            expected = (f'{i} / {len(pdf)}' if name == 'inheritance-polymorphism'
+                        else f'{i} / {count}' if name == 'complexity' else str(i))
             for block in p.get_text('dict', flags=fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_IMAGES)['blocks']:
                 for line in block.get('lines', []):
                     value = ''.join(span['text'] for span in line['spans']).strip()
@@ -203,6 +204,12 @@ PRINT = """([name, cfg, mode]) => {
     const rows=[...document.querySelectorAll(cfg.static)].filter(n=>!n.hidden&&!n.classList.contains('print-exclude')&&visible(n));
     return {rows:rows.length, solutions:rows.filter(n=>[...n.querySelectorAll(cfg.solution)].some(visible)).length,
             prompts:rows.filter(n=>[...n.querySelectorAll('.prompt')].some(visible)).length};
+  }
+  if(cfg.print_host){
+    const host=document.querySelector(cfg.print_host);
+    const rows=[...host.querySelectorAll(cfg.print_rows)].filter(n=>!n.hidden);
+    const visible=n=>n.checkVisibility({visibilityProperty:true})&&n.getClientRects().length>0;
+    return {rows:rows.length,solutions:rows.filter(n=>[...n.querySelectorAll(cfg.solution)].some(visible)).length};
   }
   const host=queue?document:document.querySelector('#printHost');
   const selector=queue?cfg.static:name==='complexity'?'.printPage':'article';
@@ -308,6 +315,8 @@ def test_bank(root, name, out, executable, bless, keep_pdfs, report):
         for q, n in expected.items():
             if diagrams.get(q, 0) < n:
                 issues.append(f'{q}: expected at least {n} diagram(s), found {diagrams.get(q, 0)}')
+        if cfg.get('print_host') and diagrams != expected:
+            issues.append(f'{name}: exact per-question illustration inventory differs')
         if cfg.get('print_select'):
             if diagrams != expected:
                 issues.append(f"{name}: exact per-question illustration inventory differs")
@@ -389,3 +398,4 @@ if __name__ == '__main__':
     cli.add_argument('--keep-pdfs', action='store_true')
     args = cli.parse_args()
     raise SystemExit(main(args))
+
