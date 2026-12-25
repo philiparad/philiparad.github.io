@@ -1,0 +1,1365 @@
+{
+  "big-o": {
+    "java": "import java.util.*;\n\nclass Example {\n    // גישה למערך לא ריק: זמן קבוע.\n    static int first(int[] a) { return a[0]; }\n    // החיפוש מניח שהמערך ממוין בסדר עולה.\n    static int search(int[] a, int x) {\n        int lo = 0, hi = a.length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] == x) return mid;\n            if (a[mid] < x) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return -1;\n    }\n    static long total(int[] a) {\n        long sum = 0;\n        for (int item : a) sum += item;\n        return sum;\n    }\n    static long equalPairs(int[] a) {\n        long count = 0;\n        for (int x : a)\n            for (int y : a)\n                if (x == y) count++;\n        return count;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1,2,3,4,5,6,7,8};\n        System.out.println(first(a));\n        System.out.println(search(a, 7));\n        System.out.println(total(a));\n        System.out.println(equalPairs(a));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // גישה למערך לא ריק: זמן קבוע.\n    static int first(int[] a) { return a[0]; }\n    // החיפוש מניח שהמערך ממוין בסדר עולה.\n    static int search(int[] a, int x) {\n        int lo = 0, hi = a.Length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] == x) return mid;\n            if (a[mid] < x) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return -1;\n    }\n    static long total(int[] a) {\n        long sum = 0;\n        foreach (int item in a) sum += item;\n        return sum;\n    }\n    static long equalPairs(int[] a) {\n        long count = 0;\n        foreach (int x in a)\n            foreach (int y in a)\n                if (x == y) count++;\n        return count;\n    }\n\n    public static void Main() {\n        int[] a = {1,2,3,4,5,6,7,8};\n        Console.WriteLine(first(a));\n        Console.WriteLine(search(a, 7));\n        Console.WriteLine(total(a));\n        Console.WriteLine(equalPairs(a));\n    }\n}",
+    "note": "ארבע דוגמאות לקצב גדילה. החיפוש הבינארי דורש מערך ממוין; ספירת הזוגות כוללת זוגות מסודרים וגם השוואה של איבר לעצמו.",
+    "javaLines": [
+      [],
+      [],
+      [],
+      [
+        5
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        17,
+        19
+      ],
+      [
+        22,
+        24,
+        25,
+        26
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [],
+      [],
+      [
+        6
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        18,
+        20
+      ],
+      [
+        23,
+        25,
+        26,
+        27
+      ]
+    ]
+  },
+  "memory": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Box {\n        int value;\n        Box(int value) { this.value = value; }\n    }\n    static void demonstrate() {\n        Box x = new Box(42);\n        Box p = x;\n        System.out.println(p.value);\n        p.value = 7;\n        Box q = p;\n        p = null;\n        System.out.println(x.value);\n        System.out.println(q.value);\n    }\n\n    public static void main(String[] args) {\n        demonstrate();\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Box {\n        public int value;\n        public Box(int value) { this.value = value; }\n    }\n    static void demonstrate() {\n        Box x = new Box(42);\n        Box p = x;\n        Console.WriteLine(p.value);\n        p.value = 7;\n        Box q = p;\n        p = null;\n        Console.WriteLine(x.value);\n        Console.WriteLine(q.value);\n    }\n\n    public static void Main() {\n        demonstrate();\n    }\n}",
+    "note": "ב־Java וב־C# משתמשים בהפניות לאובייקט מנוהל, לא בכתובות זיכרון גולמיות. Box מדמה תא משותף; ביטול הפניה אחת אינו מוחק את האובייקט כל עוד קיימות הפניות אחרות.",
+    "javaLines": [
+      [],
+      [
+        9
+      ],
+      [
+        10
+      ],
+      [
+        11
+      ],
+      [
+        12
+      ],
+      [
+        13
+      ],
+      [
+        14
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        10
+      ],
+      [
+        11
+      ],
+      [
+        12
+      ],
+      [
+        13
+      ],
+      [
+        14
+      ],
+      [
+        15
+      ]
+    ]
+  },
+  "recursion": {
+    "java": "import java.util.*;\n\nclass Example {\n    // התוצאה נשמרת ב־long ולכן מוגבלים לעצרת של 20.\n    static long fact(int n) {\n        if (n < 0 || n > 20) throw new IllegalArgumentException();\n        if (n <= 1) return 1;\n        return n * fact(n - 1);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(fact(4));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // התוצאה נשמרת ב־long ולכן מוגבלים לעצרת של 20.\n    static long fact(int n) {\n        if (n < 0 || n > 20) throw new ArgumentException();\n        if (n <= 1) return 1;\n        return n * fact(n - 1);\n    }\n\n    public static void Main() {\n        Console.WriteLine(fact(4));\n    }\n}",
+    "note": "דוגמת העצרת תומכת ב־0 עד 20. תנאי הבסיס הורחב ל־0! = 1; ערך גדול יותר יחרוג מטווח long.",
+    "javaLines": [
+      [
+        5,
+        8
+      ],
+      [
+        8
+      ],
+      [
+        7
+      ],
+      [
+        8
+      ],
+      [
+        8
+      ],
+      [
+        8
+      ],
+      [
+        8
+      ]
+    ],
+    "csharpLines": [
+      [
+        6,
+        9
+      ],
+      [
+        9
+      ],
+      [
+        8
+      ],
+      [
+        9
+      ],
+      [
+        9
+      ],
+      [
+        9
+      ],
+      [
+        9
+      ]
+    ]
+  },
+  "divide-and-conquer": {
+    "java": "import java.util.*;\n\nclass Example {\n    // מיון מיזוג הוא מימוש קונקרטי של הפרד ומשול.\n    static void solve(int[] a, int lo, int hi) {\n        if (hi - lo <= 1) return;\n        int mid = lo + (hi - lo) / 2;\n        solve(a, lo, mid);\n        solve(a, mid, hi);\n        int[] temp = new int[hi - lo];\n        int i = lo, j = mid, k = 0;\n        while (i < mid && j < hi)\n            temp[k++] = a[i] <= a[j] ? a[i++] : a[j++];\n        while (i < mid) temp[k++] = a[i++];\n        while (j < hi) temp[k++] = a[j++];\n        for (k = 0; k < temp.length; k++) a[lo + k] = temp[k];\n    }\n\n    public static void main(String[] args) {\n        int[] a = {8,3,6,1,7,2,5,4};\n        solve(a, 0, a.length);\n        for (int x : a) System.out.println(x);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // מיון מיזוג הוא מימוש קונקרטי של הפרד ומשול.\n    static void solve(int[] a, int lo, int hi) {\n        if (hi - lo <= 1) return;\n        int mid = lo + (hi - lo) / 2;\n        solve(a, lo, mid);\n        solve(a, mid, hi);\n        int[] temp = new int[hi - lo];\n        int i = lo, j = mid, k = 0;\n        while (i < mid && j < hi)\n            temp[k++] = a[i] <= a[j] ? a[i++] : a[j++];\n        while (i < mid) temp[k++] = a[i++];\n        while (j < hi) temp[k++] = a[j++];\n        for (k = 0; k < temp.Length; k++) a[lo + k] = temp[k];\n    }\n\n    public static void Main() {\n        int[] a = {8,3,6,1,7,2,5,4};\n        solve(a, 0, a.Length);\n        foreach (int x in a) Console.WriteLine(x);\n    }\n}",
+    "note": "מיון של שמונה ערכים מדגים חלוקה, פתרון תתי־בעיות ומיזוג. הגבול lo כלול ו־hi אינו כלול; נדרש זיכרון עזר.",
+    "javaLines": [
+      [],
+      [
+        7
+      ],
+      [
+        6,
+        7,
+        8,
+        9
+      ],
+      [
+        8,
+        9,
+        10
+      ],
+      [],
+      [],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        8
+      ],
+      [
+        7,
+        8,
+        9,
+        10
+      ],
+      [
+        9,
+        10,
+        11
+      ],
+      [],
+      [],
+      []
+    ]
+  },
+  "arrays": {
+    "java": "import java.util.*;\n\nclass Example {\n    int[] a = new int[7];\n    int size = 0;\n    int read(int i) {\n        if (i < 0 || i >= size) throw new IndexOutOfBoundsException();\n        return a[i];\n    }\n    void insert(int i, int x) {\n        if (i < 0 || i > size) throw new IndexOutOfBoundsException();\n        if (size == a.length) throw new IllegalStateException();\n        for (int j = size; j > i; j--) a[j] = a[j - 1];\n        a[i] = x;\n        size++;\n    }\n    void remove(int i) {\n        if (i < 0 || i >= size) throw new IndexOutOfBoundsException();\n        for (int j = i; j + 1 < size; j++) a[j] = a[j + 1];\n        size--;\n    }\n    void append(int x) { insert(size, x); }\n\n    public static void main(String[] args) {\n        Example e = new Example();\n        int[] values = {7,12,19,25,31};\n        for (int x : values) e.append(x);\n        e.insert(2, 15); e.remove(1); e.append(40); e.append(52);\n        for (int i = 0; i < e.size; i++) System.out.println(e.read(i));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    int[] a = new int[7];\n    int size = 0;\n    int read(int i) {\n        if (i < 0 || i >= size) throw new IndexOutOfRangeException();\n        return a[i];\n    }\n    void insert(int i, int x) {\n        if (i < 0 || i > size) throw new IndexOutOfRangeException();\n        if (size == a.Length) throw new InvalidOperationException();\n        for (int j = size; j > i; j--) a[j] = a[j - 1];\n        a[i] = x;\n        size++;\n    }\n    void remove(int i) {\n        if (i < 0 || i >= size) throw new IndexOutOfRangeException();\n        for (int j = i; j + 1 < size; j++) a[j] = a[j + 1];\n        size--;\n    }\n    void append(int x) { insert(size, x); }\n\n    public static void Main() {\n        Example e = new Example();\n        int[] values = {7,12,19,25,31};\n        foreach (int x in values) e.append(x);\n        e.insert(2, 15); e.remove(1); e.append(40); e.append(52);\n        for (int i = 0; i < e.size; i++) Console.WriteLine(e.read(i));\n    }\n}",
+    "note": "מערך בקיבולת קבועה של שבעה תאים. size מציין כמה תאים בשימוש; חריגה מהתחום או הוספה למערך מלא גורמת לחריגה.",
+    "javaLines": [
+      [],
+      [
+        6,
+        8
+      ],
+      [
+        10,
+        13,
+        14
+      ],
+      [
+        17,
+        19
+      ],
+      [
+        22
+      ],
+      [
+        22
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        7,
+        9
+      ],
+      [
+        11,
+        14,
+        15
+      ],
+      [
+        18,
+        20
+      ],
+      [
+        23
+      ],
+      [
+        23
+      ]
+    ]
+  },
+  "dynamic-arrays": {
+    "java": "import java.util.*;\n\nclass Example {\n    int[] a = new int[3];\n    int size = 0;\n    void append(int x) {\n        if (size == a.length) grow();\n        a[size] = x;\n        size++;\n    }\n    void grow() {\n        int[] bigger = new int[a.length * 2];\n        for (int i = 0; i < size; i++) bigger[i] = a[i];\n        a = bigger;\n    }\n\n    public static void main(String[] args) {\n        Example e = new Example();\n        int[] values = {5,8,13,21,34,55};\n        for (int x : values) e.append(x);\n        System.out.println(e.size);\n        System.out.println(e.a.length);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    int[] a = new int[3];\n    int size = 0;\n    void append(int x) {\n        if (size == a.Length) grow();\n        a[size] = x;\n        size++;\n    }\n    void grow() {\n        int[] bigger = new int[a.Length * 2];\n        for (int i = 0; i < size; i++) bigger[i] = a[i];\n        a = bigger;\n    }\n\n    public static void Main() {\n        Example e = new Example();\n        int[] values = {5,8,13,21,34,55};\n        foreach (int x in values) e.append(x);\n        Console.WriteLine(e.size);\n        Console.WriteLine(e.a.Length);\n    }\n}",
+    "note": "הקיבולת מתחילה בשלושה תאים ומוכפלת בעת הצורך. זהו מימוש לימודי בהנחה שיש די זיכרון ושהקיבולת אינה חורגת מטווח int.",
+    "javaLines": [
+      [],
+      [
+        6,
+        8,
+        9
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        11,
+        12
+      ],
+      [
+        13
+      ],
+      [
+        8,
+        9,
+        14
+      ],
+      [
+        8,
+        9
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        7,
+        9,
+        10
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        8,
+        12,
+        13
+      ],
+      [
+        14
+      ],
+      [
+        9,
+        10,
+        15
+      ],
+      [
+        9,
+        10
+      ]
+    ]
+  },
+  "two-pointers": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int[] findPair(int[] a, int target) {\n        int left = 0, right = a.length - 1;\n        while (left < right) {\n            long sum = (long)a[left] + a[right];\n            if (sum == target) return new int[]{left, right};\n            if (sum < target) left++;\n            else right--;\n        }\n        return new int[]{-1, -1};\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1,4,5,7,10,12,15};\n        int[] pair = findPair(a, 14);\n        System.out.println(pair[0] + \", \" + pair[1]);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int[] findPair(int[] a, int target) {\n        int left = 0, right = a.Length - 1;\n        while (left < right) {\n            long sum = (long)a[left] + a[right];\n            if (sum == target) return new int[]{left, right};\n            if (sum < target) left++;\n            else right--;\n        }\n        return new int[]{-1, -1};\n    }\n\n    public static void Main() {\n        int[] a = {1,4,5,7,10,12,15};\n        int[] pair = findPair(a, 14);\n        Console.WriteLine(pair[0] + \", \" + pair[1]);\n    }\n}",
+    "note": "הקלט חייב להיות ממוין בסדר עולה. הפלט הוא שני אינדקסים שונים; ‎−1,−1 מציין שאין זוג מתאים.",
+    "javaLines": [
+      [],
+      [
+        5,
+        7
+      ],
+      [
+        10
+      ],
+      [
+        9
+      ],
+      [
+        8
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        6,
+        8
+      ],
+      [
+        11
+      ],
+      [
+        10
+      ],
+      [
+        9
+      ],
+      []
+    ]
+  },
+  "sliding-window": {
+    "java": "import java.util.*;\n\nclass Example {\n    static long bestRun(int[] a, int k) {\n        if (k < 1 || k > a.length) throw new IllegalArgumentException();\n        long sum = 0;\n        for (int i = 0; i < k; i++) sum += a[i];\n        long best = sum;\n        for (int i = k; i < a.length; i++) {\n            sum -= a[i - k];\n            sum += a[i];\n            if (sum > best) best = sum;\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {4,2,7,1,8,3,6};\n        System.out.println(bestRun(a, 3));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static long bestRun(int[] a, int k) {\n        if (k < 1 || k > a.Length) throw new ArgumentException();\n        long sum = 0;\n        for (int i = 0; i < k; i++) sum += a[i];\n        long best = sum;\n        for (int i = k; i < a.Length; i++) {\n            sum -= a[i - k];\n            sum += a[i];\n            if (sum > best) best = sum;\n        }\n        return best;\n    }\n\n    public static void Main() {\n        int[] a = {4,2,7,1,8,3,6};\n        Console.WriteLine(bestRun(a, 3));\n    }\n}",
+    "note": "מחפשים סכום מרבי של בדיוק k איברים סמוכים, כאשר ‎1 ≤ k ≤ אורך המערך. גם מספרים שליליים מותרים.",
+    "javaLines": [
+      [],
+      [
+        7,
+        8
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        12
+      ],
+      [
+        9,
+        10,
+        11,
+        12
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        8,
+        9
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        13
+      ],
+      [
+        10,
+        11,
+        12,
+        13
+      ],
+      []
+    ]
+  },
+  "prefix-sums": {
+    "java": "import java.util.*;\n\nclass Example {\n    static long[] build(int[] a) {\n        long[] total = new long[a.length];\n        if (a.length == 0) return total;\n        total[0] = a[0];\n        for (int i = 1; i < a.length; i++)\n            total[i] = total[i - 1] + a[i];\n        return total;\n    }\n    static long sum(long[] total, int i, int j) {\n        if (i < 0 || j < i || j >= total.length) throw new IllegalArgumentException();\n        if (i == 0) return total[j];\n        return total[j] - total[i - 1];\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3,1,4,1,5,9};\n        System.out.println(sum(build(a), 1, 4));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static long[] build(int[] a) {\n        long[] total = new long[a.Length];\n        if (a.Length == 0) return total;\n        total[0] = a[0];\n        for (int i = 1; i < a.Length; i++)\n            total[i] = total[i - 1] + a[i];\n        return total;\n    }\n    static long sum(long[] total, int i, int j) {\n        if (i < 0 || j < i || j >= total.Length) throw new ArgumentException();\n        if (i == 0) return total[j];\n        return total[j] - total[i - 1];\n    }\n\n    public static void Main() {\n        int[] a = {3,1,4,1,5,9};\n        Console.WriteLine(sum(build(a), 1, 4));\n    }\n}",
+    "note": "גבולות השאילתה i ו־j כלולים, והאינדקסים מתחילים ב־0. הסכומים נשמרים ב־long.",
+    "javaLines": [
+      [],
+      [
+        4,
+        7,
+        8,
+        9
+      ],
+      [
+        12,
+        15
+      ],
+      [
+        12,
+        15
+      ],
+      [
+        12,
+        14
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        5,
+        8,
+        9,
+        10
+      ],
+      [
+        13,
+        16
+      ],
+      [
+        13,
+        16
+      ],
+      [
+        13,
+        15
+      ],
+      []
+    ]
+  },
+  "maximum-subarray": {
+    "java": "import java.util.*;\n\nclass Example {\n    static long maxSubarray(int[] a) {\n        if (a.length == 0) throw new IllegalArgumentException();\n        long run = 0;\n        long best = a[0];\n        for (int x : a) {\n            run += x;\n            if (run > best) best = run;\n            if (run < 0) run = 0;\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3,-4,5,-2,4,-6,1};\n        System.out.println(maxSubarray(a));\n        System.out.println(maxSubarray(new int[]{-4,-2,-9}));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static long maxSubarray(int[] a) {\n        if (a.Length == 0) throw new ArgumentException();\n        long run = 0;\n        long best = a[0];\n        foreach (int x in a) {\n            run += x;\n            if (run > best) best = run;\n            if (run < 0) run = 0;\n        }\n        return best;\n    }\n\n    public static void Main() {\n        int[] a = {3,-4,5,-2,4,-6,1};\n        Console.WriteLine(maxSubarray(a));\n        Console.WriteLine(maxSubarray(new int[]{-4,-2,-9}));\n    }\n}",
+    "note": "מחפשים קטע רציף שאינו ריק במערך שאינו ריק. אתחול best באיבר הראשון מבטיח תשובה נכונה גם כשכל הערכים שליליים.",
+    "javaLines": [
+      [],
+      [
+        9,
+        10
+      ],
+      [
+        11
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        13
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        10,
+        11
+      ],
+      [
+        12
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        14
+      ]
+    ]
+  },
+  "merge-intervals": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int[][] merge(int[][] intervals) {\n        if (intervals.length == 0) return new int[0][];\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\n        int[][] result = new int[intervals.length][];\n        int count = 0;\n        int start = intervals[0][0], end = intervals[0][1];\n        for (int i = 1; i < intervals.length; i++) {\n            if (intervals[i][0] <= end)\n                end = Math.max(end, intervals[i][1]);\n            else {\n                result[count++] = new int[]{start, end};\n                start = intervals[i][0]; end = intervals[i][1];\n            }\n        }\n        result[count++] = new int[]{start, end};\n        int[][] trimmed = new int[count][];\n        for (int i = 0; i < count; i++) trimmed[i] = result[i];\n        return trimmed;\n    }\n\n    public static void main(String[] args) {\n        int[][] intervals = {new int[]{0,3}, new int[]{1,5}, new int[]{6,8}};\n        for (int[] p : merge(intervals)) System.out.println(p[0] + \", \" + p[1]);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int[][] merge(int[][] intervals) {\n        if (intervals.Length == 0) return new int[0][];\n        Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));\n        int[][] result = new int[intervals.Length][];\n        int count = 0;\n        int start = intervals[0][0], end = intervals[0][1];\n        for (int i = 1; i < intervals.Length; i++) {\n            if (intervals[i][0] <= end)\n                end = Math.Max(end, intervals[i][1]);\n            else {\n                result[count++] = new int[]{start, end};\n                start = intervals[i][0]; end = intervals[i][1];\n            }\n        }\n        result[count++] = new int[]{start, end};\n        int[][] trimmed = new int[count][];\n        for (int i = 0; i < count; i++) trimmed[i] = result[i];\n        return trimmed;\n    }\n\n    public static void Main() {\n        int[][] intervals = {new int[]{0,3}, new int[]{1,5}, new int[]{6,8}};\n        foreach (int[] p in merge(intervals)) Console.WriteLine(p[0] + \", \" + p[1]);\n    }\n}",
+    "note": "כל קטע מיוצג בזוג [התחלה, סוף], עם התחלה שאינה גדולה מהסוף. כאן גם קטעים הנוגעים בקצה מתמזגים; המיון משנה את סדר מערך הקלט.",
+    "javaLines": [
+      [],
+      [
+        6
+      ],
+      [
+        9
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        13,
+        14,
+        15
+      ],
+      [
+        18
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        7
+      ],
+      [
+        10
+      ],
+      [
+        12,
+        13
+      ],
+      [
+        14,
+        15,
+        16
+      ],
+      [
+        19
+      ]
+    ]
+  },
+  "pattern-matching": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int find(String text, String pattern) {\n        for (int i = 0; i <= text.length() - pattern.length(); i++) {\n            int j = 0;\n            while (j < pattern.length() && text.charAt(i + j) == pattern.charAt(j)) j++;\n            if (j == pattern.length()) return i;\n        }\n        return -1;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(find(\"ABABAC\", \"ABAC\"));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int find(string text, string pattern) {\n        for (int i = 0; i <= text.Length - pattern.Length; i++) {\n            int j = 0;\n            while (j < pattern.Length && text[i + j] == pattern[j]) j++;\n            if (j == pattern.Length) return i;\n        }\n        return -1;\n    }\n\n    public static void Main() {\n        Console.WriteLine(find(\"ABABAC\", \"ABAC\"));\n    }\n}",
+    "note": "חיפוש ההתאמה הראשונה. תבנית ריקה נמצאת באינדקס 0; ‎−1 מציין שאין התאמה. ההשוואה היא בין יחידות UTF-16.",
+    "javaLines": [
+      [],
+      [
+        7
+      ],
+      [
+        7
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        8
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        8
+      ],
+      [
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        9
+      ],
+      []
+    ]
+  },
+  "kmp": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int[] prefix(String pattern) {\n        int[] table = new int[pattern.length()];\n        int m = 0;\n        for (int i = 1; i < pattern.length(); i++) {\n            while (m > 0 && pattern.charAt(i) != pattern.charAt(m)) m = table[m - 1];\n            if (pattern.charAt(i) == pattern.charAt(m)) m++;\n            table[i] = m;\n        }\n        return table;\n    }\n    static int find(String text, String pattern) {\n        if (pattern.length() == 0) return 0;\n        int[] table = prefix(pattern);\n        int m = 0;\n        for (int i = 0; i < text.length(); i++) {\n            while (m > 0 && text.charAt(i) != pattern.charAt(m))\n                m = table[m - 1];\n            if (text.charAt(i) == pattern.charAt(m)) m++;\n            if (m == pattern.length()) return i - m + 1;\n        }\n        return -1;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(find(\"ABABAC\", \"ABAC\"));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int[] prefix(string pattern) {\n        int[] table = new int[pattern.Length];\n        int m = 0;\n        for (int i = 1; i < pattern.Length; i++) {\n            while (m > 0 && pattern[i] != pattern[m]) m = table[m - 1];\n            if (pattern[i] == pattern[m]) m++;\n            table[i] = m;\n        }\n        return table;\n    }\n    static int find(string text, string pattern) {\n        if (pattern.Length == 0) return 0;\n        int[] table = prefix(pattern);\n        int m = 0;\n        for (int i = 0; i < text.Length; i++) {\n            while (m > 0 && text[i] != pattern[m])\n                m = table[m - 1];\n            if (text[i] == pattern[m]) m++;\n            if (m == pattern.Length) return i - m + 1;\n        }\n        return -1;\n    }\n\n    public static void Main() {\n        Console.WriteLine(find(\"ABABAC\", \"ABAC\"));\n    }\n}",
+    "note": "KMP מחזיר את אינדקס ההתאמה הראשונה, או ‎−1. בניית טבלת הקידומות כלולה; התבנית הריקה נמצאת ב־0.",
+    "javaLines": [
+      [],
+      [
+        18,
+        19
+      ],
+      [
+        4,
+        8,
+        16
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        21,
+        22
+      ],
+      [
+        4,
+        8,
+        16
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        19,
+        20
+      ],
+      [
+        5,
+        9,
+        17
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        22,
+        23
+      ],
+      [
+        5,
+        9,
+        17
+      ]
+    ]
+  },
+  "matrices": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int[][] build(int rows, int cols) {\n        int[][] a = new int[rows][];\n        for (int row = 0; row < rows; row++) {\n            a[row] = new int[cols];\n            for (int col = 0; col < cols; col++)\n                a[row][col] = row * cols + col;\n        }\n        return a;\n    }\n    static int[] flatten(int[][] a, int cols) {\n        int[] flat = new int[a.length * cols];\n        for (int row = 0; row < a.length; row++)\n            for (int col = 0; col < cols; col++)\n                flat[row * cols + col] = a[row][col];\n        return flat;\n    }\n\n    public static void main(String[] args) {\n        int[][] a = build(3, 4);\n        System.out.println(a[1][2]);\n        int[] flat = flatten(a, 4);\n        System.out.println(flat[1 * 4 + 2]);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int[][] build(int rows, int cols) {\n        int[][] a = new int[rows][];\n        for (int row = 0; row < rows; row++) {\n            a[row] = new int[cols];\n            for (int col = 0; col < cols; col++)\n                a[row][col] = row * cols + col;\n        }\n        return a;\n    }\n    static int[] flatten(int[][] a, int cols) {\n        int[] flat = new int[a.Length * cols];\n        for (int row = 0; row < a.Length; row++)\n            for (int col = 0; col < cols; col++)\n                flat[row * cols + col] = a[row][col];\n        return flat;\n    }\n\n    public static void Main() {\n        int[][] a = build(3, 4);\n        Console.WriteLine(a[1][2]);\n        int[] flat = flatten(a, 4);\n        Console.WriteLine(flat[1 * 4 + 2]);\n    }\n}",
+    "note": "הדוגמה יוצרת 3×4 תאים ומדגימה אינדוקס ושטיחה לפי שורות. ב־Java מערך דו־ממדי הוא מערך של מערכים; לכן אין כאן טענה שכל השורות רציפות בזיכרון. ב־C# הדוגמה משתמשת באותו ייצוג משונן.",
+    "javaLines": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "linked-lists": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        int value;\n        Node next;\n        Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        for (int x : values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node get(Node head, int k) {\n        if (k < 0) throw new IllegalArgumentException();\n        Node cur = head;\n        for (int i = 0; i < k && cur != null; i++) cur = cur.next;\n        return cur;\n    }\n    static void insertAfter(Node prev, int value) {\n        if (prev == null) throw new IllegalArgumentException();\n        Node node = new Node(value);\n        node.next = prev.next;\n        prev.next = node;\n    }\n    static void deleteAfter(Node prev) {\n        if (prev == null || prev.next == null) throw new IllegalArgumentException();\n        prev.next = prev.next.next;\n    }\n\n    public static void main(String[] args) {\n        Node head = list(new int[]{12,27,45});\n        insertAfter(head.next, 33);\n        deleteAfter(head);\n        for (Node p = head; p != null; p = p.next) System.out.println(p.value);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int value;\n        public Node next;\n        public Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        foreach (int x in values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node get(Node head, int k) {\n        if (k < 0) throw new ArgumentException();\n        Node cur = head;\n        for (int i = 0; i < k && cur != null; i++) cur = cur.next;\n        return cur;\n    }\n    static void insertAfter(Node prev, int value) {\n        if (prev == null) throw new ArgumentException();\n        Node node = new Node(value);\n        node.next = prev.next;\n        prev.next = node;\n    }\n    static void deleteAfter(Node prev) {\n        if (prev == null || prev.next == null) throw new ArgumentException();\n        prev.next = prev.next.next;\n    }\n\n    public static void Main() {\n        Node head = list(new int[]{12,27,45});\n        insertAfter(head.next, 33);\n        deleteAfter(head);\n        for (Node p = head; p != null; p = p.next) Console.WriteLine(p.value);\n    }\n}",
+    "note": "get משתמש באינדקס שמתחיל ב־0 ומחזיר null אם אין צומת כזה. פעולות אחרי צומת דורשות הפניה תקפה; המחיקה דורשת גם צומת עוקב.",
+    "javaLines": [
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        15,
+        17,
+        18,
+        19
+      ],
+      [
+        23
+      ],
+      [
+        24
+      ],
+      [
+        25
+      ],
+      [
+        29
+      ],
+      []
+    ],
+    "csharpLines": [
+      [
+        5,
+        6,
+        7
+      ],
+      [
+        16,
+        18,
+        19,
+        20
+      ],
+      [
+        24
+      ],
+      [
+        25
+      ],
+      [
+        26
+      ],
+      [
+        30
+      ],
+      []
+    ]
+  },
+  "doubly-linked-lists": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        int value;\n        Node prev, next;\n        Node(int value) { this.value = value; }\n    }\n    Node head, tail;\n    void walkBack() {\n        Node cur = tail;\n        while (cur != null) {\n            System.out.println(cur.value);\n            cur = cur.prev;\n        }\n    }\n    void remove(Node node) {\n        if (node == null) throw new IllegalArgumentException();\n        if (node.prev != null) node.prev.next = node.next;\n        else head = node.next;\n        if (node.next != null) node.next.prev = node.prev;\n        else tail = node.prev;\n        node.prev = null; node.next = null;\n    }\n    void pushBack(int x) {\n        Node n = new Node(x);\n        n.prev = tail;\n        if (tail != null) tail.next = n;\n        else head = n;\n        tail = n;\n    }\n\n    public static void main(String[] args) {\n        Example e = new Example();\n        e.pushBack(12); e.pushBack(20); e.pushBack(27);\n        e.remove(e.head.next); e.pushBack(33); e.walkBack();\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int value;\n        public Node prev, next;\n        public Node(int value) { this.value = value; }\n    }\n    Node head, tail;\n    void walkBack() {\n        Node cur = tail;\n        while (cur != null) {\n            Console.WriteLine(cur.value);\n            cur = cur.prev;\n        }\n    }\n    void remove(Node node) {\n        if (node == null) throw new ArgumentException();\n        if (node.prev != null) node.prev.next = node.next;\n        else head = node.next;\n        if (node.next != null) node.next.prev = node.prev;\n        else tail = node.prev;\n        node.prev = null; node.next = null;\n    }\n    void pushBack(int x) {\n        Node n = new Node(x);\n        n.prev = tail;\n        if (tail != null) tail.next = n;\n        else head = n;\n        tail = n;\n    }\n\n    public static void Main() {\n        Example e = new Example();\n        e.pushBack(12); e.pushBack(20); e.pushBack(27);\n        e.remove(e.head.next); e.pushBack(33); e.walkBack();\n    }\n}",
+    "note": "המימוש מטפל גם ברשימה ריקה ובהסרת הראש או הזנב. remove מניחה שהצומת שייך לרשימה הנוכחית.",
+    "javaLines": [
+      [],
+      [
+        11,
+        12,
+        13,
+        14
+      ],
+      [],
+      [
+        17,
+        19,
+        21
+      ],
+      [
+        25,
+        26,
+        27,
+        28,
+        30
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        12,
+        13,
+        14,
+        15
+      ],
+      [],
+      [
+        18,
+        20,
+        22
+      ],
+      [
+        26,
+        27,
+        28,
+        29,
+        31
+      ],
+      []
+    ]
+  },
+  "fast-slow": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        int value;\n        Node next;\n        Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        for (int x : values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node middle(Node head) {\n        Node slow = head;\n        Node fast = head;\n        while (fast != null && fast.next != null && fast.next.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        return slow;\n    }\n    static boolean hasLoop(Node head) {\n        Node slow = head;\n        Node fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n\n    public static void main(String[] args) {\n        Node head = list(new int[]{12,20,27,33,40});\n        System.out.println(middle(head).value);\n        System.out.println(hasLoop(head));\n        Node tail = head;\n        while (tail.next != null) tail = tail.next;\n        tail.next = head.next;\n        System.out.println(hasLoop(head));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int value;\n        public Node next;\n        public Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        foreach (int x in values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node middle(Node head) {\n        Node slow = head;\n        Node fast = head;\n        while (fast != null && fast.next != null && fast.next.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        return slow;\n    }\n    static bool hasLoop(Node head) {\n        Node slow = head;\n        Node fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n\n    public static void Main() {\n        Node head = list(new int[]{12,20,27,33,40});\n        Console.WriteLine(middle(head).value);\n        Console.WriteLine(hasLoop(head));\n        Node tail = head;\n        while (tail.next != null) tail = tail.next;\n        tail.next = head.next;\n        Console.WriteLine(hasLoop(head));\n    }\n}",
+    "note": "middle מיועדת לרשימה ללא מעגל; באורך זוגי מוחזר האמצעי הראשון. hasLoop משווה זהות צמתים, ולא את הערכים שבתוכם.",
+    "javaLines": [
+      [
+        16,
+        17
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        18,
+        22
+      ],
+      [],
+      [
+        27,
+        28,
+        29
+      ],
+      [
+        28,
+        29
+      ],
+      [
+        30
+      ]
+    ],
+    "csharpLines": [
+      [
+        17,
+        18
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        19,
+        23
+      ],
+      [],
+      [
+        28,
+        29,
+        30
+      ],
+      [
+        29,
+        30
+      ],
+      [
+        31
+      ]
+    ]
+  },
+  "reversing-a-list": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        int value;\n        Node next;\n        Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        for (int x : values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node reverse(Node head) {\n        Node prev = null;\n        Node cur = head;\n        while (cur != null) {\n            Node next = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = next;\n        }\n        return prev;\n    }\n\n    public static void main(String[] args) {\n        Node head = reverse(list(new int[]{12,20,27,33}));\n        for (Node p = head; p != null; p = p.next) System.out.println(p.value);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int value;\n        public Node next;\n        public Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        foreach (int x in values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node reverse(Node head) {\n        Node prev = null;\n        Node cur = head;\n        while (cur != null) {\n            Node next = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = next;\n        }\n        return prev;\n    }\n\n    public static void Main() {\n        Node head = reverse(list(new int[]{12,20,27,33}));\n        for (Node p = head; p != null; p = p.next) Console.WriteLine(p.value);\n    }\n}",
+    "note": "הרשימה חייבת להיות ללא מעגל. ההיפוך משנה את הקישורים הקיימים ואינו יוצר צמתים חלופיים; null נשאר null.",
+    "javaLines": [
+      [],
+      [
+        16,
+        17,
+        19
+      ],
+      [
+        20
+      ],
+      [
+        19,
+        21,
+        22
+      ],
+      [
+        19,
+        20,
+        21,
+        22
+      ],
+      [
+        19,
+        20,
+        21,
+        22
+      ],
+      [
+        18,
+        20,
+        21,
+        22
+      ],
+      [
+        24
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        17,
+        18,
+        20
+      ],
+      [
+        21
+      ],
+      [
+        20,
+        22,
+        23
+      ],
+      [
+        20,
+        21,
+        22,
+        23
+      ],
+      [
+        20,
+        21,
+        22,
+        23
+      ],
+      [
+        19,
+        21,
+        22,
+        23
+      ],
+      [
+        25
+      ]
+    ]
+  },
+  "merge-sorted-lists": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        int value;\n        Node next;\n        Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        for (int x : values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node merge(Node a, Node b) {\n        Node dummy = new Node(0), tail = dummy;\n        while (a != null && b != null) {\n            if (a.value <= b.value) {\n                tail.next = a; a = a.next;\n            } else {\n                tail.next = b; b = b.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = a != null ? a : b;\n        return dummy.next;\n    }\n\n    public static void main(String[] args) {\n        Node a = list(new int[]{1,4,6}), b = list(new int[]{2,3,5});\n        Node head = merge(a, b);\n        for (Node p = head; p != null; p = p.next) System.out.println(p.value);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int value;\n        public Node next;\n        public Node(int value) { this.value = value; }\n    }\n    static Node list(int[] values) {\n        Node dummy = new Node(0), tail = dummy;\n        foreach (int x in values) { tail.next = new Node(x); tail = tail.next; }\n        return dummy.next;\n    }\n\n    static Node merge(Node a, Node b) {\n        Node dummy = new Node(0), tail = dummy;\n        while (a != null && b != null) {\n            if (a.value <= b.value) {\n                tail.next = a; a = a.next;\n            } else {\n                tail.next = b; b = b.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = a != null ? a : b;\n        return dummy.next;\n    }\n\n    public static void Main() {\n        Node a = list(new int[]{1,4,6}), b = list(new int[]{2,3,5});\n        Node head = merge(a, b);\n        for (Node p = head; p != null; p = p.next) Console.WriteLine(p.value);\n    }\n}",
+    "note": "שתי הרשימות ממוינות, ללא מעגל וללא צמתים משותפים. המיזוג משתמש בצמתים המקוריים ומשנה את קישוריהם.",
+    "javaLines": [
+      [],
+      [
+        17,
+        18
+      ],
+      [
+        19,
+        21,
+        23
+      ],
+      [
+        18,
+        19,
+        21,
+        23
+      ],
+      [
+        18,
+        19,
+        21,
+        23
+      ],
+      [
+        25,
+        26
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        18,
+        19
+      ],
+      [
+        20,
+        22,
+        24
+      ],
+      [
+        19,
+        20,
+        22,
+        24
+      ],
+      [
+        19,
+        20,
+        22,
+        24
+      ],
+      [
+        26,
+        27
+      ]
+    ]
+  },
+  "lru-cache": {
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        int key, value;\n        Node prev, next;\n        Node(int key, int value) { this.key = key; this.value = value; }\n    }\n    Map<Integer, Node> map = new HashMap<>();\n    Node head = new Node(0, 0), tail = new Node(0, 0);\n    int capacity;\n    Example(int capacity) {\n        if (capacity < 1) throw new IllegalArgumentException();\n        this.capacity = capacity; head.next = tail; tail.prev = head;\n    }\n    void unhook(Node n) { n.prev.next = n.next; n.next.prev = n.prev; }\n    void front(Node n) {\n        n.next = head.next; n.prev = head;\n        head.next.prev = n; head.next = n;\n    }\n    int get(int key) {\n        Node n = map.get(key); if (n == null) throw new IllegalArgumentException();\n        unhook(n); front(n);\n        return n.value;\n    }\n    void put(int key, int value) {\n        if (map.containsKey(key)) { Node n = map.get(key); n.value = value; unhook(n); front(n); return; }\n        if (map.size() == capacity) {\n            Node old = tail.prev; unhook(old); map.remove(old.key);\n        }\n        Node n = new Node(key, value); front(n);\n        map.put(key, n);\n    }\n\n    public static void main(String[] args) {\n        Example cache = new Example(3);\n        cache.put(1, 10); cache.put(2, 20); cache.put(3, 30);\n        System.out.println(cache.get(1));\n        cache.put(4, 40);\n        System.out.println(cache.get(4));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int key, value;\n        public Node prev, next;\n        public Node(int key, int value) { this.key = key; this.value = value; }\n    }\n    Dictionary<int, Node> map = new Dictionary<int, Node>();\n    Node head = new Node(0, 0), tail = new Node(0, 0);\n    int capacity;\n    Example(int capacity) {\n        if (capacity < 1) throw new ArgumentException();\n        this.capacity = capacity; head.next = tail; tail.prev = head;\n    }\n    void unhook(Node n) { n.prev.next = n.next; n.next.prev = n.prev; }\n    void front(Node n) {\n        n.next = head.next; n.prev = head;\n        head.next.prev = n; head.next = n;\n    }\n    int get(int key) {\n        Node n; if (!map.TryGetValue(key, out n)) throw new ArgumentException();\n        unhook(n); front(n);\n        return n.value;\n    }\n    void put(int key, int value) {\n        if (map.ContainsKey(key)) { Node existing = map[key]; existing.value = value; unhook(existing); front(existing); return; }\n        if (map.Count == capacity) {\n            Node old = tail.prev; unhook(old); map.Remove(old.key);\n        }\n        Node n = new Node(key, value); front(n);\n        map[key] = n;\n    }\n\n    public static void Main() {\n        Example cache = new Example(3);\n        cache.put(1, 10); cache.put(2, 20); cache.put(3, 30);\n        Console.WriteLine(cache.get(1));\n        cache.put(4, 40);\n        Console.WriteLine(cache.get(4));\n    }\n}",
+    "note": "מטמון בקיבולת חיובית עם מפת גיבוב ורשימה דו־כיוונית. גישה למפתח חסר גורמת לחריגה; עדכון מפתח קיים אינו מפנה רשומה אחרת. הפעולות O(1) בממוצע.",
+    "javaLines": [
+      [],
+      [
+        22
+      ],
+      [
+        23
+      ],
+      [
+        23,
+        24
+      ],
+      [
+        28,
+        29
+      ],
+      [
+        31,
+        32
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        23
+      ],
+      [
+        24
+      ],
+      [
+        24,
+        25
+      ],
+      [
+        29,
+        30
+      ],
+      [
+        32,
+        33
+      ]
+    ]
+  },
+  "stacks": {
+    "java": "import java.util.*;\n\nclass Example {\n    Deque<Integer> stack = new ArrayDeque<>();\n    void push(int x) { stack.push(x); }\n    int pop() {\n        if (stack.isEmpty()) throw new IllegalStateException();\n        return stack.pop();\n    }\n    int top() {\n        if (stack.isEmpty()) throw new IllegalStateException();\n        return stack.peek();\n    }\n    boolean empty() { return stack.isEmpty(); }\n\n    public static void main(String[] args) {\n        Example e = new Example();\n        e.push(10); e.push(20); e.push(30); e.push(40);\n        System.out.println(e.top());\n        while (!e.empty()) System.out.println(e.pop());\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    Stack<int> stack = new Stack<int>();\n    void push(int x) { stack.Push(x); }\n    int pop() {\n        if (stack.Count == 0) throw new InvalidOperationException();\n        return stack.Pop();\n    }\n    int top() {\n        if (stack.Count == 0) throw new InvalidOperationException();\n        return stack.Peek();\n    }\n    bool empty() { return stack.Count == 0; }\n\n    public static void Main() {\n        Example e = new Example();\n        e.push(10); e.push(20); e.push(30); e.push(40);\n        Console.WriteLine(e.top());\n        while (!e.empty()) Console.WriteLine(e.pop());\n    }\n}",
+    "note": "הדוגמה משתמשת במחסנית מספריית השפה. top אינה מסירה; pop מסירה ומחזירה. קריאה למחסנית ריקה גורמת לחריגה.",
+    "javaLines": [
+      [],
+      [
+        5
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        6,
+        7,
+        8
+      ],
+      [
+        6,
+        7,
+        8
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        6
+      ],
+      [
+        11,
+        13
+      ],
+      [
+        7,
+        8,
+        9
+      ],
+      [
+        7,
+        8,
+        9
+      ],
+      []
+    ]
+  },
+  "balanced-brackets": {
+    "java": "import java.util.*;\n\nclass Example {\n    static boolean balanced(String text) {\n        Deque<Character> stack = new ArrayDeque<>();\n        for (int i = 0; i < text.length(); i++) {\n            char c = text.charAt(i);\n            if (c == '(' || c == '[' || c == '{') stack.push(c);\n            else if (c == ')' || c == ']' || c == '}') {\n                if (stack.isEmpty()) return false;\n                char top = stack.peek();\n                if ((c == ')' && top != '(') ||\n                    (c == ']' && top != '[') ||\n                    (c == '}' && top != '{')) return false;\n                stack.pop();\n            }\n        }\n        return stack.isEmpty();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(balanced(\"([])\"));\n        System.out.println(balanced(\"([)]\"));\n        System.out.println(balanced(\"(\"));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static bool balanced(string text) {\n        Stack<char> stack = new Stack<char>();\n        for (int i = 0; i < text.Length; i++) {\n            char c = text[i];\n            if (c == '(' || c == '[' || c == '{') stack.Push(c);\n            else if (c == ')' || c == ']' || c == '}') {\n                if (stack.Count == 0) return false;\n                char top = stack.Peek();\n                if ((c == ')' && top != '(') ||\n                    (c == ']' && top != '[') ||\n                    (c == '}' && top != '{')) return false;\n                stack.Pop();\n            }\n        }\n        return stack.Count == 0;\n    }\n\n    public static void Main() {\n        Console.WriteLine(balanced(\"([])\"));\n        Console.WriteLine(balanced(\"([)]\"));\n        Console.WriteLine(balanced(\"(\"));\n    }\n}",
+    "note": "נבדקים שלושת סוגי הסוגריים () [] {}. תווים אחרים אינם משפיעים; מחרוזת ריקה מאוזנת.",
+    "javaLines": [
+      [],
+      [
+        8
+      ],
+      [
+        8
+      ],
+      [
+        9,
+        10,
+        14,
+        15
+      ],
+      [
+        18
+      ],
+      [
+        14
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        9
+      ],
+      [
+        9
+      ],
+      [
+        10,
+        11,
+        15,
+        16
+      ],
+      [
+        19
+      ],
+      [
+        15
+      ]
+    ]
+  },
+  "queues": {
+    "java": "import java.util.*;\n\nclass Example {\n    Queue<Integer> queue = new ArrayDeque<>();\n    void enqueue(int x) { queue.add(x); }\n    int dequeue() {\n        if (queue.isEmpty()) throw new IllegalStateException();\n        return queue.remove();\n    }\n    int front() {\n        if (queue.isEmpty()) throw new IllegalStateException();\n        return queue.element();\n    }\n\n    public static void main(String[] args) {\n        Example e = new Example();\n        e.enqueue(10); e.enqueue(20); e.enqueue(30); e.enqueue(40);\n        System.out.println(e.front());\n        for (int i = 0; i < 4; i++) System.out.println(e.dequeue());\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    Queue<int> queue = new Queue<int>();\n    void enqueue(int x) { queue.Enqueue(x); }\n    int dequeue() {\n        if (queue.Count == 0) throw new InvalidOperationException();\n        return queue.Dequeue();\n    }\n    int front() {\n        if (queue.Count == 0) throw new InvalidOperationException();\n        return queue.Peek();\n    }\n\n    public static void Main() {\n        Example e = new Example();\n        e.enqueue(10); e.enqueue(20); e.enqueue(30); e.enqueue(40);\n        Console.WriteLine(e.front());\n        for (int i = 0; i < 4; i++) Console.WriteLine(e.dequeue());\n    }\n}",
+    "note": "תור FIFO מספריית השפה. front אינה מסירה, ו־dequeue מסירה. הפעולות על תור ריק גורמות לחריגה.",
+    "javaLines": [
+      [],
+      [
+        5
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        6,
+        7,
+        8
+      ],
+      [
+        6,
+        7,
+        8
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        6
+      ],
+      [
+        11,
+        13
+      ],
+      [
+        7,
+        8,
+        9
+      ],
+      [
+        7,
+        8,
+        9
+      ],
+      []
+    ]
+  },
+  "circular-buffer": {
+    "java": "import java.util.*;\n\nclass Example {\n    int[] buffer = new int[6];\n    int head = 0, tail = 0, size = 0;\n    void enqueue(int x) {\n        if (size == buffer.length) throw new IllegalStateException();\n        buffer[tail] = x;\n        tail = (tail + 1) % buffer.length;\n        size++;\n    }\n    int dequeue() {\n        if (size == 0) throw new IllegalStateException();\n        int x = buffer[head];\n        head = (head + 1) % buffer.length;\n        size--;\n        return x;\n    }\n\n    public static void main(String[] args) {\n        Example e = new Example();\n        for (int x = 1; x <= 6; x++) e.enqueue(x);\n        System.out.println(e.dequeue()); System.out.println(e.dequeue());\n        e.enqueue(7); e.enqueue(8);\n        while (e.size > 0) System.out.println(e.dequeue());\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    int[] buffer = new int[6];\n    int head = 0, tail = 0, size = 0;\n    void enqueue(int x) {\n        if (size == buffer.Length) throw new InvalidOperationException();\n        buffer[tail] = x;\n        tail = (tail + 1) % buffer.Length;\n        size++;\n    }\n    int dequeue() {\n        if (size == 0) throw new InvalidOperationException();\n        int x = buffer[head];\n        head = (head + 1) % buffer.Length;\n        size--;\n        return x;\n    }\n\n    public static void Main() {\n        Example e = new Example();\n        for (int x = 1; x <= 6; x++) e.enqueue(x);\n        Console.WriteLine(e.dequeue()); Console.WriteLine(e.dequeue());\n        e.enqueue(7); e.enqueue(8);\n        while (e.size > 0) Console.WriteLine(e.dequeue());\n    }\n}",
+    "note": "קיבולת החוצץ היא שישה איברים. size מבחין בין מצב מלא לריק גם כאשר head שווה ל־tail. הוספה למלא או הוצאה מריק גורמת לחריגה.",
+    "javaLines": [
+      [],
+      [
+        8,
+        9
+      ],
+      [
+        14,
+        15
+      ],
+      [
+        9
+      ],
+      [
+        8,
+        9
+      ],
+      []
+    ],
+    "csharpLines": [
+      [],
+      [
+        9,
+        10
+      ],
+      [
+        15,
+        16
+      ],
+      [
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      []
+    ]
+  },
+  "deques": {
+    "java": "import java.util.*;\n\nclass Example {\n    Deque<Character> deque = new ArrayDeque<>();\n    void pushFront(char x) { deque.addFirst(x); }\n    void pushBack(char x) { deque.addLast(x); }\n    char popFront() { return deque.removeFirst(); }\n    char popBack() { return deque.removeLast(); }\n    static boolean isPalindrome(String word) {\n        Example e = new Example();\n        for (int i = 0; i < word.length(); i++) e.pushBack(word.charAt(i));\n        while (e.deque.size() > 1)\n            if (e.popFront() != e.popBack()) return false;\n        return true;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(isPalindrome(\"RADAR\"));\n        System.out.println(isPalindrome(\"ROBOT\"));\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    LinkedList<char> deque = new LinkedList<char>();\n    void pushFront(char x) { deque.AddFirst(x); }\n    void pushBack(char x) { deque.AddLast(x); }\n    char popFront() {\n        if (deque.Count == 0) throw new InvalidOperationException();\n        char x = deque.First.Value; deque.RemoveFirst(); return x;\n    }\n    char popBack() {\n        if (deque.Count == 0) throw new InvalidOperationException();\n        char x = deque.Last.Value; deque.RemoveLast(); return x;\n    }\n    static bool isPalindrome(string word) {\n        Example e = new Example();\n        for (int i = 0; i < word.Length; i++) e.pushBack(word[i]);\n        while (e.deque.Count > 1)\n            if (e.popFront() != e.popBack()) return false;\n        return true;\n    }\n\n    public static void Main() {\n        Console.WriteLine(isPalindrome(\"RADAR\"));\n        Console.WriteLine(isPalindrome(\"ROBOT\"));\n    }\n}",
+    "note": "הפלינדרום נבדק בדיוק לפי התווים הנתונים, כולל רישיות ורווחים. הדוגמה מיועדת לתווים בודדים כגון האותיות הלטיניות בתרשים.",
+    "javaLines": [
+      [],
+      [
+        6
+      ],
+      [
+        5
+      ],
+      [
+        7
+      ],
+      [
+        8
+      ],
+      [
+        9,
+        11
+      ],
+      [
+        12,
+        13
+      ],
+      [
+        12,
+        13,
+        14
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        7
+      ],
+      [
+        6
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        12,
+        14
+      ],
+      [
+        16,
+        18
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        19,
+        20,
+        21
+      ]
+    ]
+  },
+  "monotonic-stack": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int[] nextGreater(int[] a) {\n        int[] answer = new int[a.length];\n        for (int i = 0; i < a.length; i++) answer[i] = -1;\n        Deque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < a.length; i++) {\n            while (!stack.isEmpty() && a[stack.peek()] < a[i]) {\n                int index = stack.pop();\n                answer[index] = i;\n            }\n            stack.push(i);\n        }\n        return answer;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {5,3,2,6,4,8};\n        int[] answer = nextGreater(a);\n        for (int i = 0; i < a.length; i++)\n            System.out.println(answer[i] == -1 ? \"אין\" : \"\" + a[answer[i]]);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int[] nextGreater(int[] a) {\n        int[] answer = new int[a.Length];\n        for (int i = 0; i < a.Length; i++) answer[i] = -1;\n        Stack<int> stack = new Stack<int>();\n        for (int i = 0; i < a.Length; i++) {\n            while (stack.Count > 0 && a[stack.Peek()] < a[i]) {\n                int index = stack.Pop();\n                answer[index] = i;\n            }\n            stack.Push(i);\n        }\n        return answer;\n    }\n\n    public static void Main() {\n        int[] a = {5,3,2,6,4,8};\n        int[] answer = nextGreater(a);\n        for (int i = 0; i < a.Length; i++)\n            Console.WriteLine(answer[i] == -1 ? \"אין\" : \"\" + a[answer[i]]);\n    }\n}",
+    "note": "המחסנית שומרת אינדקסים כדי להבחין בין ערכים חוזרים. מוחזר אינדקס האיבר הגדול הבא לכל איבר; ‎−1 מציין שאין כזה. בהדגמה מודפס הערך עצמו.",
+    "javaLines": [
+      [],
+      [
+        8,
+        13
+      ],
+      [
+        9,
+        13
+      ],
+      [
+        9,
+        13
+      ],
+      [
+        9,
+        11,
+        13
+      ],
+      [
+        9,
+        13
+      ],
+      [
+        9,
+        11,
+        13
+      ],
+      [
+        15
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        9,
+        14
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        10,
+        12,
+        14
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        10,
+        12,
+        14
+      ],
+      [
+        16
+      ]
+    ]
+  },
+  "monotonic-queue": {
+    "java": "import java.util.*;\n\nclass Example {\n    static int[] windowMaximums(int[] a, int k) {\n        if (k < 1 || k > a.length) throw new IllegalArgumentException();\n        int[] answer = new int[a.length - k + 1];\n        Deque<Integer> deque = new ArrayDeque<>();\n        for (int i = 0; i < a.length; i++) {\n            while (!deque.isEmpty() && a[deque.peekLast()] < a[i]) deque.removeLast();\n            deque.addLast(i);\n            if (deque.peekFirst() <= i - k) deque.removeFirst();\n            if (i >= k - 1) answer[i - k + 1] = a[deque.peekFirst()];\n        }\n        return answer;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {4,2,5,1,3,6};\n        int[] answer = windowMaximums(a, 3);\n        for (int x : answer) System.out.println(x);\n    }\n}",
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int[] windowMaximums(int[] a, int k) {\n        if (k < 1 || k > a.Length) throw new ArgumentException();\n        int[] answer = new int[a.Length - k + 1];\n        LinkedList<int> deque = new LinkedList<int>();\n        for (int i = 0; i < a.Length; i++) {\n            while (deque.Count > 0 && a[deque.Last.Value] < a[i]) deque.RemoveLast();\n            deque.AddLast(i);\n            if (deque.First.Value <= i - k) deque.RemoveFirst();\n            if (i >= k - 1) answer[i - k + 1] = a[deque.First.Value];\n        }\n        return answer;\n    }\n\n    public static void Main() {\n        int[] a = {4,2,5,1,3,6};\n        int[] answer = windowMaximums(a, 3);\n        foreach (int x in answer) Console.WriteLine(x);\n    }\n}",
+    "note": "התור שומר אינדקסים, כך שאפשר להסיר מועמדים שיצאו מהחלון. מוחזר מקסימום לכל חלון מלא; נדרש ‎1 ≤ k ≤ אורך המערך.",
+    "javaLines": [
+      [],
+      [
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        12
+      ],
+      [
+        9
+      ],
+      [
+        11,
+        12
+      ]
+    ],
+    "csharpLines": [
+      [],
+      [
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        13
+      ],
+      [
+        10
+      ],
+      [
+        12,
+        13
+      ]
+    ]
+  }
+}

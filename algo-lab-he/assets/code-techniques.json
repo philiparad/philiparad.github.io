@@ -1,0 +1,1259 @@
+{
+  "binary-search": {
+    "note": "הקוד מחזיר אינדקס המתחיל ב־0. חיפוש בינארי דורש מערך ממוין; אין לשנות את סדרו במהלך החיפוש.",
+    "java": "import java.util.*;\n\nclass Example {\n    // המערך חייב להיות ממוין בסדר עולה; ‎-1 מציין שלא נמצא.\n    static int search(int[] a, int target) {\n        int lo = 0, hi = a.length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] == target) return mid;\n            if (a[mid] < target) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return -1;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(search(new int[]{4, 9, 15, 21, 28, 34, 42, 51, 60}, 34));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        8,
+        9
+      ],
+      [
+        10
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        11
+      ],
+      [
+        9
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // המערך חייב להיות ממוין בסדר עולה; ‎-1 מציין שלא נמצא.\n    static int search(int[] a, int target) {\n        int lo = 0, hi = a.Length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (a[mid] == target) return mid;\n            if (a[mid] < target) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return -1;\n    }\n\n    public static void Main() {\n        Console.WriteLine(search(new int[]{4, 9, 15, 21, 28, 34, 42, 51, 60}, 34));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        9,
+        10
+      ],
+      [
+        11
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        12
+      ],
+      [
+        10
+      ],
+      []
+    ]
+  },
+  "binary-search-on-answer": {
+    "note": "הדוגמה משתמשת בחבילות 5, 3, 4 ובשתי נסיעות. מניחים רשימה לא ריקה, לפחות נסיעה אחת וסכום משקלים בטווח int.",
+    "java": "import java.util.*;\n\nclass Example {\n    // משקלי החבילות חיוביים; נשמר סדר החבילות.\n    static boolean works(int[] parcels, int size, int allowed) {\n        int trips = 1, load = 0;\n        for (int w : parcels) {\n            if (w > size) return false;\n            if (load + w > size) { trips++; load = 0; }\n            load += w;\n        }\n        return trips <= allowed;\n    }\n    static int smallest(int[] parcels, int allowed) {\n        int lo = 0, hi = 0;\n        for (int w : parcels) { lo = Math.max(lo, w); hi += w; }\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (works(parcels, mid, allowed)) hi = mid;\n            else lo = mid + 1;\n        }\n        return lo;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(smallest(new int[]{5, 3, 4}, 2));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        18,
+        19
+      ],
+      [
+        20
+      ],
+      [
+        19,
+        22
+      ],
+      [],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // משקלי החבילות חיוביים; נשמר סדר החבילות.\n    static bool works(int[] parcels, int size, int allowed) {\n        int trips = 1, load = 0;\n        foreach (int w in parcels) {\n            if (w > size) return false;\n            if (load + w > size) { trips++; load = 0; }\n            load += w;\n        }\n        return trips <= allowed;\n    }\n    static int smallest(int[] parcels, int allowed) {\n        int lo = 0, hi = 0;\n        foreach (int w in parcels) { lo = Math.Max(lo, w); hi += w; }\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (works(parcels, mid, allowed)) hi = mid;\n            else lo = mid + 1;\n        }\n        return lo;\n    }\n\n    public static void Main() {\n        Console.WriteLine(smallest(new int[]{5, 3, 4}, 2));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        19,
+        20
+      ],
+      [
+        21
+      ],
+      [
+        20,
+        23
+      ],
+      [],
+      []
+    ]
+  },
+  "simple-sorts": {
+    "note": "מיון בחירה ומיון הכנסה ממיינים במקום. בהכנסה מזיזים רק ערכים גדולים ממש, ולכן נשמר סדרם של מפתחות שווים.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void swap(int[] a, int i, int j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    static void show(int[] a) {\n        for (int i = 0; i < a.length; i++)\n            System.out.print((i == 0 ? \"\" : \", \") + a[i]);\n        System.out.println();\n    }\n    static void selection(int[] a) {\n        for (int i = 0; i < a.length; i++) {\n            int smallest = i;\n            for (int j = i + 1; j < a.length; j++)\n                if (a[j] < a[smallest]) smallest = j;\n            swap(a, i, smallest);\n        }\n    }\n    static void insertion(int[] a) {\n        for (int i = 1; i < a.length; i++) {\n            int value = a[i], j = i - 1;\n            while (j >= 0 && a[j] > value) {\n                a[j + 1] = a[j]; j--;\n            }\n            a[j + 1] = value;\n        }\n    }\n\n    public static void main(String[] args) {\n        int[] a = {5, 2, 8, 3, 1, 6};\n        int[] b = {5, 2, 8, 3, 1, 6};\n        selection(a); insertion(b); show(a); show(b);\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        14,
+        15,
+        16,
+        17
+      ],
+      [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      [],
+      [],
+      [
+        22,
+        23,
+        24,
+        26
+      ],
+      [
+        23,
+        24
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void swap(int[] a, int i, int j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    static void show(int[] a) {\n        for (int i = 0; i < a.Length; i++)\n            Console.Write((i == 0 ? \"\" : \", \") + a[i]);\n        Console.WriteLine();\n    }\n    static void selection(int[] a) {\n        for (int i = 0; i < a.Length; i++) {\n            int smallest = i;\n            for (int j = i + 1; j < a.Length; j++)\n                if (a[j] < a[smallest]) smallest = j;\n            swap(a, i, smallest);\n        }\n    }\n    static void insertion(int[] a) {\n        for (int i = 1; i < a.Length; i++) {\n            int value = a[i], j = i - 1;\n            while (j >= 0 && a[j] > value) {\n                a[j + 1] = a[j]; j--;\n            }\n            a[j + 1] = value;\n        }\n    }\n\n    public static void Main() {\n        int[] a = {5, 2, 8, 3, 1, 6};\n        int[] b = {5, 2, 8, 3, 1, 6};\n        selection(a); insertion(b); show(a); show(b);\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        15,
+        16,
+        17,
+        18
+      ],
+      [
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      [],
+      [],
+      [
+        23,
+        24,
+        25,
+        27
+      ],
+      [
+        24,
+        25
+      ],
+      []
+    ]
+  },
+  "merge-sort": {
+    "note": "הקטע ‎[lo, hi) כולל את lo ואינו כולל את hi. בשוויון נלקח האיבר מהחצי השמאלי כדי לשמר יציבות.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void show(int[] a) {\n        for (int i = 0; i < a.length; i++)\n            System.out.print((i == 0 ? \"\" : \", \") + a[i]);\n        System.out.println();\n    }\n    static void sort(int[] a, int lo, int hi, int[] temp) {\n        if (hi - lo < 2) return;\n        int mid = lo + (hi - lo) / 2;\n        sort(a, lo, mid, temp);\n        sort(a, mid, hi, temp);\n        int i = lo, j = mid, k = lo;\n        while (i < mid && j < hi)\n            temp[k++] = a[i] <= a[j] ? a[i++] : a[j++];\n        while (i < mid) temp[k++] = a[i++];\n        while (j < hi) temp[k++] = a[j++];\n        for (k = lo; k < hi; k++) a[k] = temp[k];\n    }\n\n    public static void main(String[] args) {\n        int[] a = {5, 2, 8, 3, 7, 1, 6, 4};\n        sort(a, 0, a.length, new int[a.length]);\n        show(a);\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        12,
+        13
+      ],
+      [
+        10,
+        12,
+        13
+      ],
+      [
+        15,
+        16
+      ],
+      [
+        15,
+        16
+      ],
+      [
+        17,
+        18
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void show(int[] a) {\n        for (int i = 0; i < a.Length; i++)\n            Console.Write((i == 0 ? \"\" : \", \") + a[i]);\n        Console.WriteLine();\n    }\n    static void sort(int[] a, int lo, int hi, int[] temp) {\n        if (hi - lo < 2) return;\n        int mid = lo + (hi - lo) / 2;\n        sort(a, lo, mid, temp);\n        sort(a, mid, hi, temp);\n        int i = lo, j = mid, k = lo;\n        while (i < mid && j < hi)\n            temp[k++] = a[i] <= a[j] ? a[i++] : a[j++];\n        while (i < mid) temp[k++] = a[i++];\n        while (j < hi) temp[k++] = a[j++];\n        for (k = lo; k < hi; k++) a[k] = temp[k];\n    }\n\n    public static void Main() {\n        int[] a = {5, 2, 8, 3, 7, 1, 6, 4};\n        sort(a, 0, a.Length, new int[a.Length]);\n        show(a);\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        13,
+        14
+      ],
+      [
+        11,
+        13,
+        14
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        18,
+        19
+      ]
+    ]
+  },
+  "quick-sort": {
+    "note": "הציר הוא האיבר האחרון, כפי שמודגם בשיעור. המיון נעשה במקום; במקרה הגרוע זמן הריצה ריבועי.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void swap(int[] a, int i, int j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    static void show(int[] a) {\n        for (int i = 0; i < a.length; i++)\n            System.out.print((i == 0 ? \"\" : \", \") + a[i]);\n        System.out.println();\n    }\n    static int partition(int[] a, int lo, int hi) {\n        int pivot = a[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (a[j] < pivot) {\n                swap(a, i, j); i++;\n            }\n        }\n        swap(a, i, hi);\n        return i;\n    }\n    static void quickSort(int[] a, int lo, int hi) {\n        if (lo >= hi) return;\n        int p = partition(a, lo, hi);\n        quickSort(a, lo, p - 1);\n        quickSort(a, p + 1, hi);\n    }\n\n    public static void main(String[] args) {\n        int[] a = {5, 2, 8, 3, 7, 1, 6, 4};\n        quickSort(a, 0, a.length - 1);\n        show(a);\n    }\n}\n",
+    "javaLines": [
+      [
+        13
+      ],
+      [
+        14,
+        15,
+        16,
+        17
+      ],
+      [
+        15,
+        16,
+        17
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        25,
+        26,
+        27
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void swap(int[] a, int i, int j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    static void show(int[] a) {\n        for (int i = 0; i < a.Length; i++)\n            Console.Write((i == 0 ? \"\" : \", \") + a[i]);\n        Console.WriteLine();\n    }\n    static int partition(int[] a, int lo, int hi) {\n        int pivot = a[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (a[j] < pivot) {\n                swap(a, i, j); i++;\n            }\n        }\n        swap(a, i, hi);\n        return i;\n    }\n    static void quickSort(int[] a, int lo, int hi) {\n        if (lo >= hi) return;\n        int p = partition(a, lo, hi);\n        quickSort(a, lo, p - 1);\n        quickSort(a, p + 1, hi);\n    }\n\n    public static void Main() {\n        int[] a = {5, 2, 8, 3, 7, 1, 6, 4};\n        quickSort(a, 0, a.Length - 1);\n        show(a);\n    }\n}\n",
+    "csharpLines": [
+      [
+        14
+      ],
+      [
+        15,
+        16,
+        17,
+        18
+      ],
+      [
+        16,
+        17,
+        18
+      ],
+      [
+        21,
+        22
+      ],
+      [
+        26,
+        27,
+        28
+      ],
+      []
+    ]
+  },
+  "quickselect": {
+    "note": "k הוא אינדקס החל מ־0: השני בקטנותו מתאים ל־k=1. הפעולה משנה את סדר המערך, אך אינה ממיינת את כולו.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void swap(int[] a, int i, int j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    static int partition(int[] a, int lo, int hi) {\n        int pivot = a[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (a[j] < pivot) {\n                swap(a, i, j); i++;\n            }\n        }\n        swap(a, i, hi);\n        return i;\n    }\n    static int select(int[] a, int k) {\n        if (k < 0 || k >= a.length) throw new IllegalArgumentException(\"k\");\n        int lo = 0, hi = a.length - 1;\n        while (lo <= hi) {\n            int p = partition(a, lo, hi);\n            if (p == k) return a[p];\n            if (k < p) hi = p - 1;\n            else lo = p + 1;\n        }\n        throw new IllegalArgumentException(\"k\");\n    }\n\n    public static void main(String[] args) {\n        int[] a = {5, 2, 8, 3, 7, 1, 6, 4};\n        System.out.println(select(a, 1));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        22
+      ],
+      [
+        24
+      ],
+      [
+        22,
+        25
+      ],
+      [
+        23
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void swap(int[] a, int i, int j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    static int partition(int[] a, int lo, int hi) {\n        int pivot = a[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (a[j] < pivot) {\n                swap(a, i, j); i++;\n            }\n        }\n        swap(a, i, hi);\n        return i;\n    }\n    static int select(int[] a, int k) {\n        if (k < 0 || k >= a.Length) throw new ArgumentException(\"k\");\n        int lo = 0, hi = a.Length - 1;\n        while (lo <= hi) {\n            int p = partition(a, lo, hi);\n            if (p == k) return a[p];\n            if (k < p) hi = p - 1;\n            else lo = p + 1;\n        }\n        throw new ArgumentException(\"k\");\n    }\n\n    public static void Main() {\n        int[] a = {5, 2, 8, 3, 7, 1, 6, 4};\n        Console.WriteLine(select(a, 1));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        23
+      ],
+      [
+        25
+      ],
+      [
+        23,
+        26
+      ],
+      [
+        24
+      ],
+      []
+    ]
+  },
+  "counting-radix-sort": {
+    "note": "הקלט כולל שלמים שאינם שליליים בלבד. מיון ספירה דורש חסם קטן לערכים; מיון בסיס מבצע מעבר יציב לכל ספרה עשרונית.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void show(int[] a) {\n        for (int i = 0; i < a.length; i++)\n            System.out.print((i == 0 ? \"\" : \", \") + a[i]);\n        System.out.println();\n    }\n    static void counting(int[] a, int maximum) {\n        int[] count = new int[maximum + 1];\n        for (int x : a) count[x]++;\n        int k = 0;\n        for (int x = 0; x <= maximum; x++)\n            for (int n = 0; n < count[x]; n++) a[k++] = x;\n    }\n    static void radix(int[] a) {\n        int maximum = 0;\n        for (int x : a) maximum = Math.max(maximum, x);\n        for (long place = 1; maximum / place > 0; place *= 10) {\n            int[] count = new int[10], output = new int[a.length];\n            for (int x : a) count[(int)(x / place % 10)]++;\n            for (int d = 1; d < 10; d++) count[d] += count[d - 1];\n            // סריקה מימין משמרת את הסדר בתוך כל דלי.\n            for (int i = a.length - 1; i >= 0; i--)\n                output[--count[(int)(a[i] / place % 10)]] = a[i];\n            for (int i = 0; i < a.length; i++) a[i] = output[i];\n        }\n    }\n\n    public static void main(String[] args) {\n        int[] small = {3, 1, 4, 1, 0, 3};\n        int[] large = {32, 15, 23, 51, 12, 35};\n        counting(small, 5); radix(large);\n        show(small); show(large);\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        11
+      ],
+      [
+        13,
+        14
+      ],
+      [],
+      [
+        19,
+        21,
+        24,
+        25
+      ],
+      [
+        26
+      ],
+      [
+        19,
+        21,
+        24,
+        25
+      ],
+      [
+        26
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void show(int[] a) {\n        for (int i = 0; i < a.Length; i++)\n            Console.Write((i == 0 ? \"\" : \", \") + a[i]);\n        Console.WriteLine();\n    }\n    static void counting(int[] a, int maximum) {\n        int[] count = new int[maximum + 1];\n        foreach (int x in a) count[x]++;\n        int k = 0;\n        for (int x = 0; x <= maximum; x++)\n            for (int n = 0; n < count[x]; n++) a[k++] = x;\n    }\n    static void radix(int[] a) {\n        int maximum = 0;\n        foreach (int x in a) maximum = Math.Max(maximum, x);\n        for (long place = 1; maximum / place > 0; place *= 10) {\n            int[] count = new int[10], output = new int[a.Length];\n            foreach (int x in a) count[(int)(x / place % 10)]++;\n            for (int d = 1; d < 10; d++) count[d] += count[d - 1];\n            // סריקה מימין משמרת את הסדר בתוך כל דלי.\n            for (int i = a.Length - 1; i >= 0; i--)\n                output[--count[(int)(a[i] / place % 10)]] = a[i];\n            for (int i = 0; i < a.Length; i++) a[i] = output[i];\n        }\n    }\n\n    public static void Main() {\n        int[] small = {3, 1, 4, 1, 0, 3};\n        int[] large = {32, 15, 23, 51, 12, 35};\n        counting(small, 5); radix(large);\n        show(small); show(large);\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        12
+      ],
+      [
+        14,
+        15
+      ],
+      [],
+      [
+        20,
+        22,
+        25,
+        26
+      ],
+      [
+        27
+      ],
+      [
+        20,
+        22,
+        25,
+        26
+      ],
+      [
+        27
+      ]
+    ]
+  },
+  "stability-and-limits": {
+    "note": "הדוגמה מדגימה יציבות, ולא מוכיחה את חסם המיון. החסם Ω(n log n) עוסק במיונים המבוססים על השוואות ובמקרה הגרוע.",
+    "java": "import java.util.*;\n\nclass Example {\n    // לכל פריט מפתח ותווית, כדי לראות את סדר הפריטים השווים.\n    static class Item {\n        public int key; public String label;\n        public Item(int k, String s) { key = k; label = s; }\n    }\n    static void stableInsertion(Item[] a) {\n        for (int i = 1; i < a.length; i++) {\n            Item value = a[i]; int j = i - 1;\n            while (j >= 0 && a[j].key > value.key) {\n                a[j + 1] = a[j]; j--;\n            }\n            a[j + 1] = value;\n        }\n    }\n    static void unstableSelection(Item[] a) {\n        for (int i = 0; i < a.length; i++) {\n            int best = i;\n            for (int j = i + 1; j < a.length; j++)\n                if (a[j].key < a[best].key) best = j;\n            Item t = a[i]; a[i] = a[best]; a[best] = t;\n        }\n    }\n    static Item[] sample() {\n        return new Item[]{new Item(3,\"3a\"), new Item(1,\"1\"), new Item(3,\"3b\"), new Item(2,\"2\")};\n    }\n    static void show(Item[] a) {\n        for (int i = 0; i < a.length; i++) System.out.print((i == 0 ? \"\" : \", \") + a[i].label);\n        System.out.println();\n    }\n\n    public static void main(String[] args) {\n        Item[] a = sample(), b = sample();\n        unstableSelection(a); stableInsertion(b);\n        show(a); show(b);\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        22,
+        23
+      ],
+      [],
+      [
+        12,
+        15
+      ],
+      [],
+      [],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // לכל פריט מפתח ותווית, כדי לראות את סדר הפריטים השווים.\n    class Item {\n        public int key; public string label;\n        public Item(int k, string s) { key = k; label = s; }\n    }\n    static void stableInsertion(Item[] a) {\n        for (int i = 1; i < a.Length; i++) {\n            Item value = a[i]; int j = i - 1;\n            while (j >= 0 && a[j].key > value.key) {\n                a[j + 1] = a[j]; j--;\n            }\n            a[j + 1] = value;\n        }\n    }\n    static void unstableSelection(Item[] a) {\n        for (int i = 0; i < a.Length; i++) {\n            int best = i;\n            for (int j = i + 1; j < a.Length; j++)\n                if (a[j].key < a[best].key) best = j;\n            Item t = a[i]; a[i] = a[best]; a[best] = t;\n        }\n    }\n    static Item[] sample() {\n        return new Item[]{new Item(3,\"3a\"), new Item(1,\"1\"), new Item(3,\"3b\"), new Item(2,\"2\")};\n    }\n    static void show(Item[] a) {\n        for (int i = 0; i < a.Length; i++) Console.Write((i == 0 ? \"\" : \", \") + a[i].label);\n        Console.WriteLine();\n    }\n\n    public static void Main() {\n        Item[] a = sample(), b = sample();\n        unstableSelection(a); stableInsertion(b);\n        show(a); show(b);\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        23,
+        24
+      ],
+      [],
+      [
+        13,
+        16
+      ],
+      [],
+      [],
+      []
+    ]
+  },
+  "interval-scheduling": {
+    "note": "זמני הפגישות אינם שליליים; מותר להתחיל בדיוק כשהקודמת מסתיימת. מיון ההכנסה כאן נבחר לפשטות והוא O(n²); עם מיון יעיל העלות הכוללת O(n log n).",
+    "java": "import java.util.*;\n\nclass Example {\n    static class Meeting {\n        public String name; public int start, end;\n        public Meeting(String n, int s, int e) { name = n; start = s; end = e; }\n    }\n    static void schedule(Meeting[] a) {\n        // מיון הכנסה לפי שעת סיום; אחרי המיון מתבצע המעבר החמדני.\n        for (int i = 1; i < a.length; i++) {\n            Meeting m = a[i]; int j = i - 1;\n            while (j >= 0 && a[j].end > m.end) { a[j + 1] = a[j]; j--; }\n            a[j + 1] = m;\n        }\n        int freeFrom = 0;\n        for (Meeting m : a) {\n            if (m.start >= freeFrom) {\n                System.out.println(m.name);\n                freeFrom = m.end;\n            }\n        }\n    }\n\n    public static void main(String[] args) {\n        Meeting[] a = {new Meeting(\"A\",1,3), new Meeting(\"B\",2,4), new Meeting(\"C\",3,5), new Meeting(\"D\",0,6), new Meeting(\"E\",5,8)};\n        schedule(a);\n    }\n}\n",
+    "javaLines": [
+      [],
+      [],
+      [
+        10,
+        15,
+        18,
+        19
+      ],
+      [
+        16,
+        17,
+        18,
+        19
+      ],
+      [
+        16,
+        17,
+        18,
+        19
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Meeting {\n        public string name; public int start, end;\n        public Meeting(string n, int s, int e) { name = n; start = s; end = e; }\n    }\n    static void schedule(Meeting[] a) {\n        // מיון הכנסה לפי שעת סיום; אחרי המיון מתבצע המעבר החמדני.\n        for (int i = 1; i < a.Length; i++) {\n            Meeting m = a[i]; int j = i - 1;\n            while (j >= 0 && a[j].end > m.end) { a[j + 1] = a[j]; j--; }\n            a[j + 1] = m;\n        }\n        int freeFrom = 0;\n        foreach (Meeting m in a) {\n            if (m.start >= freeFrom) {\n                Console.WriteLine(m.name);\n                freeFrom = m.end;\n            }\n        }\n    }\n\n    public static void Main() {\n        Meeting[] a = {new Meeting(\"A\",1,3), new Meeting(\"B\",2,4), new Meeting(\"C\",3,5), new Meeting(\"D\",0,6), new Meeting(\"E\",5,8)};\n        schedule(a);\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [],
+      [
+        11,
+        16,
+        19,
+        20
+      ],
+      [
+        17,
+        18,
+        19,
+        20
+      ],
+      [
+        17,
+        18,
+        19,
+        20
+      ],
+      []
+    ]
+  },
+  "huffman-coding": {
+    "note": "הקלט כולל לפחות אות אחת ושכיחויות חיוביות. החלפת צדדי ענפים משנה את מחרוזות הביטים אך אינה משנה את אורך הקידוד: כאן 20 ביטים.",
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        public char letter; public int count; public Node left, right;\n        public Node(char c, int n, Node l, Node r) { letter=c; count=n; left=l; right=r; }\n    }\n    // ערימת מינימום קטנה: הקדימות היא שכיחות התו.\n    static class Heap {\n        Node[] a; public int size = 0;\n        public Heap(int capacity) { a = new Node[capacity]; }\n        public void push(Node n) {\n            int i = size++;\n            while (i > 0 && a[(i-1)/2].count > n.count) { a[i]=a[(i-1)/2]; i=(i-1)/2; }\n            a[i]=n;\n        }\n        public Node pop() {\n            Node result=a[0], last=a[--size]; int i=0;\n            while (2*i+1<size) {\n                int child=2*i+1;\n                if (child+1<size && a[child+1].count<a[child].count) child++;\n                if (last.count<=a[child].count) break;\n                a[i]=a[child]; i=child;\n            }\n            if (size>0) a[i]=last;\n            return result;\n        }\n    }\n    static Node huffman(char[] letters, int[] counts) {\n        Heap heap = new Heap(letters.length);\n        for (int i=0;i<letters.length;i++) heap.push(new Node(letters[i],counts[i],null,null));\n        while (heap.size > 1) {\n            Node a=heap.pop();\n            Node b=heap.pop();\n            heap.push(new Node('\\0',a.count+b.count,a.count < b.count ? b : a,a.count < b.count ? a : b));\n        }\n        return heap.pop();\n    }\n    static int printCodes(Node node, String prefix) {\n        if (node.left==null && node.right==null) {\n            String code = prefix.length()==0 ? \"0\" : prefix;\n            System.out.println(node.letter+\": \"+code);\n            return node.count*code.length();\n        }\n        return printCodes(node.left,prefix+\"0\") + printCodes(node.right,prefix+\"1\");\n    }\n\n    public static void main(String[] args) {\n        Node root=huffman(new char[]{'A','B','C','D'},new int[]{8,3,1,1});\n        System.out.println(printCodes(root,\"\"));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        33,
+        34,
+        35
+      ],
+      [
+        32,
+        33,
+        34,
+        35
+      ],
+      [
+        37
+      ],
+      [
+        45
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public char letter; public int count; public Node left, right;\n        public Node(char c, int n, Node l, Node r) { letter=c; count=n; left=l; right=r; }\n    }\n    // ערימת מינימום קטנה: הקדימות היא שכיחות התו.\n    class Heap {\n        Node[] a; public int size = 0;\n        public Heap(int capacity) { a = new Node[capacity]; }\n        public void push(Node n) {\n            int i = size++;\n            while (i > 0 && a[(i-1)/2].count > n.count) { a[i]=a[(i-1)/2]; i=(i-1)/2; }\n            a[i]=n;\n        }\n        public Node pop() {\n            Node result=a[0], last=a[--size]; int i=0;\n            while (2*i+1<size) {\n                int child=2*i+1;\n                if (child+1<size && a[child+1].count<a[child].count) child++;\n                if (last.count<=a[child].count) break;\n                a[i]=a[child]; i=child;\n            }\n            if (size>0) a[i]=last;\n            return result;\n        }\n    }\n    static Node huffman(char[] letters, int[] counts) {\n        Heap heap = new Heap(letters.Length);\n        for (int i=0;i<letters.Length;i++) heap.push(new Node(letters[i],counts[i],null,null));\n        while (heap.size > 1) {\n            Node a=heap.pop();\n            Node b=heap.pop();\n            heap.push(new Node('\\0',a.count+b.count,a.count < b.count ? b : a,a.count < b.count ? a : b));\n        }\n        return heap.pop();\n    }\n    static int printCodes(Node node, string prefix) {\n        if (node.left==null && node.right==null) {\n            string code = prefix.Length==0 ? \"0\" : prefix;\n            Console.WriteLine(node.letter+\": \"+code);\n            return node.count*code.Length;\n        }\n        return printCodes(node.left,prefix+\"0\") + printCodes(node.right,prefix+\"1\");\n    }\n\n    public static void Main() {\n        Node root=huffman(new char[]{'A','B','C','D'},new int[]{8,3,1,1});\n        Console.WriteLine(printCodes(root,\"\"));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        34,
+        35,
+        36
+      ],
+      [
+        33,
+        34,
+        35,
+        36
+      ],
+      [
+        38
+      ],
+      [
+        46
+      ],
+      []
+    ]
+  },
+  "when-greedy-fails": {
+    "note": "מחפשים מסלול מהשורש עד לעלה. ההשוואה בין חמדנות לחיפוש מלא משתמשת באותו עץ; החיפוש המלא גם מטפל בצומת בעל ילד יחיד.",
+    "java": "import java.util.*;\n\nclass Example {\n    static class Node {\n        public int value; public Node left,right;\n        public Node(int v,Node l,Node r) { value=v;left=l;right=r; }\n    }\n    static int greedy(Node node) {\n        int total=node.value;\n        while (node.left!=null || node.right!=null) {\n            if(node.left==null) node=node.right;\n            else if(node.right==null) node=node.left;\n            else node=node.left.value>=node.right.value?node.left:node.right;\n            total+=node.value;\n        }\n        return total;\n    }\n    static int best(Node node) {\n        if(node==null) return 0;\n        if(node.left==null) return node.value+best(node.right);\n        if(node.right==null) return node.value+best(node.left);\n        return node.value+Math.max(best(node.left),best(node.right));\n    }\n\n    public static void main(String[] args) {\n        Node root=new Node(5,new Node(7,new Node(1,null,null),new Node(2,null,null)),new Node(3,new Node(9,null,null),new Node(4,null,null)));\n        System.out.println(greedy(root));\n        System.out.println(best(root));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        10,
+        13,
+        14
+      ],
+      [
+        10,
+        13,
+        14,
+        16
+      ],
+      [],
+      [
+        18,
+        19,
+        22
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    class Node {\n        public int value; public Node left,right;\n        public Node(int v,Node l,Node r) { value=v;left=l;right=r; }\n    }\n    static int greedy(Node node) {\n        int total=node.value;\n        while (node.left!=null || node.right!=null) {\n            if(node.left==null) node=node.right;\n            else if(node.right==null) node=node.left;\n            else node=node.left.value>=node.right.value?node.left:node.right;\n            total+=node.value;\n        }\n        return total;\n    }\n    static int best(Node node) {\n        if(node==null) return 0;\n        if(node.left==null) return node.value+best(node.right);\n        if(node.right==null) return node.value+best(node.left);\n        return node.value+Math.Max(best(node.left),best(node.right));\n    }\n\n    public static void Main() {\n        Node root=new Node(5,new Node(7,new Node(1,null,null),new Node(2,null,null)),new Node(3,new Node(9,null,null),new Node(4,null,null)));\n        Console.WriteLine(greedy(root));\n        Console.WriteLine(best(root));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        11,
+        14,
+        15
+      ],
+      [
+        11,
+        14,
+        15,
+        17
+      ],
+      [],
+      [
+        19,
+        20,
+        23
+      ],
+      []
+    ]
+  },
+  "subsets": {
+    "note": "לפריטים תוויות שונות. מחרוזות אינן משתנות; כל קריאה מקבלת בחירה חדשה, והענף השני משתמש בבחירה המקורית.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void subsets(String items,int i,String chosen) {\n        if(i==items.length()) {\n            System.out.println(\"{\"+chosen+\"}\");\n            return;\n        }\n        char next=items.charAt(i);\n        subsets(items,i+1,chosen+next);\n        // המחרוזת המקורית לא השתנתה, ולכן אין צורך למחוק ממנה.\n        subsets(items,i+1,chosen);\n    }\n\n    public static void main(String[] args) {\n        subsets(\"ABC\",0,\"\");\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        9,
+        10,
+        12
+      ],
+      [],
+      [
+        5,
+        6
+      ],
+      [
+        9,
+        10,
+        11,
+        12
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void subsets(string items,int i,string chosen) {\n        if(i==items.Length) {\n            Console.WriteLine(\"{\"+chosen+\"}\");\n            return;\n        }\n        char next=items[i];\n        subsets(items,i+1,chosen+next);\n        // המחרוזת המקורית לא השתנתה, ולכן אין צורך למחוק ממנה.\n        subsets(items,i+1,chosen);\n    }\n\n    public static void Main() {\n        subsets(\"ABC\",0,\"\");\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        10,
+        11,
+        13
+      ],
+      [],
+      [
+        6,
+        7
+      ],
+      [
+        10,
+        11,
+        12,
+        13
+      ]
+    ]
+  },
+  "permutations": {
+    "note": "מניחים שהאותיות שונות זו מזו. המערך used מתעד את הבחירה ומוחזר למצבו הקודם אחרי כל קריאה רקורסיבית.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void permute(String items,boolean[] used,String chosen) {\n        if(chosen.length()==items.length()) {\n            System.out.println(chosen);\n            return;\n        }\n        for(int i=0;i<items.length();i++) {\n            if(used[i]) continue;\n            used[i]=true;\n            permute(items,used,chosen+items.charAt(i));\n            used[i]=false;\n        }\n    }\n\n    public static void main(String[] args) {\n        permute(\"ABC\",new boolean[3],\"\");\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        9,
+        11,
+        12
+      ],
+      [
+        13
+      ],
+      [
+        9,
+        11,
+        12
+      ],
+      [
+        13
+      ],
+      [
+        9,
+        11,
+        12
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void permute(string items,bool[] used,string chosen) {\n        if(chosen.Length==items.Length) {\n            Console.WriteLine(chosen);\n            return;\n        }\n        for(int i=0;i<items.Length;i++) {\n            if(used[i]) continue;\n            used[i]=true;\n            permute(items,used,chosen+items[i]);\n            used[i]=false;\n        }\n    }\n\n    public static void Main() {\n        permute(\"ABC\",new bool[3],\"\");\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        10,
+        12,
+        13
+      ],
+      [
+        14
+      ],
+      [
+        10,
+        12,
+        13
+      ],
+      [
+        14
+      ],
+      [
+        10,
+        12,
+        13
+      ],
+      []
+    ]
+  },
+  "n-queens": {
+    "note": "עמודות ממוספרות מ־0. הקוד מדפיס את כל הפתרונות; הפתרון הראשון תואם לעמודות b, d, a, c שבתרשים.",
+    "java": "import java.util.*;\n\nclass Example {\n    static void show(int[] a) {\n        for (int i = 0; i < a.length; i++)\n            System.out.print((i == 0 ? \"\" : \", \") + a[i]);\n        System.out.println();\n    }\n    static boolean safe(int[] cols,int row,int col) {\n        for(int r=0;r<row;r++)\n            if(cols[r]==col || Math.abs(cols[r]-col)==row-r) return false;\n        return true;\n    }\n    static int place(int[] cols,int row) {\n        if(row==cols.length) { show(cols); return 1; }\n        int count=0;\n        for(int col=0;col<cols.length;col++) {\n            if(safe(cols,row,col)) {\n                cols[row]=col;\n                count+=place(cols,row+1);\n                cols[row]=-1;\n            }\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(place(new int[4],0));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        17,
+        18,
+        19
+      ],
+      [
+        20
+      ],
+      [
+        18
+      ],
+      [
+        21
+      ],
+      [
+        15
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static void show(int[] a) {\n        for (int i = 0; i < a.Length; i++)\n            Console.Write((i == 0 ? \"\" : \", \") + a[i]);\n        Console.WriteLine();\n    }\n    static bool safe(int[] cols,int row,int col) {\n        for(int r=0;r<row;r++)\n            if(cols[r]==col || Math.Abs(cols[r]-col)==row-r) return false;\n        return true;\n    }\n    static int place(int[] cols,int row) {\n        if(row==cols.Length) { show(cols); return 1; }\n        int count=0;\n        for(int col=0;col<cols.Length;col++) {\n            if(safe(cols,row,col)) {\n                cols[row]=col;\n                count+=place(cols,row+1);\n                cols[row]=-1;\n            }\n        }\n        return count;\n    }\n\n    public static void Main() {\n        Console.WriteLine(place(new int[4],0));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        18,
+        19,
+        20
+      ],
+      [
+        21
+      ],
+      [
+        19
+      ],
+      [
+        22
+      ],
+      [
+        16
+      ]
+    ]
+  },
+  "maze": {
+    "note": "1 מייצג קיר ו־0 מעבר. סדר הבדיקה הוא ימינה, קדימה, שמאלה, אחורה. trail שומר את המסלול הנוכחי; לכן אין לולאה בתוך מסלול.",
+    "java": "import java.util.*;\n\nclass Example {\n    static final int[] dr={0,1,0,-1},dc={1,0,-1,0};\n    static boolean solve(int[][] walls,boolean[][] trail,int r,int c) {\n        if(r<0 || c<0 || r>=walls.length || c>=walls[0].length || walls[r][c]==1 || trail[r][c]) return false;\n        trail[r][c]=true;\n        if(r==walls.length-1 && c==walls[0].length-1) return true;\n        for(int d=0;d<4;d++) {\n            if(solve(walls,trail,r+dr[d],c+dc[d])) return true;\n        }\n        trail[r][c]=false;\n        return false;\n    }\n\n    public static void main(String[] args) {\n        int[][] walls=new int[4][];\n        walls[0]=new int[]{0,0,0,0};\n        walls[1]=new int[]{1,0,1,1};\n        walls[2]=new int[]{0,0,0,1};\n        walls[3]=new int[]{1,1,0,0};\n        boolean[][] trail=new boolean[4][];\n        for(int r=0;r<4;r++) trail[r]=new boolean[4];\n        System.out.println(solve(walls,trail,0,0));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        7,
+        9,
+        10
+      ],
+      [
+        12,
+        13
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        8
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static readonly int[] dr={0,1,0,-1},dc={1,0,-1,0};\n    static bool solve(int[][] walls,bool[][] trail,int r,int c) {\n        if(r<0 || c<0 || r>=walls.Length || c>=walls[0].Length || walls[r][c]==1 || trail[r][c]) return false;\n        trail[r][c]=true;\n        if(r==walls.Length-1 && c==walls[0].Length-1) return true;\n        for(int d=0;d<4;d++) {\n            if(solve(walls,trail,r+dr[d],c+dc[d])) return true;\n        }\n        trail[r][c]=false;\n        return false;\n    }\n\n    public static void Main() {\n        int[][] walls=new int[4][];\n        walls[0]=new int[]{0,0,0,0};\n        walls[1]=new int[]{1,0,1,1};\n        walls[2]=new int[]{0,0,0,1};\n        walls[3]=new int[]{1,1,0,0};\n        bool[][] trail=new bool[4][];\n        for(int r=0;r<4;r++) trail[r]=new bool[4];\n        Console.WriteLine(solve(walls,trail,0,0));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        8,
+        10,
+        11
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        9
+      ],
+      []
+    ]
+  },
+  "memoization": {
+    "note": "הדוגמה מחשבת fib(4). מניחים ‎0≤n≤92 כדי שהתוצאה תיכנס ב־long; שתי טבלאות מבדילות בין תשובה אפס לבין תא שטרם חושב.",
+    "java": "import java.util.*;\n\nclass Example {\n    static long fib(int n,long[] memo,boolean[] known) {\n        if(n<2) return n;\n        if(known[n]) return memo[n];\n        long answer=fib(n-1,memo,known)+fib(n-2,memo,known);\n        memo[n]=answer; known[n]=true;\n        return answer;\n    }\n\n    public static void main(String[] args) {\n        int n=4;\n        System.out.println(fib(n,new long[n+1],new boolean[n+1]));\n    }\n}\n",
+    "javaLines": [
+      [
+        5,
+        7
+      ],
+      [],
+      [
+        7,
+        8
+      ],
+      [
+        6
+      ],
+      [
+        7,
+        8,
+        9
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static long fib(int n,long[] memo,bool[] known) {\n        if(n<2) return n;\n        if(known[n]) return memo[n];\n        long answer=fib(n-1,memo,known)+fib(n-2,memo,known);\n        memo[n]=answer; known[n]=true;\n        return answer;\n    }\n\n    public static void Main() {\n        int n=4;\n        Console.WriteLine(fib(n,new long[n+1],new bool[n+1]));\n    }\n}\n",
+    "csharpLines": [
+      [
+        6,
+        8
+      ],
+      [],
+      [
+        8,
+        9
+      ],
+      [
+        7
+      ],
+      [
+        8,
+        9,
+        10
+      ],
+      []
+    ]
+  },
+  "tabulation": {
+    "note": "הדוגמה כוללת טבלה וגם גרסה עם שני ערכים בלבד. מניחים ‎0≤n≤92; המספרים בתרשים הם fib(0) עד fib(7).",
+    "java": "import java.util.*;\n\nclass Example {\n    static long fib(int n) {\n        if(n==0) return 0;\n        long[] table=new long[n+1];\n        table[0]=0;\n        table[1]=1;\n        for(int i=2;i<=n;i++)\n            table[i]=table[i-1]+table[i-2];\n        return table[n];\n    }\n    // אותה נוסחת מעבר, בזיכרון קבוע.\n    static long compactFib(int n) {\n        if(n==0) return 0;\n        long previous=0,current=1;\n        for(int i=2;i<=n;i++) { long next=previous+current; previous=current; current=next; }\n        return current;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(fib(7));\n        System.out.println(compactFib(7));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        7,
+        8
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        11
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static long fib(int n) {\n        if(n==0) return 0;\n        long[] table=new long[n+1];\n        table[0]=0;\n        table[1]=1;\n        for(int i=2;i<=n;i++)\n            table[i]=table[i-1]+table[i-2];\n        return table[n];\n    }\n    // אותה נוסחת מעבר, בזיכרון קבוע.\n    static long compactFib(int n) {\n        if(n==0) return 0;\n        long previous=0,current=1;\n        for(int i=2;i<=n;i++) { long next=previous+current; previous=current; current=next; }\n        return current;\n    }\n\n    public static void Main() {\n        Console.WriteLine(fib(7));\n        Console.WriteLine(compactFib(7));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        8,
+        9
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        12
+      ],
+      []
+    ]
+  },
+  "grid-paths": {
+    "note": "מניחים מספר חיובי של שורות ועמודות ורשת ללא מכשולים. התוצאה צריכה להיכנס ב־long; מתקדמים רק ימינה או לשורה הבאה.",
+    "java": "import java.util.*;\n\nclass Example {\n    static long countPaths(int rows,int cols) {\n        long[][] ways=new long[rows][];\n        for(int r=0;r<rows;r++) ways[r]=new long[cols];\n        for(int c=0;c<cols;c++) ways[0][c]=1;\n        for(int r=0;r<rows;r++) ways[r][0]=1;\n        for(int r=1;r<rows;r++)\n            for(int c=1;c<cols;c++)\n                ways[r][c]=ways[r-1][c]+ways[r][c-1];\n        return ways[rows-1][cols-1];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(countPaths(3,4));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        7,
+        8
+      ],
+      [
+        11
+      ],
+      [
+        9,
+        10,
+        11
+      ],
+      [
+        11,
+        12
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static long countPaths(int rows,int cols) {\n        long[][] ways=new long[rows][];\n        for(int r=0;r<rows;r++) ways[r]=new long[cols];\n        for(int c=0;c<cols;c++) ways[0][c]=1;\n        for(int r=0;r<rows;r++) ways[r][0]=1;\n        for(int r=1;r<rows;r++)\n            for(int c=1;c<cols;c++)\n                ways[r][c]=ways[r-1][c]+ways[r][c-1];\n        return ways[rows-1][cols-1];\n    }\n\n    public static void Main() {\n        Console.WriteLine(countPaths(3,4));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        8,
+        9
+      ],
+      [
+        12
+      ],
+      [
+        10,
+        11,
+        12
+      ],
+      [
+        12,
+        13
+      ],
+      []
+    ]
+  },
+  "knapsack": {
+    "note": "תרמיל 0/1: כל פריט נבחר לכל היותר פעם אחת. משקלים חיוביים, ערכים וקיבולת לא שליליים. הפלט מציג אינדקסי פריטים ולאחריהם ערך כולל.",
+    "java": "import java.util.*;\n\nclass Example {\n    static int knapsack(int[] weight,int[] value,int capacity) {\n        int n=weight.length;\n        int[][] best=new int[n+1][];\n        for(int i=0;i<=n;i++) best[i]=new int[capacity+1];\n        for(int i=1;i<=n;i++) {\n            int w=weight[i-1],v=value[i-1];\n            for(int c=0;c<=capacity;c++) {\n                int leave=best[i-1][c];\n                int take=w<=c?v+best[i-1][c-w]:0;\n                best[i][c]=Math.max(leave,take);\n            }\n        }\n        // שחזור הפריטים שנבחרו מן הטבלה.\n        int remaining=capacity;\n        for(int i=n;i>0;i--) {\n            if(best[i][remaining]!=best[i-1][remaining]) { System.out.println(i-1); remaining-=weight[i-1]; }\n        }\n        return best[n][capacity];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(knapsack(new int[]{2,3,4},new int[]{3,4,5},5));\n    }\n}\n",
+    "javaLines": [
+      [
+        7
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        11,
+        12,
+        13
+      ],
+      [
+        21
+      ],
+      [],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int knapsack(int[] weight,int[] value,int capacity) {\n        int n=weight.Length;\n        int[][] best=new int[n+1][];\n        for(int i=0;i<=n;i++) best[i]=new int[capacity+1];\n        for(int i=1;i<=n;i++) {\n            int w=weight[i-1],v=value[i-1];\n            for(int c=0;c<=capacity;c++) {\n                int leave=best[i-1][c];\n                int take=w<=c?v+best[i-1][c-w]:0;\n                best[i][c]=Math.Max(leave,take);\n            }\n        }\n        // שחזור הפריטים שנבחרו מן הטבלה.\n        int remaining=capacity;\n        for(int i=n;i>0;i--) {\n            if(best[i][remaining]!=best[i-1][remaining]) { Console.WriteLine(i-1); remaining-=weight[i-1]; }\n        }\n        return best[n][capacity];\n    }\n\n    public static void Main() {\n        Console.WriteLine(knapsack(new int[]{2,3,4},new int[]{3,4,5},5));\n    }\n}\n",
+    "csharpLines": [
+      [
+        8
+      ],
+      [
+        9,
+        11
+      ],
+      [
+        12,
+        13,
+        14
+      ],
+      [
+        22
+      ],
+      [],
+      []
+    ]
+  },
+  "coin-change": {
+    "note": "מספר המטבעות מכל סוג אינו מוגבל; ערכי המטבעות חיוביים. ‎-1 מציין שסכום היעד אינו ניתן ליצירה. הסכום קטן דיו להקצאת הטבלה.",
+    "java": "import java.util.*;\n\nclass Example {\n    static int fewestCoins(int[] coins,int amount) {\n        int[] fewest=new int[amount+1];\n        fewest[0]=0;\n        for(int a=1;a<=amount;a++) {\n            fewest[a]=amount+1;\n            for(int coin:coins)\n                if(coin<=a) fewest[a]=Math.min(fewest[a],1+fewest[a-coin]);\n        }\n        return fewest[amount]>amount?-1:fewest[amount];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(fewestCoins(new int[]{1,3,4},6));\n        System.out.println(fewestCoins(new int[]{1,3,4},7));\n    }\n}\n",
+    "javaLines": [
+      [
+        6
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        12
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int fewestCoins(int[] coins,int amount) {\n        int[] fewest=new int[amount+1];\n        fewest[0]=0;\n        for(int a=1;a<=amount;a++) {\n            fewest[a]=amount+1;\n            foreach (int coin in coins)\n                if(coin<=a) fewest[a]=Math.Min(fewest[a],1+fewest[a-coin]);\n        }\n        return fewest[amount]>amount?-1:fewest[amount];\n    }\n\n    public static void Main() {\n        Console.WriteLine(fewestCoins(new int[]{1,3,4},6));\n        Console.WriteLine(fewestCoins(new int[]{1,3,4},7));\n    }\n}\n",
+    "csharpLines": [
+      [
+        7
+      ],
+      [
+        8,
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        13
+      ]
+    ]
+  },
+  "longest-increasing-subsequence": {
+    "note": "זו תת־סדרה עולה ממש: מותר לדלג על איברים, אך אסור לשנות את סדרם. עבור מערך ריק מוחזר 0.",
+    "java": "import java.util.*;\n\nclass Example {\n    static int longestRising(int[] a) {\n        int[] longest=new int[a.length]; int answer=0;\n        for(int i=0;i<a.length;i++) {\n            longest[i]=1;\n            for(int j=0;j<i;j++)\n                if(a[j]<a[i])\n                    longest[i]=Math.max(longest[i],longest[j]+1);\n            answer=Math.max(answer,longest[i]);\n        }\n        return answer;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(longestRising(new int[]{3,1,4,2,5}));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        6,
+        7
+      ],
+      [
+        8,
+        9,
+        10
+      ],
+      [
+        9
+      ],
+      [
+        10
+      ],
+      [
+        13
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int longestRising(int[] a) {\n        int[] longest=new int[a.Length]; int answer=0;\n        for(int i=0;i<a.Length;i++) {\n            longest[i]=1;\n            for(int j=0;j<i;j++)\n                if(a[j]<a[i])\n                    longest[i]=Math.Max(longest[i],longest[j]+1);\n            answer=Math.Max(answer,longest[i]);\n        }\n        return answer;\n    }\n\n    public static void Main() {\n        Console.WriteLine(longestRising(new int[]{3,1,4,2,5}));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        7,
+        8
+      ],
+      [
+        9,
+        10,
+        11
+      ],
+      [
+        10
+      ],
+      [
+        11
+      ],
+      [
+        14
+      ]
+    ]
+  },
+  "sequences": {
+    "note": "הטבלה ממוספרת לפי אורכי הקידומות; לכן תו בקידומת באורך i נמצא באינדקס i−1. משוחזרת אחת מתתי־הסדרות הארוכות ביותר.",
+    "java": "import java.util.*;\n\nclass Example {\n    static int longestCommon(String a,String b) {\n        int[][] same=new int[a.length()+1][];\n        for(int i=0;i<=a.length();i++) same[i]=new int[b.length()+1];\n        for(int i=1;i<=a.length();i++)\n            for(int j=1;j<=b.length();j++) {\n                if(a.charAt(i-1)==b.charAt(j-1))\n                    same[i][j]=same[i-1][j-1]+1;\n                else same[i][j]=Math.max(same[i-1][j],same[i][j-1]);\n            }\n        String common=\"\"; int row=a.length(),col=b.length();\n        while(row>0 && col>0) {\n            if(a.charAt(row-1)==b.charAt(col-1)) { common=a.charAt(row-1)+common; row--;col--; }\n            else if(same[row-1][col]>=same[row][col-1]) row--; else col--;\n        }\n        System.out.println(common);\n        return same[a.length()][b.length()];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(longestCommon(\"TAN\",\"ANTS\"));\n    }\n}\n",
+    "javaLines": [
+      [
+        6
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        11
+      ],
+      [
+        19
+      ],
+      [],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int longestCommon(string a,string b) {\n        int[][] same=new int[a.Length+1][];\n        for(int i=0;i<=a.Length;i++) same[i]=new int[b.Length+1];\n        for(int i=1;i<=a.Length;i++)\n            for(int j=1;j<=b.Length;j++) {\n                if(a[i-1]==b[j-1])\n                    same[i][j]=same[i-1][j-1]+1;\n                else same[i][j]=Math.Max(same[i-1][j],same[i][j-1]);\n            }\n        string common=\"\"; int row=a.Length,col=b.Length;\n        while(row>0 && col>0) {\n            if(a[row-1]==b[col-1]) { common=a[row-1]+common; row--;col--; }\n            else if(same[row-1][col]>=same[row][col-1]) row--; else col--;\n        }\n        Console.WriteLine(common);\n        return same[a.Length][b.Length];\n    }\n\n    public static void Main() {\n        Console.WriteLine(longestCommon(\"TAN\",\"ANTS\"));\n    }\n}\n",
+    "csharpLines": [
+      [
+        7
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        12
+      ],
+      [
+        20
+      ],
+      [],
+      []
+    ]
+  },
+  "edit-distance": {
+    "note": "מרחק לוונשטיין: הוספה, מחיקה והחלפה עולות כל אחת 1. בדוגמה התווים הם אותיות לטיניות; השוואת char היא לפי יחידות UTF-16.",
+    "java": "import java.util.*;\n\nclass Example {\n    static int distance(String a,String b) {\n        int[][] edits=new int[a.length()+1][];\n        for(int i=0;i<=a.length();i++) { edits[i]=new int[b.length()+1]; edits[i][0]=i; }\n        for(int j=0;j<=b.length();j++) edits[0][j]=j;\n        for(int i=1;i<=a.length();i++)\n            for(int j=1;j<=b.length();j++) {\n                if(a.charAt(i-1)==b.charAt(j-1))\n                    edits[i][j]=edits[i-1][j-1];\n                else {\n                    int delete=edits[i-1][j],insert=edits[i][j-1],replace=edits[i-1][j-1];\n                    edits[i][j]=1+Math.min(delete,Math.min(insert,replace));\n                }\n            }\n        return edits[a.length()][b.length()];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(distance(\"SEA\",\"EAT\"));\n    }\n}\n",
+    "javaLines": [
+      [
+        6,
+        7
+      ],
+      [
+        12,
+        13,
+        14
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        17
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int distance(string a,string b) {\n        int[][] edits=new int[a.Length+1][];\n        for(int i=0;i<=a.Length;i++) { edits[i]=new int[b.Length+1]; edits[i][0]=i; }\n        for(int j=0;j<=b.Length;j++) edits[0][j]=j;\n        for(int i=1;i<=a.Length;i++)\n            for(int j=1;j<=b.Length;j++) {\n                if(a[i-1]==b[j-1])\n                    edits[i][j]=edits[i-1][j-1];\n                else {\n                    int delete=edits[i-1][j],insert=edits[i][j-1],replace=edits[i-1][j-1];\n                    edits[i][j]=1+Math.Min(delete,Math.Min(insert,replace));\n                }\n            }\n        return edits[a.Length][b.Length];\n    }\n\n    public static void Main() {\n        Console.WriteLine(distance(\"SEA\",\"EAT\"));\n    }\n}\n",
+    "csharpLines": [
+      [
+        7,
+        8
+      ],
+      [
+        13,
+        14,
+        15
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        18
+      ],
+      []
+    ]
+  },
+  "bits-and-masks": {
+    "note": "מספור הביטים מתחיל ב־0 מימין. בדוגמה נשארים בטווח בית אחד; הפעולות משתמשות ב־int בן 32 ביטים ומניחות ‎0≤k≤30.",
+    "java": "import java.util.*;\n\nclass Example {\n    static boolean test(int x,int k) {\n        int mask=1<<k;\n        return (x & mask)!=0;\n    }\n    static int set(int x,int k) { return x | (1<<k); }\n    static int clear(int x,int k) { return x & ~(1<<k); }\n    static int toggle(int x,int k) { return x ^ (1<<k); }\n\n    public static void main(String[] args) {\n        int x=45;\n        System.out.println(test(x,3));\n        x=set(x,6); x=clear(x,2); x=toggle(x,0); x=toggle(x,1);\n        System.out.println(x);\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        5,
+        6
+      ],
+      [
+        8
+      ],
+      [
+        9
+      ],
+      [
+        10
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static bool test(int x,int k) {\n        int mask=1<<k;\n        return (x & mask)!=0;\n    }\n    static int set(int x,int k) { return x | (1<<k); }\n    static int clear(int x,int k) { return x & ~(1<<k); }\n    static int toggle(int x,int k) { return x ^ (1<<k); }\n\n    public static void Main() {\n        int x=45;\n        Console.WriteLine(test(x,3));\n        x=set(x,6); x=clear(x,2); x=toggle(x,0); x=toggle(x,1);\n        Console.WriteLine(x);\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        6,
+        7
+      ],
+      [
+        9
+      ],
+      [
+        10
+      ],
+      [
+        11
+      ],
+      []
+    ]
+  },
+  "bit-tricks": {
+    "note": "מניחים מספרים לא שליליים; בכפל בהזזה יש לוודא שהתוצאה בטווח int. חלוקה בהזזה מעגלת כלפי מטה. בדיקת חזקה של שתיים מחייבת x>0.",
+    "java": "import java.util.*;\n\nclass Example {\n    static int doubled(int x) { return x<<1; }\n    static int halved(int x) { return x>>1; }\n    static int countOnes(int x) {\n        int count=0;\n        while(x!=0) {\n            x=x & (x-1);\n            count++;\n        }\n        return count;\n    }\n    static boolean powerOfTwo(int x) { return x>0 && (x & (x-1))==0; }\n\n    public static void main(String[] args) {\n        System.out.println(doubled(5));\n        System.out.println(halved(5));\n        System.out.println(countOnes(45));\n        System.out.println(powerOfTwo(8));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        4
+      ],
+      [
+        5
+      ],
+      [
+        5
+      ],
+      [],
+      [
+        9
+      ],
+      [
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14
+      ]
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static int doubled(int x) { return x<<1; }\n    static int halved(int x) { return x>>1; }\n    static int countOnes(int x) {\n        int count=0;\n        while(x!=0) {\n            x=x & (x-1);\n            count++;\n        }\n        return count;\n    }\n    static bool powerOfTwo(int x) { return x>0 && (x & (x-1))==0; }\n\n    public static void Main() {\n        Console.WriteLine(doubled(5));\n        Console.WriteLine(halved(5));\n        Console.WriteLine(countOnes(45));\n        Console.WriteLine(powerOfTwo(8));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        5
+      ],
+      [
+        6
+      ],
+      [
+        6
+      ],
+      [],
+      [
+        10
+      ],
+      [
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        15
+      ]
+    ]
+  },
+  "bitsets": {
+    "note": "הדוגמה מייצגת קבוצות מתוך המספרים 0 עד 7. כל ביט מייצג נוכחות, ולכן אין כפילויות בקבוצה.",
+    "java": "import java.util.*;\n\nclass Example {\n    static boolean contains(int set,int k) { return (set & (1<<k))!=0; }\n    static int add(int set,int k) { return set | (1<<k); }\n    static int remove(int set,int k) { return set & ~(1<<k); }\n    static int intersection(int a,int b) { return a & b; }\n    static int union(int a,int b) { return a | b; }\n    static int difference(int a,int b) { return a & ~b; }\n    static void showSet(int set) {\n        String text=\"\";\n        for(int k=0;k<8;k++) if(contains(set,k)) text+=(text.length()==0?\"\":\", \")+k;\n        System.out.println(\"{\"+text+\"}\");\n    }\n\n    public static void main(String[] args) {\n        int a=(1<<1)|(1<<3)|(1<<4);\n        a=add(a,6);\n        int b=(1<<3)|(1<<4)|(1<<5);\n        showSet(intersection(a,b)); showSet(union(a,b)); showSet(difference(a,b));\n    }\n}\n",
+    "javaLines": [
+      [
+        4
+      ],
+      [
+        5
+      ],
+      [],
+      [
+        7
+      ],
+      [
+        8
+      ],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    static bool contains(int set,int k) { return (set & (1<<k))!=0; }\n    static int add(int set,int k) { return set | (1<<k); }\n    static int remove(int set,int k) { return set & ~(1<<k); }\n    static int intersection(int a,int b) { return a & b; }\n    static int union(int a,int b) { return a | b; }\n    static int difference(int a,int b) { return a & ~b; }\n    static void showSet(int set) {\n        string text=\"\";\n        for(int k=0;k<8;k++) if(contains(set,k)) text+=(text.Length==0?\"\":\", \")+k;\n        Console.WriteLine(\"{\"+text+\"}\");\n    }\n\n    public static void Main() {\n        int a=(1<<1)|(1<<3)|(1<<4);\n        a=add(a,6);\n        int b=(1<<3)|(1<<4)|(1<<5);\n        showSet(intersection(a,b)); showSet(union(a,b)); showSet(difference(a,b));\n    }\n}\n",
+    "csharpLines": [
+      [
+        5
+      ],
+      [
+        6
+      ],
+      [],
+      [
+        8
+      ],
+      [
+        9
+      ],
+      []
+    ]
+  },
+  "p-vs-np": {
+    "note": "זהו חיפוש ממצה קטן לסוכן הנוסע, לצורך הדגמת ההבדל בין בדיקת מסלול לחיפוש. הוא אינו אלגוריתם יעיל לקלט גדול ואינו הכרעה בשאלה P לעומת NP.",
+    "java": "import java.util.*;\n\nclass Example {\n    // דוגמה קטנה בלבד: גרף מלא עם משקלים לא שליליים.\n    static int cost(int[][] roads,int[] route) {\n        int total=0;\n        for(int i=1;i<route.length;i++) total+=roads[route[i-1]][route[i]];\n        total+=roads[route[route.length-1]][route[0]];\n        return total;\n    }\n    static boolean check(int[][] roads,int[] route,int budget) {\n        if(route.length!=roads.length) return false;\n        boolean[] seen=new boolean[roads.length];\n        for(int city:route) { if(city<0 || city>=seen.length || seen[city]) return false; seen[city]=true; }\n        return cost(roads,route)<=budget;\n    }\n    static int best(int[][] roads,int[] route,boolean[] used,int position) {\n        if(position==route.length) return cost(roads,route);\n        int answer=Integer.MAX_VALUE;\n        for(int city=1;city<route.length;city++) {\n            if(used[city]) continue;\n            route[position]=city; used[city]=true;\n            answer=Math.min(answer,best(roads,route,used,position+1));\n            used[city]=false;\n        }\n        return answer;\n    }\n\n    public static void main(String[] args) {\n        int[][] roads=new int[4][];\n        roads[0]=new int[]{0,4,9,3}; roads[1]=new int[]{4,0,7,2};\n        roads[2]=new int[]{9,7,0,6}; roads[3]=new int[]{3,2,6,0};\n        int[] route=new int[4]; boolean[] used=new boolean[4]; used[0]=true;\n        System.out.println(check(roads,new int[]{0,3,1,2},21));\n        System.out.println(best(roads,route,used,1));\n    }\n}\n",
+    "javaLines": [
+      [],
+      [
+        7,
+        11,
+        15
+      ],
+      [
+        18,
+        19,
+        20,
+        23,
+        26
+      ],
+      [],
+      [],
+      []
+    ],
+    "csharp": "using System;\nusing System.Collections.Generic;\n\nclass Example {\n    // דוגמה קטנה בלבד: גרף מלא עם משקלים לא שליליים.\n    static int cost(int[][] roads,int[] route) {\n        int total=0;\n        for(int i=1;i<route.Length;i++) total+=roads[route[i-1]][route[i]];\n        total+=roads[route[route.Length-1]][route[0]];\n        return total;\n    }\n    static bool check(int[][] roads,int[] route,int budget) {\n        if(route.Length!=roads.Length) return false;\n        bool[] seen=new bool[roads.Length];\n        foreach (int city in route) { if(city<0 || city>=seen.Length || seen[city]) return false; seen[city]=true; }\n        return cost(roads,route)<=budget;\n    }\n    static int best(int[][] roads,int[] route,bool[] used,int position) {\n        if(position==route.Length) return cost(roads,route);\n        int answer=int.MaxValue;\n        for(int city=1;city<route.Length;city++) {\n            if(used[city]) continue;\n            route[position]=city; used[city]=true;\n            answer=Math.Min(answer,best(roads,route,used,position+1));\n            used[city]=false;\n        }\n        return answer;\n    }\n\n    public static void Main() {\n        int[][] roads=new int[4][];\n        roads[0]=new int[]{0,4,9,3}; roads[1]=new int[]{4,0,7,2};\n        roads[2]=new int[]{9,7,0,6}; roads[3]=new int[]{3,2,6,0};\n        int[] route=new int[4]; bool[] used=new bool[4]; used[0]=true;\n        Console.WriteLine(check(roads,new int[]{0,3,1,2},21));\n        Console.WriteLine(best(roads,route,used,1));\n    }\n}\n",
+    "csharpLines": [
+      [],
+      [
+        8,
+        12,
+        16
+      ],
+      [
+        19,
+        20,
+        21,
+        24,
+        27
+      ],
+      [],
+      [],
+      []
+    ]
+  }
+}
