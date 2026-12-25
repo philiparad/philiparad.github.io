@@ -1,0 +1,784 @@
+{
+  "version": 1,
+  "lessons": {
+    "linked-lists": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "מחלקות, יצירת עצמים והפניות",
+      "prerequisites": [
+        "memory",
+        "big-o"
+      ],
+      "note": "בקוד משתמשים במחלקת Node קטנה המוגדרת בשאלה. ההפניות הן מנוהלות ב־Java וב־C#; אין כאן שימוש בספריית חוליות חיצונית.",
+      "questions": [
+        {
+          "id": "linked-lists-1",
+          "kind": "חיזוי פלט",
+          "prompt": "מה יודפס לאחר הוספת החוליה החדשה אחרי הראש?",
+          "options": [
+            "5",
+            "7",
+            "תתרחש שגיאה",
+            "4"
+          ],
+          "answer": 0,
+          "hint": "שמרו בחוליה החדשה את ההמשך הישן, ורק אחר כך חברו אותה לראש.",
+          "explanation": "בהתחלה הרשימה מכילה 4 ואחריו 7. ההשמה fresh.next = head.next שומרת את החוליה 7 כהמשך של 5. אחר כך head.next מצביע על 5, וזה הערך שיודפס.",
+          "code": {
+            "java": "Node head = new Node(4);\nhead.next = new Node(7);\nNode fresh = new Node(5);\nfresh.next = head.next;\nhead.next = fresh;\nSystem.out.println(head.next.value);",
+            "csharp": "Node head = new Node(4);\nhead.next = new Node(7);\nNode fresh = new Node(5);\nfresh.next = head.next;\nhead.next = fresh;\nSystem.Console.WriteLine(head.next.value);",
+            "helpersJava": "static class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\n",
+            "helpersCsharp": "class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\n"
+          }
+        },
+        {
+          "id": "linked-lists-2",
+          "kind": "מעקב והבנה",
+          "prompt": "p הוא חוליה ברשימה חד־כיוונית תקינה. רוצים להוסיף אחריו חוליה חדשה בשם fresh בלי לאבד את המשך הרשימה. מהו סדר ההשמות הנכון?",
+          "options": [
+            "קודם fresh.next = p, ואז p.next = fresh",
+            "מספיק לבצע p = fresh",
+            "קודם p.next = fresh, ואז fresh.next = p.next",
+            "קודם fresh.next = p.next, ואז p.next = fresh"
+          ],
+          "answer": 3,
+          "hint": "אחרי שינוי p.next כבר לא ניתן לקבל ממנו את ההמשך הישן.",
+          "explanation": "שומרים תחילה את p.next הישן ב־fresh.next, ואז מקשרים את p אל fresh. היפוך הסדר בשתי ההשמות הראשונות יגרום ל־fresh.next להפנות אל fresh עצמו."
+        },
+        {
+          "id": "linked-lists-3",
+          "kind": "סיבוכיות",
+          "prompt": "כבר נתונות הפניה לחוליה p וחוליה חדשה fresh. מהי סיבוכיות הזמן לחיבור fresh מיד אחרי p ברשימה חד־כיוונית, בלי לחפש את p ובלי להקצות את fresh?",
+          "options": [
+            "Θ(n²)",
+            "Θ(1)",
+            "Θ(log n)",
+            "Θ(n)"
+          ],
+          "answer": 1,
+          "hint": "ספרו את השמות ההפניה בלבד, לפי ההנחות הנתונות.",
+          "explanation": "נדרשות שתי השמות הפניה ללא מעבר על הרשימה. לכן הזמן הוא Θ(1). חיפוש החוליה לפני ההוספה היה עלול לדרוש זמן לינארי ואינו כלול בשאלה."
+        }
+      ]
+    },
+    "doubly-linked-lists": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "הפניות לשכנים ועדכון קישורים",
+      "prerequisites": [
+        "linked-lists"
+      ],
+      "note": "",
+      "questions": [
+        {
+          "id": "doubly-linked-lists-1",
+          "kind": "חיזוי פלט",
+          "prompt": "שלוש חוליות מחוברות בשני הכיוונים. מה יודפס לאחר עקיפת החוליה b?",
+          "options": [
+            "3",
+            "תתרחש שגיאה",
+            "1",
+            "2"
+          ],
+          "answer": 2,
+          "hint": "ההשמה השנייה משנה את ההפניה prev של c.",
+          "explanation": "b.prev הוא a ו־b.next הוא c. שתי ההשמות מחברות את a אל c ואת c בחזרה אל a. לכן c.prev.value הוא 1.",
+          "code": {
+            "java": "Node a = new Node(1), b = new Node(2), c = new Node(3);\na.next = b; b.prev = a;\nb.next = c; c.prev = b;\nb.prev.next = b.next;\nb.next.prev = b.prev;\nSystem.out.println(c.prev.value);",
+            "csharp": "Node a = new Node(1), b = new Node(2), c = new Node(3);\na.next = b; b.prev = a;\nb.next = c; c.prev = b;\nb.prev.next = b.next;\nb.next.prev = b.prev;\nSystem.Console.WriteLine(c.prev.value);",
+            "helpersJava": "static class Node {\n    public int value;\n    public Node next, prev;\n    public Node(int value) { this.value = value; }\n}\n",
+            "helpersCsharp": "class Node {\n    public int value;\n    public Node next, prev;\n    public Node(int value) { this.value = value; }\n}\n"
+          }
+        },
+        {
+          "id": "doubly-linked-lists-2",
+          "kind": "מעקב והבנה",
+          "prompt": "במימוש ללא חוליות דמה יש חוליה יחידה, ושתי ההפניות head ו־tail מפנות אליה. מה צריך להיות ערכן לאחר הסרת החוליה היחידה?",
+          "options": [
+            "שתי ההפניות נשארות ללא שינוי",
+            "רק head נעשה null",
+            "רק tail נעשה null",
+            "גם head וגם tail נעשים null"
+          ],
+          "answer": 3,
+          "hint": "רשימה ריקה אינה יכולה להחזיק ראש או זנב שהם חוליה קיימת ברשימה.",
+          "explanation": "אחרי ההסרה אין חוליות ברשימה. לכן שני הקצוות צריכים להיות null. השארת אחת ההפניות לחוליה הישנה יוצרת מצב לא עקבי במימוש הזה."
+        },
+        {
+          "id": "doubly-linked-lists-3",
+          "kind": "סיבוכיות",
+          "prompt": "נתונה הפניה לחוליה פנימית ברשימה דו־כיוונית תקינה. מהי סיבוכיות הזמן להסרתה באמצעות קישור שני שכניה זה לזה, ללא חיפוש החוליה?",
+          "options": [
+            "Θ(n)",
+            "Θ(1)",
+            "Θ(log n)",
+            "Θ(n²)"
+          ],
+          "answer": 1,
+          "hint": "החוליה מכירה גם את השכן הקודם וגם את השכן הבא.",
+          "explanation": "ההסרה מעדכנת מספר קבוע של הפניות: next של השכן הקודם ו־prev של השכן הבא. אין מעבר לאורך הרשימה, ולכן הזמן Θ(1)."
+        }
+      ]
+    },
+    "fast-slow": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "מעבר על רשימה, null ותנאי לולאה",
+      "prerequisites": [
+        "linked-lists"
+      ],
+      "note": "ברשימה בעלת אורך זוגי, הבחירה באחד משני האמצעים תלויה בתנאי הלולאה. הקוד בשאלה הראשונה מחזיר את האמצע השני.",
+      "questions": [
+        {
+          "id": "fast-slow-1",
+          "kind": "חיזוי פלט",
+          "prompt": "הרשימה אינה מעגלית. מה יודפס עבור הקוד הזה, שבו שני הסמנים מתחילים בראש?",
+          "options": [
+            "40",
+            "10",
+            "20",
+            "30"
+          ],
+          "answer": 3,
+          "hint": "אחרי כל איטרציה slow מתקדם חוליה אחת ו־fast מתקדם שתיים.",
+          "explanation": "לאחר האיטרציה הראשונה slow נמצא ב־20 ו־fast ב־30. לאחר השנייה slow נמצא ב־30 ו־fast הוא null. הלולאה מסתיימת ויודפס 30, האמצע השני.",
+          "code": {
+            "java": "Node head = new Node(10);\nhead.next = new Node(20);\nhead.next.next = new Node(30);\nhead.next.next.next = new Node(40);\nNode slow = head, fast = head;\nwhile (fast != null && fast.next != null) {\n    slow = slow.next;\n    fast = fast.next.next;\n}\nSystem.out.println(slow.value);",
+            "csharp": "Node head = new Node(10);\nhead.next = new Node(20);\nhead.next.next = new Node(30);\nhead.next.next.next = new Node(40);\nNode slow = head, fast = head;\nwhile (fast != null && fast.next != null) {\n    slow = slow.next;\n    fast = fast.next.next;\n}\nSystem.Console.WriteLine(slow.value);",
+            "helpersJava": "static class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\n",
+            "helpersCsharp": "class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\n"
+          }
+        },
+        {
+          "id": "fast-slow-2",
+          "kind": "מעקב והבנה",
+          "prompt": "בבדיקת מעגל מתחילים את slow ואת fast בראש. מדוע אסור להכריז שיש מעגל רק משום שהם שווים לפני שבוצעה תזוזה כלשהי?",
+          "options": [
+            "כי משווים ערכים ולא הפניות",
+            "כי שניהם אותחלו לאותה חוליה גם ברשימה ללא מעגל",
+            "כי fast חייב להתחיל ב־null",
+            "כי ברשימה מעגלית הם לעולם אינם נפגשים"
+          ],
+          "answer": 1,
+          "hint": "שאלו מה גרם לשוויון הראשוני, עוד לפני שהאלגוריתם בדק את המבנה.",
+          "explanation": "השוויון הראשוני נובע מהאתחול, ולא ממעגל. באלגוריתם הזה משווים את הפניות הסמנים אחרי התקדמות, תוך בדיקת תנאי הבטיחות של fast. שוויון ערכים בשתי חוליות שונות אינו מפגש."
+        },
+        {
+          "id": "fast-slow-3",
+          "kind": "סיבוכיות",
+          "prompt": "מפעילים את אלגוריתם המצביע המהיר והאיטי לבדיקת מעגל. n הוא מספר החוליות השונות הנגישות מהראש. מהן סיבוכיות הזמן במקרה הגרוע והזיכרון הנוסף?",
+          "options": [
+            "זמן Θ(n), זיכרון Θ(n)",
+            "זמן Θ(n), זיכרון Θ(1)",
+            "זמן Θ(log n), זיכרון Θ(1)",
+            "זמן Θ(n²), זיכרון Θ(1)"
+          ],
+          "answer": 1,
+          "hint": "ללא מעגל מגיעים לסוף; בתוך מעגל המרחק היחסי משתנה בצעד אחד בכל איטרציה.",
+          "explanation": "ללא מעגל, fast מגיע לסוף אחרי מספר לינארי של צעדים. עם מעגל, אחרי הכניסה אליו ההפרש בין הסמנים עובר על כל השאריות של אורך המעגל בתוך סיבוב יחסי אחד. הזמן במקרה הגרוע Θ(n), ונשמר מספר קבוע של הפניות: Θ(1) זיכרון נוסף."
+        }
+      ]
+    },
+    "reversing-a-list": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "מעבר על רשימה ושמירת הפניות זמניות",
+      "prerequisites": [
+        "linked-lists"
+      ],
+      "note": "",
+      "questions": [
+        {
+          "id": "reversing-a-list-1",
+          "kind": "חיזוי פלט",
+          "prompt": "מה יהיה הערך בראש לאחר היפוך הרשימה והעדכון head = prev?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "0"
+          ],
+          "answer": 2,
+          "hint": "בכל איטרציה חוליה אחת מצטרפת לחלק ההפוך, ו־prev נעשה הראש שלו.",
+          "explanation": "החוליות מטופלות בסדר 1, 2, 3. בסוף prev מפנה לחוליה 3, והיא נעשית הראש החדש. הרשימה נקראת כעת 3, 2, 1.",
+          "code": {
+            "java": "Node head = new Node(1);\nhead.next = new Node(2);\nhead.next.next = new Node(3);\nNode prev = null, cur = head;\nwhile (cur != null) {\n    Node next = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = next;\n}\nhead = prev;\nSystem.out.println(head.value);",
+            "csharp": "Node head = new Node(1);\nhead.next = new Node(2);\nhead.next.next = new Node(3);\nNode prev = null, cur = head;\nwhile (cur != null) {\n    Node next = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = next;\n}\nhead = prev;\nSystem.Console.WriteLine(head.value);",
+            "helpersJava": "static class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\n",
+            "helpersCsharp": "class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\n"
+          }
+        },
+        {
+          "id": "reversing-a-list-2",
+          "kind": "מעקב והבנה",
+          "prompt": "בהיפוך רשימה חד־כיוונית, מדוע שומרים את cur.next במשתנה זמני לפני שמבצעים cur.next = prev?",
+          "options": [
+            "כדי לשמור את הגישה להמשך הרשימה שטרם הופך",
+            "כדי ליצור עותק של כל החוליות",
+            "כדי לספור כמה איברים שווים",
+            "כדי לשנות את ערך החוליה"
+          ],
+          "answer": 0,
+          "hint": "ההפניה next של החוליה הנוכחית עומדת לשנות כיוון.",
+          "explanation": "שינוי cur.next מנתק את הקישור הישן להמשך. המשתנה הזמני שומר את החוליה הבאה לטיפול, כך שאפשר להתקדם בלי לאבד את שאר הרשימה. אין צורך להעתיק את החוליות."
+        },
+        {
+          "id": "reversing-a-list-3",
+          "kind": "סיבוכיות",
+          "prompt": "הופכים רשימה חד־כיוונית לא מעגלית בעלת n חוליות באמצעות לולאה ושלוש הפניות, ללא הקצאת חוליות חדשות. מהן סיבוכיות הזמן והזיכרון הנוסף?",
+          "options": [
+            "זמן Θ(n²), זיכרון Θ(1)",
+            "זמן Θ(1), זיכרון Θ(1)",
+            "זמן Θ(n), זיכרון Θ(1)",
+            "זמן Θ(n), זיכרון Θ(n)"
+          ],
+          "answer": 2,
+          "hint": "כמה פעמים מטפלים בכל חוליה, וכמה משתנים נשמרים בלי קשר לאורך הרשימה?",
+          "explanation": "כל חוליה מטופלת פעם אחת, עם מספר קבוע של השמות. לכן זמן הריצה Θ(n). מספר ההפניות הזמניות קבוע, ולכן הזיכרון הנוסף Θ(1). חוליות הקלט אינן נספרות כזיכרון נוסף."
+        }
+      ]
+    },
+    "merge-sorted-lists": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "רשימות ממוינות והשוואת ראשי רשימות",
+      "prerequisites": [
+        "linked-lists",
+        "arrays"
+      ],
+      "note": "בתרגול הרשימות אינן מעגליות ואין להן חוליות משותפות. המיזוג משנה קישורים בחוליות המקור. בשוויון ערכים נבחרת החוליה מהרשימה הראשונה.",
+      "questions": [
+        {
+          "id": "merge-sorted-lists-1",
+          "kind": "חיזוי פלט",
+          "prompt": "מה יודפס עבור ערך החוליה השנייה ברשימה הממוזגת?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "1"
+          ],
+          "answer": 0,
+          "hint": "בכל צעד בוחרים את הראש הקטן יותר מבין שתי הרשימות שנותרו.",
+          "explanation": "הרשימות הן [1, 4] ו־[2, 3]. סדר הבחירה הוא 1, אחריו 2, אחריו 3, ולבסוף מצורף 4. החוליה השנייה מכילה 2.",
+          "code": {
+            "java": "Node a = new Node(1); a.next = new Node(4);\nNode b = new Node(2); b.next = new Node(3);\nNode result = merge(a, b);\nSystem.out.println(result.next.value);",
+            "csharp": "Node a = new Node(1); a.next = new Node(4);\nNode b = new Node(2); b.next = new Node(3);\nNode result = merge(a, b);\nSystem.Console.WriteLine(result.next.value);",
+            "helpersJava": "static class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\nstatic Node merge(Node a, Node b) {\n    Node dummy = new Node(0), tail = dummy;\n    while (a != null && b != null) {\n        if (a.value <= b.value) {\n            tail.next = a; a = a.next;\n        } else {\n            tail.next = b; b = b.next;\n        }\n        tail = tail.next;\n    }\n    tail.next = a != null ? a : b;\n    return dummy.next;\n}",
+            "helpersCsharp": "class Node {\n    public int value;\n    public Node next;\n    public Node(int value) { this.value = value; }\n}\nstatic Node merge(Node a, Node b) {\n    Node dummy = new Node(0), tail = dummy;\n    while (a != null && b != null) {\n        if (a.value <= b.value) {\n            tail.next = a; a = a.next;\n        } else {\n            tail.next = b; b = b.next;\n        }\n        tail = tail.next;\n    }\n    tail.next = a != null ? a : b;\n    return dummy.next;\n}"
+          }
+        },
+        {
+          "id": "merge-sorted-lists-2",
+          "kind": "מעקב והבנה",
+          "prompt": "ממזגים שתי רשימות ממוינות לפי הכלל a.value <= b.value: בוחרים מ־a; אחרת בוחרים מ־b. שני הראשים מכילים 5. איזו חוליה נבחרת תחילה?",
+          "options": [
+            "שתיהן נזרקות ככפילות",
+            "נוצרת בהכרח חוליה חדשה עם 10",
+            "החוליה של a",
+            "החוליה של b"
+          ],
+          "answer": 2,
+          "hint": "הסימן <= כולל גם שוויון.",
+          "explanation": "התנאי מתקיים גם כאשר שני הערכים 5, ולכן נבחרת החוליה של a. החוליה של b נשארת להמשך; המיזוג שומר כפילויות ואינו מסכם ערכים."
+        },
+        {
+          "id": "merge-sorted-lists-3",
+          "kind": "סיבוכיות",
+          "prompt": "ממזגים שתי רשימות ממוינות בעלות n ו־m חוליות, כאשר n ו־m חיוביים, במיזוג איטרטיבי המשנה קישורים ומשתמש בחוליית דמה אחת. מהן סיבוכיות הזמן במקרה הגרוע והזיכרון הנוסף?",
+          "options": [
+            "זמן Θ(log(n + m)), זיכרון Θ(1)",
+            "זמן Θ(nm), זיכרון Θ(1)",
+            "זמן Θ(n + m), זיכרון Θ(1)",
+            "זמן Θ(n + m), זיכרון Θ(n + m)"
+          ],
+          "answer": 2,
+          "hint": "כל בחירה מקדמת ראש אחד; בסוף אפשר לצרף את יתרת הרשימה בקישור אחד.",
+          "explanation": "מספר הבחירות אינו עולה על n + m, וקלטים משולבים יכולים לדרוש מספר לינארי של בחירות. לכן הזמן במקרה הגרוע Θ(n + m). נשמרות הפניות קבועות וחוליית דמה אחת בלבד: Θ(1) זיכרון נוסף. אם מרחיבים את תחום הקלט גם למקרה שאחת הרשימות ריקה, אפשר לצרף את השנייה מיד."
+        }
+      ]
+    },
+    "lru-cache": {
+      "revision": 1,
+      "level": "מתקדמת",
+      "basics": "מפתח וערך, סדר שימוש והיכרות בסיסית עם מפת גיבוב",
+      "prerequisites": [
+        "doubly-linked-lists",
+        "hash-tables"
+      ],
+      "note": "מפת גיבוב מאפשרת גישה צפויה בזמן קבוע תחת הנחות גיבוב מתאימות; אין זו הבטחה לזמן קבוע בכל מקרה. הרשימה בשאלת הפלט מדמה רק את סדר השימוש, ולא מימוש מלא של מטמון יעיל.",
+      "questions": [
+        {
+          "id": "lru-cache-1",
+          "kind": "חיזוי פלט",
+          "prompt": "הרשימה מדמה סדר שימוש במטמון בעל קיבולת 2: הראש הוא האחרון שהיה בשימוש. לאחר הכנסת A ואז B, משתמשים שוב ב־A ומעבירים אותו לראש. איזה מפתח יודפס כמועמד לפינוי?",
+          "options": [
+            "C",
+            "אף מפתח",
+            "A",
+            "B"
+          ],
+          "answer": 3,
+          "hint": "שימוש ב־A הופך אותו לחדש ביותר מבחינת שימוש, גם אם הוא הוכנס לפני B.",
+          "explanation": "אחרי שתי ההכנסות הסדר מהראש לזנב הוא [B, A]. השימוש ב־A משנה אותו ל־[A, B]. לכן B הוא זה שלא היה בשימוש הכי הרבה זמן והוא יודפס.",
+          "code": {
+            "java": "java.util.LinkedList<String> order = new java.util.LinkedList<String>();\norder.addFirst(\"A\");\norder.addFirst(\"B\");\norder.remove(\"A\");\norder.addFirst(\"A\");\nSystem.out.println(order.getLast());",
+            "csharp": "System.Collections.Generic.LinkedList<string> order =\n    new System.Collections.Generic.LinkedList<string>();\norder.AddFirst(\"A\");\norder.AddFirst(\"B\");\norder.Remove(\"A\");\norder.AddFirst(\"A\");\nSystem.Console.WriteLine(order.Last.Value);",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "lru-cache-2",
+          "kind": "מעקב והבנה",
+          "prompt": "מטמון LRU מלא מכיל את המפתחות A ו־B, כאשר B היה בשימוש לאחרונה יותר. מבצעים get(A) מוצלח ואז מכניסים מפתח חדש C. איזה מפתח יש לפנות?",
+          "options": [
+            "את שני המפתחות A ו־B",
+            "A, כי הוכנס ראשון",
+            "B, כי A היה בשימוש זה עתה",
+            "C, כי הוא החדש ביותר"
+          ],
+          "answer": 2,
+          "hint": "LRU מתייחס לשימוש האחרון, לא רק לסדר ההכנסה.",
+          "explanation": "get(A) מעדכן את A להיות האחרון שהיה בשימוש. B נעשה הוותיק מבחינת שימוש, ולכן מפנים אותו כדי להכניס את C. נשארים A ו־C."
+        },
+        {
+          "id": "lru-cache-3",
+          "kind": "סיבוכיות",
+          "prompt": "מטמון LRU ממומש באמצעות רשימה דו־כיוונית ומפת גיבוב הממפה מפתחות ישירות לחוליות. בהנחת זמן צפוי Θ(1) לפעולת מפה וללא שינוי גודלה, מהו הזמן הצפוי ל־get מוצלח ולעדכון מיקום החוליה?",
+          "options": [
+            "Θ(n), כי תמיד סורקים את הרשימה",
+            "Θ(log n), בגלל הרשימה",
+            "Θ(1)",
+            "Θ(n²)"
+          ],
+          "answer": 2,
+          "hint": "המפה מספקת את החוליה עצמה; אין צורך לחפש אותה שוב ברשימה.",
+          "explanation": "החיפוש במפה עולה זמן צפוי קבוע לפי ההנחה. ניתוק החוליה וחיבורה לראש דורשים מספר קבוע של שינויי קישורים. לכן הזמן הצפוי Θ(1). חיפוש לפי ערך ברשימה בלבד, כמו בהדגמת הפלט הפשוטה, אינו בעל אותה עלות."
+        }
+      ]
+    },
+    "stacks": {
+      "revision": 1,
+      "level": "בסיסית",
+      "basics": "פעולות הוספה והסרה, LIFO",
+      "prerequisites": [
+        "arrays",
+        "linked-lists"
+      ],
+      "note": "בתרגול נעשה שימוש ב־ArrayDeque של Java וב־Stack של C#. דחיפה למבנה המגובה במערך דינמי עשויה לדרוש הגדלה; יש להבחין בין זמן לפעולה בודדת לעלות לשיעורין.",
+      "questions": [
+        {
+          "id": "stacks-1",
+          "kind": "חיזוי פלט",
+          "prompt": "מה יודפס לאחר שתי דחיפות ושליפה אחת?",
+          "options": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "answer": 1,
+          "hint": "הערך שנדחף אחרון הוא הראשון שנשלף; peek אינו מסיר את הערך הבא.",
+          "explanation": "המחסנית מכילה תחילה 10 ומעליו 20. השליפה מסירה את 20. בראש נשאר 10, והוא הערך שמחזירה פעולת ההצצה.",
+          "code": {
+            "java": "java.util.ArrayDeque<Integer> s = new java.util.ArrayDeque<Integer>();\ns.push(10);\ns.push(20);\ns.pop();\nSystem.out.println(s.peek());",
+            "csharp": "System.Collections.Generic.Stack<int> s =\n    new System.Collections.Generic.Stack<int>();\ns.Push(10);\ns.Push(20);\ns.Pop();\nSystem.Console.WriteLine(s.Peek());",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "stacks-2",
+          "kind": "מעקב והבנה",
+          "prompt": "דוחפים למחסנית ריקה את 1, אחריו 2 ואחריו 3, ללא שליפות ביניהם. מהו סדר שלוש השליפות שירוקנו אותה?",
+          "options": [
+            "1, 2, 3",
+            "2, 1, 3",
+            "3, 2, 1",
+            "3, 1, 2"
+          ],
+          "answer": 2,
+          "hint": "במחסנית הסדר הוא אחרון נכנס, ראשון יוצא.",
+          "explanation": "3 נמצא בראש ולכן יוצא ראשון, אחריו 2 ולבסוף 1. כל שליפה חושפת את האיבר שמתחת לזה שהוסר."
+        },
+        {
+          "id": "stacks-3",
+          "kind": "סיבוכיות",
+          "prompt": "מחסנית ממומשת ברשימה חד־כיוונית, כאשר ראש הרשימה הוא ראש המחסנית. מהו זמן הסרת האיבר העליון, בהנחה שהמחסנית אינה ריקה?",
+          "options": [
+            "Θ(log n)",
+            "Θ(1)",
+            "Θ(n²)",
+            "Θ(n)"
+          ],
+          "answer": 1,
+          "hint": "האם צריך לחפש חוליה או רק לעדכן את הראש להפניה הבאה?",
+          "explanation": "שומרים את ערך הראש ומעדכנים את head ל־head.next. מספר הפעולות קבוע ואינו תלוי באורך המחסנית, ולכן הזמן Θ(1)."
+        }
+      ]
+    },
+    "balanced-brackets": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "תווים, תנאים ועקרון LIFO",
+      "prerequisites": [
+        "stacks"
+      ],
+      "note": "הקלט בתרגול מכיל רק את התווים (, ), [, ]. מחרוזת ריקה נחשבת מאוזנת. פעולת הבדיקה חייבת לזהות גם סוגר ללא פותח וגם פותחים שנשארו בסוף.",
+      "questions": [
+        {
+          "id": "balanced-brackets-1",
+          "kind": "חיזוי פלט",
+          "prompt": "הפעולה מחזירה אם הסוגריים מאוזנים. הקוד מדפיס 1 במקרה מאוזן ו־0 אחרת. מה יודפס עבור ([)]?",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "תתרחש שגיאה"
+          ],
+          "answer": 0,
+          "hint": "בעת קריאת הסוגר ) הפותח האחרון שעדיין ממתין הוא [.",
+          "explanation": "אחרי קריאת ( ואז [, ראש המחסנית הוא [. הסוגר ) אינו מתאים לו, ולכן valid מחזירה false והקוד מדפיס 0. מספר שווה של פותחים וסוגרים אינו מספיק.",
+          "code": {
+            "java": "System.out.println(valid(\"([)]\") ? 1 : 0);",
+            "csharp": "System.Console.WriteLine(valid(\"([)]\") ? 1 : 0);",
+            "helpersJava": "static boolean valid(String text) {\n    java.util.ArrayDeque<Character> s = new java.util.ArrayDeque<Character>();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == '(' || c == '[') s.push(c);\n        else {\n            if (s.isEmpty()) return false;\n            char open = s.pop();\n            if ((c == ')' && open != '(') ||\n                (c == ']' && open != '[')) return false;\n        }\n    }\n    return s.isEmpty();\n}",
+            "helpersCsharp": "static bool valid(string text) {\n    System.Collections.Generic.Stack<char> s = new System.Collections.Generic.Stack<char>();\n    for (int i = 0; i < text.Length; i++) {\n        char c = text[i];\n        if (c == '(' || c == '[') s.Push(c);\n        else {\n            if ((s.Count == 0)) return false;\n            char open = s.Pop();\n            if ((c == ')' && open != '(') ||\n                (c == ']' && open != '[')) return false;\n        }\n    }\n    return (s.Count == 0);\n}"
+          }
+        },
+        {
+          "id": "balanced-brackets-2",
+          "kind": "מעקב והבנה",
+          "prompt": "איזו מהמחרוזות הבאות אינה מאוזנת, אף שמספר הפותחים שווה למספר הסוגרים מכל סוג?",
+          "options": [
+            "[()]",
+            "()[]",
+            "([)]",
+            "([])"
+          ],
+          "answer": 2,
+          "hint": "יש לשמור גם על סדר קינון תקין, לא רק על ספירת התווים.",
+          "explanation": "ב־([)] הסוגר ) מופיע כש־[ הוא הפותח האחרון שטרם נסגר, ולכן הסוגים אינם מתאימים. שלוש האפשרויות האחרות נסגרות בסדר הנכון."
+        },
+        {
+          "id": "balanced-brackets-3",
+          "kind": "סיבוכיות",
+          "prompt": "בודקים מחרוזת בת n תווי סוגריים באמצעות מעבר אחד ומחסנית. מהן סיבוכיות הזמן והזיכרון הנוסף במקרה הגרוע?",
+          "options": [
+            "זמן Θ(n²), זיכרון Θ(n)",
+            "זמן Θ(log n), זיכרון Θ(n)",
+            "זמן Θ(n), זיכרון Θ(n)",
+            "זמן Θ(n), זיכרון Θ(1)"
+          ],
+          "answer": 2,
+          "hint": "חשבו גם על קלט עם רצף ארוך של פותחים לפני שמגיעים לסוגרים.",
+          "explanation": "כל תו מטופל בזמן קבוע, ולכן במקרה הגרוע זמן הריצה Θ(n). אפשר לצבור מספר לינארי של פותחים במחסנית, ולכן הזיכרון הנוסף במקרה הגרוע Θ(n)."
+        }
+      ]
+    },
+    "queues": {
+      "revision": 1,
+      "level": "בסיסית",
+      "basics": "פעולות הוספה והסרה, FIFO",
+      "prerequisites": [
+        "arrays",
+        "linked-lists"
+      ],
+      "note": "תנועת האיברים בתרשים היא המחשה. במימוש יעיל אין צורך להזיז פיזית את כל האיברים בכל הוצאה; אפשר לעדכן הפניה או אינדקס לחזית.",
+      "questions": [
+        {
+          "id": "queues-1",
+          "kind": "חיזוי פלט",
+          "prompt": "מה יודפס לאחר רצף הפעולות על התור?",
+          "options": [
+            "20",
+            "30",
+            "0",
+            "10"
+          ],
+          "answer": 0,
+          "hint": "שמרו על סדר ההכנסה של האיברים שטרם הוצאו.",
+          "explanation": "אחרי הוספת 10 ו־20, ההוצאה הראשונה מסירה 10. אחרי הוספת 30 התור הוא [20, 30] מהחזית לאחור. ההוצאה הבאה מחזירה 20.",
+          "code": {
+            "java": "java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<Integer>();\nq.addLast(10);\nq.addLast(20);\nq.removeFirst();\nq.addLast(30);\nSystem.out.println(q.removeFirst());",
+            "csharp": "System.Collections.Generic.Queue<int> q =\n    new System.Collections.Generic.Queue<int>();\nq.Enqueue(10);\nq.Enqueue(20);\nq.Dequeue();\nq.Enqueue(30);\nSystem.Console.WriteLine(q.Dequeue());",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "queues-2",
+          "kind": "מעקב והבנה",
+          "prompt": "בתור לא ריק מבצעים פעולת הצצה בחזית, ללא הוצאה. מה משתנה בתור?",
+          "options": [
+            "סדר האיברים וגודל התור נשארים ללא שינוי",
+            "כל האיברים מתהפכים",
+            "האיבר שבחזית עובר לסוף",
+            "האיבר שבחזית נמחק"
+          ],
+          "answer": 0,
+          "hint": "הבחינו בין peek או front לבין dequeue.",
+          "explanation": "הצצה מחזירה את ערך האיבר שבחזית בלי להסיר אותו. מספר האיברים וסדרם אינם משתנים."
+        },
+        {
+          "id": "queues-3",
+          "kind": "סיבוכיות",
+          "prompt": "תור ממומש ברשימה חד־כיוונית עם הפניות לחזית ולזנב. נתונה חוליה חדשה, ומוסיפים אותה בסוף תוך עדכון הזנב. מהי סיבוכיות הזמן, ללא הקצאת החוליה?",
+          "options": [
+            "Θ(n²)",
+            "Θ(1)",
+            "Θ(log n)",
+            "Θ(n)"
+          ],
+          "answer": 1,
+          "hint": "הזנב כבר נגיש ישירות; אין צורך לעבור מהחזית עד הסוף.",
+          "explanation": "מחברים את הזנב הישן לחוליה החדשה ומעדכנים את הזנב. גם המקרה הריק דורש מספר קבוע של עדכוני הפניות. לכן זמן ההוספה Θ(1)."
+        }
+      ]
+    },
+    "circular-buffer": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "אינדקסים ושארית בחלוקה",
+      "prerequisites": [
+        "queues",
+        "arrays"
+      ],
+      "note": "נניח קיבולת חיובית קבועה, head מציין את האיבר הבא להוצאה ו־tail את המקום הבא להכנסה. כדי להבחין בין מלא לריק שומרים גם מונה איברים. הכנסה לחוצץ מלא נדחית ואינה דורסת איברים.",
+      "questions": [
+        {
+          "id": "circular-buffer-1",
+          "kind": "חיזוי פלט",
+          "prompt": "חוצץ בקיבולת 4 מתחיל ריק עם head = tail = 3. מכניסים 7 ואז 9 ומוציאים את האיבר הראשון באמצעות קידום head. איזה ערך נמצא כעת בחזית ויודפס?",
+          "options": [
+            "9",
+            "תתרחש שגיאה",
+            "0",
+            "7"
+          ],
+          "answer": 0,
+          "hint": "אחרי תא 3 חוזרים לתא 0. בדוגמה ידוע שיש מקום לשתי ההכנסות ושיש איבר להוצאה.",
+          "explanation": "7 נכתב בתא 3 ו־9 בתא 0. הוצאת 7 מקדמת את head מ־3 ל־0, ולכן החזית החדשה מכילה 9. לא הוזזו איברים במערך.",
+          "code": {
+            "java": "int[] buffer = new int[4];\nint head = 3, tail = 3;\nbuffer[tail] = 7; tail = (tail + 1) % 4;\nbuffer[tail] = 9; tail = (tail + 1) % 4;\nhead = (head + 1) % 4;\nSystem.out.println(buffer[head]);",
+            "csharp": "int[] buffer = new int[4];\nint head = 3, tail = 3;\nbuffer[tail] = 7; tail = (tail + 1) % 4;\nbuffer[tail] = 9; tail = (tail + 1) % 4;\nhead = (head + 1) % 4;\nSystem.Console.WriteLine(buffer[head]);",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "circular-buffer-2",
+          "kind": "מעקב והבנה",
+          "prompt": "בחוצץ מעגלי בקיבולת 4 משתמשים בכל ארבעת התאים ושומרים מונה size. אם head == tail, כיצד מבדילים בין מצב ריק למלא?",
+          "options": [
+            "אי אפשר להבחין גם כשיש מונה",
+            "head == tail אומר תמיד ריק",
+            "head == tail אומר תמיד מלא",
+            "size == 0 פירושו ריק, ו־size == 4 פירושו מלא"
+          ],
+          "answer": 3,
+          "hint": "האינדקסים יכולים להיפגש גם לאחר סיבוב מלא של הכנסות.",
+          "explanation": "כיוון שמשתמשים בכל התאים, head ו־tail יכולים להיות שווים גם במצב ריק וגם במצב מלא. המונה מבדיל: 0 איברים לעומת 4 איברים. קיימות מוסכמות אחרות, אך זו המוסכמה הנתונה."
+        },
+        {
+          "id": "circular-buffer-3",
+          "kind": "סיבוכיות",
+          "prompt": "בחוצץ מעגלי בעל קיבולת קבועה, מהי סיבוכיות הזמן להכנסה חוקית או להוצאה חוקית, ללא הגדלת המערך ובמודל שבו גישה לתא ושארית בחלוקה הן פעולות קבועות?",
+          "options": [
+            "Θ(n)",
+            "Θ(log n)",
+            "Θ(1)",
+            "Θ(n²)"
+          ],
+          "answer": 2,
+          "hint": "בכל פעולה ניגשים לתא אחד ומעדכנים אינדקס ומונה.",
+          "explanation": "מספר הגישות והעדכונים קבוע. אין הזזה של שאר האיברים ואין הקצאה או העתקה לצורך הגדלה, ולכן זמן כל פעולה חוקית Θ(1)."
+        }
+      ]
+    },
+    "deques": {
+      "revision": 1,
+      "level": "בינונית",
+      "basics": "הבדלים בין תור למחסנית והיכרות עם שני קצוות",
+      "prerequisites": [
+        "queues",
+        "stacks",
+        "doubly-linked-lists"
+      ],
+      "note": "ב־Java משתמשים כאן ב־ArrayDeque וב־C# ברשימה דו־כיוונית. הגדלת מערך עשויה להשפיע על עלות פעולה בודדת; שאלת הסיבוכיות מציינת במפורש מימוש ברשימה.",
+      "questions": [
+        {
+          "id": "deques-1",
+          "kind": "חיזוי פלט",
+          "prompt": "מה יודפס לאחר ההוספות וההסרה מהקצה האחורי? הסדר מתואר מהחזית לאחור.",
+          "options": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "answer": 2,
+          "hint": "אחרי שלוש ההוספות הסדר הוא [20, 10, 30].",
+          "explanation": "ההסרה מאחור מוציאה 30 ומשאירה [20, 10]. ההסרה מהחזית מחזירה 20, וזהו הערך שמודפס בשתי השפות.",
+          "code": {
+            "java": "java.util.ArrayDeque<Integer> d = new java.util.ArrayDeque<Integer>();\nd.addLast(10);\nd.addFirst(20);\nd.addLast(30);\nd.removeLast();\nSystem.out.println(d.removeFirst());",
+            "csharp": "System.Collections.Generic.LinkedList<int> d =\n    new System.Collections.Generic.LinkedList<int>();\nd.AddLast(10);\nd.AddFirst(20);\nd.AddLast(30);\nd.RemoveLast();\nint value = d.First.Value;\nd.RemoveFirst();\nSystem.Console.WriteLine(value);",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "deques-2",
+          "kind": "מעקב והבנה",
+          "prompt": "איזה שימוש בתור דו־כיווני מממש התנהגות FIFO של תור רגיל?",
+          "options": [
+            "הוספה מאחור והסרה מהחזית",
+            "הוספה מאחור והסרה מאחור",
+            "הוספה מלפנים והסרה מלפנים",
+            "הסרה תמיד מהקצה עם הערך הגדול יותר"
+          ],
+          "answer": 0,
+          "hint": "האיבר הוותיק צריך לצאת לפני האיברים שנוספו אחריו.",
+          "explanation": "כשמוסיפים מאחור ומסירים מהחזית, האיבר שהוכנס ראשון מגיע ראשון להוצאה. הוספה והסרה באותו קצה נותנות התנהגות LIFO."
+        },
+        {
+          "id": "deques-3",
+          "kind": "סיבוכיות",
+          "prompt": "תור דו־כיווני ממומש ברשימה דו־כיוונית עם head ו־tail. מהי סיבוכיות הזמן להסרת איבר מכל אחד משני הקצוות, כשהמבנה אינו ריק?",
+          "options": [
+            "Θ(1)",
+            "Θ(log n)",
+            "Θ(n²)",
+            "Θ(n)"
+          ],
+          "answer": 0,
+          "hint": "כל קצה ושכנו נגישים ישירות דרך ההפניות הקיימות.",
+          "explanation": "מעדכנים מספר קבוע של הפניות בקצה שנבחר. במקרה של חוליה יחידה מעדכנים את שני הקצוות. אין צורך בסריקה, ולכן כל אחת משתי פעולות ההסרה עולה Θ(1)."
+        }
+      ]
+    },
+    "monotonic-stack": {
+      "revision": 1,
+      "level": "מתקדמת",
+      "basics": "מחסנית, אינדקסים וניתוח רצף פעולות",
+      "prerequisites": [
+        "stacks",
+        "arrays",
+        "big-o"
+      ],
+      "note": "מחפשים כאן את האיבר הראשון מימין שערכו גדול ממש. ערך שווה אינו תשובה. כל אינדקס נדחף פעם אחת ונשלף לכל היותר פעם אחת; חלק מהאינדקסים עשויים להישאר במחסנית בסיום.",
+      "questions": [
+        {
+          "id": "monotonic-stack-1",
+          "kind": "חיזוי פלט",
+          "prompt": "הקוד מחפש לכל איבר את הערך הגדול ממש הבא מימינו. מה יודפס עבור האיבר הראשון?",
+          "options": [
+            "-1",
+            "2",
+            "3",
+            "0"
+          ],
+          "answer": 2,
+          "hint": "ההשוואה בלולאה היא < ולא <=. הערך השני, שגם הוא 2, אינו גדול ממש.",
+          "explanation": "שני האיברים שערכם 2 נשארים בהמתנה עד שמגיע 3. אז שניהם נשלפים ומקבלים תשובה 3. לכן answer[0] הוא 3.",
+          "code": {
+            "java": "int[] a = {2, 2, 3};\nint[] answer = {-1, -1, -1};\njava.util.ArrayDeque<Integer> s = new java.util.ArrayDeque<Integer>();\nfor (int i = 0; i < 3; i++) {\n    while (!s.isEmpty() && a[s.peek()] < a[i])\n        answer[s.pop()] = a[i];\n    s.push(i);\n}\nSystem.out.println(answer[0]);",
+            "csharp": "int[] a = {2, 2, 3};\nint[] answer = {-1, -1, -1};\nSystem.Collections.Generic.Stack<int> s = new System.Collections.Generic.Stack<int>();\nfor (int i = 0; i < 3; i++) {\n    while (s.Count > 0 && a[s.Peek()] < a[i])\n        answer[s.Pop()] = a[i];\n    s.Push(i);\n}\nSystem.Console.WriteLine(answer[0]);",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "monotonic-stack-2",
+          "kind": "מעקב והבנה",
+          "prompt": "מחסנית הערכים הממתינים לגדול ממש הבא היא [5, 3, 3] מהתחתית לראש. מגיע הערך 4: שולפים כל ערך קטן ממנו, ואז דוחפים אותו. מה יהיה תוכן המחסנית מהתחתית לראש?",
+          "options": [
+            "[4]",
+            "[5, 4]",
+            "[5, 3, 4]",
+            "[5, 3, 3, 4]"
+          ],
+          "answer": 1,
+          "hint": "יש לבדוק שוב את הראש אחרי כל שליפה, ולא לעצור אחרי השליפה הראשונה.",
+          "explanation": "שני הערכים 3 קטנים מ־4 ולכן נשלפים. 5 אינו קטן מ־4 ולכן נשאר. לאחר דחיפת 4 המחסנית היא [5, 4]."
+        },
+        {
+          "id": "monotonic-stack-3",
+          "kind": "סיבוכיות",
+          "prompt": "באלגוריתם המחסנית המונוטונית כל אחד מ־n האינדקסים נדחף פעם אחת ונשלף לכל היותר פעם אחת. מהי סיבוכיות הזמן הכוללת, בהנחת פעולת מחסנית בזמן קבוע?",
+          "options": [
+            "Θ(log n)",
+            "Θ(1)",
+            "Θ(n²), כי יש לולאה בתוך לולאה",
+            "Θ(n)"
+          ],
+          "answer": 3,
+          "hint": "סכמו את כלל הדחיפות והשליפות לאורך הריצה, במקום להכפיל חסמים של לולאות.",
+          "explanation": "יש n דחיפות ולכל היותר n שליפות. בנוסף יש מעבר על n האיברים ומספר לינארי של בדיקות תנאי. לכן הזמן הכולל Θ(n), גם אם הגעת איבר יחיד גורמת לשליפות רבות."
+        }
+      ]
+    },
+    "monotonic-queue": {
+      "revision": 1,
+      "level": "מתקדמת",
+      "basics": "חלון הזזה, אינדקסים ותור דו־כיווני",
+      "prerequisites": [
+        "sliding-window",
+        "deques",
+        "big-o"
+      ],
+      "note": "התור שומר אינדקסים, כך שניתן לזהות איברים שיצאו מהחלון. בקוד שומרים את החדש מבין ערכים שווים, כי הוא יישאר בחלון לפחות כמו הישן.",
+      "questions": [
+        {
+          "id": "monotonic-queue-1",
+          "kind": "חיזוי פלט",
+          "prompt": "הקוד מדפיס את המקסימום בכל חלון באורך 2. איזה רצף יודפס, שורה אחת לכל חלון?",
+          "options": [
+            "3 ואז 2",
+            "3 ואז 3",
+            "2 ואז 3",
+            "1 ואז 3"
+          ],
+          "answer": 1,
+          "hint": "החלונות הם [1, 3] ואחריו [3, 2].",
+          "explanation": "המקסימום בחלון הראשון הוא 3, וגם בחלון השני הוא 3. האינדקס של 3 עדיין בתוך שני החלונות ולכן נשאר מועמד בשניהם.",
+          "code": {
+            "java": "int[] a = {1, 3, 2};\nint k = 2;\njava.util.ArrayDeque<Integer> d = new java.util.ArrayDeque<Integer>();\nfor (int i = 0; i < 3; i++) {\n    while (!d.isEmpty() && d.peekFirst() <= i - k) d.removeFirst();\n    while (!d.isEmpty() && a[d.peekLast()] <= a[i]) d.removeLast();\n    d.addLast(i);\n    if (i >= k - 1) System.out.println(a[d.peekFirst()]);\n}",
+            "csharp": "int[] a = {1, 3, 2};\nint k = 2;\nSystem.Collections.Generic.LinkedList<int> d = new System.Collections.Generic.LinkedList<int>();\nfor (int i = 0; i < 3; i++) {\n    while (d.Count > 0 && d.First.Value <= i - k) d.RemoveFirst();\n    while (d.Count > 0 && a[d.Last.Value] <= a[i]) d.RemoveLast();\n    d.AddLast(i);\n    if (i >= k - 1) System.Console.WriteLine(a[d.First.Value]);\n}",
+            "helpersJava": "",
+            "helpersCsharp": ""
+          }
+        },
+        {
+          "id": "monotonic-queue-2",
+          "kind": "מעקב והבנה",
+          "prompt": "בחלון באורך 3 שהקצה הימני שלו הוא אינדקס 5, אילו אינדקסים נמצאים בחלון, ואיזה מבין המועמדים באינדקסים 2 ו־4 חייב לצאת בגלל פקיעת תוקף?",
+          "options": [
+            "החלון הוא 3 עד 5; אינדקס 4 יוצא",
+            "החלון הוא 4 עד 5; שניהם יוצאים",
+            "החלון הוא 2 עד 5; אף אחד אינו יוצא",
+            "החלון הוא 3 עד 5; אינדקס 2 יוצא"
+          ],
+          "answer": 3,
+          "hint": "הקצה השמאלי הוא i − k + 1, כאשר i הוא הקצה הימני.",
+          "explanation": "הקצה השמאלי הוא 5 − 3 + 1 = 3, ולכן החלון כולל את האינדקסים 3, 4, 5. אינדקס 2 כבר מחוץ לחלון ויש להסירו גם אם הערך בו גדול מאוד."
+        },
+        {
+          "id": "monotonic-queue-3",
+          "kind": "סיבוכיות",
+          "prompt": "מחשבים מקסימום לכל חלון באורך k במערך באורך n, כאשר 1 ≤ k ≤ n, באמצעות תור מונוטוני. מהן סיבוכיות הזמן הכוללת והזיכרון הנוסף במקרה הגרוע, ללא אחסון הפלט?",
+          "options": [
+            "זמן Θ(log n), זיכרון Θ(n)",
+            "זמן Θ(nk), זיכרון Θ(k)",
+            "זמן Θ(n), זיכרון Θ(1) לכל k",
+            "זמן Θ(n), זיכרון Θ(k)"
+          ],
+          "answer": 3,
+          "hint": "כל אינדקס נכנס פעם אחת ויוצא לכל היותר פעם אחת. ברצף יורד אפשר לשמור את כל k מועמדי החלון.",
+          "explanation": "סך הכניסות וההוצאות לינארי, ולכן זמן הריצה Θ(n). ברצף יורד התור עשוי להחזיק k אינדקסים מהחלון הנוכחי, ולכן הזיכרון הנוסף במקרה הגרוע Θ(k). הפלט אינו נכלל בספירה זו."
+        }
+      ]
+    }
+  }
+}
