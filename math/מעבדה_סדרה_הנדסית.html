@@ -10,10 +10,10 @@
         <title>
             מעבדה אינטראקטיבית — סדרה הנדסית אינסופית מתכנסת
         </title>
-        <link href="https://cdn.jsdelivr.net/npm/jsxgraph/distrib/jsxgraph.css" rel="stylesheet"/>
+        <link href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.1/distrib/jsxgraph.css" rel="stylesheet"/>
         <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','style','textarea','pre']}};</script>
-        <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-        <script defer="" src="https://cdn.jsdelivr.net/npm/jsxgraph/distrib/jsxgraphcore.js"></script>
+        <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+        <script defer="" src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.1/distrib/jsxgraphcore.js"></script>
         <style>
             :root{--navy:#123255;--blue:#2463a2;--teal:#008f8a;--green:#237f60;--orange:#e08c33;--red:#b73b53;--paper:#fff;--bg:#edf3fa;--line:#c9d9e8;--muted:#576c83}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#18314b;font:16px/1.55 Arial,"Noto Sans Hebrew",sans-serif}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}.top{position:sticky;top:0;z-index:12;background:#fff;border-bottom:2px solid #d5e2ec;padding:11px clamp(14px,3vw,42px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 3px 12px #12325510}.logo{font-weight:800;font-size:20px;color:var(--navy)}.sub{font-size:12px;color:var(--muted)}.top nav{display:flex;gap:7px;flex-wrap:wrap}
 .top button,.btn{background:#fff;color:var(--navy);border:2px solid var(--line);border-radius:6px;padding:4px 12px;font-weight:700}
@@ -50,7 +50,40 @@
         .metric .vfrac,.sum-term .vfrac,.sum-total .vfrac{max-width:100%;overflow-wrap:anywhere}
 .sum-term,.sum-total,.sum-update{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:15px}.sum-term,.sum-total{font-size:16px}.layout>*{min-width:0}}
- .sidebar,.lessons,.settings,.chartpanel{min-width:0}.metric .vfrac{white-space:normal}.metric .vfrac>span{max-width:100%;overflow-wrap:anywhere}@media(max-width:1030px){.shell{grid-template-columns:minmax(0,1fr)}} </style>
+ .sidebar,.lessons,.settings,.chartpanel{min-width:0}.metric .vfrac{white-space:normal}.metric .vfrac>span{max-width:100%;overflow-wrap:anywhere}@media(max-width:1030px){.shell{grid-template-columns:minmax(0,1fr)}} @media(max-width:620px){.formula{min-width:0;font-size:15px}.formula mjx-container svg{max-width:100%;height:auto}} @media(max-width:340px){.settings{grid-template-columns:minmax(0,1fr)}.buttons{flex-wrap:wrap}.formula{min-width:0;font-size:15px}.formula mjx-container svg{max-width:100%;height:auto}} 
+@page { size: A4; margin: 10mm; }
+@media print {
+ body{background:white;font-size:13px;line-height:1.35}
+ .shell{padding:0;margin:0;max-width:none}
+ .panel{padding:8px;margin:0 0 8px;border-radius:8px;break-inside:auto}
+ h1{font-size:22px;margin:2px 0 5px} h2{font-size:17px}
+ #moduleIntro{margin:0 0 6px}
+ .layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
+ .chartpanel{padding:5px}.viz{height:235px}
+ .factline{margin:4px 0;font-size:12px}
+ .settings{grid-template-columns:minmax(0,1fr);gap:6px}
+ .control{padding:5px;border-width:1px}.control input[type=range]{display:none}
+ .formula{font-size:14px;min-width:0;overflow:visible}
+ .formula mjx-container svg{max-width:100%;height:auto}
+ #sumBuilder{padding:5px;break-inside:auto}
+ .sum-track{min-height:0;padding:4px;gap:4px;break-inside:auto}
+ .sum-term,.sum-total{padding:3px 5px;min-width:36px;font-size:15px;break-inside:avoid}
+ .sum-term small,.sum-total small{font-size:10px}
+ .sum-plus,.sum-equals{font-size:16px}
+ .sum-term.latest{animation:none}
+ .showcase{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .showcase button{padding:7px;break-inside:avoid}
+ .explain{padding:7px}
+}
+
+.signed-frac{display:inline-flex;align-items:center;gap:2px;direction:ltr;white-space:nowrap;max-width:100%}
+.frac-sign{flex:none}
+.mobile-summary{display:none}
+@media screen and (max-width:620px){
+ .mobile-summary:not(:empty){display:block;font-size:14px;line-height:1.4;text-align:center;overflow-wrap:anywhere;padding:8px 4px 0}
+ .mobile-summary bdi{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+}
+</style>
     </head>
     <body>
         <div class="shell">
@@ -61,7 +94,7 @@
                 <div class="lessons" id="lessonNav">
                 </div>
             </aside>
-            <main class="main">
+            <main class="main page">
                 <section class="panel" id="home">
                     <h1>
                         איך סכום של אינסוף איברים יכול להיות מספר סופי?
@@ -87,9 +120,10 @@
                         </p>
                         <div class="layout">
                             <div class="chartpanel">
-                                <div aria-label="הדמיה אינטראקטיבית" class="viz" id="viz">
+                                <div aria-label="הדמיה אינטראקטיבית" class="viz" id="viz" role="img">
                                 </div>
                                 
+                                <div class="mobile-summary" id="mobileChartSummary"></div>
                                 <p class="factline" id="figureNote">
                                 </p>
                             </div>
@@ -178,7 +212,7 @@ let mode='home', moduleId=0, step=0, params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:1}, pl
             }
             function fmtPercent(x){return (x*100).toFixed(2);}
             function fmtTex(x){const t=fmt(x);const m=t.match(/^(-?)(\d+)\/(\d+)$/);return m?(m[1]+'\\frac{'+m[2]+'}{'+m[3]+'}'):t;}
-            function fracHTML(t){return String(t).replace(/(-?)(\d+)\/(\d+)/g,(_,sign,a,b)=>`${sign}<span class="vfrac"><span>${a}</span><span>${b}</span></span>`)};
+            function fracHTML(t){return String(t).replace(/(-?)(\d+)\/(\d+)/g,(_,sign,a,b)=>`${sign?'<span class="signed-frac"><span class="frac-sign">-</span>':''}<span class="vfrac"><span>${a}</span><span>${b}</span></span>${sign?'</span>':''}`)};
             
             const sum=(a,q,n)=>q===1?a*n:a*(1-Math.pow(q,n))/(1-q);
             const inf=(a,q)=>Math.abs(q)<1?a/(1-q):NaN;
@@ -206,7 +240,7 @@ let mode='home', moduleId=0, step=0, params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:1}, pl
  const panel=$('sumBuilder'),neg=panel.innerHTML;
  params.q=-params.q;try{renderSumBuilder()}finally{params.q=-params.q}
  panel.innerHTML='<b>מנה חיובית</b>'+panel.innerHTML+'<b>מנה שלילית</b>'+neg;
- }$('figureNote').textContent=d.note;renderGraphic();math();}
+ }$('figureNote').textContent=d.note;const summary=$('mobileChartSummary');summary.replaceChildren();if([0,1,2,8,9,10].includes(i)){const e=exactSeries(step);const bdi=document.createElement('bdi');bdi.dir='ltr';bdi.textContent='S'+step+' = '+e.sum+'; S = '+e.limit;summary.append(bdi);if(i===1){const label=document.createElement('div');label.textContent=rectangleCaption(params.p,step);summary.append(label);}}$('viz').setAttribute('aria-label',[names[i],intros[i],String(step),...d.metrics.map(([key,value])=>key+': '+value),d.note].filter(Boolean).join('. '));renderGraphic();math();}
             // Sliders use twentieths. Keep powers and sums exact through step ten.
  function fraction(num,den){
    let x=num<0n?-num:num,y=den;
@@ -214,6 +248,11 @@ let mode='home', moduleId=0, step=0, params={p:.5,a:4,q:.5,h:4,r:.5,T:1,A:1}, pl
    return den===x?String(num/x):String(num/x)+'/'+String(den/x);
  }
  function exactSeries(n,ratio=params.q){
+   if(moduleId===2||moduleId===8){
+     const A=BigInt(moduleId===2?1:params.A),d=4n**BigInt(n);
+     return {term:n?fraction(A,d):'0',sum:fraction(A*(d-1n),3n*d),
+       limit:fraction(A,3n),error:fraction(A,3n*d)};
+   }
    if(moduleId<9&&![0,1,3,4].includes(moduleId))return null;
    const unit=moduleId<2;
    const a=BigInt(Math.round(20*(unit?params.p:params.a)));
@@ -257,12 +296,13 @@ $('sumBuilder').innerHTML=`<h2 style="display:none;">כיצד האיברים מ�
             function poly(points,fill,stroke='#fff',sw=1){return `<polygon points="${points.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
             function renderGraphic(){let el=$('viz');if(board){try{JXG.JSXGraph.freeBoard(board)}catch(e){}board=null}let s='';switch(moduleId){case 0:s=drawNumber();break;case 1:s=drawSquare();break;case 2:s=drawBlack();break;case 3:case 5:s=drawPlots();break;case 4:s=drawStair();break;case 6:s=drawBounce();break;case 7:s=drawArch();break;case 8:s=drawMid();break;case 9:s=walk();break;case 10:s=paint();break;default:s=graphFrame();}el.innerHTML=s;if(moduleId>=11){newPlot();return}if(![3,4,5].includes(moduleId)&&scaleFactor!==1){let v=el.querySelector('svg');if(v){let content=v.innerHTML;v.innerHTML=`<g transform="translate(380 190) scale(${scaleFactor}) translate(-380 -190)">${content}</g>`}}if((moduleId===3||moduleId===5||moduleId===4)&&window.JXG){try{plotJSX()}catch(e){console.warn(e)}}}
             function drawNumber(){const p=params.p,shown=Math.min(step,10);let s=line(55,230,704,230,'#536e88',2);for(let x=0;x<=10;x++){let px=70+x*62;s+=line(px,225,px,235,'#829cb2',1)+textsvg(px,255,fmt(x/10),'#607891',12)}const goal=690;let left=70;s+=line(goal,72,goal,270,'#e08c33',2,'6 5')+textsvg(goal,62,'היעד: 1','#a05b08',16);for(let i=1;i<=shown;i++){let nx=70+(1-Math.pow(1-p,i))*620;s+=line(left,230,nx,230,i%2?'#1565C0':'#16B8AD',12);s+=`<circle cx="${nx}" cy="230" r="${i===shown?6:3}" fill="${i===shown?'#d47c20':'#2563a5'}"/>`;left=nx;}s+=textsvg(380,45,'הנקודות מציגות את הסכומים החלקיים', '#264c72',17);if(step)s+=textsvg(Math.max(85,Math.min(650,left)),205,'S'+step,'#0c7681',17);return svgwrap(s)}
-            function drawSquare(){let s='',p=params.p,left=55,top=7,w=650,h=345;if(step===0)s+=`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="#fff" stroke="#345678" stroke-width="1.5"/>`;else{let at=0;for(let i=0;i<Math.min(step,10);i++){let area=p*Math.pow(1-p,i);let width=w*area;s+=`<rect x="${left+at*w}" y="${top}" width="${width}" height="${h}" fill="${i%3===0?'#2678b2':i%3===1?'#2ba69d':'#78c2af'}" stroke="white" stroke-width="1.5"><title>איבר ${i+1}: ${exactSeries(i+1).term}</title></rect>`;at+=area}s+=`<rect x="${left+at*w}" y="${top}" width="${w*(1-at)}" height="${h}" fill="#fff" stroke="#b9cfdf"/>`;s+=`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="none" stroke="#345678" stroke-width="1.5"/>`;}s+=textsvg(380,369,`שטח צבוע: ${fmtPercent(1-Math.pow(1-p,step))}%`,'#284d71',17);return svgwrap(s)}
+            function rectangleCaption(p,step){return (Math.pow(1-p,step)>0 && fmtPercent(1-Math.pow(1-p,step))==='100.00')?'נותרו פחות מ־0.01% לצביעה':`שטח צבוע: ${fmtPercent(1-Math.pow(1-p,step))}%`;}
+            function drawSquare(){let s='',p=params.p,left=55,top=7,w=650,h=345;if(step===0)s+=`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="#fff" stroke="#345678" stroke-width="1.5"/>`;else{let at=0;for(let i=0;i<Math.min(step,10);i++){let area=p*Math.pow(1-p,i);let width=w*area;s+=`<rect x="${left+at*w}" y="${top}" width="${width}" height="${h}" fill="${i%3===0?'#2678b2':i%3===1?'#2ba69d':'#78c2af'}" stroke="white" stroke-width="1.5"><title>איבר ${i+1}: ${exactSeries(i+1).term}</title></rect>`;at+=area}s+=`<rect x="${left+at*w}" y="${top}" width="${w*(1-at)}" height="${h}" fill="#fff" stroke="#b9cfdf"/>`;s+=`<rect x="${left}" y="${top}" width="${w}" height="${h}" fill="none" stroke="#345678" stroke-width="1.5"/>`;}s+=textsvg(380,369,rectangleCaption(p,step),'#284d71',17);return svgwrap(s)}
             function drawBlack(){let s='',x=205,y=9,size=350;s+=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#f1f6fc" stroke="#234969" stroke-width="3"/>`;for(let i=0;i<Math.min(step,13);i++){let d=size/Math.pow(2,i+1);s+=`<rect x="${x}" y="${y}" width="${d}" height="${d}" fill="#192a41" stroke="#fff" stroke-width="1"><title>שטח ${fmt(Math.pow(.25,i+1))}</title></rect>`;x+=d;y+=d;}s+=textsvg(360,370,'','#244663',17);return svgwrap(s,'140 0 480 380')}
             function graphFrame(){return '<div id="jgraph" class="jxgbox"></div>'}
             function drawPlots(){return graphFrame()}
             function drawStair(){return graphFrame()}
-            function plotJSX(){let {a,q}=params;let nmax=Math.min(30,Math.max(12,step+2));let S=a/(1-q),ys=moduleId===4?Math.max(5,S*1.4):Math.max(a*1.2,Math.abs(S)*1.5,5),bottom=moduleId===5?Math.min(0,S-2*a):-.15*ys;let box=moduleId===4?[-.8,ys,ys,-.8]:[-.5,ys,nmax+1,bottom];board=JXG.JSXGraph.initBoard('jgraph',{boundingbox:box,axis:true,showCopyright:false,showNavigation:false,keepaspectratio:false,pan:{enabled:true},zoom:{enabled:true},renderer:'svg'});const seg=(x,y,X,Y,color='#2168a6',width=2,dash=0)=>board.create('segment',[[x,y],[X,Y]],{strokeColor:color,strokeWidth:width,dash,fixed:true,highlight:false});const point=(x,y,c,r=2)=>board.create('point',[x,y],{name:'',size:r,strokeColor:c,fillColor:c,withLabel:false,fixed:true,highlight:false});if(moduleId===4){seg(0,0,ys,ys,'#32739b',2);seg(0,a,ys,q*ys+a,'#dc8431',2);point(S,S,'#ce4052',4);let cur=0;for(let k=0;k<Math.min(step,22);k++){let yy=q*cur+a;seg(cur,cur,cur,yy,'#168f8c',2.5);seg(cur,yy,yy,yy,'#168f8c',2.5);point(yy,yy,'#168f8c',2);cur=yy}board.create('text',[S,S+ys*.08,'S = '+fmt(S)],{fixed:true,strokeColor:'#bb4a57',fontSize:15});}else{seg(0,S,nmax,S,'#dc8431',2,2);for(let k=1;k<=Math.min(step,10);k++){let t=a*Math.pow(q,k-1),su=sum(a,q,k);point(k,t,'#2769af',3);point(k,su,'#158d7d',3);if(k>1){seg(k-1,sum(a,q,k-1),k,su,'#189184',1.5)}}board.create('text',[nmax*.62,S+ys*.06,'S = '+fmt(S)],{fontSize:14,strokeColor:'#b56c22',fixed:true});board.create('text',[nmax*.68,ys*.8,'● aₙ  ● Sₙ'],{fontSize:15,fixed:true,strokeColor:'#2769af'})}}
+            function plotJSX(){let {a,q}=params;let nmax=Math.min(30,Math.max(12,step+2));let S=a/(1-q),ys=moduleId===4?Math.max(5,S*1.4):Math.max(a*1.2,Math.abs(S)*1.5,5),bottom=moduleId===5?Math.min(0,S-2*a):-.15*ys;let box=moduleId===4?[-.1*ys,ys,ys,-.1*ys]:[-2,ys,nmax+1,bottom];board=JXG.JSXGraph.initBoard('jgraph',{boundingbox:box,axis:true,showCopyright:false,showNavigation:false,keepaspectratio:false,pan:{enabled:true},zoom:{enabled:true},renderer:'svg'});const seg=(x,y,X,Y,color='#2168a6',width=2,dash=0)=>board.create('segment',[[x,y],[X,Y]],{strokeColor:color,strokeWidth:width,dash,fixed:true,highlight:false});const point=(x,y,c,r=2)=>board.create('point',[x,y],{name:'',size:r,strokeColor:c,fillColor:c,withLabel:false,fixed:true,highlight:false});if(moduleId===4){seg(0,0,ys,ys,'#32739b',2);seg(0,a,ys,q*ys+a,'#dc8431',2);point(S,S,'#ce4052',4);let cur=0;for(let k=0;k<Math.min(step,22);k++){let yy=q*cur+a;seg(cur,cur,cur,yy,'#168f8c',2.5);seg(cur,yy,yy,yy,'#168f8c',2.5);point(yy,yy,'#168f8c',2);cur=yy}board.create('text',[S,S+ys*.08,'S = '+fmt(S)],{fixed:true,strokeColor:'#bb4a57',fontSize:15});}else{seg(0,S,nmax,S,'#dc8431',2,2);for(let k=1;k<=Math.min(step,10);k++){let t=a*Math.pow(q,k-1),su=sum(a,q,k);point(k,t,'#2769af',3);point(k,su,'#158d7d',3);if(k>1){seg(k-1,sum(a,q,k-1),k,su,'#189184',1.5)}}board.create('text',[nmax*.62,S+ys*.06,'S = '+fmt(S)],{fontSize:14,strokeColor:'#b56c22',fixed:true});board.create('text',[nmax*.68,ys*.8,'● aₙ  ● Sₙ'],{fontSize:15,fixed:true,strokeColor:'#2769af'})}}
             function drawBounce(){let {h,r}=params,n=Math.min(step,13);let s=line(35,326,730,326,'#48647f',3),x=42,y0=326,scale=240/h;s+=textsvg(72,37,'גובה (מטר)','#375777',16);if(n>0){s+=`<path d="M ${x} ${326-h*scale} L ${x+30} 326" stroke="#356aa7" stroke-width="3" fill="none"/>`;x+=30;}for(let i=1;i<n;i++){let up=h*Math.pow(r,i),dx=48;s+=`<path d="M ${x} 326 Q ${x+dx/2} ${326-up*scale*2} ${x+dx} 326" fill="none" stroke="${i%2?'#1b9c95':'#2f77af'}" stroke-width="2.7"/>`;x+=dx;}s+=`<circle cx="${Math.min(x,710)}" cy="${n===0?326-h*scale:319}" r="8" fill="#e0832e"/>`;return svgwrap(s)}
             function drawArch(){let s='',xx=x=>380+x*260,yy=x=>320-(1-x*x)*230;let curve='';for(let i=0;i<=120;i++){let x=-1+2*i/120;curve+=(i?' L ':'M ')+xx(x)+' '+yy(x)}s+=`<path d="${curve}" fill="none" stroke="#183f6a" stroke-width="3"/>`+line(xx(-1),yy(-1),xx(1),yy(1),'#536b81',2);let intervals=[[-1,1]],colors=['#2878bc','#2a9b8f','#e5ac47','#8e75ba','#68b3bc','#b37ca4'];for(let layer=0;layer<Math.min(step,6);layer++){let next=[];for(let [u,v] of intervals){let m=(u+v)/2,offset=-(u-v)*(u-v)/4, apex=m; // parabola - secant vertical gap maximized at midpoint
              s+=poly([[xx(u),yy(u)],[xx(apex),yy(apex)],[xx(v),yy(v)]],colors[layer]+'99',colors[layer],1.2);next.push([u,m],[m,v])}intervals=next}return svgwrap(s)}
