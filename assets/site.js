@@ -27,7 +27,7 @@
     use.setAttribute("href","#i-"+name); svg.append(use);return svg;
   };
   const normalize = s => String(s || "").normalize("NFKD").replace(/[\u0591-\u05C7]/g,"").toLocaleLowerCase().replace(/[\u05DA\u05DD\u05DF\u05E3\u05E5]/g,c=>({ "ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ" }[c])).replace(/[\u200E\u200F]/g,"").trim();
-  const valueFor = item => normalize([item.title,item.topic,item.type,types[item.type],subjectNames[item.subject],decodeURIComponent(item.url)].join(" "));
+  const valueFor = item => normalize([item.title,item.topic,item.type,types[item.type],subjectNames[item.subject],decodeURIComponent(item.url),item.searchAliases].join(" "));
   const el = (tag,cls,text) => {const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   const defaults={theme:"auto",size:"100%",space:false,still:false};
   const key="arad.student.v1";
@@ -55,7 +55,7 @@
   };
   $("defaults").onclick=()=>{Object.assign(user,defaults);apply();persist();};
   apply();
-  const groups=["תור תורים queue queues","רקורסיה רקורסייה recursion recursive","גיאומטריה גאומטריה geometry","נגזרת נגזרות derivative derivatives","סדרה סדרות sequence sequences","טריגו טריגונומטריה trigonometry","פולינום פולינומים polynomial polynomials","לולאה לולאות loop loops","עץ עצים tree trees","מטריצה מטריצות matrix matrices","אינטגרל אינטגרלים integral integrals","פונקציה פונקציות function functions","רשימה רשימות linked","סיבוכיות complexity","מערך מערכים array arrays"].map(s=>s.split(" ").map(normalize));
+  const groups=["תור תורים queue queues","רקורסיה רקורסייה recursion recursive","גיאומטריה גאומטריה geometry","נגזרת נגזרות derivative derivatives","סדרה סדרות sequence sequences","הנדסית הנדסיות geometric","מתכנסת מתכנסות convergent","טריגו טריגונומטריה trigonometry","פולינום פולינומים polynomial polynomials","לולאה לולאות loop loops","עץ עצים tree trees","מטריצה מטריצות matrix matrices","אינטגרל אינטגרלים integral integrals","פונקציה פונקציות function functions","רשימה רשימות list lists","מקושרת מקושרות מקושר מקושרים linked","סיבוכיות complexity","מערך מערכים array arrays"].map(s=>s.split(" ").map(normalize));
   const latin="qwertyuiop[]asdfghjkl;'zxcvbnm,./", heb="/'קראטוןםפ][שדגכעיחלךף,זסבהנמצתץ.";
   function variants(word){
     const keys=/[א-ת]/.test(word)?heb:latin;
