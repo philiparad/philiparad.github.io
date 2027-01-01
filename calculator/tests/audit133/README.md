@@ -75,3 +75,9 @@ Against Phase 7 expect P0-33 through P0-36 to pass in both suites. The comparato
 From the repository root run `node calculator/tests/plus019-base-n-contract.cjs` and `python -X utf8 calculator/tests/audit133/phase9_keypad.py ../phase9-keypad`. Edge and Playwright exercise 24 sequences on each local page. Repeated equals keeps a converted value. Arithmetic operators continue from the displayed value, while digits and unary NEG begin a fresh entry. The checks cover all four radices, explicit operand prefixes, signed results, overflow and division by zero.
 
 Only P0-37 through P0-43 should change against Phase 8. The full comparator exits nonzero on any change, including these seven improvements. Engine records should be identical.
+
+## Phase 10 CMPLX memory transitions
+
+From the repository root run `python -X utf8 calculator/tests/audit133/phase10_keypad.py ../phase10-keypad`. Playwright and Edge run 20 sequences in each local build. The checks cover Ans entry and exit, CMPLX reselection, complex STO and CALC, M+ and M−, real overwrites, errors and resets.
+
+Against Phase 9 expect P0-44 and P0-45 to pass. P0-46 and P0-47 retain the original review flags. The focused suite checks the emulator's chosen behavior. COMP uses the current real component and CMPLX retains the complete register until a new write or memory reset. Ans loses its imaginary component on leaving CMPLX. Casio's [memory guide](https://support.casio.com/global/en/calc/manual/fx-570ESPLUS_991ESPLUS_en/basic_calculations/memory_functions.html) documents retention across modes. The exact register presentation still needs physical confirmation. The comparator exits nonzero when records change.

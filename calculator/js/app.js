@@ -540,12 +540,7 @@ function finishFlow(output){
   if(output&&output.kind==='calc-substitution'){
    // All inputs and the complete calculation have been validated; commit
    // the prompted registers atomically, never during intermediate prompts.
-   for(const [name,value] of Object.entries(output.changes)){
-    if(output.mode==='CMPLX'){
-     const z=COMPLEX.value(value);state.complexMemory[name]=z;
-     if(z.im===0)state.memory[name]=z.re;
-    }else{state.memory[name]=value;delete state.complexMemory[name]}
-   }
+   for(const [name,value] of Object.entries(output.changes))assignRegister(name,value);
    // Retain named equality outputs and every multi-statement result for
    // CALC replay and diagnostic inspection without assigning output labels.
    state.calcSession={source:output.source,mode:output.mode,
@@ -722,9 +717,12 @@ function startCalc(){
  const source=state.screen==='result'&&state.calcSession?.mode===state.mode?
   state.calcSession.source:STRUCT.serialize(state.editor,true);
  try{
-  const session=CALCS.prepare(source,MODELS.registers(state.model),state.mode,
-   {...state.memory,...Object.fromEntries(Object.entries(state.complexMemory)
-    .map(([name,z])=>[name,COMPLEX.format(z,state.angle,'rectangular')]))});
+  const defaults={...state.memory};
+  if(state.mode==='CMPLX'){
+   for(const [name,z] of Object.entries(state.complexMemory))
+    defaults[name]=COMPLEX.format(z,state.angle,'rectangular');
+  }
+  const session=CALCS.prepare(source,MODELS.registers(state.model),state.mode,defaults);
   if(!session.names.length){notify('CALC requires at least one variable',true);paint();return}
   const run=(inputs)=>CALCS.evaluate(session,inputs,{
    ...state,math:M,complex:COMPLEX
@@ -881,7 +879,9 @@ function assignRegister(name,value){
  if(!registerAllowed(name))throw Error('Variable ERROR');
  if(state.mode==='CMPLX'){
   const z=COMPLEX.value(value);state.complexMemory[name]=z;
-  if(z.im===0)state.memory[name]=z.re;
+  // Real modes see the latest real component, never an older register.
+  // Keep the complete value for CMPLX until the next write or memory reset.
+  state.memory[name]=z.re;
   return;
  }
  if(!Number.isFinite(value)||Math.abs(value)>9.999999999e99)throw Error('Math ERROR');
@@ -1005,8 +1005,11 @@ function setMode(mode){if(!MODELS.supports(state.model,mode)){notify('Not availa
  state.eqnSession=null;state.eqnEditor=null;state.matrixEditor=null;state.matrixView=null;state.matrixParameter=null;state.vectorEditor=null;state.vectorView=null;state.vectorParameter=null;state.vectorScalarInfo=null;
  if(mode==='BASE-N'){state.baseRadix='DEC';state.baseValue=0}
  state.complexResultLines=[];state.complexDisplayFormat=null;
- // Preserve the real component of Ans when leaving CMPLX (manual E-25).
- if(state.mode==='CMPLX'&&mode!=='CMPLX'){
+ // Transfer the current answer only when crossing the CMPLX boundary.
+ // Reselecting CMPLX must keep the imaginary component of Ans.
+ if(mode==='CMPLX'&&state.mode!=='CMPLX'){
+  state.complexAns={re:state.ans,im:0};
+ }else if(state.mode==='CMPLX'&&mode!=='CMPLX'){
   state.ans=state.complexAns.re;
   state.complexAns={re:state.complexAns.re,im:0};
  }
