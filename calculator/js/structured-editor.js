@@ -99,8 +99,17 @@ function serialize(editor,strict=false){
 }
 function insert(editor,text,overwrite=false){
  if(!text)return;
- const seq=locate(editor);
+ let seq=locate(editor);
  snapshot(editor);
+ // In a polar literal the angle belongs beside the scientific radius.
+ const step=editor.path.at(-1);
+ if(text==='∠'&&step?.field==='exponent'&&editor.offset===seq.length&&seq.length){
+  const parent=locate({root:editor.root,path:editor.path.slice(0,-1)});
+  if(parent[step.index].type==='exp10'){
+   moveField(editor,1);
+   seq=parent;
+  }
+ }
  for(const value of Array.from(String(text))){
   const char={type:'char',value};
   // Overwrite only plain characters inside the current field. Never replace

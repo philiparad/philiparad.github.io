@@ -727,7 +727,10 @@ function rasterize(state,collect=null,workspace=null){
   const input=state.input||'',view=state.viewport||{};
   if(state.multiStatements&&state.multiStatements.index<state.multiStatements.parts.length-1)
    write('D',91,0);
-  if(structured)drawStructured(false,8);
+  if(structured){
+   const scientificInput=!collect?.vectorText&&state.mode==='CMPLX'&&state.math&&expression.root.some(n=>n.type==='exp10');
+   drawStructured(false,scientificInput?13:8);
+  }
   else {
    const start=Math.max(0,Math.min(Math.floor((view.inputX||0)/4),Math.max(0,input.length-23)));
    write(input.slice(start,start+23),0,8);

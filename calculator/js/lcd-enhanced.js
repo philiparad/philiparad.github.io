@@ -591,8 +591,10 @@ function draw(canvas,state){
  // coordinates. This case should only occur with malformed expressions.
  if(mappedScroll===null){ctx.restore();legacy.draw(canvas,state);return 'authentic'}
  const topGuard=2.2,bottomGuard=state.screen==='result'?15.3:state.info?22.2:29.2;
- const raisedInput=state.screen==='result'&&resultModel(state)?.kind==='engineering'&&
-  state.editor.root.some(node=>node.type==='power'||node.type==='exp10');
+ const raisedInput=state.screen==='result'&&(
+  (state.mode==='CMPLX'&&state.editor.root.some(node=>node.type==='exp10'))||
+  (resultModel(state)?.kind==='engineering'&&
+   state.editor.root.some(node=>node.type==='power'||node.type==='exp10')));
  const preferred=state.screen==='result'?(raisedInput?12:7.5):Math.max(box.ascent+1,11);
  const fits=box.ascent+box.descent<=bottomGuard-topGuard;
  let baseline=fits?Math.min(bottomGuard-box.descent,

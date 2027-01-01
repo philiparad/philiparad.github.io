@@ -93,3 +93,9 @@ Against Phase 10 expect P0-48 through P0-52 and the whole-turn case P1-39 to pas
 From the repository root run `node calculator/tests/audit133/phase12.cjs` and `python -X utf8 calculator/tests/audit133/phase12_keypad.py ../phase12-keypad`. The Edge suite saves eight LCD screenshots per build. Inspect the signs and decimal points in TABLE, both rows of each matrix, and both exponents in the scientific examples. The standalone build uses bitmap text with a caret for powers.
 
 P0-53 through P0-57 retain their original manual review markers in the full audit. The focused tests check the displayed values, matrix data, main build text positions by row, Ans reuse and a short fraction. Compare changed screenshots and labels with Phase 11 even when statuses match. The comparator exits nonzero for changed records.
+
+## Phase 13 CMPLX division and polar input
+
+From the repository root run `node calculator/tests/audit133/phase13.cjs` and `python -X utf8 calculator/tests/audit133/phase13_keypad.py ../phase13-keypad`. Edge exercises 12 sequences per build. Inspect the P0-14 screenshots for a readable −14 exponent, a separate ∠90 and the result 1e-14i. Multiplying Ans by 10¹⁴ should give i.
+
+P0-13 already passed in Phase 12. The focused suite also checks zero denominators formed by decimal products and quotients, tiny nonzero divisors and error recovery. P0-14 should change from fail to pass. The P2-02 screenshot also changes because the exponent is now visible. The full comparator exits nonzero for changed records.

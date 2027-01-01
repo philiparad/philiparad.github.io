@@ -636,12 +636,29 @@ function add(a,b){
 }
 // Complex components already arrive as Numbers. Align their shortest decimal
 // representations before rounding the result, preserving small differences.
+function numberParts(x){
+ const a=parts(String(Math.abs(x)));
+ if(x<0)a.n=-a.n;
+ return a;
+}
+// Keep both products exact until cancellation, including the numerator
+// and norm in complex division. Inputs are finite calculator Numbers.
+function productSum(x,y,u,v){
+ function product(a,b){return {n:a.n*b.n,s:a.s+b.s}}
+ return alignedSum(product(numberParts(x),numberParts(y)),
+                   product(numberParts(u),numberParts(v)));
+}
+function component(a,b){
+ if(!b)return asNumber(a);
+ if(!b.n)throw new RangeError('Math ERROR');
+ // Balance coefficient lengths before division to retain guard digits
+ // even when the two divisor components have widely different scales.
+ const shift=Math.max(0,25+digits(b.n)-digits(a.n));
+ return asNumber({n:a.n*ten(shift)/b.n,s:a.s-b.s+shift});
+}
 function addNumbers(x,y){
  if(!x||!y||Number.isInteger(x)&&Number.isInteger(y))return x+y;
- const a=parts(String(Math.abs(x))),b=parts(String(Math.abs(y)));
- if(x<0)a.n=-a.n;
- if(y<0)b.n=-b.n;
- return asNumber(alignedSum(a,b));
+ return asNumber(alignedSum(numberParts(x),numberParts(y)));
 }
 const minus=a=>({n:-a.n,s:a.s});
 const subtract=(a,b)=>add(a,minus(b));
@@ -711,7 +728,7 @@ function evaluate(expression,opts={}){
   return number!==0&&Math.abs(number)<1e-99?0:number
  }catch(error){if(error.message==='Unsupported power')return null;throw error}
 }
-const API=Object.freeze({evaluate,parse,add,addNumbers,subtract,multiply,divide,decimal,asNumber,PRECISION});
+const API=Object.freeze({evaluate,parse,add,addNumbers,productSum,component,subtract,multiply,divide,decimal,asNumber,PRECISION});
 global.FreshDecimal=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
@@ -1468,18 +1485,17 @@ const componentSum=decimal?decimal.addNumbers:(x,y)=>x+y;
 const add=(a,b)=>complex(componentSum(a.re,b.re),componentSum(a.im,b.im));
 const neg=a=>complex(-a.re,-a.im);
 const sub=(a,b)=>add(a,neg(b));
-const mul=(a,b)=>complex(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+function mul(a,b){
+ const {component,productSum}=decimal;
+ return complex(component(productSum(a.re,b.re,-a.im,b.im)),
+                component(productSum(a.re,b.im,a.im,b.re)));
+}
 function div(a,b){
- // Scale numerator and denominator by the dominant divisor component.
- // Computing b.re + b.im*t first can overflow even for valid operands
- // (for example (10^99+10^99 i)/(10^99+10^99 i) must equal 1).
  if(b.re===0&&b.im===0)fault();
- if(Math.abs(b.re)>=Math.abs(b.im)){
-  const t=b.im/b.re,den=1+t*t,ar=a.re/b.re,ai=a.im/b.re;
-  return complex((ar+ai*t)/den,(ai-ar*t)/den);
- }
- const t=b.re/b.im,den=1+t*t,ar=a.re/b.im,ai=a.im/b.im;
- return complex((ar*t+ai)/den,(ai*t-ar)/den);
+ const {component,productSum}=decimal;
+ const norm=productSum(b.re,b.re,b.im,b.im);
+ return complex(component(productSum(a.re,b.re,a.im,b.im),norm),
+                component(productSum(a.im,b.re,-a.re,b.im),norm));
 }
 function power(a,b){
  if(a.re===0&&a.im===0){
@@ -1510,21 +1526,18 @@ function power(a,b){
 function polar(radius,angle,unit='DEG'){
  if(radius.im!==0||angle.im!==0)fault('Math ERROR');
  if(radius.re<0)fault('Math ERROR');
- const theta=radians(angle.re,unit);
- // Avoid retaining sine/cosine floating-point noise on axis-aligned angles.
- const re=radius.re*Math.cos(theta),im=radius.re*Math.sin(theta);
- const clean=n=>Math.abs(n)<1e-13*Math.max(1,radius.re)?0:n;
- return complex(clean(re),clean(im));
+ const point=coordinates().coordinate('Rec',radius.re,angle.re,unit);
+ return complex(point.first,point.second);
+}
+// Browser scripts load the coordinate module after this one.
+function coordinates(){
+ return global.FreshCoordinates||require('./coordinates.js');
 }
 function normalizedAngle(re,im,unit='DEG'){
  if(re===0&&im===0)return 0;
- let angle=degrees(Math.atan2(im,re),unit);
+ const angle=degrees(Math.atan2(im,re),unit);
  const half=unit==='RAD'?Math.PI:unit==='GRAD'?200:180;
- const full=half*2;
- if(angle<=-half)angle+=full;
- if(angle>half)angle-=full;
- if(Math.abs(angle)<1e-12)return 0;
- return angle;
+ return angle<=-half?angle+2*half:angle>half?angle-2*half:angle;
 }
 // Explicit format commands are legal only at the end of an expression.
 function splitDisplayCommand(source){
@@ -3169,7 +3182,10 @@ function rasterize(state){
   const input=state.input||'',view=state.viewport||{};
   if(state.multiStatements&&state.multiStatements.index<state.multiStatements.parts.length-1)
    write('D',91,0);
-  if(structured)drawStructured(false,8);
+  if(structured){
+   const scientificInput=state.mode==='CMPLX'&&state.math&&expression.root.some(n=>n.type==='exp10');
+   drawStructured(false,scientificInput?13:8);
+  }
   else {
    const start=Math.max(0,Math.min(Math.floor((view.inputX||0)/4),Math.max(0,input.length-23)));
    write(input.slice(start,start+23),0,8);
@@ -3323,8 +3339,17 @@ function nodeText(node,strict){
 function serialize(editor,strict=false){return editor.root.map(node=>nodeText(node,strict)).join('')}
 function insert(editor,text,overwrite=false){
  if(!text)return;
- const seq=locate(editor);
+ let seq=locate(editor);
  snapshot(editor);
+ // In a polar literal the angle belongs beside the scientific radius.
+ const step=editor.path.at(-1);
+ if(text==='∠'&&step?.field==='exponent'&&editor.offset===seq.length&&seq.length){
+  const parent=locate({root:editor.root,path:editor.path.slice(0,-1)});
+  if(parent[step.index].type==='exp10'){
+   moveField(editor,1);
+   seq=parent;
+  }
+ }
  for(const value of Array.from(String(text))){
   const char={type:'char',value};
   // Overwrite only plain characters inside the current field. Never replace

@@ -37,12 +37,29 @@ function add(a,b){
 }
 // Complex components already arrive as Numbers. Align their shortest decimal
 // representations before rounding the result, preserving small differences.
+function numberParts(x){
+ const a=parts(String(Math.abs(x)));
+ if(x<0)a.n=-a.n;
+ return a;
+}
+// Keep both products exact until cancellation, including the numerator
+// and norm in complex division. Inputs are finite calculator Numbers.
+function productSum(x,y,u,v){
+ function product(a,b){return {n:a.n*b.n,s:a.s+b.s}}
+ return alignedSum(product(numberParts(x),numberParts(y)),
+                   product(numberParts(u),numberParts(v)));
+}
+function component(a,b){
+ if(!b)return asNumber(a);
+ if(!b.n)throw new RangeError('Math ERROR');
+ // Balance coefficient lengths before division to retain guard digits
+ // even when the two divisor components have widely different scales.
+ const shift=Math.max(0,25+digits(b.n)-digits(a.n));
+ return asNumber({n:a.n*ten(shift)/b.n,s:a.s-b.s+shift});
+}
 function addNumbers(x,y){
  if(!x||!y||Number.isInteger(x)&&Number.isInteger(y))return x+y;
- const a=parts(String(Math.abs(x))),b=parts(String(Math.abs(y)));
- if(x<0)a.n=-a.n;
- if(y<0)b.n=-b.n;
- return asNumber(alignedSum(a,b));
+ return asNumber(alignedSum(numberParts(x),numberParts(y)));
 }
 const minus=a=>({n:-a.n,s:a.s});
 const subtract=(a,b)=>add(a,minus(b));
@@ -112,7 +129,7 @@ function evaluate(expression,opts={}){
   return number!==0&&Math.abs(number)<1e-99?0:number
  }catch(error){if(error.message==='Unsupported power')return null;throw error}
 }
-const API=Object.freeze({evaluate,parse,add,addNumbers,subtract,multiply,divide,decimal,asNumber,PRECISION});
+const API=Object.freeze({evaluate,parse,add,addNumbers,productSum,component,subtract,multiply,divide,decimal,asNumber,PRECISION});
 global.FreshDecimal=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

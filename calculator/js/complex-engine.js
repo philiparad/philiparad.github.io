@@ -16,18 +16,17 @@ const componentSum=decimal?decimal.addNumbers:(x,y)=>x+y;
 const add=(a,b)=>complex(componentSum(a.re,b.re),componentSum(a.im,b.im));
 const neg=a=>complex(-a.re,-a.im);
 const sub=(a,b)=>add(a,neg(b));
-const mul=(a,b)=>complex(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+function mul(a,b){
+ const {component,productSum}=decimal;
+ return complex(component(productSum(a.re,b.re,-a.im,b.im)),
+                component(productSum(a.re,b.im,a.im,b.re)));
+}
 function div(a,b){
- // Scale numerator and denominator by the dominant divisor component.
- // Computing b.re + b.im*t first can overflow even for valid operands
- // (for example (10^99+10^99 i)/(10^99+10^99 i) must equal 1).
  if(b.re===0&&b.im===0)fault();
- if(Math.abs(b.re)>=Math.abs(b.im)){
-  const t=b.im/b.re,den=1+t*t,ar=a.re/b.re,ai=a.im/b.re;
-  return complex((ar+ai*t)/den,(ai-ar*t)/den);
- }
- const t=b.re/b.im,den=1+t*t,ar=a.re/b.im,ai=a.im/b.im;
- return complex((ar*t+ai)/den,(ai*t-ar)/den);
+ const {component,productSum}=decimal;
+ const norm=productSum(b.re,b.re,b.im,b.im);
+ return complex(component(productSum(a.re,b.re,a.im,b.im),norm),
+                component(productSum(a.im,b.re,-a.re,b.im),norm));
 }
 function power(a,b){
  if(a.re===0&&a.im===0){
@@ -58,21 +57,18 @@ function power(a,b){
 function polar(radius,angle,unit='DEG'){
  if(radius.im!==0||angle.im!==0)fault('Math ERROR');
  if(radius.re<0)fault('Math ERROR');
- const theta=radians(angle.re,unit);
- // Avoid retaining sine/cosine floating-point noise on axis-aligned angles.
- const re=radius.re*Math.cos(theta),im=radius.re*Math.sin(theta);
- const clean=n=>Math.abs(n)<1e-13*Math.max(1,radius.re)?0:n;
- return complex(clean(re),clean(im));
+ const point=coordinates().coordinate('Rec',radius.re,angle.re,unit);
+ return complex(point.first,point.second);
+}
+// Browser scripts load the coordinate module after this one.
+function coordinates(){
+ return global.FreshCoordinates||require('./coordinates.js');
 }
 function normalizedAngle(re,im,unit='DEG'){
  if(re===0&&im===0)return 0;
- let angle=degrees(Math.atan2(im,re),unit);
+ const angle=degrees(Math.atan2(im,re),unit);
  const half=unit==='RAD'?Math.PI:unit==='GRAD'?200:180;
- const full=half*2;
- if(angle<=-half)angle+=full;
- if(angle>half)angle-=full;
- if(Math.abs(angle)<1e-12)return 0;
- return angle;
+ return angle<=-half?angle+2*half:angle>half?angle-2*half:angle;
 }
 // Explicit format commands are legal only at the end of an expression.
 function splitDisplayCommand(source){
