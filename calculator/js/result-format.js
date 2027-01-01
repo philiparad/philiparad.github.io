@@ -172,7 +172,9 @@ function calculate(value,source,settings={},options={}){
   if(!hugeInteger){
    const candidate=exactFromEngine?
     exactFractionParts(fraction,cfg.fractionStyle):fractionParts(fraction,cfg.fractionStyle);
-   if(candidate)natural=candidate;
+   // Retain the exact fraction for Ans, but prefer a readable scientific
+   // result when the fraction would scroll past the LCD's sign and digits.
+   if(candidate&&!(candidate.text.length>22&&decimalText.includes('×10^')))natural=candidate;
   }
  }
  // Special-angle trigonometric values default to exact form in both

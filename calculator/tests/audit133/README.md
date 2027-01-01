@@ -87,3 +87,9 @@ Against Phase 9 expect P0-44 and P0-45 to pass. P0-46 and P0-47 retain the origi
 Run `node calculator/tests/audit133/phase11.cjs`, `node calculator/tests/plus023-metric-conversions.cjs` and `python -X utf8 calculator/tests/audit133/phase11_keypad.py ../phase11-keypad` from the repository root. Playwright and Edge exercise 16 sequences per local build. After equals, CONV uses Ans. During entry it remains a postfix operation on the preceding operand. Coordinate tests cover exact axes, nearby angles, signed radii and small components in all three angle units.
 
 Against Phase 10 expect P0-48 through P0-52 and the whole-turn case P1-39 to pass on the keypad and P0-50 through P0-52 in the engine. The comparator exits nonzero for changed records, including improvements.
+
+## Phase 12 LCD readability
+
+From the repository root run `node calculator/tests/audit133/phase12.cjs` and `python -X utf8 calculator/tests/audit133/phase12_keypad.py ../phase12-keypad`. The Edge suite saves eight LCD screenshots per build. Inspect the signs and decimal points in TABLE, both rows of each matrix, and both exponents in the scientific examples. The standalone build uses bitmap text with a caret for powers.
+
+P0-53 through P0-57 retain their original manual review markers in the full audit. The focused tests check the displayed values, matrix data, main build text positions by row, Ans reuse and a short fraction. Compare changed screenshots and labels with Phase 11 even when statuses match. The comparator exits nonzero for changed records.

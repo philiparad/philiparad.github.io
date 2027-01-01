@@ -116,6 +116,14 @@ function inverse(a){
   }
  }
  const result=create(n,n,A.map(row=>row.slice(n)));
+ // Elimination can leave a few extra digits on an exactly representable
+ // inverse. Accept the shorter candidate only if A times it is exactly I
+ // in the stored decimal representation, including the off-diagonal zeros.
+ const candidate=create(n,n,result.data.map(row=>row.map(x=>Number(x.toPrecision(15)))));
+ const left=scaledEntries(a),right=scaledEntries(candidate);
+ const unit=10n**BigInt(left.places+right.places);
+ if(left.data.every((row,r)=>row.every((_,c)=>
+  row.reduce((sum,x,k)=>sum+x*right.data[k][c],0n)===(r===c?unit:0n))))return candidate;
  const product=multiply(a,result);
  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
   const target=r===c?1:0;

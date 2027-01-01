@@ -3,6 +3,19 @@
  */
 (function(global){'use strict';
 const W=96,H=31;
+// Fit complete numeric tokens. Slicing the tail can hide the sign,
+ // decimal point or exponent and turn a fraction into an integer.
+function gridNumber(value,width){
+ if(!Number.isFinite(value))return 'ERROR';
+ for(let digits=Math.min(width,12);digits>=1;digits--){
+  const rounded=Number(value.toPrecision(digits));
+  const plain=String(rounded).replace('e+','e');
+  if(plain.length<=width)return plain;
+  const scientific=rounded.toExponential().replace('e+','e');
+  if(scientific.length<=width)return scientific;
+ }
+ return 'ERROR';
+}
 // 2D scroll offsets are tracked independently by the controller.
 
 const FONT={
@@ -414,16 +427,16 @@ function rasterize(state,collect=null,workspace=null){
    write(String(row+1),0,y);
    for(let col=0;col<m.cols;col++){
     const selected=row===e.row&&col===e.col;
-    const number=editing&&selected?e.buffer:String(m.data[row][col]);
-    write(number.slice(-cwidth),x0+col*gap,y,Math.min(W,x0+col*gap+cwidth*4));
+    const number=editing&&selected&&e.editing?e.buffer.slice(-cwidth):gridNumber(m.data[row][col],cwidth);
+    write(number,x0+col*gap,y,Math.min(W,x0+col*gap+cwidth*4));
     if(selected){
      const end=Math.min(W-1,x0+col*gap+Math.max(1,Math.min(cwidth,number.length))*4-1);
      for(let x=x0+col*gap;x<=end;x++)pixel(x,Math.min(H-1,y+6));
     }
    }
   }
-  const selectedValue=editing?e.buffer:String(m.data[e.row][e.col]);
-  if(m.rows<3||e.error)write((e.error||selectedValue).slice(-23),0,29);
+  const selectedValue=editing&&e.editing?e.buffer:gridNumber(m.data[e.row][e.col],23);
+  if(m.rows<3||e.error)write((e.error||selectedValue).slice(-23),0,25);
   return finish();
  }
  if(state.screen==='eqn-coeff'&&state.eqnEditor){
@@ -509,17 +522,16 @@ function rasterize(state,collect=null,workspace=null){
    const y=8+(ri-top)*8,row=t.rows[ri];
    const values=[row.x,row.f,...(dual?[row.g]:[])];
    for(let c=0;c<cols.length;c++){
-    const value=global.FreshTable.format(values[c]);
-    write(value.slice(-width),positions[c],y,positions[c]+width*4);
+    const value=gridNumber(values[c],width);
+    write(value,positions[c],y,positions[c]+width*4);
     if(ri===t.row&&c===t.col){
      const maxX=Math.min(W-1,positions[c]+Math.min(width,Math.max(1,value.length))*4-1);
      for(let x=positions[c];x<=maxX;x++)pixel(x,y+6);
     }
    }
   }
-  const value=global.FreshTable.format(global.FreshTable.active(t));
   const prefix=(t.row+1)+'/'+t.rows.length+' '+['X','F','G'][t.col]+'=';
-  write((prefix+value).slice(-23),0,25);
+  write(prefix+gridNumber(global.FreshTable.active(t),23-prefix.length),0,25);
   return finish();
  }
  if(state.screen==='constant-code'&&state.constantCode){

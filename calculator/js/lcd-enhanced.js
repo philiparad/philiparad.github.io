@@ -353,12 +353,12 @@ function resultModel(state){
   return {kind,text:source,initial:String(chosen.initial||''),
    period:String(chosen.period)};
  }
- if(kind==='engineering'){
+ if(kind==='engineering'||(kind==='decimal'&&source.includes('×10^'))){
   // Draw the exponent above the baseline rather than printing a literal ^.
   // Accept only canonical formatter output; unusual forms keep raster parity.
   const match=/^([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))×10\^([+-]?\d{1,3})$/.exec(source);
   if(!match)return null;
-  return {kind,text:source,mantissaText:match[1],exponentText:match[2]};
+  return {kind:'engineering',text:source,mantissaText:match[1],exponentText:match[2]};
  }
  // A radical is one token with a text coefficient and an integer radicand.
  // Exact symbolic combinations can have multiple radical tokens.
@@ -591,7 +591,9 @@ function draw(canvas,state){
  // coordinates. This case should only occur with malformed expressions.
  if(mappedScroll===null){ctx.restore();legacy.draw(canvas,state);return 'authentic'}
  const topGuard=2.2,bottomGuard=state.screen==='result'?15.3:state.info?22.2:29.2;
- const preferred=state.screen==='result'?7.5:Math.max(box.ascent+1,11);
+ const raisedInput=state.screen==='result'&&resultModel(state)?.kind==='engineering'&&
+  state.editor.root.some(node=>node.type==='power'||node.type==='exp10');
+ const preferred=state.screen==='result'?(raisedInput?12:7.5):Math.max(box.ascent+1,11);
  const fits=box.ascent+box.descent<=bottomGuard-topGuard;
  let baseline=fits?Math.min(bottomGuard-box.descent,
   Math.max(topGuard+box.ascent,preferred)):
