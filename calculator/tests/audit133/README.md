@@ -33,3 +33,9 @@ Compared with Phase 0, the intended keypad changes are P0-05, P0-06 and P0-12. P
 From the repository root run `node calculator/tests/audit133/phase2.cjs` and `python -X utf8 calculator/tests/audit133/phase2_keypad.py ../phase2-keypad.json`. The keypad suite uses Playwright and Edge on both local HTML files. It covers all 15 targets plus 12 additional cases per file.
 
 The full comparison with Phase 1 exits nonzero on any difference. Expect P0-15 through P0-29 to change from fail to pass. P1-34 and P1-35 still fail with a different LCD. Cancelling a rejected weight drops the incomplete new observation. With no other observations, Var returns to the empty editor. An invalid replacement of an existing weight preserves its previous value.
+
+## Phase 3 equation checks
+
+From the repository root run `node calculator/tests/audit133/phase3.cjs` and `python -X utf8 calculator/tests/audit133/phase3_keypad.py ../phase3-keypad`. The latter uses Playwright with Edge and saves each LCD page from both builds. The cubic pages preserve the existing order of smallest, largest and middle root.
+
+Against Phase 2, only P0-03 and P0-04 change status in both engine and keypad results. The passing cubic control also returns exactly -1 for its first root. The comparator exits nonzero for these improvements.

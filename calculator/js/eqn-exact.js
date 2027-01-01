@@ -5,14 +5,14 @@ function fraction(n,d){if(d===0)return null;if(d<0){n=-n;d=-d}const h=gcd(n,d);n
 function rational(x){
  if(!Number.isFinite(x))return null;
  for(let d=1;d<=1000;d++){const n=Math.round(x*d);
-  if(Number.isSafeInteger(n)&&Math.abs(n/d-x)<1e-12*Math.max(1,Math.abs(x)))return fraction(n,d)}
+  if(Number.isSafeInteger(n)&&(n!==0||x===0)&&Math.abs(n/d-x)<1e-12*Math.max(1,Math.abs(x)))return fraction(n,d)}
  return null;
 }
 function integerCoefficients(coeff){
  if(coeff.some(n=>!Number.isFinite(n)||Math.abs(n)>1e6))return null;
  for(let scale=1;scale<=1e6;scale*=10){
   const ints=coeff.map(n=>Math.round(n*scale));
-  if(ints.every((n,i)=>Number.isSafeInteger(n)&&Math.abs(n/scale-coeff[i])<1e-12)){
+  if(ints.every((n,i)=>Number.isSafeInteger(n)&&(n!==0||coeff[i]===0)&&Math.abs(n/scale-coeff[i])<1e-12)){
    const h=ints.reduce((a,b)=>gcd(a,b),0);return ints.map(n=>n/h)}
  }
  return null;

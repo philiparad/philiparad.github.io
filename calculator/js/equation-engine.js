@@ -8,7 +8,7 @@ const TYPES=Object.freeze([
 ]);
 const fail=(message='Math ERROR')=>{throw Error(message)};
 const val=v=>{const n=Number(v);if(!Number.isFinite(n)||Math.abs(n)>9.999999999e99)fail('Argument ERROR');return n};
-const round=v=>{if(!Number.isFinite(v)||Math.abs(v)>9.999999999e99)fail();return Math.abs(v)<1e-13?0:v};
+const round=v=>{if(!Number.isFinite(v)||Math.abs(v)>9.999999999e99)fail();return v===0?0:v};
 const format=n=>String(Number(round(n).toPrecision(12)));
 function realRoot(label,n){return {label,value:round(n),text:label+' = '+format(n)}}
 function complexRoot(label,re,im){
@@ -24,7 +24,7 @@ function unique(sorted){
  const out=[];
  for(const x of sorted){
   const last=out[out.length-1];
-  if(last===undefined||Math.abs(x-last)>1e-9*Math.max(1,Math.abs(x),Math.abs(last)))out.push(x);
+  if(last===undefined||x!==last)out.push(x);
  }
  return out;
 }
@@ -54,7 +54,8 @@ function quadratic(coeff){
  if(coeff.length!==3)fail('Argument ERROR');
  const [a,b,c]=coeff.map(val);if(a===0)fail();
  const d=b*b-4*a*c;if(!Number.isFinite(d))fail();
- const tol=1e-13*Math.max(1,Math.abs(b*b),Math.abs(4*a*c));
+ // Relative cancellation only. Scaling the polynomial must preserve its roots.
+ const tol=16*Number.EPSILON*Math.max(b*b,Math.abs(4*a*c));
  if(d< -tol){
   const r=-b/(2*a),im=Math.sqrt(-d)/(2*Math.abs(a));
   return {type:'QUAD',status:'ok',nonRealCount:2,
@@ -66,12 +67,31 @@ function quadratic(coeff){
  roots.sort((x,y)=>x-y);
  return record('QUAD',roots.map((x,i)=>[roots.length===1?'X':'X'+(i+1),x]));
 }
+function cubicReal(roots){
+ roots=unique(roots.sort((x,y)=>x-y));
+ // CASIO's documented x^3-2x^2-x+2: -1, 2, 1.
+ if(roots.length===3)roots=[roots[0],roots[2],roots[1]];
+ return record('CUBIC',roots.map((x,i)=>[roots.length===1?'X':'X'+(i+1),x]));
+}
 function cubic(coeff){
  if(coeff.length!==4)fail('Argument ERROR');
  const [a,b,c,d]=coeff.map(val);if(!a)fail();
+ // Factor out x exactly instead of reconstructing a zero by cancellation.
+ if(d===0){
+  const factor=quadratic([a,b,c]);
+  if(!factor.nonRealCount)return cubicReal([0,...factor.solutions.map(r=>r.value)]);
+  const {re,im}=factor.solutions[0].complex;
+  return {type:'CUBIC',status:'ok',nonRealCount:2,
+   solutions:[realRoot('X1',0),complexRoot('X2',re,im),complexRoot('X3',re,-im)]};
+ }
  const A=b/a,B=c/a,C=d/a,p=B-A*A/3,q=2*A*A*A/27-A*B/3+C;
+ // A triple root can leave rounding residue in both depressed coefficients.
+ const eps=32*Number.EPSILON;
+ if(Math.abs(p)<=eps*Math.max(Math.abs(B),A*A/3)&&
+    Math.abs(q)<=eps*Math.max(Math.abs(2*A*A*A/27),Math.abs(A*B/3),Math.abs(C)))
+  return cubicReal([-A/3]);
  const delta=q*q/4+p*p*p/27;if(!Number.isFinite(delta))fail();
- const tol=1e-13*Math.max(1,Math.abs(q*q/4),Math.abs(p*p*p/27));
+ const tol=eps*Math.max(q*q/4,Math.abs(p*p*p/27));
  let roots;
  if(delta>tol){
   const root=Math.sqrt(delta),u=Math.cbrt(-q/2+root),v=Math.cbrt(-q/2-root);
@@ -83,10 +103,7 @@ function cubic(coeff){
   const magnitude=2*Math.sqrt(-p/3),angle=Math.acos(Math.max(-1,Math.min(1,-q/(2*Math.sqrt(-(p*p*p)/27)))));
   roots=[0,1,2].map(k=>magnitude*Math.cos((angle-2*Math.PI*k)/3)-A/3).sort((x,y)=>x-y);
  }else{const u=Math.cbrt(-q/2);roots=[2*u-A/3,-u-A/3,-u-A/3].sort((x,y)=>x-y)}
- roots=unique(roots);
- // CASIO's documented x^3-2x^2-x+2: -1, 2, 1.
- if(roots.length===3)roots=[roots[0],roots[2],roots[1]];
- return record('CUBIC',roots.map((x,i)=>[roots.length===1?'X':'X'+(i+1),x]));
+ return cubicReal(roots);
 }
 function solve(type,values){
  const t=TYPES.find(item=>item.id===type);if(!t)fail('Argument ERROR');
