@@ -1,0 +1,23 @@
+# Calculator audit tests
+
+Phase 0 uses Edge, Python 3.12, Python Playwright 1.57.0 and Node 22. Run from the repository root. A sparse checkout must include calculator, fonts and .github/workflows. Put output outside the site.
+
+```powershell
+python -X utf8 calculator/tests/audit133/run.py ../run-a
+python -X utf8 calculator/tests/audit133/run.py ../run-b --compare ../run-a
+python -X utf8 calculator/tests/audit133/run.py ../targets --strict
+python -X utf8 calculator/tests/audit133/legacy.py ../old-tests
+```
+
+The default run checks the passing controls, page errors and local answer protocol. It records, but does not gate on, the known audit failures. Use --strict for unmet targets and unresolved review cases. Use --compare to flag *any* changed record, including fixes and LCD differences. Each run needs a fresh directory. Compare on the same rendering environment. A matching baseline includes existing errors and does not imply correctness.
+
+- audit-133.json assigns all issues to phases. Starting files are leads, not verified root causes.
+- cases.txt uses physical data-key names, each sequence starting from a fresh document. @ means inspect the saved PNG and interaction manually. Other patterns match the accessible LCD label suffix, not the canvas. Equivalent alternative notation may require review. The runner adds the three long matrix cases. P3 items are optional feature requests.
+- engine.cjs uses independent mathematical targets and exits 1 on any missed target. It covers selected critical cases and the 81 dimension combinations. Some tests overlap the keypad suite.
+- run.py presses the local DOM buttons programmatically, waits for asynchronous results, saves canvas PNGs and tests native clicks in a same-origin iframe. Only the local loopback site is used. The host implements the message contract without loading the Teaching Board.
+- legacy.py records separate exit codes and log tails for 86 existing Node scripts plus the non-writing standalone check. It excludes the two desktop Playwright gallery generators. It is not the full CI suite.
+
+## Compatibility decisions
+
+Keep mathematical targets distinct from hardware behavior. Verify cross-mode complex registers, RCL and Ans transitions, repeated equals, menu pagination, supported cell expressions, frequency and summation limits and ounce factors against a physical unit before locking down their user interfaces. For unsupported input, rejection without committing a different number is acceptable. P0-10 also permits an explicit reliability error after review. P0-02 needs a confirmed no-solution verdict, not a generic runtime error. For P2-22 compare 16 oz converted to grams with 1 lb converted to kg times 1000. Review visual improvements in MathIO and LineIO. P3 needs separate design and integration acceptance. No hardware equivalence claimed.
+
