@@ -65,7 +65,93 @@ function captureConfig(options){
  return {zoom:Number.isInteger(zoom)&&zoom>=1&&zoom<=6?zoom:1,
   frame:options?.frame!==false};
 }
-const api=Object.freeze({labels:LABELS,labelFor,formattedEntries,selectionIndices,
+// Teaching view is a projection of the current LCD, independent of KeyLog.
+const sequenceLimit=100;
+function mountView(state){
+ const get=id=>document.getElementById('teach-'+id);
+ const open=get('open'),panel=get('panel');
+ if(!open||!panel||global.self!==global.top)return null;
+ const params=new URLSearchParams(global.location.search);
+ if(params.get('key')==='calculator')return null;
+ const face=document.getElementById('face'),keys=document.getElementById('keys');
+ const source=document.getElementById('lcd'),canvas=get('lcd'),scroll=get('scroll');
+ const buttons=new Map(Array.from(keys.querySelectorAll('button[data-key]'),b=>[b.dataset.key,b]));
+ const trace=get('trace');
+ let previous=null,zoom=100,lastScreen='';
+ function clear(){
+  previous?.classList.remove('teach-pressed');previous=null;
+  trace.replaceChildren();get('hint').hidden=false;
+  get('last').textContent='—';get('count').textContent='';
+  get('clear').disabled=true;
+ }
+ function record(key){
+  if(panel.hidden)return;
+  previous?.classList.remove('teach-pressed');
+  previous=buttons.get(key);
+  previous?.classList.add('teach-pressed');
+  const item=document.createElement('li');
+  item.dataset.keyName=key;item.textContent=labelFor(key);
+  trace.append(item);
+  if(trace.childElementCount>sequenceLimit)trace.firstElementChild.remove();
+  get('last').textContent=item.textContent;
+  get('hint').hidden=true;get('clear').disabled=false;
+  get('count').textContent=trace.childElementCount===sequenceLimit?'Last '+sequenceLimit:String(trace.childElementCount);
+  trace.scrollTop=trace.scrollHeight;
+ }
+ function align(result=state.screen==='result'){
+  scroll.scrollLeft=result?scroll.scrollWidth:0;
+  scroll.scrollTop=result?scroll.scrollHeight:0;
+ }
+ function scale(value){
+  zoom=Math.min(250,Math.max(100,value));
+  canvas.style.width=zoom+'%';get('scale').textContent=zoom+'%';
+  get('minus').disabled=get('fit').disabled=zoom===100;
+  get('plus').disabled=zoom===250;
+  get('pan').hidden=zoom===100;
+  align();
+ }
+ function refresh(){
+  if(panel.hidden)return;
+  if(canvas.width!==source.width||canvas.height!==source.height){
+   canvas.width=source.width;canvas.height=source.height;
+  }
+  canvas.getContext('2d').drawImage(source,0,0);
+  canvas.setAttribute('aria-label',source.getAttribute('aria-label')||'Calculator LCD');
+  const f=global.FreshIndicators.derive(state);
+  const modifier=f.shift?'SHIFT':f.alpha?'ALPHA':'';
+  get('angle').textContent=state.power?state.angle:'';
+  get('mode').textContent=state.power?state.mode:'OFF';
+  get('flags').textContent=[f.memory,f.pending,f.format,f.math,f.replay,f.disp].filter(Boolean).join('  ');
+  get('modifier').textContent=modifier;
+  keys.dataset.modifier=get('modifier').dataset.active=modifier;
+  if(zoom>100&&state.screen!==lastScreen)align();
+  lastScreen=state.screen;
+ }
+ function show(active){
+  document.documentElement.classList.toggle('teaching',active);
+  open.hidden=active;panel.hidden=!active;
+  clear();scale(100);
+  if(active){
+   refresh();face.focus({preventScroll:true});
+   if(global.matchMedia('(max-width:760px)').matches)panel.scrollIntoView({block:'start'});
+  }else{
+   delete keys.dataset.modifier;
+   open.focus();
+  }
+ }
+ open.hidden=false;
+ open.addEventListener('click',()=>show(true));
+ get('close').addEventListener('click',()=>show(false));
+ get('clear').addEventListener('click',clear);
+ get('plus').addEventListener('click',()=>scale(zoom+25));
+ get('minus').addEventListener('click',()=>scale(zoom-25));
+ get('fit').addEventListener('click',()=>scale(100));
+ get('start').addEventListener('click',()=>align(false));
+ get('end').addEventListener('click',()=>align(true));
+ if(params.get('view')==='teaching')show(true);
+ return {refresh,record};
+}
+const api=Object.freeze({mountView,labels:LABELS,labelFor,formattedEntries,selectionIndices,
  trace,createImage,captureConfig});
 global.FreshTeachingTools=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;

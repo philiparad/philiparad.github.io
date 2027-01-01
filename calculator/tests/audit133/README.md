@@ -143,3 +143,11 @@ Run `node calculator/tests/audit133/phase19.cjs` and `python -X utf8 calculator/
 Check that the last observation is saved for each STAT layout. The capacities for X, X/FREQ, X/Y and X/Y/FREQ are 80, 40, 40 and 26 rows respectively. Inserting beyond those limits still produces Data Full. P0-31, P0-32 and P2-20 now identify the repeated root. P2-13 through P2-22 retain visual review markers in the broad audit. Expected LCD changes cause a nonzero comparator exit.
 
 [Casio's conversion example](https://support.casio.com/global/en/calc/manual/fx-570ESPLUS_991ESPLUS_en/function_calculations/metric_conversion.html) displays 3.527396584 oz for 100 g. Codes 21 and 22 continue using the compatible rounded factor of 28.34952 g/oz. The LCD marks these conversions with ≈. The result notice gives the [exact mass relationship](https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf#page=17) of 16 oz = 1 lb = 453.59237 g. The rounded conversion differs by 0.00005 g per pound.
+
+## Phase 20 Teaching view
+
+Open the calculator in its own tab and select **Teaching view**, or append `?view=teaching` to the local calculator URL. The launcher is hidden in frames and with `?key=calculator`. The original LCD remains the source for the enlarged canvas. The zoom controls cover 100% to 250% of the fitted mirror. At higher zoom, scroll or use **Top left** and **Bottom right**. **Fit** resets the magnification. The live status strip shows the active angle and modifier. SHIFT and ALPHA highlight available secondary legends. The last physical key has an outline.
+
+The sequence shows up to 100 calculator key presses since opening the view or clearing the list. It is discarded on close. Clearing it leaves the expression, answer, calculation history and independent KeyLog recording intact.
+
+From the repository root, run `python -X utf8 calculator/tests/audit133/phase20_keypad.py ../phase20-keypad` and `node calculator/tests/test_faceplate.cjs`. The Edge tests compare the two LCD canvases, exercise zoom and navigation, check the key and legend highlights, and verify that embedded calculators have no Teaching view controls. The Phase 19 engine and base LCD records should be unchanged.

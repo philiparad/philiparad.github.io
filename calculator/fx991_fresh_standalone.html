@@ -376,6 +376,69 @@ html.calculator-only body .diagnostic-tools{display:none!important}
   html.calculator-only body .workspace{min-height:0!important}
   html.calculator-only body .face{width:274px!important;max-width:274px!important}
 }
+/* Local teaching view. Embedded calculator geometry stays unchanged. */
+.teach-action{cursor:pointer;font:600 14px/1.2 Arial,sans-serif;border:1px solid #b8cbc7;background:white;color:#194f49;border-radius:8px;padding:9px 14px}
+.teach-action:hover:not(:disabled){background:#edf7f4}
+.teach-action:disabled{opacity:.45;cursor:default}
+.teach-action:focus-visible,#teach-panel :focus-visible{outline:3px solid #167eaa;outline-offset:2px}
+#teach-open{margin-top:12px}
+@media(min-width:650px){
+ html.calculator-only #teach-open{position:absolute;top:10px;right:22px}
+}
+html.teaching body .workspace{display:flex!important;justify-content:center;align-items:center;gap:clamp(20px,4vw,64px)!important;width:100%;max-width:none;padding:16px!important;min-height:100vh}
+html.teaching body .workspace .calculator-panel{width:min(348px,36vw,calc((100vh - 38px)*274/580));min-width:240px;flex:none}
+html.teaching body .calculator-panel #face{width:100%!important;max-width:none!important}
+html.teaching .companion,html.teaching .face-actions,html.teaching .diagnostic-tools{display:none!important}
+#teach-panel{flex:1;min-width:0;max-width:820px;padding:clamp(16px,2.3vw,32px);background:#fff;border:1px solid #d5e0dd;border-radius:20px;box-shadow:0 12px 36px #133a3610;color:#193c39}
+.teach-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#teach-panel h2,#teach-panel h3{margin:0 auto 0 0;letter-spacing:-.025em;color:inherit}
+#teach-panel h2{font-size:23px}
+#teach-panel h3{font-size:18px}
+.teach-screen{margin:18px 0 10px;border-radius:12px;overflow:hidden;border:3px solid #244942;background:#d7e6d7}
+.teach-status{background:#244942;color:white;font:bold 15px Arial;padding:8px 12px 10px;gap:14px}
+#teach-angle,#teach-modifier:not(:empty){font:bold 20px Arial;letter-spacing:.04em;padding:4px 9px;border-radius:6px;color:#153631;background:#b5f0da}
+#teach-angle:empty{display:none}
+#teach-flags{font-size:14px;color:#e2efea}
+#teach-modifier{margin-left:auto}
+#teach-scroll{overflow:auto;max-height:max(260px,42vh);scrollbar-color:#52776b #d7e6d7}
+#teach-panel #teach-scroll:focus-visible{outline-offset:-3px}
+#teach-lcd{display:block;width:100%;height:auto;max-width:none}
+.teach-zoom{justify-content:flex-end;font-weight:600;font-size:14px}
+.teach-zoom span{margin-right:auto}
+#teach-pan{order:1;flex-basis:100%;display:flex;justify-content:space-between}
+#teach-pan button{padding:6px 10px;font-size:13px}
+#teach-start::before{content:"↖ "}
+#teach-end::after{content:" ↘"}
+#teach-scale{min-width:46px;text-align:center}
+#teach-minus,#teach-plus{font-size:20px;padding:5px;width:38px}
+.teach-keys{padding-top:18px;margin:18px 0 12px;border-top:1px solid #dae4e2}
+#teach-count,#teach-hint{font-size:14px;color:#526963}
+#teach-trace{display:flex;gap:7px;flex-wrap:wrap;list-style:none;padding:2px;margin:0;max-height:136px;overflow-y:auto}
+#teach-trace:empty{display:none}
+#teach-hint{margin:18px 0}
+#teach-trace li,#teach-last{font:bold 18px/1.2 Arial;min-width:38px;padding:7px 10px;border-radius:7px;text-align:center;background:#eaf0ef;color:#183c37}
+#teach-trace li[data-key-name="SHIFT"],#teach-panel #teach-modifier[data-active="SHIFT"]{background:#ffda68;color:#30250c}
+#teach-trace li[data-key-name="ALPHA"],#teach-panel #teach-modifier[data-active="ALPHA"]{background:#ffc0d5;color:#4e1331}
+.teach-last{margin-top:14px;font-weight:bold}
+#teach-last,#teach-trace li:last-child{background:#1a655a;color:white}
+html.teaching #keys button.teach-pressed{outline:3px solid #78ffe3;outline-offset:1px;z-index:4}
+html.teaching #keys[data-modifier="SHIFT"] .key-unit:not(.legend-unavailable,.button-ON,.button-ALPHA) .shift-label,
+html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .alpha-label{background:#ffda68;color:#211a06;border-radius:2px;box-shadow:0 0 0 1px #ffda68;text-shadow:none;z-index:3}
+html.teaching #keys[data-modifier="SHIFT"] .shift-label span{color:inherit}
+html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .alpha-label{background:#ffc0d5;color:#481128;box-shadow:0 0 0 1px #ffc0d5}
+@media(max-width:760px){
+ html.teaching body .workspace{flex-direction:column-reverse;justify-content:flex-end!important;padding:10px!important;gap:14px!important}
+ html.teaching body .workspace .calculator-panel{width:min(310px,100%);min-width:0}
+ #teach-panel{flex:none;width:100%;padding:12px}
+ .teach-row{gap:6px}
+ .teach-screen{margin:10px 0}
+ .teach-status{padding:6px;font-size:13px}
+ .teach-keys{margin:10px 0;padding-top:10px}
+ #teach-trace{max-height:90px}
+ #teach-open{margin-bottom:12px}
+ #teach-panel h2{font-size:20px}
+}
+@media print{#teach-panel,#teach-open{display:none!important}}
 </style>
 </head>
 <body>
@@ -404,7 +467,44 @@ html.calculator-only body .diagnostic-tools{display:none!important}
                 <button id="capture" class="tool-button" type="button">↓ Save LCD</button>
                 <button id="capture-options-toggle" class="tool-button" type="button" aria-expanded="false" aria-controls="capture-options">⚙ Capture settings</button>
             </div>
+            <button id="teach-open" class="teach-action" type="button" aria-controls="teach-panel" hidden>Teaching view</button>
         </section>
+        <aside id="teach-panel" aria-label="Teaching view" hidden>
+            <div class="teach-row">
+                <h2>Teaching view</h2>
+                <button type="button" id="teach-close" class="teach-action">Close</button>
+            </div>
+            <div class="teach-screen">
+                <div class="teach-row teach-status">
+                    <strong id="teach-angle"></strong>
+                    <span id="teach-mode"></span>
+                    <span id="teach-flags"></span>
+                    <strong id="teach-modifier"></strong>
+                </div>
+                <div id="teach-scroll" tabindex="0" role="region" aria-label="Enlarged LCD, scroll when zoomed">
+                    <canvas id="teach-lcd" role="img"></canvas>
+                </div>
+            </div>
+            <div class="teach-row teach-zoom">
+                <div id="teach-pan" hidden>
+                    <button id="teach-start" type="button" class="teach-action">Top left</button>
+                    <button id="teach-end" type="button" class="teach-action">Bottom right</button>
+                </div>
+                <span>LCD zoom</span>
+                <button id="teach-minus" class="teach-action" type="button" aria-label="Zoom out">−</button>
+                <output id="teach-scale" aria-label="LCD zoom">100%</output>
+                <button id="teach-plus" class="teach-action" type="button" aria-label="Zoom in">+</button>
+                <button id="teach-fit" class="teach-action" type="button">Fit</button>
+            </div>
+            <div class="teach-row teach-keys">
+                <h3>Key sequence</h3>
+                <span id="teach-count"></span>
+                <button id="teach-clear" type="button" class="teach-action">Clear keys</button>
+            </div>
+            <ol id="teach-trace" aria-label="Recent calculator keys" tabindex="0"></ol>
+            <p id="teach-hint">Press a calculator key to begin.</p>
+            <div class="teach-row teach-last"><span>Last key</span><strong id="teach-last" aria-live="polite">—</strong></div>
+        </aside>
         <aside class="companion" aria-label="Calculator features and examples">
             <div class="intro">
                 <p class="eyebrow">Independent educational implementation · all operations on the LCD</p>
@@ -6211,7 +6311,93 @@ function captureConfig(options){
  return {zoom:Number.isInteger(zoom)&&zoom>=1&&zoom<=6?zoom:1,
   frame:options?.frame!==false};
 }
-const api=Object.freeze({labels:LABELS,labelFor,formattedEntries,selectionIndices,
+// Teaching view is a projection of the current LCD, independent of KeyLog.
+const sequenceLimit=100;
+function mountView(state){
+ const get=id=>document.getElementById('teach-'+id);
+ const open=get('open'),panel=get('panel');
+ if(!open||!panel||global.self!==global.top)return null;
+ const params=new URLSearchParams(global.location.search);
+ if(params.get('key')==='calculator')return null;
+ const face=document.getElementById('face'),keys=document.getElementById('keys');
+ const source=document.getElementById('lcd'),canvas=get('lcd'),scroll=get('scroll');
+ const buttons=new Map(Array.from(keys.querySelectorAll('button[data-key]'),b=>[b.dataset.key,b]));
+ const trace=get('trace');
+ let previous=null,zoom=100,lastScreen='';
+ function clear(){
+  previous?.classList.remove('teach-pressed');previous=null;
+  trace.replaceChildren();get('hint').hidden=false;
+  get('last').textContent='—';get('count').textContent='';
+  get('clear').disabled=true;
+ }
+ function record(key){
+  if(panel.hidden)return;
+  previous?.classList.remove('teach-pressed');
+  previous=buttons.get(key);
+  previous?.classList.add('teach-pressed');
+  const item=document.createElement('li');
+  item.dataset.keyName=key;item.textContent=labelFor(key);
+  trace.append(item);
+  if(trace.childElementCount>sequenceLimit)trace.firstElementChild.remove();
+  get('last').textContent=item.textContent;
+  get('hint').hidden=true;get('clear').disabled=false;
+  get('count').textContent=trace.childElementCount===sequenceLimit?'Last '+sequenceLimit:String(trace.childElementCount);
+  trace.scrollTop=trace.scrollHeight;
+ }
+ function align(result=state.screen==='result'){
+  scroll.scrollLeft=result?scroll.scrollWidth:0;
+  scroll.scrollTop=result?scroll.scrollHeight:0;
+ }
+ function scale(value){
+  zoom=Math.min(250,Math.max(100,value));
+  canvas.style.width=zoom+'%';get('scale').textContent=zoom+'%';
+  get('minus').disabled=get('fit').disabled=zoom===100;
+  get('plus').disabled=zoom===250;
+  get('pan').hidden=zoom===100;
+  align();
+ }
+ function refresh(){
+  if(panel.hidden)return;
+  if(canvas.width!==source.width||canvas.height!==source.height){
+   canvas.width=source.width;canvas.height=source.height;
+  }
+  canvas.getContext('2d').drawImage(source,0,0);
+  canvas.setAttribute('aria-label',source.getAttribute('aria-label')||'Calculator LCD');
+  const f=global.FreshIndicators.derive(state);
+  const modifier=f.shift?'SHIFT':f.alpha?'ALPHA':'';
+  get('angle').textContent=state.power?state.angle:'';
+  get('mode').textContent=state.power?state.mode:'OFF';
+  get('flags').textContent=[f.memory,f.pending,f.format,f.math,f.replay,f.disp].filter(Boolean).join('  ');
+  get('modifier').textContent=modifier;
+  keys.dataset.modifier=get('modifier').dataset.active=modifier;
+  if(zoom>100&&state.screen!==lastScreen)align();
+  lastScreen=state.screen;
+ }
+ function show(active){
+  document.documentElement.classList.toggle('teaching',active);
+  open.hidden=active;panel.hidden=!active;
+  clear();scale(100);
+  if(active){
+   refresh();face.focus({preventScroll:true});
+   if(global.matchMedia('(max-width:760px)').matches)panel.scrollIntoView({block:'start'});
+  }else{
+   delete keys.dataset.modifier;
+   open.focus();
+  }
+ }
+ open.hidden=false;
+ open.addEventListener('click',()=>show(true));
+ get('close').addEventListener('click',()=>show(false));
+ get('clear').addEventListener('click',clear);
+ get('plus').addEventListener('click',()=>scale(zoom+25));
+ get('minus').addEventListener('click',()=>scale(zoom-25));
+ get('fit').addEventListener('click',()=>scale(100));
+ get('start').addEventListener('click',()=>align(false));
+ get('end').addEventListener('click',()=>align(true));
+ if(params.get('view')==='teaching')show(true);
+ return {refresh,record};
+}
+const api=Object.freeze({mountView,labels:LABELS,labelFor,formattedEntries,selectionIndices,
  trace,createImage,captureConfig});
 global.FreshTeachingTools=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
@@ -6327,6 +6513,7 @@ function setSimulatedBattery(status){
 }
 const releaseModifier=()=>{state.shift=false;state.alpha=false};
 const notify=(text,isError=false)=>{const el=$('notice');el.textContent=text;el.classList.toggle('error',isError)};
+let teachingView;
 function paint(){
  K.applyContext($('keys'),state,LEGENDS,MODELS);
  LCD.draw($('lcd'),state);
@@ -6349,6 +6536,7 @@ function paint(){
   const id=el.querySelector('button').dataset.key;
   el.classList.toggle('lit',(id==='SHIFT'&&state.shift)||(id==='ALPHA'&&state.alpha));
  });
+ teachingView?.refresh();
 }
 function setResult(value,source=state.input,exactRational=null){
  // REA-040: commit answer memories only after a valid numeric calculation.
@@ -8374,6 +8562,7 @@ function press(key){
  if(state.power&&inactivityExpired(lastOperationAt,Date.now(),autoOffDelay(state.model)))powerOff('automatic');
  const before={mode:state.mode,shift:state.shift,alpha:state.alpha,screen:state.screen,input:state.input};
  try{handle(key)}catch(e){error(e.message||'Math ERROR')}
+ teachingView?.record(key);
  if(state.power&&key!=='ON')markOperation();
  if(state.recording){state.keylog.push({key,before,after:{mode:state.mode,screen:state.screen,result:state.result}});if(state.keylog.length>maxEntries)state.keylog.shift();if(!$('keylog-panel').hidden)renderKeylog()}
 }
@@ -8912,6 +9101,7 @@ function keyboard(event){
  window.FreshKeyboard.dispatch(event,state,press,captureKeyboardLCD);
 }
 K.mount($('keys'),press,state.model);
+teachingView=Teaching.mountView(state);
 
 
 $('run-checks').addEventListener('click',runChecks);

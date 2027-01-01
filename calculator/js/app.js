@@ -138,6 +138,7 @@ const notify=(text,isError=false)=>{
  const el=$('notice');setText(el,text);
  el.classList.toggle('error',isError);
 };
+let teachingView;
 function paint(){
  K.applyContext($('keys'),state,LEGENDS,MODELS);
  const lcdRenderMode=LCD.draw($('lcd'),state);
@@ -158,6 +159,7 @@ function paint(){
  setText($('memory-label'),'M = '+(state.mode==='CMPLX'&&state.complexMemory.M?COMPLEX.format(state.complexMemory.M,state.angle,state.complexFormat,state):M.format(state.memory.M,{...state,math:false})));
  setText($('expression-text'),state.screen==='conversion-code'?'CONV 01-40: '+state.conversionCode.buffer:state.screen==='constant-code'?'CONST 01-40: '+state.constantCode.buffer:state.screen==='table-grid'&&state.tableData?'TABLE '+state.tableData.columns[state.tableData.col]+' ('+(state.tableData.row+1)+'/'+state.tableData.rows.length+')':state.screen==='vector-table'&&state.vectorEditor?'VECTOR '+state.vectorEditor.name+' ['+(state.vectorEditor.index+1)+'] = '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN '+EQEDIT.current(state.eqnEditor)+' = '+state.eqnEditor.buffer:state.screen==='eqn-result'&&state.eqnSession?'EQN '+state.eqnSession.type:state.screen==='stat-table'&&state.statTable?'STAT row '+(state.statTable.row+1)+' '+STAT.active(state.statTable)+' = '+state.statTable.buffer:state.screen==='prompt'?state.flow.fields[state.flow.index].label+' = '+state.flow.buffer:state.screen==='menu'?state.menuTitle:state.input||'Ready');setText($('answer-text'),state.screen==='table-grid'&&state.tableData?TABLE.detail(state.tableData,state):state.screen==='flow-result'?state.outputLines.slice(state.outputPage*3,state.outputPage*3+3).join(' / '):state.result||'0');
  K.updateModifierLights($('keys'),state);
+ teachingView?.refresh();
 }
 function setResult(value,source=state.input,exactRational=null){
  // REA-040: commit answer memories only after a valid numeric calculation.
@@ -2185,6 +2187,7 @@ function press(key){
  if(state.power&&inactivityExpired(lastOperationAt,Date.now(),autoOffDelay(state.model)))powerOff('automatic');
  const before={mode:state.mode,shift:state.shift,alpha:state.alpha,screen:state.screen,input:state.input};
  try{handle(key)}catch(e){error(e.message||'Math ERROR')}
+ teachingView?.record(key);
  if(state.power&&key!=='ON')markOperation();
  if(state.recording){state.keylog.push({key,before,after:{mode:state.mode,screen:state.screen,result:state.result}});if(state.keylog.length>maxEntries)state.keylog.shift();if(!$('keylog-panel').hidden)renderKeylog()}
 }
@@ -2755,6 +2758,7 @@ function keyboard(event){
  window.FreshKeyboard.dispatch(event,state,press,captureKeyboardLCD);
 }
 K.mount($('keys'),press,state.model);
+teachingView=Teaching.mountView(state);
 
 
 $('run-checks').addEventListener('click',runChecks);

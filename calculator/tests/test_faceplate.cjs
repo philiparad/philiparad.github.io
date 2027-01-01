@@ -23,8 +23,8 @@ const checks=[
  ['Dark burgundy solar glass',css.includes('#301e1e')],
  ['Existing LCD placement',css.includes('left:7.05%;width:85.9%;top:14.03%;height:17.65%;')],
  ['Keyboard DOM',html.includes('class="keys" id="keys"')],
- ['Only main LCD is mounted',html.includes('id="lcd"')&&!html.includes('id="lcd-large"')],
- ['No enlarged LCD controls',!html.includes('id="enlarge"')&&!html.includes('id="lcd-panel"')],
+ ['One LCD inside face',html.split('id="face"')[1].split('id="keys"')[0].match(/<canvas/g).length===1&&html.includes('id="lcd"')],
+ ['Teaching LCD is optional',/<aside id="teach-panel"[^>]* hidden>/.test(html)&&html.includes('id="teach-lcd"')],
  ['No pop-out LCD controls or window code',!extras.includes('popout-lcd')&&!extras.includes('openPopup')&&!extras.includes("window.open(")],
  ['No detached LCD repaint code',!app.includes("$('lcd-large')")&&!app.includes("$('lcd-panel')")],
  ['Default view shows calculator only',urlMode.includes("params.get('view')!=='full'")]
