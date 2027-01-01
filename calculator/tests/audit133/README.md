@@ -63,3 +63,9 @@ Against Phase 5 expect P0-09 and P0-10 to pass in the engine and on the keypad. 
 From the repository root run `node calculator/tests/audit133/phase7.cjs` and `python -X utf8 calculator/tests/audit133/phase7_keypad.py ../phase7-keypad`. The latter uses Edge and Playwright on loopback. Check that both local builds show one result for a line or repeated estimate, and separate lines for two distinct estimates. The regression API still returns both entries for a repeated quadratic root.
 
 Against Phase 6 only P0-30, P0-31 and P0-32 should change status. Three review records change as well. P1-08 separates distinct roots onto two lines, P1-12 shows the zero intercept for Y = X² and P2-20 shows the repeated estimate once. The comparator exits nonzero for any changed records.
+
+## Phase 8 matrix arithmetic
+
+From the repository root run `node calculator/tests/audit133/phase8.cjs` and `python -X utf8 calculator/tests/audit133/phase8_keypad.py ../phase8-keypad`. The latter uses Edge and Playwright on loopback for both builds. Check the four targets and their negative-result controls. The Node suite also covers all 27 compatible dimension combinations with decimal entries, small nonzero results and overflow handling.
+
+Against Phase 7 expect P0-33 through P0-36 to pass in both suites. The comparator exits nonzero for changed results. P0-55 remains under review because the inverse still contributes rounding error to the identity product.
