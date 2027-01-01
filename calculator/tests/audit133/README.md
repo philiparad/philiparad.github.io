@@ -69,3 +69,9 @@ Against Phase 6 only P0-30, P0-31 and P0-32 should change status. Three review r
 From the repository root run `node calculator/tests/audit133/phase8.cjs` and `python -X utf8 calculator/tests/audit133/phase8_keypad.py ../phase8-keypad`. The latter uses Edge and Playwright on loopback for both builds. Check the four targets and their negative-result controls. The Node suite also covers all 27 compatible dimension combinations with decimal entries, small nonzero results and overflow handling.
 
 Against Phase 7 expect P0-33 through P0-36 to pass in both suites. The comparator exits nonzero for changed results. P0-55 remains under review because the inverse still contributes rounding error to the identity product.
+
+## Phase 9 BASE-N keypad behavior
+
+From the repository root run `node calculator/tests/plus019-base-n-contract.cjs` and `python -X utf8 calculator/tests/audit133/phase9_keypad.py ../phase9-keypad`. Edge and Playwright exercise 24 sequences on each local page. Repeated equals keeps a converted value. Arithmetic operators continue from the displayed value, while digits and unary NEG begin a fresh entry. The checks cover all four radices, explicit operand prefixes, signed results, overflow and division by zero.
+
+Only P0-37 through P0-43 should change against Phase 8. The full comparator exits nonzero on any change, including these seven improvements. Engine records should be identical.

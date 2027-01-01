@@ -7006,12 +7006,20 @@ function baseSwitch(radix){
  state.baseRadix=radix;releaseModifier();
  notify('BASE-N '+radix+' selected');paint();
 }
-function baseAppend(token){
- const next=state.screen==='result'?token:state.input+token;
+function baseAppend(token,continuation=false){
+ // Only binary operators continue a result. Digits and unary NEG start fresh.
+ let source=state.input;
+ if(state.screen==='result'){
+  source=continuation?BASE.format(state.baseValue,state.baseRadix,state.model):'';
+ }
+ const next=source+token;
  if(next.length>100)throw Error('Syntax ERROR');
  baseSetInput(next);
 }
 function baseCalculate(){
+ // A conversion leaves the original expression visible in its original radix.
+ // Repeated equals must not parse those digits in the new display radix.
+ if(state.screen==='result')return;
  const expression=state.input;
  const n=expression?BASE.evaluate(expression,state.baseRadix,state.model):BigInt(state.baseValue);
  const output=BASE.format(n,state.baseRadix,state.model);
@@ -7019,6 +7027,9 @@ function baseCalculate(){
  state.ansRational=null;state.resultPresentation=null;
  state.result=output;state.screen='result';releaseModifier();
  notify('BASE-N '+state.baseRadix+' calculation');paint();
+}
+function baseExpectsOperand(source){
+ return !source||/(?:[+*/(-]|\b(?:and|or|xor|xnor))\s*$/.test(source);
 }
 function baseLogicMenu(){
  const fromResult=state.screen==='result';
@@ -7041,12 +7052,12 @@ function baseLogicMenu(){
    // Choosing an infix operator after a result retains the displayed operand.
    if(item.binary){
     const source=fromResult?previous:state.input;
-    if(!source||/[+*/(-]\\s*$/.test(source))throw Error('Syntax ERROR');
+    if(baseExpectsOperand(source))throw Error('Syntax ERROR');
     baseSetInput(source+' '+item.token+' ');
    }else if(item.literal){
     // An explicit radix marker belongs to the expression, not to baseRadix.
     const source=fromResult?'':state.input;
-    if(source&&!/[+*/(-]\\s*$/.test(source))throw Error('Syntax ERROR');
+    if(!baseExpectsOperand(source))throw Error('Syntax ERROR');
     baseSetInput(source+item.token);
    }else baseSetInput((fromResult?'':state.input)+item.token);
    notify('BASE-N '+item.token+' inserted');
@@ -7079,7 +7090,7 @@ function baseHandle(key){
  if(key==='DOT'||key==='TEXT:.'){error('Syntax ERROR');return}
  if(key==='EQUAL'){baseCalculate();return}
  const ops={ADD:'+',SUB:'-',MUL:'*',DIV:'/',LP:'(',RP:')'};
- if(ops[key]){baseAppend(ops[key]);return}
+ if(ops[key]){baseAppend(ops[key],['ADD','SUB','MUL','DIV'].includes(key));return}
  if(/^[0-9]$/.test(key)){
   if(Number(key)>=BASE.BASES[activeRadix]){notify('Invalid '+activeRadix+' digit',true);return}
   baseAppend(key);return;
