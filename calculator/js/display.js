@@ -123,6 +123,8 @@ const HI_FONT=Object.create(null);
  if(index!==expected)throw Error('LCD atlas length mismatch: '+index+' != '+expected);
 }
 function hiGlyph(c){
+ if(c==='σ')return [0,0,0,63,68,66,66,66,36,24,0];
+ if(c==='⁴')return [4,12,20,36,62,4,4,0,0,0,0];
  if(c==='→')return [0,0,0,4,2,127,2,4,0,0,0];
  if('₀₁₂'.includes(c))return [0,0,0,0,0,0,...FONT['₀₁₂'.indexOf(c)].map(row=>parseInt(row,2)<<2)];
  if(HI_FONT[c])return HI_FONT[c];
@@ -171,6 +173,19 @@ function rasterize(state,collect=null,workspace=null){
  const write=(text,x,y,limit=W)=>{for(const c of String(text)){
   if(x+3>limit)break;glyph(c,x,y);x+=4;
  }};
+ // Draw accents as strokes so both LCD fonts use the same cell width.
+ function writeStat(text,x,y,limit=W){
+  let previous='';
+  for(const c of text.match(/.[\u0302\u0304]?/gu)||[]){
+   if(x+3>limit)break;
+   if(c[1]==='\u0304')mathLine(x,y,x+3,y);
+   if(c[1]==='\u0302'){
+    mathLine(x,y+1,x+1.5,y-0.5);mathLine(x+1.5,y-0.5,x+3,y+1);
+   }
+   const lowered=(previous==='σ'||previous==='s')&&(c==='x'||c==='y');
+   glyph(c[0],x,y+(lowered?0.5:0));previous=c;x+=4;
+  }
+ }
  const line=(y)=>{for(let x=0;x<W;x++)pixel(x,y)};
  const finish=()=>{
   const hi=workspace?workspace.hi:new Uint8Array(HI_W*HI_H);
@@ -329,12 +344,16 @@ function rasterize(state,collect=null,workspace=null){
   const rows=Math.ceil(Math.min(size,entries.length)/columns);
   // The 10-digit Fix/Sci popup needs five rows, unlike MODE's four.
   const lineHeight=rows>4?5:rows>3?6:rows===3?7:8;
-  const firstY=rows>4?6:7;
+  // Reserve the last scanline for the descender on the fourth STAT row.
+  const firstY=rows>4||state.mode==='STAT'&&rows===4?6:7;
   for(let i=0;i<Math.min(size,entries.length);i++){
    const x=i%columns*colWidth,y=firstY+Math.floor(i/columns)*lineHeight;
    const name=menu?menu.label(entries[i]):
       String(entries[i].label).replace(/^\\d+\\.\\s*/,'').slice(0,9);
-   write(String(entries[i].number)+':'+name,x,y,Math.min(W,x+colWidth));
+   const prefix=String(entries[i].number)+':';
+   if(state.mode==='STAT'&&global.FreshStatRegression)
+    writeStat(prefix+global.FreshStatRegression.lcdLine(name),x,y,x+colWidth);
+   else write(prefix+name,x,y,Math.min(W,x+colWidth));
   }
   // CASIO upper-right page arrows, rendered as filled LCD triangles.
   if((state.menuPage+1)*size<state.menuEntries.length)
@@ -348,12 +367,15 @@ function rasterize(state,collect=null,workspace=null){
   const starts=cols.length===3?[12,40,68]:cols.length===2?[12,54]:[14];
   const widths=cols.length===3?[6,6,6]:cols.length===2?[9,9]:[18];
   const headings={ '1VAR':'STAT 1VAR',LIN:'STAT A+BX',QUAD:'STAT CX2',LOG:'STAT lnX',EXP:'STAT e^X',ABEXP:'STAT AB^X',POWER:'STAT AX^B',INV:'STAT 1/X'};
-  write(headings[t.regressionType]||(t.paired?'STAT 2VAR':'STAT 1VAR'),0,0);
+  const heading=headings[t.regressionType]||(t.paired?'STAT 2VAR':'STAT 1VAR');
+  write(t.error||heading,0,0);
+  if(!t.error&&global.FreshStatEditor?.rowCapacity(t)===t.rows.length)
+   write((t.row+1)+'/'+t.rows.length,60,0);
   for(let c=0;c<cols.length;c++)write(cols[c]==='FREQ'?'F':cols[c],starts[c],6);
   const first=Math.max(0,Math.min(Math.max(0,t.rows.length-3),t.row-1));
   for(let n=0;n<3;n++){
    const index=first+n,row=t.rows[index];if(!row)continue;
-   const y=12+n*7;
+   const y=12+n*6;
    write(index===t.row?'>':String(index+1).slice(-2),0,y);
    for(let c=0;c<cols.length;c++){
     const raw=index===t.row&&c===t.col?t.buffer:row[cols[c]];
@@ -368,7 +390,6 @@ function rasterize(state,collect=null,workspace=null){
   }
   if(first>0)glyph('↑',88,0);
   if(first+3<t.rows.length)glyph('↓',92,0);
-  if(t.error)write(t.error.slice(-20),0,25);
   return finish();
  }
  if(state.mode==='VECTOR'&&state.screen==='vector-parameter'&&state.vectorParameter){
@@ -555,9 +576,11 @@ function rasterize(state,collect=null,workspace=null){
   return finish();
  }
  if(state.screen==='flow-result'){
-  const lines=state.outputLines||[],page=state.outputPage||0;
+  const stat=state.mode==='STAT'&&global.FreshStatRegression;
+  const output=state.outputLines||[],page=state.outputPage||0;
+  const lines=stat?output.map(stat.lcdLine):output;
   const pan=global.FreshViewport.scrollLine(lines,page,state.viewport?.flowX||0);
-  for(let i=0;i<3;i++)write(pan.lines[i]||'',0,7+i*8);
+  for(let i=0;i<3;i++)(stat?writeStat:write)(pan.lines[i]||'',0,7+i*8);
   // Horizontal scrolling never changes which three output rows are shown.
   if(pan.left)glyph('<',0,25);
   if(pan.right)glyph('>',91,25);
@@ -580,8 +603,9 @@ function rasterize(state,collect=null,workspace=null){
     // Bitmap-only models use the catalog code for unsupported glyphs.
     const label=token.code&&!collect?.vectorText&&
      [...token.label].some(c=>!HI_FONT[c]&&!'₀₁₂'.includes(c))?'CONST'+token.code:token.label;
-    if(cursor>i)caret+=label.length-token.source.length;
-    text+=label;i+=token.source.length;
+    const shown=label+(token.approximate?' ≈':'');
+    if(cursor>i)caret+=shown.length-token.source.length;
+    text+=shown;i+=token.source.length;
    }else{const c=raw[i++];text+=c==='*'?'×':c}
   }
   return {text,caret,changed:text.length!==raw.length};

@@ -186,7 +186,8 @@ function setResult(value,source=state.input,exactRational=null){
  }
  state.result=state.resultPresentation.chosen.text;state.viewport.resultX=Math.max(0,state.result.length-23);state.screen='result';state.error='';state.errorOffset=null;state.errorSource='';
  state.history.unshift({source,value,mode:state.mode,angle:state.angle});if(state.history.length>80)state.history.pop();clearReplay();
- notify('Calculated successfully');paint();
+ const roundedOunce=state.editor.root.some(n=>n.lcdToken?.approximate&&source.includes(n.lcdToken.source));
+ notify(roundedOunce?'Casio uses 28.34952 g per oz. By definition, 16 oz = 1 lb = 453.59237 g.':'Calculated successfully');paint();
 }
 function error(message,source=state.input,operation=state.mode){
  const kind=ERRORS.classify(message,operation);
@@ -1103,9 +1104,12 @@ function statEstimate(which){
   if(!Number.isFinite(number))throw Error('Argument ERROR');
   const model=statFit(),out=which==='y'?[REG.estimateY(model,number)]:REG.estimateX(model,number);
   // Keep both roots in the regression API, but show a repeated estimate once.
-  if(out.length===2&&out[0]===out[1])out.pop();
+  const repeated=out.length===2&&out[0]===out[1];
+  if(repeated)out.pop();
   state.raw=out[0];state.ans=out[0];state.ansRational=null;state.result=REG.format(out[0],state);
-  return out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v,state)).join('\n');
+  const lines=out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v,state));
+  if(repeated)lines.push('Repeated root');
+  return lines.join('\n');
  });
 }
 function statMenu(){
@@ -1132,7 +1136,14 @@ function statAdvance(){
  const t=state.statTable;STAT.commit(t);
  const cols=STAT.columns(t.paired,t.frequency);
  if(t.col<cols.length-1)STAT.move(t,0,1);
- else if(t.row===t.rows.length-1)STAT.append(t);
+ else if(t.row===t.rows.length-1){
+  // Commit the final cell without implicitly requesting an extra row.
+  if(t.rows.length<STAT.rowCapacity(t))STAT.append(t);
+  else{
+   STAT.load(t);
+   notify('STAT row '+(t.row+1)+' saved. Table at capacity.');
+  }
+ }
  else{t.col=0;STAT.move(t,1,0)}
 }
 function statResults(){
@@ -2016,7 +2027,8 @@ function conversionCodeHandle(key){
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
    state.editor.root[start].lcdToken={source:CONV.literal(command,operand),
-    label:operand+' '+command.from+'→'+command.to};
+    label:operand+' '+command.from+'→'+command.to,
+    approximate:command.code==='21'||command.code==='22'};
    state.screen='edit';state.conversionCode=null;releaseModifier();
    syncEditor();notify('CONV '+command.code+' '+command.from+' → '+command.to);paint();
   }catch(e){editor.error=String(e.message||'Syntax ERROR');editor.buffer='';notify('CONV: '+editor.error+' (01-40)',true);paint()}
@@ -2351,7 +2363,8 @@ function handle(key){
    state.viewport.flowX=0;paint();return;
   }
   if(key==='LEFT'||key==='RIGHT'){
-   const view=VIEW.scrollLine(state.outputLines,state.outputPage,state.viewport.flowX);
+   const lines=state.mode==='STAT'?state.outputLines.map(REG.lcdLine):state.outputLines;
+   const view=VIEW.scrollLine(lines,state.outputPage,state.viewport.flowX);
    state.viewport.flowX=Math.max(0,Math.min(view.max,state.viewport.flowX+(key==='RIGHT'?4:-4)));
    paint();return;
   }

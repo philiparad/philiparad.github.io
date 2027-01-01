@@ -112,10 +112,12 @@ function linearWindow(text,cursor,visible=23){
 }
 function pageCount(lines,pageLines=3){return Math.max(1,Math.ceil((lines||[]).length/pageLines))}
 function scrollLine(lines,page,x,chars=23){
- const slice=(lines||[]).slice(page*3,page*3+3).map(String);
+ // A bar or hat belongs to the same cell as the variable beneath it.
+ const slice=(lines||[]).slice(page*3,page*3+3).map(line=>
+  String(line).match(/.[\u0302\u0304]?/gu)||[]);
  const max=Math.max(0,...slice.map(s=>Math.max(0,s.length-chars)));
  const offset=clamp(x||0,0,max);
- return {offset,max,left:offset>0,right:offset<max,lines:slice.map(s=>s.slice(offset,offset+chars))};
+ return {offset,max,left:offset>0,right:offset<max,lines:slice.map(s=>s.slice(offset,offset+chars).join(''))};
 }
 const api=Object.freeze({layout,follow,linearWindow,scrollLine,pageCount,width:WIDTH,height:HEIGHT});
 global.FreshViewport=api;

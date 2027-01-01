@@ -13,8 +13,8 @@ cases = {s.split('|')[0]: s.split('|')[1] for s in
 
 cases['distinct'] = cases['P0-31'].removesuffix('0 EQUAL')+'4 EQUAL'
 cases['weighted-distinct'] = cases['P0-32'].removesuffix('0 EQUAL')+'4 EQUAL'
-expected = {'P0-30':r'^LCD result xHat = 4$', 'P0-31':r'^LCD result xHat = 0$',
-            'P0-32':r'^LCD result xHat = 0$',
+expected = {'P0-30':r'^LCD result xHat = 4$', 'P0-31':r'^LCD result xHat = 0; Repeated root$',
+            'P0-32':r'^LCD result xHat = 0; Repeated root$',
             'distinct':r'^LCD result xHat1 = -2; xHat2 = 2$'}
 expected['weighted-distinct'] = expected['distinct']
 

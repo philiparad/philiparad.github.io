@@ -2666,6 +2666,8 @@ const HI_FONT=Object.create(null);
  if(index!==expected)throw Error('LCD atlas length mismatch: '+index+' != '+expected);
 }
 function hiGlyph(c){
+ if(c==='σ')return [0,0,0,63,68,66,66,66,36,24,0];
+ if(c==='⁴')return [4,12,20,36,62,4,4,0,0,0,0];
  if(c==='→')return [0,0,0,4,2,127,2,4,0,0,0];
  if('₀₁₂'.includes(c))return [0,0,0,0,0,0,...FONT['₀₁₂'.indexOf(c)].map(row=>parseInt(row,2)<<2)];
  if(HI_FONT[c])return HI_FONT[c];
@@ -2692,6 +2694,19 @@ function rasterize(state){
  const write=(text,x,y,limit=W)=>{for(const c of String(text)){
   if(x+3>limit)break;glyph(c,x,y);x+=4;
  }};
+ // Draw accents as strokes so both LCD fonts use the same cell width.
+ function writeStat(text,x,y,limit=W){
+  let previous='';
+  for(const c of text.match(/.[\u0302\u0304]?/gu)||[]){
+   if(x+3>limit)break;
+   if(c[1]==='\u0304')mathLine(x,y,x+3,y);
+   if(c[1]==='\u0302'){
+    mathLine(x,y+1,x+1.5,y-0.5);mathLine(x+1.5,y-0.5,x+3,y+1);
+   }
+   const lowered=(previous==='σ'||previous==='s')&&(c==='x'||c==='y');
+   glyph(c[0],x,y+(lowered?0.5:0));previous=c;x+=4;
+  }
+ }
  const line=(y)=>{for(let x=0;x<W;x++)pixel(x,y)};
  const finish=()=>{
   const hi=new Uint8Array(HI_W*HI_H);
@@ -2830,12 +2845,16 @@ function rasterize(state){
   const rows=Math.ceil(Math.min(size,entries.length)/columns);
   // The 10-digit Fix/Sci popup needs five rows, unlike MODE's four.
   const lineHeight=rows>4?5:rows>3?6:rows===3?7:8;
-  const firstY=rows>4?6:7;
+  // Reserve the last scanline for the descender on the fourth STAT row.
+  const firstY=rows>4||state.mode==='STAT'&&rows===4?6:7;
   for(let i=0;i<Math.min(size,entries.length);i++){
    const x=i%columns*colWidth,y=firstY+Math.floor(i/columns)*lineHeight;
    const name=menu?menu.label(entries[i]):
       String(entries[i].label).replace(/^\\d+\\.\\s*/,'').slice(0,9);
-   write(String(entries[i].number)+':'+name,x,y,Math.min(W,x+colWidth));
+   const prefix=String(entries[i].number)+':';
+   if(state.mode==='STAT'&&global.FreshStatRegression)
+    writeStat(prefix+global.FreshStatRegression.lcdLine(name),x,y,x+colWidth);
+   else write(prefix+name,x,y,Math.min(W,x+colWidth));
   }
   // CASIO upper-right page arrows, rendered as filled LCD triangles.
   if((state.menuPage+1)*size<state.menuEntries.length)
@@ -2849,12 +2868,15 @@ function rasterize(state){
   const starts=cols.length===3?[12,40,68]:cols.length===2?[12,54]:[14];
   const widths=cols.length===3?[6,6,6]:cols.length===2?[9,9]:[18];
   const headings={ '1VAR':'STAT 1VAR',LIN:'STAT A+BX',QUAD:'STAT CX2',LOG:'STAT lnX',EXP:'STAT e^X',ABEXP:'STAT AB^X',POWER:'STAT AX^B',INV:'STAT 1/X'};
-  write(headings[t.regressionType]||(t.paired?'STAT 2VAR':'STAT 1VAR'),0,0);
+  const heading=headings[t.regressionType]||(t.paired?'STAT 2VAR':'STAT 1VAR');
+  write(t.error||heading,0,0);
+  if(!t.error&&global.FreshStatEditor?.rowCapacity(t)===t.rows.length)
+   write((t.row+1)+'/'+t.rows.length,60,0);
   for(let c=0;c<cols.length;c++)write(cols[c]==='FREQ'?'F':cols[c],starts[c],6);
   const first=Math.max(0,Math.min(Math.max(0,t.rows.length-3),t.row-1));
   for(let n=0;n<3;n++){
    const index=first+n,row=t.rows[index];if(!row)continue;
-   const y=12+n*7;
+   const y=12+n*6;
    write(index===t.row?'>':String(index+1).slice(-2),0,y);
    for(let c=0;c<cols.length;c++){
     const raw=index===t.row&&c===t.col?t.buffer:row[cols[c]];
@@ -2869,7 +2891,6 @@ function rasterize(state){
   }
   if(first>0)glyph('↑',88,0);
   if(first+3<t.rows.length)glyph('↓',92,0);
-  if(t.error)write(t.error.slice(-20),0,25);
   return finish();
  }
  if(state.mode==='VECTOR'&&state.screen==='vector-parameter'&&state.vectorParameter){
@@ -3056,9 +3077,11 @@ function rasterize(state){
   return finish();
  }
  if(state.screen==='flow-result'){
-  const lines=state.outputLines||[],page=state.outputPage||0;
+  const stat=state.mode==='STAT'&&global.FreshStatRegression;
+  const output=state.outputLines||[],page=state.outputPage||0;
+  const lines=stat?output.map(stat.lcdLine):output;
   const pan=global.FreshViewport.scrollLine(lines,page,state.viewport?.flowX||0);
-  for(let i=0;i<3;i++)write(pan.lines[i]||'',0,7+i*8);
+  for(let i=0;i<3;i++)(stat?writeStat:write)(pan.lines[i]||'',0,7+i*8);
   // Horizontal scrolling never changes which three output rows are shown.
   if(pan.left)glyph('<',0,25);
   if(pan.right)glyph('>',91,25);
@@ -3081,8 +3104,9 @@ function rasterize(state){
     // Bitmap-only models use the catalog code for unsupported glyphs.
     const label=token.code&&
      [...token.label].some(c=>!HI_FONT[c]&&!'₀₁₂'.includes(c))?'CONST'+token.code:token.label;
-    if(cursor>i)caret+=label.length-token.source.length;
-    text+=label;i+=token.source.length;
+    const shown=label+(token.approximate?' ≈':'');
+    if(cursor>i)caret+=shown.length-token.source.length;
+    text+=shown;i+=token.source.length;
    }else{const c=raw[i++];text+=c==='*'?'×':c}
   }
   return {text,caret,changed:text.length!==raw.length};
@@ -4650,7 +4674,20 @@ function varLines(s,paired,settings){
 }
 function minMaxLines(s,paired,settings){return lines(paired?[['minX',s.minX],['maxX',s.maxX],['minY',s.minY],['maxY',s.maxY]]:[['minX',s.minX],['maxX',s.maxX]],settings)}
 function regLines(m,settings){return lines(m.type==='QUAD'?[['A',m.A],['B',m.B],['C',m.C]]:[['A',m.A],['B',m.B],['r',m.correlation]],settings)}
-const API=Object.freeze({TYPES,observations,summary,fit,estimateY,estimateX,format,sumLines,varLines,minMaxLines,regLines});
+// Keep descriptive menu and screen-reader labels. The LCD has 23 cells.
+const notation=new Map([
+ ['Mean X','x̄'],['Mean Y','ȳ'],['Sigma X','σx'],['Sigma Y','σy'],
+ ['s X','sx'],['s Y','sy'],['Sum X','Σx'],['Sum Y','Σy'],
+ ['Sum X2','Σx²'],['Sum Y2','Σy²'],['Sum XY','Σxy'],
+ ['Sum X3','Σx³'],['Sum X2Y','Σx²y'],['Sum X4','Σx⁴'],
+ ['xHat','x̂'],['yHat','ŷ'],['xHat1','x̂₁'],['xHat2','x̂₂']
+]);
+function lcdLine(line){
+ const split=line.indexOf(' = ');
+ const key=split<0?line:line.slice(0,split);
+ return notation.has(key)?notation.get(key)+line.slice(key.length):line;
+}
+const API=Object.freeze({lcdLine,TYPES,observations,summary,fit,estimateY,estimateX,format,sumLines,varLines,minMaxLines,regLines});
 g.FreshStatRegression=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -5907,10 +5944,12 @@ function linearWindow(text,cursor,visible=23){
 }
 function pageCount(lines,pageLines=3){return Math.max(1,Math.ceil((lines||[]).length/pageLines))}
 function scrollLine(lines,page,x,chars=23){
- const slice=(lines||[]).slice(page*3,page*3+3).map(String);
+ // A bar or hat belongs to the same cell as the variable beneath it.
+ const slice=(lines||[]).slice(page*3,page*3+3).map(line=>
+  String(line).match(/.[\u0302\u0304]?/gu)||[]);
  const max=Math.max(0,...slice.map(s=>Math.max(0,s.length-chars)));
  const offset=clamp(x||0,0,max);
- return {offset,max,left:offset>0,right:offset<max,lines:slice.map(s=>s.slice(offset,offset+chars))};
+ return {offset,max,left:offset>0,right:offset<max,lines:slice.map(s=>s.slice(offset,offset+chars).join(''))};
 }
 const api=Object.freeze({layout,follow,linearWindow,scrollLine,pageCount,width:WIDTH,height:HEIGHT});
 global.FreshViewport=api;
@@ -6338,7 +6377,8 @@ function setResult(value,source=state.input,exactRational=null){
  }
  state.result=state.resultPresentation.chosen.text;state.viewport.resultX=Math.max(0,state.result.length-23);state.screen='result';state.error='';state.errorOffset=null;state.errorSource='';
  state.history.unshift({source,value,mode:state.mode,angle:state.angle});if(state.history.length>80)state.history.pop();clearReplay();
- notify('Calculated successfully');paint();
+ const roundedOunce=state.editor.root.some(n=>n.lcdToken?.approximate&&source.includes(n.lcdToken.source));
+ notify(roundedOunce?'Casio uses 28.34952 g per oz. By definition, 16 oz = 1 lb = 453.59237 g.':'Calculated successfully');paint();
 }
 function error(message,source=state.input,operation=state.mode){
  const kind=ERRORS.classify(message,operation);
@@ -7253,9 +7293,12 @@ function statEstimate(which){
   if(!Number.isFinite(number))throw Error('Argument ERROR');
   const model=statFit(),out=which==='y'?[REG.estimateY(model,number)]:REG.estimateX(model,number);
   // Keep both roots in the regression API, but show a repeated estimate once.
-  if(out.length===2&&out[0]===out[1])out.pop();
+  const repeated=out.length===2&&out[0]===out[1];
+  if(repeated)out.pop();
   state.raw=out[0];state.ans=out[0];state.ansRational=null;state.result=REG.format(out[0],state);
-  return out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v,state)).join('\n');
+  const lines=out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v,state));
+  if(repeated)lines.push('Repeated root');
+  return lines.join('\n');
  });
 }
 function statMenu(){
@@ -7282,7 +7325,14 @@ function statAdvance(){
  const t=state.statTable;STAT.commit(t);
  const cols=STAT.columns(t.paired,t.frequency);
  if(t.col<cols.length-1)STAT.move(t,0,1);
- else if(t.row===t.rows.length-1)STAT.append(t);
+ else if(t.row===t.rows.length-1){
+  // Commit the final cell without implicitly requesting an extra row.
+  if(t.rows.length<STAT.rowCapacity(t))STAT.append(t);
+  else{
+   STAT.load(t);
+   notify('STAT row '+(t.row+1)+' saved. Table at capacity.');
+  }
+ }
  else{t.col=0;STAT.move(t,1,0)}
 }
 function statResults(){
@@ -8166,7 +8216,8 @@ function conversionCodeHandle(key){
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
    state.editor.root[start].lcdToken={source:CONV.literal(command,operand),
-    label:operand+' '+command.from+'→'+command.to};
+    label:operand+' '+command.from+'→'+command.to,
+    approximate:command.code==='21'||command.code==='22'};
    state.screen='edit';state.conversionCode=null;releaseModifier();
    syncEditor();notify('CONV '+command.code+' '+command.from+' → '+command.to);paint();
   }catch(e){editor.error=String(e.message||'Syntax ERROR');editor.buffer='';notify('CONV: '+editor.error+' (01-40)',true);paint()}
@@ -8501,7 +8552,8 @@ function handle(key){
    state.viewport.flowX=0;paint();return;
   }
   if(key==='LEFT'||key==='RIGHT'){
-   const view=VIEW.scrollLine(state.outputLines,state.outputPage,state.viewport.flowX);
+   const lines=state.mode==='STAT'?state.outputLines.map(REG.lcdLine):state.outputLines;
+   const view=VIEW.scrollLine(lines,state.outputPage,state.viewport.flowX);
    state.viewport.flowX=Math.max(0,Math.min(view.max,state.viewport.flowX+(key==='RIGHT'?4:-4)));
    paint();return;
   }

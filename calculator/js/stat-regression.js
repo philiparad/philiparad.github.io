@@ -300,6 +300,19 @@ function varLines(s,paired,settings){
 }
 function minMaxLines(s,paired,settings){return lines(paired?[['minX',s.minX],['maxX',s.maxX],['minY',s.minY],['maxY',s.maxY]]:[['minX',s.minX],['maxX',s.maxX]],settings)}
 function regLines(m,settings){return lines(m.type==='QUAD'?[['A',m.A],['B',m.B],['C',m.C]]:[['A',m.A],['B',m.B],['r',m.correlation]],settings)}
-const API=Object.freeze({TYPES,observations,summary,fit,estimateY,estimateX,format,sumLines,varLines,minMaxLines,regLines});
+// Keep descriptive menu and screen-reader labels. The LCD has 23 cells.
+const notation=new Map([
+ ['Mean X','x̄'],['Mean Y','ȳ'],['Sigma X','σx'],['Sigma Y','σy'],
+ ['s X','sx'],['s Y','sy'],['Sum X','Σx'],['Sum Y','Σy'],
+ ['Sum X2','Σx²'],['Sum Y2','Σy²'],['Sum XY','Σxy'],
+ ['Sum X3','Σx³'],['Sum X2Y','Σx²y'],['Sum X4','Σx⁴'],
+ ['xHat','x̂'],['yHat','ŷ'],['xHat1','x̂₁'],['xHat2','x̂₂']
+]);
+function lcdLine(line){
+ const split=line.indexOf(' = ');
+ const key=split<0?line:line.slice(0,split);
+ return notation.has(key)?notation.get(key)+line.slice(key.length):line;
+}
+const API=Object.freeze({lcdLine,TYPES,observations,summary,fit,estimateY,estimateX,format,sumLines,varLines,minMaxLines,regLines});
 g.FreshStatRegression=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
