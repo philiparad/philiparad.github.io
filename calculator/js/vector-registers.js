@@ -22,13 +22,15 @@ function editor(state,name,dimension=null){
 }
 function parse(raw){
  const s=String(raw).trim();
- if(!s||s.length>28||!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))fail('Syntax ERROR');
+ if(!s||s.length>28)fail('Syntax ERROR');
+ if(g.FreshMath)return finite(g.FreshMath.cellValue(s));
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))fail('Syntax ERROR');
  return finite(Number(s));
 }
 function load(e){e.buffer=String(e.vector.data[e.index]);e.editing=false;e.error='';return e}
 function commit(e){if(e.editing){e.vector.data[e.index]=parse(e.buffer);e.editing=false}return load(e)}
 function type(e,t){
- if(!/^[0-9Ee.+-]$/.test(t))fail('Syntax ERROR');
+ if(!/^[0-9Ee.+*/()-]$/.test(t))fail('Syntax ERROR');
  if(!e.editing){e.buffer='';e.editing=true}
  if(e.buffer.length>=28)fail('Input limit');
  e.buffer+=t;e.error='';return e;

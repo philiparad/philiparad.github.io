@@ -14,16 +14,29 @@ function parse(s){
  const col=active(s),text=s.buffer.trim();
  if(!text){if(col==='FREQ')return 1;return null}
  if(text.length>32)fail();
- const value=Number(text);
+ const value=global.FreshMath?global.FreshMath.cellValue(text):Number(text);
  if(!Number.isFinite(value)||Math.abs(value)>=1e100)fail();
  if(col==='FREQ'&&(!Number.isInteger(value)||value<0||value>MAX_WEIGHT))fail();
  return value;
 }
+// A new observation with a rejected weight must not count as weight 1.
+const pendingWeight=new WeakSet();
+function finish(s){
+ const row=s.rows[s.row];
+ try{commit(s)}catch{
+  if(active(s)==='FREQ'&&pendingWeight.has(row)){s.rows[s.row]=newRow();s.col=0}
+ }
+ pendingWeight.delete(row);
+ return load(s);
+}
 function commit(s){
  // Navigation and calculating must not overwrite stored cells with a stale
  // empty buffer. Only a key-initiated editing session may modify a value.
- if(!s.editing)return s;
+ const row=s.rows[s.row],col=active(s);
+ if(!s.editing){if(col==='FREQ')pendingWeight.delete(row);return s}
  const value=parse(s);
+ if(s.frequency&&col==='X'&&row.X===null)pendingWeight.add(row);
+ if(col==='FREQ')pendingWeight.delete(row);
  s.rows[s.row][active(s)]=value;s.editing=false;s.error='';
  return s;
 }
@@ -67,7 +80,7 @@ function toggleFrequency(s,enabled){
 }
 function type(s,addition,overwrite=false){
  const c=String(addition);
- if(!/^[0-9.Ee+\-]+$/.test(c)||s.buffer.length+c.length>32)fail();
+ if(!/^[0-9.Ee+*/()-]+$/.test(c)||s.buffer.length+c.length>32)fail();
  if(!s.editing){s.buffer='';s.editing=true}
  s.buffer=overwrite?s.buffer.slice(0,-1)+c:s.buffer+c;
  s.error='';return s;
@@ -105,7 +118,7 @@ function lines(result,paired=false){
  else rows.push(['Min',result.min],['Max',result.max]);
  return rows.map(([name,v])=>name+' = '+format(v));
 }
-const API=Object.freeze({MAX_ROWS,rowCapacity,columns,create,active,load,parse,commit,move,insert,append,remove,clearData,toggleFrequency,type,calculate,lines});
+const API=Object.freeze({MAX_ROWS,rowCapacity,columns,create,active,load,parse,finish,commit,move,insert,append,remove,clearData,toggleFrequency,type,calculate,lines});
 global.FreshStatEditor=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

@@ -446,6 +446,26 @@ function quadratic(a,b,c){if(a===0){if(b===0)fail('Math ERROR');return [-c/b]}co
 function matrixSolve(rows){const n=rows.length;const m=rows.map(r=>r.slice());for(let i=0;i<n;i++){let pivot=i;for(let j=i+1;j<n;j++)if(Math.abs(m[j][i])>Math.abs(m[pivot][i]))pivot=j;[m[i],m[pivot]]=[m[pivot],m[i]];if(Math.abs(m[i][i])<1e-12)fail('Math ERROR');const d=m[i][i];for(let k=i;k<=n;k++)m[i][k]/=d;for(let j=0;j<n;j++)if(j!==i){const f=m[j][i];for(let k=i;k<=n;k++)m[j][k]-=f*m[i][k]}}return m.map(row=>row[n])}
 function descriptiveStats(data){if(!data.length)fail('Argument ERROR');const n=data.length,mean=data.reduce((a,b)=>a+b,0)/n,variance=data.reduce((a,b)=>a+(b-mean)**2,0)/n;return {n,sum:data.reduce((a,b)=>a+b,0),mean,variance,sd:Math.sqrt(variance),sampleSD:n>1?Math.sqrt(variance*n/(n-1)):null,min:Math.min(...data),max:Math.max(...data)}}
 function parseNumbers(text){const vals=String(text).split(/[,;\s]+/).filter(Boolean).map(Number);if(!vals.length||vals.some(n=>!Number.isFinite(n)))fail('Argument ERROR');return vals}
-const API=Object.freeze({evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
+// Restrict numeric cells to arithmetic. In particular, an incomplete
+// exponent must never be interpreted as the memory register E.
+function cellValue(text){
+ if(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?$/.test(text))return Number(text);
+ const tokens=text.match(/(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?|[()+*/-]/g);
+ if(!tokens||tokens.join('')!==text)fail('Syntax ERROR');
+ let operand=true,depth=0;
+ for(const token of tokens){
+  if(operand){
+   if(token==='(')depth++;
+   else if(/^[\d.]/.test(token))operand=false;
+   else if(token!=='+'&&token!=='-')fail('Syntax ERROR');
+  }else if(token===')'){
+   if(--depth<0)fail('Syntax ERROR');
+  }else if(/^[+*/-]$/.test(token))operand=true;
+  else fail('Syntax ERROR');
+ }
+ if(operand||depth)fail('Syntax ERROR');
+ return evaluate(text,{math:false});
+}
+const API=Object.freeze({cellValue,evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
 global.FreshMath=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

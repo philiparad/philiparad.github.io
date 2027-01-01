@@ -569,6 +569,7 @@ function finishFlow(output){
   notify('Calculation completed. UP/DOWN: scroll; AC: exit');paint();
  }catch(e){state.info=String(e.message||'Math ERROR').slice(0,23);notify(state.info,true);paint()}
 }
+const shiftedFunctions={SIN:'asin(',COS:'acos(',TAN:'atan(',EXP:'pi'};
 function flowHandle(key){
  const f=state.flow;if(!f)return false;
  if(key==='MODE'&&state.shift){releaseModifier();setupMenu();return true;}
@@ -610,6 +611,9 @@ function flowHandle(key){
  else if(state.alpha&&key==='CALC')addition='=';
  else if(state.alpha&&key==='DOT')addition='RanInt#(';
  else if(state.alpha&&key==='FRAC')addition='÷R';
+ else if(state.shift&&key==='7'){constantStart();return true}
+ else if(state.shift&&key==='SQRT')addition='cbrt(';
+ else if(state.shift&&shiftedFunctions[key])addition=shiftedFunctions[key];
  else if(state.shift&&key==='RP')addition=',';
  else if(state.shift&&key==='DOT')addition=',';
  else if(state.shift&&key==='MUL')addition='*';
@@ -1109,6 +1113,12 @@ function statResults(){
   statShow(lines,'summary');
  });
 }
+function cellToken(key){
+ const tokens={DOT:'.',EXP:'E',SUB:'-',ADD:'+',MUL:'*',DIV:'/',FRAC:'/',LP:'(',RP:')'};
+ if(/^[0-9]$/.test(key))return key;
+ if(key.startsWith('TEXT:')&&/^[0-9.Ee+*/()-]$/.test(key.slice(5)))return key.slice(5);
+ return tokens[key]??null;
+}
 function statTableHandle(key){
  const t=state.statTable;if(!t)return;
  try{
@@ -1120,7 +1130,7 @@ function statTableHandle(key){
   }
   if(state.shift&&key==='MODE'){releaseModifier();setupMenu();return}
   if(key==='MODE'){releaseModifier();modeMenu();return}
-  if(key==='AC'){releaseModifier();state.screen='edit';state.info='';paint();return}
+  if(key==='AC'){STAT.finish(t);releaseModifier();state.screen='edit';state.info='';paint();return}
   if(key==='CALC'){statResults();return}
   if(key==='EQUAL'){statAdvance();releaseModifier();paint();return}
   if(key==='UP'){STAT.move(t,-1,0);releaseModifier();paint();return}
@@ -1132,13 +1142,7 @@ function statTableHandle(key){
    else STAT.remove(t);
    releaseModifier();paint();return;
   }
-  let content=null;
-  if(/^[0-9]$/.test(key))content=key;
-  else if(key==='DOT')content='.';
-  else if(key==='NEG'||key==='SUB')content='-';
-  else if(key==='ADD')content='+';
-  else if(key==='EXP')content='E';
-  else if(key.startsWith('TEXT:'))content=key.slice(5);
+  const content=key==='NEG'?'-':cellToken(key);
   if(content!==null){STAT.type(t,content,!state.insert);releaseModifier();paint();return}
  }catch(e){
   t.error=String(e.message||'Argument ERROR');
@@ -1238,6 +1242,7 @@ function baseHandle(key){
   else baseSetInput(state.input.slice(0,-1));
   return;
  }
+ if(key==='DOT'||key==='TEXT:.'){error('Syntax ERROR');return}
  if(key==='EQUAL'){baseCalculate();return}
  const ops={ADD:'+',SUB:'-',MUL:'*',DIV:'/',LP:'(',RP:')'};
  if(ops[key]){baseAppend(ops[key]);return}
@@ -1501,13 +1506,7 @@ function matrixTableHandle(key){
    MATRIX.set(state.matrices,e.name,e.matrix);
    releaseModifier();paint();return;
   }
-  let token=null;
-  if(/^[0-9]$/.test(key))token=key;
-  else if(key==='DOT')token='.';
-  else if(key==='EXP')token='E';
-  else if(key==='SUB')token='-';
-  else if(key==='ADD')token='+';
-  else if(key.startsWith('TEXT:')&&/^[0-9.Ee+-]$/.test(key.slice(5)))token=key.slice(5);
+  const token=cellToken(key);
   if(token!==null){MATRIX.type(e,token);releaseModifier();paint();return}
   notify('Unsupported matrix editor key',true);paint();
  }catch(err){e.error=String(err.message||'Math ERROR');releaseModifier();notify(e.error,true);paint()}
@@ -1778,13 +1777,7 @@ function vectorTableHandle(key){
    VECTOR.set(state.vectors,e.name,e.vector);
    releaseModifier();paint();return;
   }
-  let token=null;
-  if(/^[0-9]$/.test(key))token=key;
-  else if(key==='DOT')token='.';
-  else if(key==='EXP')token='E';
-  else if(key==='SUB')token='-';
-  else if(key==='ADD')token='+';
-  else if(key.startsWith('TEXT:')&&/^[0-9.Ee+-]$/.test(key.slice(5)))token=key.slice(5);
+  const token=cellToken(key);
   if(token!==null){VECTOR.type(e,token);releaseModifier();paint();return}
   notify('Unsupported vector editor key',true);paint();
  }catch(err){e.error=String(err.message||'Math ERROR');releaseModifier();notify(e.error,true);paint()}
@@ -1909,13 +1902,14 @@ function constantStart(){
   releaseModifier();notify('Scientific constants unavailable in BASE-N',true);paint();return;
  }
  state.constantCode=CONST.codeEditor();
+ state.constantCode.fromPrompt=state.screen==='prompt';
  state.screen='constant-code';releaseModifier();
  notify('CONST 01-40: enter a two-digit manufacturer code');paint();
 }
 function constantCodeHandle(key){
  const editor=state.constantCode;if(!editor)return;
  if(key==='MODE'){state.constantCode=null;modeMenu();return}
- if(key==='AC'){state.constantCode=null;state.screen='edit';releaseModifier();paint();return}
+ if(key==='AC'){state.constantCode=null;state.screen=editor.fromPrompt?'prompt':'edit';releaseModifier();paint();return}
  if(key==='DEL'||key==='LEFT'){CONST.backspace(editor);paint();return}
  if(['RIGHT','UP','DOWN'].includes(key)){notify('Enter two decimal digits (01-40)',true);paint();return}
  if(/^[0-9]$/.test(key)){
@@ -1923,8 +1917,9 @@ function constantCodeHandle(key){
    const item=CONST.type(editor,key,state.model);
    if(!item){paint();return}
    const literal=CONST.literal(item);
-   state.constantCode=null;state.screen='edit';releaseModifier();
-   insert(literal);
+   state.constantCode=null;state.screen=editor.fromPrompt?'prompt':'edit';releaseModifier();
+   if(editor.fromPrompt)flowHandle('TEXT:'+literal);
+   else insert(literal);
    notify('CONST '+item.code+' '+item.symbol+' = '+item.value+' '+item.unit);
   }catch(error){
    editor.error=String(error.message||'Argument ERROR');
@@ -2024,7 +2019,7 @@ function shifted(key){
  if(key==='FRAC'){releaseModifier();insertTemplate('mixed');return true}
  if(key==='SQRT'){releaseModifier();insertTemplate('cubeRoot');return true}
  if(key==='POWER'){releaseModifier();insertTemplate('nthRoot');return true}
- const insertions={RECIP:'!',SQUARE:'^3',LOG:'10^(',LN:'exp(',SIN:'asin(',COS:'acos(',TAN:'atan(',EXP:'pi',
+ const insertions={RECIP:'!',SQUARE:'^3',LOG:'10^(',LN:'exp(',...shiftedFunctions,
   HYP:'abs(',NEG:'',DMS:'',SD:'',MPLUS:'',ENG:'',LP:'%',RP:',',ANS:'',MUL:'',DIV:'',ADD:'',SUB:'',DOT:''};
  if(key==='MPLUS'){accumulateMemory(-1);return true}
  if(key==='SD'){releaseModifier();toggleMixed();return true}

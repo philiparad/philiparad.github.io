@@ -1358,7 +1358,27 @@ function quadratic(a,b,c){if(a===0){if(b===0)fail('Math ERROR');return [-c/b]}co
 function matrixSolve(rows){const n=rows.length;const m=rows.map(r=>r.slice());for(let i=0;i<n;i++){let pivot=i;for(let j=i+1;j<n;j++)if(Math.abs(m[j][i])>Math.abs(m[pivot][i]))pivot=j;[m[i],m[pivot]]=[m[pivot],m[i]];if(Math.abs(m[i][i])<1e-12)fail('Math ERROR');const d=m[i][i];for(let k=i;k<=n;k++)m[i][k]/=d;for(let j=0;j<n;j++)if(j!==i){const f=m[j][i];for(let k=i;k<=n;k++)m[j][k]-=f*m[i][k]}}return m.map(row=>row[n])}
 function descriptiveStats(data){if(!data.length)fail('Argument ERROR');const n=data.length,mean=data.reduce((a,b)=>a+b,0)/n,variance=data.reduce((a,b)=>a+(b-mean)**2,0)/n;return {n,sum:data.reduce((a,b)=>a+b,0),mean,variance,sd:Math.sqrt(variance),sampleSD:n>1?Math.sqrt(variance*n/(n-1)):null,min:Math.min(...data),max:Math.max(...data)}}
 function parseNumbers(text){const vals=String(text).split(/[,;\s]+/).filter(Boolean).map(Number);if(!vals.length||vals.some(n=>!Number.isFinite(n)))fail('Argument ERROR');return vals}
-const API=Object.freeze({evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
+// Restrict numeric cells to arithmetic. In particular, an incomplete
+// exponent must never be interpreted as the memory register E.
+function cellValue(text){
+ if(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?$/.test(text))return Number(text);
+ const tokens=text.match(/(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?|[()+*/-]/g);
+ if(!tokens||tokens.join('')!==text)fail('Syntax ERROR');
+ let operand=true,depth=0;
+ for(const token of tokens){
+  if(operand){
+   if(token==='(')depth++;
+   else if(/^[\d.]/.test(token))operand=false;
+   else if(token!=='+'&&token!=='-')fail('Syntax ERROR');
+  }else if(token===')'){
+   if(--depth<0)fail('Syntax ERROR');
+  }else if(/^[+*/-]$/.test(token))operand=true;
+  else fail('Syntax ERROR');
+ }
+ if(operand||depth)fail('Syntax ERROR');
+ return evaluate(text,{math:false});
+}
+const API=Object.freeze({cellValue,evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
 global.FreshMath=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -3857,16 +3877,29 @@ function parse(s){
  const col=active(s),text=s.buffer.trim();
  if(!text){if(col==='FREQ')return 1;return null}
  if(text.length>32)fail();
- const value=Number(text);
+ const value=global.FreshMath?global.FreshMath.cellValue(text):Number(text);
  if(!Number.isFinite(value)||Math.abs(value)>=1e100)fail();
  if(col==='FREQ'&&(!Number.isInteger(value)||value<0||value>MAX_WEIGHT))fail();
  return value;
 }
+// A new observation with a rejected weight must not count as weight 1.
+const pendingWeight=new WeakSet();
+function finish(s){
+ const row=s.rows[s.row];
+ try{commit(s)}catch{
+  if(active(s)==='FREQ'&&pendingWeight.has(row)){s.rows[s.row]=newRow();s.col=0}
+ }
+ pendingWeight.delete(row);
+ return load(s);
+}
 function commit(s){
  // Navigation and calculating must not overwrite stored cells with a stale
  // empty buffer. Only a key-initiated editing session may modify a value.
- if(!s.editing)return s;
+ const row=s.rows[s.row],col=active(s);
+ if(!s.editing){if(col==='FREQ')pendingWeight.delete(row);return s}
  const value=parse(s);
+ if(s.frequency&&col==='X'&&row.X===null)pendingWeight.add(row);
+ if(col==='FREQ')pendingWeight.delete(row);
  s.rows[s.row][active(s)]=value;s.editing=false;s.error='';
  return s;
 }
@@ -3910,7 +3943,7 @@ function toggleFrequency(s,enabled){
 }
 function type(s,addition,overwrite=false){
  const c=String(addition);
- if(!/^[0-9.Ee+\-]+$/.test(c)||s.buffer.length+c.length>32)fail();
+ if(!/^[0-9.Ee+*/()-]+$/.test(c)||s.buffer.length+c.length>32)fail();
  if(!s.editing){s.buffer='';s.editing=true}
  s.buffer=overwrite?s.buffer.slice(0,-1)+c:s.buffer+c;
  s.error='';return s;
@@ -3948,7 +3981,7 @@ function lines(result,paired=false){
  else rows.push(['Min',result.min],['Max',result.max]);
  return rows.map(([name,v])=>name+' = '+format(v));
 }
-const API=Object.freeze({MAX_ROWS,rowCapacity,columns,create,active,load,parse,commit,move,insert,append,remove,clearData,toggleFrequency,type,calculate,lines});
+const API=Object.freeze({MAX_ROWS,rowCapacity,columns,create,active,load,parse,finish,commit,move,insert,append,remove,clearData,toggleFrequency,type,calculate,lines});
 global.FreshStatEditor=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
@@ -4566,7 +4599,14 @@ function enter(e,token){
 }
 function sign(e){
  if(!e.editing){e.buffer=String(e.values[current(e)]);e.cursor=e.buffer.length;e.editing=true}
- if(e.buffer.startsWith('-')){e.buffer=e.buffer.slice(1);e.cursor=Math.max(0,e.cursor-1)}
+ const exponent=/[\d.][Ee][+-]?\d*$/.exec(e.buffer.slice(0,e.cursor));
+ if(exponent){
+  const at=exponent.index+2,old=/^[+-]/.test(e.buffer.slice(at))?1:0;
+  const sign=e.buffer[at]==='-'?'':'-';
+  e.buffer=e.buffer.slice(0,at)+sign+e.buffer.slice(at+old);
+  e.cursor=Math.max(at+sign.length,e.cursor+sign.length-old);
+ }
+ else if(e.buffer.startsWith('-')){e.buffer=e.buffer.slice(1);e.cursor=Math.max(0,e.cursor-1)}
  else{e.buffer='-'+e.buffer;e.cursor++}
  e.error='';return e;
 }
@@ -4900,7 +4940,9 @@ function current(e){return e.matrix.data[e.row][e.col]}
 function load(e){e.buffer=String(current(e));e.editing=false;e.error='';return e}
 function parse(s){
  const input=String(s).trim();
- if(!input||input.length>28||!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(input))fail('Syntax ERROR');
+ if(!input||input.length>28)fail('Syntax ERROR');
+ if(g.FreshMath)return number(g.FreshMath.cellValue(input));
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(input))fail('Syntax ERROR');
  return number(input);
 }
 function commit(e){
@@ -4908,7 +4950,7 @@ function commit(e){
  return load(e);
 }
 function type(e,token){
- const t=String(token);if(!/^[0-9Ee.+-]$/.test(t))fail('Syntax ERROR');
+ const t=String(token);if(!/^[0-9Ee.+*/()-]$/.test(t))fail('Syntax ERROR');
  if(!e.editing){e.buffer='';e.editing=true}
  if(e.buffer.length>=28)fail('Input limit');
  e.buffer+=t;e.error='';return e;
@@ -5098,13 +5140,15 @@ function editor(state,name,dimension=null){
 }
 function parse(raw){
  const s=String(raw).trim();
- if(!s||s.length>28||!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))fail('Syntax ERROR');
+ if(!s||s.length>28)fail('Syntax ERROR');
+ if(g.FreshMath)return finite(g.FreshMath.cellValue(s));
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))fail('Syntax ERROR');
  return finite(Number(s));
 }
 function load(e){e.buffer=String(e.vector.data[e.index]);e.editing=false;e.error='';return e}
 function commit(e){if(e.editing){e.vector.data[e.index]=parse(e.buffer);e.editing=false}return load(e)}
 function type(e,t){
- if(!/^[0-9Ee.+-]$/.test(t))fail('Syntax ERROR');
+ if(!/^[0-9Ee.+*/()-]$/.test(t))fail('Syntax ERROR');
  if(!e.editing){e.buffer='';e.editing=true}
  if(e.buffer.length>=28)fail('Input limit');
  e.buffer+=t;e.error='';return e;
@@ -6246,6 +6290,7 @@ function finishFlow(output){
   notify('Calculation completed. UP/DOWN: scroll; AC: exit');paint();
  }catch(e){state.info=String(e.message||'Math ERROR').slice(0,23);notify(state.info,true);paint()}
 }
+const shiftedFunctions={SIN:'asin(',COS:'acos(',TAN:'atan(',EXP:'pi'};
 function flowHandle(key){
  const f=state.flow;if(!f)return false;
  if(key==='MODE'&&state.shift){releaseModifier();setupMenu();return true;}
@@ -6287,6 +6332,9 @@ function flowHandle(key){
  else if(state.alpha&&key==='CALC')addition='=';
  else if(state.alpha&&key==='DOT')addition='RanInt#(';
  else if(state.alpha&&key==='FRAC')addition='÷R';
+ else if(state.shift&&key==='7'){constantStart();return true}
+ else if(state.shift&&key==='SQRT')addition='cbrt(';
+ else if(state.shift&&shiftedFunctions[key])addition=shiftedFunctions[key];
  else if(state.shift&&key==='RP')addition=',';
  else if(state.shift&&key==='DOT')addition=',';
  else if(state.shift&&key==='MUL')addition='*';
@@ -6786,6 +6834,12 @@ function statResults(){
   statShow(lines,'summary');
  });
 }
+function cellToken(key){
+ const tokens={DOT:'.',EXP:'E',SUB:'-',ADD:'+',MUL:'*',DIV:'/',FRAC:'/',LP:'(',RP:')'};
+ if(/^[0-9]$/.test(key))return key;
+ if(key.startsWith('TEXT:')&&/^[0-9.Ee+*/()-]$/.test(key.slice(5)))return key.slice(5);
+ return tokens[key]??null;
+}
 function statTableHandle(key){
  const t=state.statTable;if(!t)return;
  try{
@@ -6797,7 +6851,7 @@ function statTableHandle(key){
   }
   if(state.shift&&key==='MODE'){releaseModifier();setupMenu();return}
   if(key==='MODE'){releaseModifier();modeMenu();return}
-  if(key==='AC'){releaseModifier();state.screen='edit';state.info='';paint();return}
+  if(key==='AC'){STAT.finish(t);releaseModifier();state.screen='edit';state.info='';paint();return}
   if(key==='CALC'){statResults();return}
   if(key==='EQUAL'){statAdvance();releaseModifier();paint();return}
   if(key==='UP'){STAT.move(t,-1,0);releaseModifier();paint();return}
@@ -6809,13 +6863,7 @@ function statTableHandle(key){
    else STAT.remove(t);
    releaseModifier();paint();return;
   }
-  let content=null;
-  if(/^[0-9]$/.test(key))content=key;
-  else if(key==='DOT')content='.';
-  else if(key==='NEG'||key==='SUB')content='-';
-  else if(key==='ADD')content='+';
-  else if(key==='EXP')content='E';
-  else if(key.startsWith('TEXT:'))content=key.slice(5);
+  const content=key==='NEG'?'-':cellToken(key);
   if(content!==null){STAT.type(t,content,!state.insert);releaseModifier();paint();return}
  }catch(e){
   t.error=String(e.message||'Argument ERROR');
@@ -6915,6 +6963,7 @@ function baseHandle(key){
   else baseSetInput(state.input.slice(0,-1));
   return;
  }
+ if(key==='DOT'||key==='TEXT:.'){error('Syntax ERROR');return}
  if(key==='EQUAL'){baseCalculate();return}
  const ops={ADD:'+',SUB:'-',MUL:'*',DIV:'/',LP:'(',RP:')'};
  if(ops[key]){baseAppend(ops[key]);return}
@@ -7178,13 +7227,7 @@ function matrixTableHandle(key){
    MATRIX.set(state.matrices,e.name,e.matrix);
    releaseModifier();paint();return;
   }
-  let token=null;
-  if(/^[0-9]$/.test(key))token=key;
-  else if(key==='DOT')token='.';
-  else if(key==='EXP')token='E';
-  else if(key==='SUB')token='-';
-  else if(key==='ADD')token='+';
-  else if(key.startsWith('TEXT:')&&/^[0-9.Ee+-]$/.test(key.slice(5)))token=key.slice(5);
+  const token=cellToken(key);
   if(token!==null){MATRIX.type(e,token);releaseModifier();paint();return}
   notify('Unsupported matrix editor key',true);paint();
  }catch(err){e.error=String(err.message||'Math ERROR');releaseModifier();notify(e.error,true);paint()}
@@ -7455,13 +7498,7 @@ function vectorTableHandle(key){
    VECTOR.set(state.vectors,e.name,e.vector);
    releaseModifier();paint();return;
   }
-  let token=null;
-  if(/^[0-9]$/.test(key))token=key;
-  else if(key==='DOT')token='.';
-  else if(key==='EXP')token='E';
-  else if(key==='SUB')token='-';
-  else if(key==='ADD')token='+';
-  else if(key.startsWith('TEXT:')&&/^[0-9.Ee+-]$/.test(key.slice(5)))token=key.slice(5);
+  const token=cellToken(key);
   if(token!==null){VECTOR.type(e,token);releaseModifier();paint();return}
   notify('Unsupported vector editor key',true);paint();
  }catch(err){e.error=String(err.message||'Math ERROR');releaseModifier();notify(e.error,true);paint()}
@@ -7586,13 +7623,14 @@ function constantStart(){
   releaseModifier();notify('Scientific constants unavailable in BASE-N',true);paint();return;
  }
  state.constantCode=CONST.codeEditor();
+ state.constantCode.fromPrompt=state.screen==='prompt';
  state.screen='constant-code';releaseModifier();
  notify('CONST 01-40: enter a two-digit manufacturer code');paint();
 }
 function constantCodeHandle(key){
  const editor=state.constantCode;if(!editor)return;
  if(key==='MODE'){state.constantCode=null;modeMenu();return}
- if(key==='AC'){state.constantCode=null;state.screen='edit';releaseModifier();paint();return}
+ if(key==='AC'){state.constantCode=null;state.screen=editor.fromPrompt?'prompt':'edit';releaseModifier();paint();return}
  if(key==='DEL'||key==='LEFT'){CONST.backspace(editor);paint();return}
  if(['RIGHT','UP','DOWN'].includes(key)){notify('Enter two decimal digits (01-40)',true);paint();return}
  if(/^[0-9]$/.test(key)){
@@ -7600,8 +7638,9 @@ function constantCodeHandle(key){
    const item=CONST.type(editor,key,state.model);
    if(!item){paint();return}
    const literal=CONST.literal(item);
-   state.constantCode=null;state.screen='edit';releaseModifier();
-   insert(literal);
+   state.constantCode=null;state.screen=editor.fromPrompt?'prompt':'edit';releaseModifier();
+   if(editor.fromPrompt)flowHandle('TEXT:'+literal);
+   else insert(literal);
    notify('CONST '+item.code+' '+item.symbol+' = '+item.value+' '+item.unit);
   }catch(error){
    editor.error=String(error.message||'Argument ERROR');
@@ -7701,7 +7740,7 @@ function shifted(key){
  if(key==='FRAC'){releaseModifier();insertTemplate('mixed');return true}
  if(key==='SQRT'){releaseModifier();insertTemplate('cubeRoot');return true}
  if(key==='POWER'){releaseModifier();insertTemplate('nthRoot');return true}
- const insertions={RECIP:'!',SQUARE:'^3',LOG:'10^(',LN:'exp(',SIN:'asin(',COS:'acos(',TAN:'atan(',EXP:'pi',
+ const insertions={RECIP:'!',SQUARE:'^3',LOG:'10^(',LN:'exp(',...shiftedFunctions,
   HYP:'abs(',NEG:'',DMS:'',SD:'',MPLUS:'',ENG:'',LP:'%',RP:',',ANS:'',MUL:'',DIV:'',ADD:'',SUB:'',DOT:''};
  if(key==='MPLUS'){accumulateMemory(-1);return true}
  if(key==='SD'){releaseModifier();toggleMixed();return true}

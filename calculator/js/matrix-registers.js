@@ -24,7 +24,9 @@ function current(e){return e.matrix.data[e.row][e.col]}
 function load(e){e.buffer=String(current(e));e.editing=false;e.error='';return e}
 function parse(s){
  const input=String(s).trim();
- if(!input||input.length>28||!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(input))fail('Syntax ERROR');
+ if(!input||input.length>28)fail('Syntax ERROR');
+ if(g.FreshMath)return number(g.FreshMath.cellValue(input));
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(input))fail('Syntax ERROR');
  return number(input);
 }
 function commit(e){
@@ -32,7 +34,7 @@ function commit(e){
  return load(e);
 }
 function type(e,token){
- const t=String(token);if(!/^[0-9Ee.+-]$/.test(t))fail('Syntax ERROR');
+ const t=String(token);if(!/^[0-9Ee.+*/()-]$/.test(t))fail('Syntax ERROR');
  if(!e.editing){e.buffer='';e.editing=true}
  if(e.buffer.length>=28)fail('Input limit');
  e.buffer+=t;e.error='';return e;

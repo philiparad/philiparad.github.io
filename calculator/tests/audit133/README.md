@@ -27,3 +27,9 @@ Keep mathematical targets distinct from hardware behavior. Verify cross-mode com
 From the repository root run `node calculator/tests/audit133/phase1.cjs` and `python -X utf8 calculator/tests/audit133/phase1_keypad.py ../phase1-keypad.json` for the focused Node checks and native Edge clicks on both local HTML files. The latter requires Python Playwright and Edge.
 
 Compared with Phase 0, the intended keypad changes are P0-05, P0-06 and P0-12. P0-13 also passes because the zero denominator is now exact. The Phase 0 comparison deliberately exits nonzero on improvements. Check the changed IDs and require each of these four to pass. P0-06 validates the answer only. The clipped fraction input remains a separate display issue.
+
+## Phase 2 input checks
+
+From the repository root run `node calculator/tests/audit133/phase2.cjs` and `python -X utf8 calculator/tests/audit133/phase2_keypad.py ../phase2-keypad.json`. The keypad suite uses Playwright and Edge on both local HTML files. It covers all 15 targets plus 12 additional cases per file.
+
+The full comparison with Phase 1 exits nonzero on any difference. Expect P0-15 through P0-29 to change from fail to pass. P1-34 and P1-35 still fail with a different LCD. Cancelling a rejected weight drops the incomplete new observation. With no other observations, Var returns to the empty editor. An invalid replacement of an existing weight preserves its previous value.

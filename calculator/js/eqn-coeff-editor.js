@@ -51,7 +51,14 @@ function enter(e,token){
 }
 function sign(e){
  if(!e.editing){e.buffer=String(e.values[current(e)]);e.cursor=e.buffer.length;e.editing=true}
- if(e.buffer.startsWith('-')){e.buffer=e.buffer.slice(1);e.cursor=Math.max(0,e.cursor-1)}
+ const exponent=/[\d.][Ee][+-]?\d*$/.exec(e.buffer.slice(0,e.cursor));
+ if(exponent){
+  const at=exponent.index+2,old=/^[+-]/.test(e.buffer.slice(at))?1:0;
+  const sign=e.buffer[at]==='-'?'':'-';
+  e.buffer=e.buffer.slice(0,at)+sign+e.buffer.slice(at+old);
+  e.cursor=Math.max(at+sign.length,e.cursor+sign.length-old);
+ }
+ else if(e.buffer.startsWith('-')){e.buffer=e.buffer.slice(1);e.cursor=Math.max(0,e.cursor-1)}
  else{e.buffer='-'+e.buffer;e.cursor++}
  e.error='';return e;
 }
