@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""REA-005: source-observed 50-key x 3 modifier x 11 mode audit.
+"""REA-005: source-observed 50-key x 3 modifier x 8 mode PLUS audit.
 
 Browser UI is exercised using its actual public key callback, from a clean page
 for every context. Results are NEVER proof of real CASIO device equivalence.
@@ -17,8 +17,7 @@ HERE = Path(__file__).resolve().parent
 CALCULATOR = HERE.parents[1]
 KEY_MANIFEST = HERE.parents[0] / "rea-003" / "key-map.json"
 MODIFIERS = ("normal", "shift", "alpha")
-MODES = ("COMP", "CMPLX", "STAT", "BASE-N", "EQN", "MATRIX", "TABLE", "VECTOR",
-         "INEQ", "VERIF", "DIST")
+MODES = ("COMP", "CMPLX", "STAT", "BASE-N", "EQN", "MATRIX", "TABLE", "VECTOR")
 EXPECTED_COUNT = 50 * 3 * len(MODES)
 
 def fingerprint(state):
@@ -91,21 +90,26 @@ async def audit(args):
                           "web_observation":"NOT_RUN",
                           "device_behavior_claim":False}
                 try:
-                    await page.goto((CALCULATOR/"index.html").resolve().as_uri(),
+                    failures.clear()
+                    await page.goto((CALCULATOR/args.build).resolve().as_uri(),
                                     wait_until="load", timeout=20000)
                     await page.wait_for_function(
                         "typeof FreshCalculator !== 'undefined' && "
                         "document.querySelectorAll('#keys button[data-key]').length === 50",
                         timeout=10000
                     )
-                    # MODE menu has 6 choices/page. Advanced mode enters a wizard,
-                    # which is explicitly exited to give a repeatable edit baseline.
+                    # Check the full menu before each selection so a profile
+                    # change cannot silently reduce or misroute the audit.
+                    menu = await page.evaluate("""() => {
+                        FreshCalculator.press('MODE');
+                        return FreshCalculator.getState();
+                    }""")
+                    expected = [f"{n}. {name}" for n, name in enumerate(MODES, 1)]
+                    if (menu["model"] != "fx-991es-plus" or menu["menuPage"] != 0
+                            or menu["menuEntries"] != expected):
+                        raise RuntimeError(f"Unexpected PLUS menu: {menu['menuEntries']}")
+                    await page.evaluate("(k) => FreshCalculator.press(k)", str(MODES.index(mode) + 1))
                     if mode != "COMP":
-                        idx = MODES.index(mode)
-                        await page.evaluate("FreshCalculator.press('MODE')")
-                        if idx >= 6:
-                            await page.evaluate("FreshCalculator.press('RIGHT')")
-                        await page.evaluate("(x) => FreshCalculator.press(String(x))", (idx % 6) + 1)
                         await page.evaluate("FreshCalculator.press('AC')")
                     active = await page.evaluate("FreshCalculator.getState().mode")
                     if active != mode:
@@ -117,6 +121,8 @@ async def audit(args):
                     await page.locator(f'#keys button[data-key="{key}"]').click(timeout=8000)
                     after = await page.evaluate("FreshCalculator.getState()")
                     subsequent = await page.locator("#notice").inner_text()
+                    if failures:
+                        raise RuntimeError("Browser page error: " + failures[0])
                     record.update(classify(before, after, previous, subsequent, key))
                     record["screen_before"] = before.get("screen")
                     record["screen_after"] = after.get("screen")
@@ -143,7 +149,8 @@ async def audit(args):
     report = {
         "schema":"fx991-rea005-key-context-audit-v1",
         "task":"REA-005",
-        "model":"fx-991ES PLUS C 2nd edition (web approximation)",
+        "build":args.build,
+        "model":"fx-991es-plus",
         "reference_code_coverage":0,
         "actual_native_device_tested":False,
         "source":"independent web calculator DOM actions",
@@ -178,6 +185,7 @@ async def audit(args):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--build", choices=("index.html", "fx991_fresh_standalone.html"), default="index.html")
     p.add_argument("--mode",action="append",choices=MODES)
     p.add_argument("--modifier",action="append",choices=MODIFIERS)
     p.add_argument("--key",action="append")

@@ -1,4 +1,4 @@
-# REA-005 — 50 physical keys × SHIFT / ALPHA × 11 modes
+# REA-005 — 50 physical keys × SHIFT / ALPHA × 8 PLUS modes
 
 **Status: source-behavior audit implemented; native device verification BLOCKED.**
 
@@ -10,11 +10,11 @@ Enumerate every possible web-application input context for:
 
 - **50 unique physical keys** from `../rea-003/key-map.json`;
 - **3 modifier contexts** (normal, SHIFT, ALPHA);
-- **11 currently exposed web calculation modes** (COMP, CMPLX, STAT, BASE-N, EQN, MATRIX, TABLE, VECTOR, INEQ, VERIF, DIST).
+- **8 currently exposed web calculation modes** (COMP, CMPLX, STAT, BASE-N, EQN, MATRIX, TABLE, VECTOR).
 
-The resulting **1,650 contexts** are evaluated independently in Chromium, by opening a fresh application page for each test, selecting the mode with MODE + a numbered selection, exiting any educational wizard with AC, priming a modifier, and **clicking the actual physical-key DOM button**.
+The resulting **1,200 contexts** are evaluated independently in Chromium, by opening a fresh application page for each test, selecting the mode with MODE + a numbered selection, pressing AC after non-COMP selections, priming a modifier, and **clicking the actual physical-key DOM button**.
 
-This audit reflects the **model's web mode definitions**; it does not establish that every mode exists on a non-C variant or that actual CASIO interactions use the same wizard setup.
+Each selection requires the exact PLUS mode list. This also guards against reintroducing INEQ, VERIF or DIST. The workflow runs the grid independently on index.html and fx991_fresh_standalone.html for 2,400 observations.
 
 ## Run source-behavior audit
 
@@ -35,7 +35,7 @@ python3 calculator/reference/rea-005/audit.py \
     --out /tmp/rea005-shift-sin.json
 ```
 
-Two outputs are produced: an exact JSON matrix and a Markdown summary with all potentially unsupported, notification-only, modifier-only and exception contexts. The workflow `.github/workflows/rea005-audit.yml` runs all 1,650 and publishes its generated evidence as a GitHub Actions artifact.
+Two outputs are produced: an exact JSON matrix and a Markdown summary with all potentially unsupported, notification-only, modifier-only and exception contexts. The workflow `.github/workflows/rea005-audit.yml` runs all 1,200 per build and publishes its generated evidence as a GitHub Actions artifact.
 
 ## Classification definitions
 
@@ -57,7 +57,7 @@ Every cell carries `native_reference_status: UNVERIFIED` and `device_behavior_cl
 python3 -m unittest discover -v -s calculator/reference/rea-005 -p 'test_*.py'
 ```
 
-The unit tests validate classification rules, model mode definitions and key inventory. The GitHub Actions job additionally requires 1,650 unique contexts, no audit exceptions, and zero claims of native verification.
+The unit tests validate classification rules, model mode definitions and key inventory. The GitHub Actions job additionally requires 1,200 unique contexts, no audit exceptions, and zero claims of native verification.
 
 ## Acceptance criteria — still pending
 
