@@ -564,7 +564,7 @@ function draw(canvas,state){
  }
  // Short mathematical answers retain their specialized fraction/root
  // layout. Other screen types use high-resolution glyphs at legacy positions.
- if(!structured){
+ if(!structured||collected.compactInput){
   if(resultEligible){
    ctx.save();ctx.scale(sx,sy);drawResult(ctx,state);ctx.restore();
   }

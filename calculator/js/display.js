@@ -390,9 +390,10 @@ function rasterize(state,collect=null,workspace=null){
   const v=e.vector;
   write((editing?'EDIT ':'ANS ')+e.name+' '+v.dimension+'D',0,0);
   for(let i=0;i<v.dimension;i++){
-   const y=9+i*8,selected=e.index===i,raw=editing&&selected?e.buffer:String(v.data[i]);
+   const y=8+i*8,selected=e.index===i;
+   const raw=editing&&selected&&e.editing?e.buffer.slice(-17):gridNumber(v.data[i],17);
    write((selected?'>':' ')+['X','Y','Z'][i]+' =',0,y);
-   write(raw.slice(-19),25,y);
+   write(raw,25,y);
    if(selected)for(let x=25;x<Math.min(W,25+Math.max(1,Math.min(18,raw.length))*4);x++)pixel(x,Math.min(H-1,y+6));
   }
   if(editing&&e.error)write(e.error.slice(-18),0,29);
@@ -584,6 +585,12 @@ function rasterize(state,collect=null,workspace=null){
    Math.max(measureField('upper'),measureField('lower'))+measureField('expression');
   return 4;
  }
+ // On result screens, flat fractions and sums can share the upper
+ // 14 pixels. Keep the normal editable layout for nested expressions.
+ const compact=structured&&state.math&&state.screen==='result'&&
+  expression.root.every(n=>n.type==='char'||(
+   (n.type==='fraction'||n.type==='summation')&&
+   Object.values(n.parts).every(field=>field.every(child=>child.type==='char'))));
  function drawSeq(nodes,x,baseline,path,cursorOn){
   const active=cursorOn&&expression.path.length===path.length&&expression.path.every((p,i)=>p.index===path[i].index&&p.field===path[i].field);
   for(let i=0;i<=nodes.length;i++){
@@ -613,9 +620,10 @@ function rasterize(state,collect=null,workspace=null){
      }
     }else if(node.type==='fraction'){
      const widest=w-4,a=measureSeq(p.numerator),b=measureSeq(p.denominator);
-     drawField('numerator',x+2+Math.floor((widest-a)/2),baseline-10);
-     mathLine(x,baseline-3,x+w-1,baseline-3);
-     drawField('denominator',x+2+Math.floor((widest-b)/2),baseline+1);
+     drawField('numerator',x+2+Math.floor((widest-a)/2),compact?1:baseline-10);
+     const bar=compact?7:baseline-3;
+     mathLine(x,bar,x+w-1,bar);
+     drawField('denominator',x+2+Math.floor((widest-b)/2),compact?8:baseline+1);
     }else if(node.type==='mixed'){
      drawField('integer',x,baseline);
      const shift=Math.max(6,measureSeq(p.integer))+4;
@@ -638,14 +646,15 @@ function rasterize(state,collect=null,workspace=null){
        mathLine(x+2,baseline+8,x+1,baseline+9);
        mathLine(x+1,baseline+9,x,baseline+8);
       }else{
-       mathLine(x+5,baseline-10,x,baseline-10);
-       mathLine(x,baseline-10,x+4,baseline-1);
-       mathLine(x+4,baseline-1,x,baseline+8);
-       mathLine(x,baseline+8,x+5,baseline+8);
+       const top=compact?2:baseline-10,bottom=compact?13:baseline+8,mid=compact?7:baseline-1;
+       mathLine(x+5,top,x,top);
+       mathLine(x,top,x+4,mid);
+       mathLine(x+4,mid,x,bottom);
+       mathLine(x,bottom,x+5,bottom);
       }
      const span=Math.max(Math.max(6,measureSeq(p.lower)),Math.max(6,measureSeq(p.upper)));
-     drawField('upper',x+6,baseline-12);
-     drawField('lower',x+6,baseline+7);
+     drawField('upper',x+6,compact?1:baseline-12);
+     drawField('lower',x+6,compact?8:baseline+7);
      const expressionX=x+13+span;
      drawField('expression',expressionX,baseline);
      if(node.type==='integral'){
@@ -684,6 +693,13 @@ function rasterize(state,collect=null,workspace=null){
  function drawStructured(visibleCursor,baseline){
   const nodes=expression.root,view=state.viewport||{},offset=view.inputX||0,vertical=view.inputY||0;
   const layout=global.FreshViewport.layout(expression,baseline,!state.math);
+  if(compact){
+   if(collect)collect.compactInput=true;
+   drawSeq(nodes,-offset,5,[],false);
+   if(offset>0)glyph('<',0,14);
+   if(layout.width-offset>W-1)glyph('>',91,14);
+   return;
+  }
   drawSeq(nodes,-offset,baseline-vertical,[],visibleCursor);
   if(offset>0)glyph('<',0,25);
   if(layout.width-offset>W-1)glyph('>',91,25);
@@ -738,6 +754,20 @@ function rasterize(state,collect=null,workspace=null){
    if(start+23<input.length)glyph('>',91,15);
   }
   const result=String(state.result||'0');
+  // Break at component boundaries, never at the sign of an exponent.
+  if(result.length>23){
+   const kind=state.resultPresentation?.chosen?.kind;
+   let pair;
+   if(kind==='coordinate')pair=result.split('  ');
+   if(kind==='complex'&&state.math){
+    const at=1+result.slice(1).search(/(?<![eE])[+\-∠]/);
+    if(at>0)pair=[result.slice(0,at),result.slice(at)];
+   }
+   if(pair?.length===2&&pair.every(s=>s.length<=23)){
+    pair.forEach((s,i)=>write(s,W-4*s.length,17+i*8));
+    return finish();
+   }
+  }
   if(state.mode==='CMPLX'&&!state.math&&
       Array.isArray(state.complexResultLines)&&state.complexResultLines.length===2){
     // LineIO displays rectangular real/imaginary or polar radius/angle as two lines.

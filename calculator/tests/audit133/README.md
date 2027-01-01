@@ -99,3 +99,9 @@ P0-53 through P0-57 retain their original manual review markers in the full audi
 From the repository root run `node calculator/tests/audit133/phase13.cjs` and `python -X utf8 calculator/tests/audit133/phase13_keypad.py ../phase13-keypad`. Edge exercises 12 sequences per build. Inspect the P0-14 screenshots for a readable −14 exponent, a separate ∠90 and the result 1e-14i. Multiplying Ans by 10¹⁴ should give i.
 
 P0-13 already passed in Phase 12. The focused suite also checks zero denominators formed by decimal products and quotients, tiny nonzero divisors and error recovery. P0-14 should change from fail to pass. The P2-02 screenshot also changes because the exponent is now visible. The full comparator exits nonzero for changed records.
+
+## Phase 14 LCD layout and speed conversions
+
+From the repository root run `node calculator/tests/audit133/phase14.cjs`, `node calculator/tests/plus023-metric-conversions.cjs` and `python -X utf8 calculator/tests/audit133/phase14_keypad.py ../phase14-keypad`. The Edge suite checks P1-01 through P1-12 on both builds, plus reverse speed conversion and Ans reuse. It reads the LCD labels, checks for ink in specific canvas regions and checks glyph rows on the main build. Inspect the saved screenshots for legibility.
+
+All 12 cases retain their original manual review markers in the broad audit. Against Phase 13, P1-38 also passes because 36 km/h now converts to exactly 10 m/s. P1-24 still requires a separate FIX-mode formatting change. The comparator exits nonzero for changed records.

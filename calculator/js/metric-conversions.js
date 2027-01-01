@@ -21,7 +21,9 @@ function select(model,code){
 function convert(value,entry){
  if(!Number.isFinite(value))fail('Math ERROR');
  let result;
- if(entry.code==='37')result=(value-32)/1.8;
+ if(entry.code==='19')result=value/3.6;
+ else if(entry.code==='20')result=value*3.6;
+ else if(entry.code==='37')result=(value-32)/1.8;
  else if(entry.code==='38')result=value*1.8+32;
  // Appendix #117 specifies 39: 1 J = (1/4.1858) cal,
  // 40: 1 cal = 4.1858 J. Keep the exact printed factor.
@@ -34,6 +36,9 @@ function convert(value,entry){
 function literal(entry,operand){
  if(!entry||typeof operand!=='string'||!operand.trim())fail('Syntax ERROR');
  const x='('+operand+')';
+ // Use the terminating ratio so exact arithmetic can reduce speed conversions.
+ if(entry.code==='19')return '('+x+'/3.6)';
+ if(entry.code==='20')return '('+x+'*3.6)';
  if(entry.code==='37')return '(('+x+'-32)/1.8)';
  if(entry.code==='38')return '(('+x+'*1.8)+32)';
  if(entry.code==='39')return '('+x+'/4.1858)';
