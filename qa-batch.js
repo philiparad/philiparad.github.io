@@ -11,30 +11,42 @@ const bounded=async(fn,limit=15000)=>{const end=performance.now()+limit;let last
 function active(){const d=f.contentDocument,h=d?.getElementById('practice11'),s=h?.shadowRoot;return {d,h,s};}
 function visible(e){return !!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});}
 const visibleIn=(root,sel)=>[...root.querySelectorAll(sel)].filter(visible);
+const mathSelector='.upb-formula,.upb-core-math,.upb-math,.upb-math-inline';
+const mathStatus=e=>e.dataset.upbReady==='true'||e.dataset.mathStatus==='rendered'||e.dataset.mathRender==='svg';
+const mathError=e=>e.dataset.upbError||e.dataset.mathError||e.dataset.mathStatus==='error'||e.dataset.mathRender==='error';
+const mathSource=e=>e.dataset.upbSource??e.dataset.mathRaw??e.dataset.mathSource;
+const mathTex=e=>e.dataset.upbTex??e.dataset.mathTex??e.dataset.tex;
+const assistiveState=(w,m)=>{const c=w.getComputedStyle(m);return {position:c.position,clip:c.clip,clipPath:c.clipPath,display:c.display};};
+const clipped=c=>c.position==='absolute'&&(c.clip.startsWith('rect(')||c.clipPath!=='none')&&c.display!=='none';
 function currentId(){return active().s?.querySelector('.meta bdi')?.textContent?.trim();}
-async function ready(id){await bounded(()=>{const {d,h,s}=active();return h&&s&&currentId()===id&&d.defaultView.MathJax?.version==='3.2.2';},45000);await bounded(()=>{const {h,s}=active();return [...visibleIn(h,'.upb-formula'),...visibleIn(s,'.upb-formula')].every(el=>el.dataset.upbReady==='true'||el.dataset.upbError);},12000);await delay(120);}
+async function ready(id){await bounded(()=>{const {d,h,s}=active();return h&&s&&currentId()===id&&d.defaultView.MathJax?.version==='3.2.2';},45000);await delay(180);try{await bounded(()=>{const {h,s}=active();return [...visibleIn(h,mathSelector),...visibleIn(s,mathSelector)].every(el=>mathStatus(el)||mathError(el));},2500);}catch(_){/* Preserve pending/fallback DOM evidence in getRecord, not a control failure. */}await delay(100);}
 function getRecord(b,id,width,state){
  const {d,h,s}=active(),w=d.defaultView;
- const finding=[],review=[],formulae=[];
+ const finding=[],review=[],formulae=[],nativeMath=[];
  if(currentId()!==id)finding.push('Wrong focus question');
  if(w.innerWidth!==width||!w.matchMedia('(width: '+width+'px)').matches)finding.push('Viewport mismatch');
  if(w.MathJax?.version!=='3.2.2')finding.push('Wrong MathJax version');
  const collect=sel=>[...visibleIn(h,sel),...visibleIn(s,sel)];
- for(const e of collect('.upb-formula')){
+ for(const e of collect(mathSelector)){
   const svg=[...e.querySelectorAll('mjx-container svg')].filter(visible);
   const mathml=[...e.querySelectorAll('mjx-assistive-mml')];
-  const a=e.getAttribute('aria-label'),source=e.dataset.upbSource;
-  const grouped=e.closest('.upb-mixed-label,[role=math]');
+  const a=e.getAttribute('aria-label'),source=mathSource(e);
+  const grouped=e.parentElement?.closest('.upb-mixed-label,.upb-math-equation,[role=math]');
   const rect=e.getBoundingClientRect();
-  const clipping=mathml.map(m=>{const c=w.getComputedStyle(m);return {position:c.position,clip:c.clip,clipPath:c.clipPath,display:c.display};});
+  const clipping=mathml.map(m=>assistiveState(w,m));
   const errors=[];
-  if(e.dataset.upbReady!=='true'||e.dataset.upbError||svg.length!==1)errors.push('render count/error');
-  if(!source||!a||a!==source)errors.push('accessible label mismatch');
-  if(e.getAttribute('aria-hidden')==='true'&&!(grouped?.getAttribute('aria-label')))errors.push('hidden formula missing group name');
-  if(clipping.some(c=>c.position!=='absolute'||(!c.clip.startsWith('rect(')&&c.clipPath==='none')||c.display==='none'))errors.push('assistive MathML clipping');
+  if(!mathStatus(e)||mathError(e)||svg.length!==1||e.querySelector('mjx-merror,[data-mml-node="merror"]'))errors.push('render count/error');
+  const hidden=e.getAttribute('aria-hidden')==='true';const groupName=grouped?.getAttribute('aria-label')||null;
+  if(!source||!mathTex(e)||(!hidden&&(!a||a!==source))||(hidden&&(!groupName||!groupName.includes(source))))errors.push('accessible label mismatch');
+  if(clipping.some(c=>!clipped(c)))errors.push('assistive MathML clipping');
   if(rect.width>width)errors.push('formula wider than viewport');
   if(errors.length)finding.push(source+': '+errors.join(', '));
-  formulae.push({source,tex:e.dataset.upbTex,svgCount:svg.length,ariaLabel:a,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
+  formulae.push({source,tex:mathTex(e),wrapper:[...e.classList].find(x=>x.startsWith('upb-')),renderStatus:e.dataset.upbReady??e.dataset.mathStatus??e.dataset.mathRender,svgCount:svg.length,ariaLabel:a,groupLabel:groupName,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
+ }
+ for(const e of collect('mjx-container').filter(x=>!x.closest(mathSelector))){
+  const svg=[...e.querySelectorAll('svg')].filter(visible),clipping=[...e.querySelectorAll('mjx-assistive-mml')].map(m=>assistiveState(w,m)),rect=e.getBoundingClientRect();
+  const errors=[];if(svg.length!==1||e.querySelector('mjx-merror,[data-mml-node="merror"]'))errors.push('native MathJax render count/error');if(clipping.some(c=>!clipped(c)))errors.push('native assistive clipping');if(rect.width>width)errors.push('native formula wider than viewport');if(errors.length)finding.push(errors.join(', '));
+  nativeMath.push({svgCount:svg.length,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
  }
  for(const e of collect('[data-upb-error]'))finding.push('Renderer error: '+e.dataset.upbError);
  const visibleSolution=collect('details.solution,details.solution-detail').filter(x=>x.open).length;
@@ -48,12 +60,12 @@ function getRecord(b,id,width,state){
  if(state.endsWith('Java')&&activeLang!=='java')finding.push('Java toggle not active');
  if(state.endsWith('C#')&&activeLang!=='csharp')finding.push('C# toggle not active');
  const code=collect('pre,code[data-code-lang]').map(e=>({lang:e.closest('[data-code-lang]')?.dataset.codeLang??null,text:e.textContent})).map(x=>({lang:x.lang,length:x.text.length})); 
- const r={bank:b,id,width,state,innerWidth:w.innerWidth,clientWidth:d.documentElement.clientWidth,mathJax:w.MathJax?.version,activeLang,visibleSolution,formulae,code,diagramCount:collect('svg:not(mjx-container svg),canvas').length,findings:finding,review,result:finding.length?'FAIL':review.length?'REVIEW':'PASS'};
+ const r={bank:b,id,width,state,innerWidth:w.innerWidth,clientWidth:d.documentElement.clientWidth,mathJax:w.MathJax?.version,activeLang,visibleSolution,formulae,nativeMath,formulaCoverage:formulae.length||nativeMath.length?'observed-rendering-only':'no visible formula detected; not formula-certified',code,diagramCount:collect('svg:not(mjx-container svg),canvas').length,findings:finding,review,result:finding.length?'FAIL':review.length?'REVIEW':'PASS'};
  return r;
 }
 function add(r){
  evidence.push(r);const tr=document.createElement('tr');tr.dataset.status=r.result;
- for(const val of [r.bank,r.id,r.width,r.state,r.formulae?.length??0,r.result,[...(r.findings||[]),...(r.review||[])].slice(0,4).join('; ')]){const td=document.createElement('td');td.textContent=val;tr.append(td);}tbody.append(tr);
+ for(const val of [r.bank,r.id,r.width,r.state,(r.formulae?.length??0)+(r.nativeMath?.length??0),r.result,[...(r.findings||[]),...(r.review||[])].slice(0,4).join('; ')]){const td=document.createElement('td');td.textContent=val;tr.append(td);}tbody.append(tr);
  $('download').disabled=false;
 }
 async function inspect(b,row,width){
@@ -93,4 +105,4 @@ $('settings').addEventListener('submit',async e=>{
  finally{$('evidence').textContent=JSON.stringify(evidence,null,2);running=false;$('run').disabled=false;$('stop').disabled=true;const counts={PASS:0,FAIL:0,REVIEW:0};for(const r of evidence)counts[r.result]++;status.textContent=(stopped?'Stopped. ':'Finished. ')+evidence.length+' actual state records: '+JSON.stringify(counts)+'; manual visual, native device and print QA not certified.';}
 });
 $('stop').onclick=()=>{stopped=true;status.textContent='Stopping after current question…';};
-$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({created:new Date().toISOString(),scope:'embedded CSS viewport only',evidence},null,2)],{type:'application/json'}));a.download='V17_preview_QA_evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({created:new Date().toISOString(),scope:'embedded CSS viewport only; all four renderer wrappers plus native MathJax; source occurrence coverage not certified',diagnosticRevision:5,evidence},null,2)],{type:'application/json'}));a.download='V17_preview_QA_evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
