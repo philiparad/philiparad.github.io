@@ -38,7 +38,7 @@ window.__plus050Workers=[];
 window.Worker=class ControlledWorker {
  constructor(url){this.url=url;this.terminated=false;
    window.__plus050Workers.push(this);}
- postMessage(payload){this.request=payload;}
+ postMessage(payload){this.request=payload;this.deliver=this.onmessage;}
  terminate(){this.terminated=true;}
 };
 """
@@ -53,7 +53,7 @@ async def state(page):
 async def late(page,index,value):
     await page.evaluate("""([index,value]) => {
       const w=window.__plus050Workers[index];
-      if(w.onmessage)w.onmessage({data:{id:1,ok:true,value,residual:0}});
+      w.deliver({data:{id:w.request.id,ok:true,value,residual:0}});
     }""",[index,value])
     await page.evaluate("() => Promise.resolve()")
 
@@ -122,8 +122,8 @@ async def run_case(browser,origin,file,case,folder):
         assert math.isfinite(final["raw"]) and abs(final["raw"]-value)<1e-9,(
             file,case["id"],"wrong result",final["raw"])
         assert await page.evaluate(
-            "window.__plus050Workers[1].terminated"),(
-            file,case["id"],"replacement worker not terminated")
+            "!window.__plus050Workers[1].terminated"),(
+            file,case["id"],"successful worker should remain reusable")
         assert not errors,(file,case["id"],errors)
         png=file.replace(".html","")+"-"+case["id"]+".png"
         await page.locator("#lcd").screenshot(path=str(folder/png))
@@ -137,10 +137,15 @@ async def run_case(browser,origin,file,case,folder):
     finally:
         await page.close()
 
+# A cold modular page requests more than 40 scripts at once.
+class LocalServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 async def main():
     folder=Path(os.getenv("PLUS050_CAPTURE_DIR","/tmp/plus050-browser-captures"))
     folder.mkdir(parents=True,exist_ok=True)
-    server=ThreadingHTTPServer(("127.0.0.1",0),
+    server=LocalServer(("127.0.0.1",0),
         partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     origin="http://127.0.0.1:"+str(server.server_address[1])+"/calculator/"
@@ -148,7 +153,7 @@ async def main():
             "cases":[],"failures":[]}
     try:
         async with async_playwright() as pw:
-            browser=await pw.chromium.launch()
+            browser=await pw.chromium.launch(channel=os.getenv("CALC_BROWSER_CHANNEL"))
             try:
                 for case in CASES:
                     captures=[]

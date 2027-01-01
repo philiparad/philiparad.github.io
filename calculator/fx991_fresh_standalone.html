@@ -8,19 +8,27 @@
     <meta name="description" content="Independent educational scientific calculator with natural input, 50-key interactive keypad and reference-inspired case.">
     <title>Scientific calculator — independent fx-991ES PLUS study simulator</title>
     <script data-source="js/url-mode.js">
-/* VIEW-002 — activate query-driven presentation before calculator initializes.
- * This module runs in <head> and does not depend on body or calculator state.
+/* Calculator-only layout is the default at /calculator/ and when embedded.
+ * The supporting panels remain in the DOM because app.js needs their status
+ * and diagnostic elements, but CSS hides them in calculator-only mode.
+ * ?view=full deliberately restores the development/diagnostic workspace.
  */
 (function(){
 'use strict';
 const params=new URLSearchParams(window.location.search);
-if(params.get('key')==='calculator'){
- document.documentElement.classList.add('calculator-only');
- document.documentElement.dataset.calculatorView='only';
-}
+const calculatorOnly=params.get('view')!=='full';
+document.documentElement.classList.toggle('calculator-only',calculatorOnly);
+document.documentElement.dataset.calculatorView=calculatorOnly?'only':'full';
 })();
 </script>
     <style data-source="styles.css">
+/* CAL-009: one repository-owned LCD font across browsers and Windows.
+   The local Roboto resource is reused, not requested from a font CDN. */
+@font-face{
+ font-family:"CalculatorLCD";
+ src:url("data:font/woff;base64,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") format("woff");
+ font-style:normal;font-weight:600;font-display:block;
+}
 :root{color-scheme:light;font-family:Arial,Helvetica,sans-serif;--ink:#23313b;--pale:#d9e5d7;--edge:#0b0c0d;--yellow:#ffe273;--pink:#e4a3ce;--blue:#91d2fa}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:radial-gradient(circle at 20% 5%,#f8faf8,#e8ecec 55%,#dae1df);font-size:15px}
@@ -40,6 +48,10 @@ body{margin:0;color:var(--ink);background:radial-gradient(circle at 20% 5%,#f8fa
 .lcd-frame{position:absolute;left:7.66%;top:13.79%;width:84.31%;height:17.59%;padding:3%;background:#050505;border-radius:9px;display:flex;align-items:center;justify-content:center}
 .lcd-glass{position:relative;width:100%;height:100%;background:var(--pale);border-radius:2px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #lcd{display:block;width:100%;height:100%;background:var(--pale);image-rendering:auto}
+/* Match CSS resampling to the renderer output, including fractional Windows
+   scaling: enhanced vector typography is smooth; authentic LCD dots stay crisp. */
+#lcd[data-renderer="authentic"]{image-rendering:pixelated}
+#lcd[data-renderer="enhanced"]{image-rendering:auto}
 .keys{position:absolute;inset:0;pointer-events:none}
 .key-unit{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%);pointer-events:auto}
 .key-unit button{display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0;padding:0;border:0;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:#fff;transition:filter 80ms,transform 80ms;white-space:nowrap}
@@ -163,15 +175,65 @@ body{margin:0;color:var(--ink);background:radial-gradient(circle at 20% 5%,#f8fa
 .face[data-model="fx-991es-plus"]{
   background:#4b4b4b;
   border-color:#464646;
-  border-radius:13.2% 13.2% 7% 7% / 6.5% 6.5% 4% 4%;
+  border-radius:7% 7% 7% 7% / 4% 4% 4% 4%;
   box-shadow:0 7px 17px #14141456, inset 0 1px 1px #8885;
 }
 .face[data-model="fx-991es-plus"]::after{border-color:transparent;box-shadow:none}
-.face .solar-recess,.face .case-model,.face .edition-mark{display:none}
+/* The upper faceplate reference has a printed model/series on the left and
+   a wide, dark burgundy solar window on the right. Keep the 2nd-edition mark
+   in the DOM for model metadata, but do not place it over this area. */
+.face .case-model,.face .solar-recess{display:block}
+.face .edition-mark{display:none}
 .face .brand{
   top:4.35%;left:10.3%;
   font:900 6.15cqw/.96 Arial,Helvetica,sans-serif;
   letter-spacing:-.035em;color:#fff;text-shadow:none;
+}
+/* TOP-001: CASIO fx-991ES PLUS upper faceplate. Reference crop is a
+   horizontal strip; coordinates are percentages of the full 274:580 case.
+   This is CSS-built so it stays crisp at all zoom/DPR levels. */
+.face[data-model="fx-991es-plus"] .brand{
+  top:2.1%;left:8.2%;z-index:2;
+  font:900 6.45cqw/.98 Arial,Helvetica,sans-serif;
+  letter-spacing:-.052em;color:#ededeb;
+  text-shadow:0 .22cqw .1cqw #fff5,0 .45cqw .5cqw #000c;
+}
+.face[data-model="fx-991es-plus"] .case-model{
+  display:flex;top:6.2%;left:6.2%;width:35.5%;gap:1.05cqw;
+  color:#e5e5e3;z-index:2;
+  font-family:Arial,Helvetica,sans-serif;
+  filter:drop-shadow(0 .12cqw .1cqw #000);
+}
+.face[data-model="fx-991es-plus"] .case-model-id{
+  white-space:nowrap;font:700 3.75cqw/1.1 Arial,Helvetica,sans-serif;
+  letter-spacing:-.035em;
+}
+.face[data-model="fx-991es-plus"] .case-model-series{
+  white-space:nowrap;font:italic 900 3.25cqw/1 Arial,Helvetica,sans-serif;
+  letter-spacing:-.075em;transform:skewX(-7deg);
+  transform-origin:left center;margin-left:-2.9cqw;
+}
+.face[data-model="fx-991es-plus"] .solar-recess{
+  display:block;left:43.0%;top:1.65%;width:51.2%;height:9%;
+  border:.46cqw solid #161616;border-radius:3.9cqw;
+  background:linear-gradient(135deg,#393b3d 0%,#202122 8%,#111314 45%,#404042 95%);
+  box-shadow:0 -.16cqw .7cqw #9c9c9c5e,0 .4cqw .8cqw #050505b0,
+    inset 0 0 0 .55cqw #414344,inset 0 0 0 1.1cqw #18191a,
+    inset .4cqw .7cqw 1.1cqw #000c;
+  overflow:hidden;z-index:1;
+}
+.face[data-model="fx-991es-plus"] .solar-cells{
+  inset:8.2% 4.2% 6.2%;
+  border:0;border-radius:2.3cqw;
+  background:linear-gradient(145deg,#301e1e 0%,#2e1b1b 38%,#211314 100%);
+  box-shadow:inset 0 .35cqw .7cqw #110808d9,
+    inset -.28cqw -.25cqw 1.1cqw #080707c7,
+    0 0 .4cqw #0009;
+}
+.face[data-model="fx-991es-plus"] .solar-cells::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(115deg,#ffb5a50a,transparent 48%,#0003);
+  pointer-events:none;
 }
 .face .lcd-frame{
   left:7.05%;width:85.9%;top:14.03%;height:17.65%;
@@ -376,6 +438,7 @@ html.calculator-only body .diagnostic-tools{display:none!important}
   html.calculator-only body .workspace{min-height:0!important}
   html.calculator-only body .face{width:274px!important;max-width:274px!important}
 }
+
 /* Local teaching view. Embedded calculator geometry stays unchanged. */
 .teach-action{cursor:pointer;font:600 14px/1.2 Arial,sans-serif;border:1px solid #b8cbc7;background:white;color:#194f49;border-radius:8px;padding:9px 14px}
 .teach-action:hover:not(:disabled){background:#edf7f4}
@@ -439,6 +502,7 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
  #teach-panel h2{font-size:20px}
 }
 @media print{#teach-panel,#teach-open{display:none!important}}
+
 /* Contextual teaching details use the selected calculator cell or result. */
 .teach-detail{margin-top:14px;background:#eff6f4;border-radius:10px;padding:12px 16px;font-weight:600;color:#28524e;overflow-wrap:anywhere}
 #teach-compare{display:flex;flex-wrap:wrap;gap:12px}
@@ -524,7 +588,6 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
                 <p><b>Numerical calculations</b> can stop after six seconds in the worker or earlier if precision limits are reached. Try shorter intervals. For SOLVE, try a starting value closer to a root.</p>
             </dialog>
             <div class="face-actions">
-                <button id="enlarge" class="tool-button" type="button">⛶ Enlarged LCD</button>
                 <button id="keylog-toggle" class="tool-button" type="button">⌨ KeyLog</button>
                 <button id="capture" class="tool-button" type="button">↓ Save LCD</button>
                 <button id="capture-options-toggle" class="tool-button" type="button" aria-expanded="false" aria-controls="capture-options">⚙ Capture settings</button>
@@ -660,10 +723,6 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
                 <button id="copy-lcd" class="tool-button" type="button">Copy LCD image</button>
             </div>
             <p class="fine-print">Options affect only the exported screenshot, never the calculation or LCD state. The image uses independently rendered web pixels, not the manufacturer emulator's bitmap.</p>
-        </div>
-        <div id="lcd-panel" class="panel" hidden>
-            <h2>Enlarged LCD (view only)</h2>
-            <canvas id="lcd-large" width="1152" height="372" role="img" aria-label="Enlarged calculator display"></canvas>
         </div>
         <div id="keylog-panel" class="panel" hidden>
             <h2>KeyLog (diagnostics only)</h2>
@@ -2494,6 +2553,33 @@ const FACE_GLYPHS=Object.freeze({
  POWER:'<svg viewBox="0 0 42 25" aria-hidden="true"><text x="5" y="22" font-size="25" font-style="italic" font-weight="bold" font-family="Georgia,serif" fill="white">x</text><rect x="22" y="2" width="11" height="11" fill="none" stroke="white" stroke-width="1.7"/></svg>'
 });
 const BASE_LEGENDS=Object.freeze({SQUARE:'DEC',POWER:'HEX',LOG:'BIN',LN:'OCT'});
+// PERF-001: keyed by the actual keypad element, so detached keypads can be collected.
+const contextCache=new WeakMap();
+// PERF-002: retain stable key wrapper/button references per mounted keypad.
+const elementCache=new WeakMap();
+function keyElements(root){
+ const saved=elementCache.get(root);
+ if(saved&&saved.childCount===root.childElementCount&&
+    saved.first===root.firstElementChild&&saved.last===root.lastElementChild&&
+    saved.model===root.dataset.model)return saved.entries;
+ const entries=new Map();
+ for(const wrap of root.querySelectorAll('.key-unit')){
+  const button=wrap.querySelector('button');
+  if(button)entries.set(button.dataset.key,{wrap,button});
+ }
+ elementCache.set(root,{entries,childCount:root.childElementCount,
+  first:root.firstElementChild,last:root.lastElementChild,model:root.dataset.model});
+ contextCache.delete(root);
+ return entries;
+}
+function updateModifierLights(root,state){
+ if(!root)return;
+ const entries=keyElements(root);
+ for(const [id,entry] of entries){
+  entry.wrap.classList.toggle('lit',
+   (id==='SHIFT'&&!!state.shift)||(id==='ALPHA'&&!!state.alpha));
+ }
+}
 function renderLegend(wrap,key){
  for(const old of [...wrap.querySelectorAll('.shift-label,.alpha-label,.base-label')])old.remove();
  const button=wrap.querySelector('button');
@@ -2522,37 +2608,54 @@ function renderLegend(wrap,key){
 function applyModel(root,model){
  if(!root)return;
  const list=keysForModel(model);
+ const entries=keyElements(root);
  for(const key of list){
-  const wrap=[...root.querySelectorAll('.key-unit')].find(el=>el.querySelector('button')?.dataset.key===key.id);
-  if(wrap)renderLegend(wrap,key);
+  const entry=entries.get(key.id);
+  if(entry)renderLegend(entry.wrap,key);
  }
  root.dataset.model=model;
+ // Model changes only invalidate the classification; key nodes are unchanged.
+ const saved=elementCache.get(root);
+ if(saved)saved.model=model;
+ contextCache.delete(root);
 }
 // REA-081: a visible native legend is not an always-active shortcut.
 // Keep physical keys clickable so an unavailable action can explain itself.
 function applyContext(root,state,policy,profiles){
  if(!root||!policy||!profiles)return;
  const modifier=state.shift?'SHIFT':state.alpha?'ALPHA':'normal';
- const model=state.model,keys=keysForModel(model);
- const wrappers=new Map([...root.querySelectorAll('.key-unit')].map(el=>
-  [el.querySelector('button')?.dataset.key,el]));
+ const model=state.model;
+ // Legend classification depends exclusively on these inputs. LCD, expression,
+ // cursor and calculation changes must not reclassify all 50 keys.
+ const previous=contextCache.get(root);
+ if(previous&&previous.modifier===modifier&&previous.model===model&&
+    previous.mode===state.mode&&previous.screen===state.screen&&
+    previous.policy===policy&&previous.profiles===profiles&&
+    previous.supports===profiles.supports&&
+    previous.childCount===root.childElementCount&&
+    previous.domModel===root.dataset.model)return;
+ const keys=keysForModel(model);
+ const entries=keyElements(root);
  for(const key of keys){
-  const wrap=wrappers.get(key.id);
-  if(!wrap)continue;
+  const entry=entries.get(key.id);
+  if(!entry)continue;
+  const {wrap,button}=entry;
   const action=policy.classify(key,modifier,state.mode,state.screen,model,profiles.supports);
   const unavailable=action.status==='blocked'||action.status==='unlabelled';
   wrap.classList.toggle('legend-unavailable',unavailable);
   wrap.dataset.legendStatus=action.status;
-  const button=wrap.querySelector('button');
-  if(!button)continue;
   button.setAttribute('aria-description',unavailable?
    modifier+' unavailable: '+action.reason:
    modifier+' '+(action.legend||key.label)+': '+action.reason);
  }
+ contextCache.set(root,{modifier,model,mode:state.mode,screen:state.screen,
+  policy,profiles,supports:profiles.supports,
+  childCount:root.childElementCount,domModel:root.dataset.model});
 }
 function mount(root,handler,model='fx-991es-plus'){
  if(!root)return;
  root.textContent='';const fragment=document.createDocumentFragment();
+ const entries=new Map();
  for(const key of keysForModel(model)){
   const wrap=document.createElement('div');
   wrap.className='key-unit '+key.group+' button-'+key.id;
@@ -2562,11 +2665,15 @@ function mount(root,handler,model='fx-991es-plus'){
   const b=document.createElement('button');b.type='button';b.dataset.key=key.id;
   b.addEventListener('click',()=>handler(key.id));wrap.append(b);
   renderLegend(wrap,key);fragment.append(wrap);
+  entries.set(key.id,{wrap,button:b});
  }
  root.append(fragment);root.dataset.model=model;
+ elementCache.set(root,{entries,childCount:root.childElementCount,
+  first:root.firstElementChild,last:root.lastElementChild,model});
+ contextCache.delete(root);
 }
 
-const API=Object.freeze({keys,mount,applyModel,keysForModel,applyContext,MODEL_LEGENDS,topSpec,scienceSpec,numericSpec});global.FreshKeypad=API;
+const API=Object.freeze({keys,mount,applyModel,keysForModel,applyContext,updateModifierLights,MODEL_LEGENDS,topSpec,scienceSpec,numericSpec});global.FreshKeypad=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -2596,7 +2703,10 @@ const SHIFT_EDITOR=new Set(['INTEGRAL','LOGBASE','FRAC','SQRT','SQUARE','POWER',
 const SHIFT_RESULT=new Set(['SD','ENG','DMS']);
 const GLOBAL_SHIFT=new Set(['AC','MODE','RCL','DEL','7','8','9','1','2','3','4','5','6','CALC','ANS','MPLUS']);
 const SHIFT_MENUS=Object.freeze({'1':'STAT','2':'CMPLX','3':'BASE-N','4':'MATRIX','5':'VECTOR'});
-function legend(key,modifier){
+function legend(key,modifier,screen){
+ // Use captions above blank top-row caps on known calculator screens.
+ // Future screens keep the physical-label fallback until their controls are mapped.
+ if(modifier==='normal'&&key.group==='top'&&SCREENS.includes(screen))return key.id;
  // Top-row and d-pad 'alpha' metadata in the physical geometry describes
  // their key group, not an ALPHA legend (REA-070 legacy key shape).
  if(modifier==='ALPHA'&&(key.group==='top'||key.group==='dpad'))return '';
@@ -2604,19 +2714,19 @@ function legend(key,modifier){
  return modifier==='SHIFT'?key.shift:modifier==='ALPHA'?key.alpha:key.label;
 }
 function context(key,modifier,mode,screen,model,supports){
- const label=legend(key,modifier);
+ const label=legend(key,modifier,screen);
  if(screen==='edit'||screen==='result'){
   if(modifier==='SHIFT'&&['LEFT','RIGHT','UP','DOWN'].includes(key.id))
    return {status:'unlabelled-control',reason:'Viewport pan uses SHIFT with directional control'};
  }
  if(!label)return {status:'unlabelled',reason:'No printed legend for this model'};
- if(key.id==='SHIFT'||key.id==='ALPHA'){
-  return {status:modifier==='normal'?'available':'blocked',reason:'Modifier key state is handled separately'};
- }
  if(screen==='calculating')return {status:key.id==='AC'||key.id==='MODE'||key.id==='ON'?
   'available':'blocked',reason:'Numerical worker running'};
  if(screen==='error')return {status:key.id==='AC'||key.id==='LEFT'||key.id==='RIGHT'?
   'available':'blocked',reason:'Error recovery only'};
+ if(key.id==='SHIFT'||key.id==='ALPHA'){
+  return {status:modifier==='normal'?'available':'blocked',reason:'Modifier key state is handled separately'};
+ }
  if(screen!=='edit'&&screen!=='result'){
   if(modifier==='ALPHA'&&screen==='prompt'){
    if(['NEG','DMS','HYP','SIN','COS','TAN','LP','RP','MPLUS','ENG','EXP','CALC','DOT','FRAC'].includes(key.id))
@@ -2705,7 +2815,7 @@ function classify(key,modifier,mode,screen,model,supports){
   context(key,modifier,mode,screen,model,supports):
   {status:'blocked',reason:'Mode '+mode+' is not supported by '+model};
  return Object.freeze({model,mode,screen,key:key.id,modifier,
-  legend:legend(key,modifier)||'',status:r.status,reason:r.reason});
+  legend:legend(key,modifier,screen)||'',status:r.status,reason:r.reason});
 }
 function inventory(keypad,profiles,options={}){
  const models=options.models||MODELS,modes=options.modes||MODES,
@@ -2864,15 +2974,37 @@ function hiGlyph(c){
  }
  return rows;
 }
-function rasterize(state){
- const mathLine=(x,y,u,v)=>{
-  const steps=Math.max(1,Math.abs(u-x),Math.abs(v-y));
-  for(let i=0;i<=steps;i++)pixel(Math.round(x+(u-x)*i/steps),Math.round(y+(v-y)*i/steps));
- };
+function rasterize(state,collect=null,workspace=null){
  // Preserve the existing 96×31 layout coordinates while painting a finer
  // 192×62 pixel output. Geometry retains precise edges; text uses a fresh
  // 7×11 bitmap glyph rather than enlarging its former 3×5 dots.
- const pixels=new Uint8Array(W*H),textRuns=[];
+ // PERF-004: the draw path reuses per-canvas logical buffers; direct
+ // rasterize() calls still own independent return arrays.
+ const pixels=workspace?workspace.coarse:new Uint8Array(W*H);
+ if(workspace)pixels.fill(0);
+ const textRuns=[],fineStrokes=[];
+  // Keep 96x31 expression layout, but draw geometric signs at 192x62.
+  const fineStroke=(x1,y1,x2,y2)=>fineStrokes.push([x1,y1,x2,y2]);
+  // A consistent 7x11 pixel slot for Natural Display. It is a glyph,
+  // not an enlarged outline rectangle: same ink weight as numbers and letters.
+  const SLOT_GLYPH=new Uint8Array([
+   0b0000000,
+   0b0111110,
+   0b0100010,
+   0b0100010,
+   0b0100010,
+   0b0100010,
+   0b0100010,
+   0b0100010,
+   0b0111110,
+   0b0000000,
+   0b0000000
+  ]);
+  const placeholder=(x,y)=>{
+   textRuns.push({rows:SLOT_GLYPH,x:x+1,y:y+1,inverse:false});
+  };
+  // Scale the mathematical strokes at the source, not after rasterization.
+  const mathLine=(x1,y1,x2,y2)=>fineStroke(x1,y1,x2,y2);
  const pixel=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)pixels[y*W+x]=1};
  const glyph=(c,x,y,inverse=false)=>{textRuns.push({c,x,y,inverse})};
  const write=(text,x,y,limit=W)=>{for(const c of String(text)){
@@ -2893,13 +3025,31 @@ function rasterize(state){
  }
  const line=(y)=>{for(let x=0;x<W;x++)pixel(x,y)};
  const finish=()=>{
-  const hi=new Uint8Array(HI_W*HI_H);
+  const hi=workspace?workspace.hi:new Uint8Array(HI_W*HI_H);
+  if(workspace)hi.fill(0);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(pixels[y*W+x]){
    const i=(y*2)*HI_W+x*2;
    hi[i]=hi[i+1]=hi[i+HI_W]=hi[i+HI_W+1]=1;
   }
+  // Render diagonal mathematical strokes without doubled coarse pixels.
+  for(const [x1,y1,x2,y2] of fineStrokes){
+   const ax=Math.round(x1*2),ay=Math.round(y1*2);
+   const bx=Math.round(x2*2),by=Math.round(y2*2);
+   const steps=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);
+   for(let i=0;i<=steps;i++){
+    const xx=Math.round(ax+(bx-ax)*i/steps);
+    const yy=Math.round(ay+(by-ay)*i/steps);
+    if(xx>=0&&xx<HI_W&&yy>=0&&yy<HI_H)hi[yy*HI_W+xx]=1;
+   }
+  }
+  // CAL-007: paint geometry and placeholders in the legacy pass, but
+  // leave characters for the enhanced vector text layer. Avoid covering
+  // cursor marks, selection underlines, or mathematical strokes with an
+  // opaque background rectangle after the legacy pass.
+  const vectorText=collect?.vectorText===true;
   for(const item of textRuns){
-   const glyphRows=hiGlyph(item.c),px=Math.round(item.x*2),py=Math.round(item.y*2);
+   if(vectorText&&item.c!==undefined)continue;
+   const glyphRows=item.rows||hiGlyph(item.c),px=Math.round(item.x*2),py=Math.round(item.y*2);
    for(let gy=0;gy<11;gy++){
     const yy=py+gy;if(yy<0||yy>=HI_H)continue;
     for(let gx=0;gx<7;gx++){
@@ -2908,6 +3058,8 @@ function rasterize(state){
     }
    }
   }
+  if(collect)collect.textRuns=textRuns.filter(item=>item.c!==undefined)
+   .map(item=>({c:item.c,x:item.x,y:item.y,inverse:!!item.inverse}));
   return hi;
  };
  // Status annunciators are a separate accurately sized HTML overlay.
@@ -3286,7 +3438,7 @@ function rasterize(state){
     raw.startsWith('pi',i)?{source:'pi',label:'π'}:null;
    if(token&&(state.screen==='result'||cursor<=i||cursor>=i+token.source.length)){
     // Bitmap-only models use the catalog code for unsupported glyphs.
-    const label=token.code&&
+    const label=token.code&&!collect?.vectorText&&
      [...token.label].some(c=>!HI_FONT[c]&&!'₀₁₂'.includes(c))?'CONST'+token.code:token.label;
     const shown=label+(token.approximate?' ≈':'');
     if(cursor>i)caret+=shown.length-token.source.length;
@@ -3350,7 +3502,7 @@ function rasterize(state){
    }else{
     const p=node.parts,drawField=(field,xx,yy)=>{
      const sub=p[field]||[];
-     if(!sub.length){for(let d=0;d<5;d++)pixel(xx+d,yy+5)}
+     if(!sub.length)placeholder(xx,yy);
      return drawSeq(sub,xx,yy,[...path,{index:i,field}],cursorOn);
     };
     if(!state.math&&['derivative','integral','summation'].includes(node.type)){
@@ -3368,14 +3520,14 @@ function rasterize(state){
      const widest=w-4,a=measureSeq(p.numerator),b=measureSeq(p.denominator);
      drawField('numerator',x+2+Math.floor((widest-a)/2),compact?1:baseline-10);
      const bar=compact?7:baseline-3;
-     for(let xx=x;xx<x+w;xx++)pixel(xx,bar);
+     mathLine(x,bar,x+w-1,bar);
      drawField('denominator',x+2+Math.floor((widest-b)/2),compact?8:baseline+1);
     }else if(node.type==='mixed'){
      drawField('integer',x,baseline);
      const shift=Math.max(6,measureSeq(p.integer))+4;
      const span=w-shift,a=measureSeq(p.numerator),b=measureSeq(p.denominator);
      drawField('numerator',x+shift+Math.floor((span-a)/2),baseline-10);
-     for(let xx=x+shift-1;xx<x+w;xx++)pixel(xx,baseline-3);
+     mathLine(x+shift-1,baseline-3,x+w-1,baseline-3);
      drawField('denominator',x+shift+Math.floor((span-b)/2),baseline+1);
     }else if(compact&&node.type==='derivative'){
      glyph('d',x+2,1);mathLine(x,7,x+8,7);
@@ -3426,7 +3578,7 @@ function rasterize(state){
      drawField('exponent',x+13,baseline-8);
     }else if(node.type==='recurring'){
      drawField('period',x+1,baseline);
-     for(let xx=x;xx<x+w;xx++)pixel(xx,baseline-3);
+     mathLine(x,baseline-3,x+w-1,baseline-3);
     }else if(node.type==='logBase'){
      glyph('l',x,baseline);glyph('o',x+4,baseline);glyph('g',x+8,baseline);
      drawField('base',x+11,baseline+6);
@@ -3436,9 +3588,11 @@ function rasterize(state){
      if(node.type==='cubeRoot')glyph('3',x,baseline-9);
      if(nth)drawField('index',x,baseline-10);
      const x0=x+prefix-5;
-     pixel(x0,baseline+2);pixel(x0+1,baseline+3);pixel(x0+2,baseline+2);
-     for(let n=0;n<7;n++)pixel(x0+3+Math.floor(n/2),baseline+1-n);
-     for(let xx=x+prefix-1;xx<x+w;xx++)pixel(xx,baseline-7);
+     // Smooth high-resolution square-root hook, stem and overbar.
+     fineStroke(x0,baseline+2,x0+1,baseline+3);
+     fineStroke(x0+1,baseline+3,x0+2,baseline+2);
+     fineStroke(x0+2,baseline+2,x+prefix-1,baseline-7);
+     fineStroke(x+prefix-1,baseline-7,x+w-1,baseline-7);
      drawField('radicand',x+prefix,baseline);
     }
    }
@@ -3450,6 +3604,7 @@ function rasterize(state){
   const nodes=expression.root,view=state.viewport||{},offset=view.inputX||0,vertical=view.inputY||0;
   const layout=global.FreshViewport.layout(expression,baseline,!state.math);
   if(compact){
+   if(collect)collect.compactInput=true;
    const left=tight&&!view.manualPan?0:offset;
    const end=drawSeq(nodes,-left,5,[],false);
    if(left>0)glyph('<',0,14);
@@ -3504,7 +3659,7 @@ function rasterize(state){
    const all=prefix+period;if(all.length>23)return false;
    const x=Math.max(0,W-all.length*4);
    write(all,x,25);
-   for(let xx=x+prefix.length*4;xx<x+all.length*4-1;xx++)pixel(xx,23);
+   mathLine(x+prefix.length*4,23,x+all.length*4-2,23);
    return true;
   }
   if(item.kind==='fraction'||item.kind==='mixed'){
@@ -3518,7 +3673,7 @@ function rasterize(state){
    if(integer)write(integer,start,23);
    const x=start+numberWidth;
    write(n,x+Math.max(0,Math.floor((width-n.length*4)/2)),15);
-   for(let i=0;i<width;i++)pixel(x+i,21);
+   mathLine(x,21,x+width-1,21);
    write(d,x+Math.max(0,Math.floor((width-d.length*4)/2)),24);
    return true;
   }
@@ -3532,7 +3687,7 @@ function rasterize(state){
   if(state.multiStatements&&state.multiStatements.index<state.multiStatements.parts.length-1)
    write('D',91,0);
   if(structured){
-   const scientificInput=state.mode==='CMPLX'&&state.math&&expression.root.some(n=>n.type==='exp10');
+   const scientificInput=!collect?.vectorText&&state.mode==='CMPLX'&&state.math&&expression.root.some(n=>n.type==='exp10');
    drawStructured(false,scientificInput?13:8);
   }
   else {
@@ -3586,8 +3741,33 @@ function rasterize(state){
  if(state.info)write(state.info.slice(-23),0,25);
  return finish();
 }
-function draw(canvas,state){const pixels=rasterize(state);const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;
- const scale=5, w=HI_W*scale,h=HI_H*scale;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+// Reuse the legacy renderer's *complete* glyph layout for crisp typography
+// across MODE, EQN, STAT, TABLE, MATRIX, VECTOR, prompts and ordinary input.
+function getTextRuns(state){
+ const output={textRuns:[]};
+ rasterize(state,output);
+ return output.textRuns;
+}
+// CAL-016: the enhanced renderer suppresses bitmap letters, so typing
+// often leaves the underlying 192x62 geometry unchanged. Cache the expanded
+// RGBA image per canvas and restore it before EVERY vector text repaint.
+const rgbaCache=new WeakMap();
+// PERF-004: reuse the small logical and high-resolution mono framebuffers.
+// Canvas-scoped storage avoids cross-canvas mutation and stale image references.
+const rasterCache=new WeakMap();
+function draw(canvas,state,collect=null){
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;
+ const scale=5,w=HI_W*scale,h=HI_H*scale;
+ if(canvas.width!==w||canvas.height!==h){
+  canvas.width=w;canvas.height=h;rgbaCache.delete(canvas);rasterCache.delete(canvas);
+ }
+ let workspace=rasterCache.get(canvas);
+ if(!workspace){
+  workspace={coarse:new Uint8Array(W*H),hi:new Uint8Array(HI_W*HI_H)};
+  rasterCache.set(canvas,workspace);
+ }
+ const pixels=rasterize(state,collect,workspace);
  // REA-020: Contrast adjusts the LCD ink shade, never the logical pixel raster.
  // Level 5 preserves the approved web-only golden-frame colors exactly.
  const level=Math.max(0,Math.min(9,Number.isFinite(Number(state.contrast))?Number(state.contrast):5));
@@ -3596,16 +3776,59 @@ function draw(canvas,state){const pixels=rasterize(state);const ctx=canvas.getCo
  const t=level<=5?level/5:(level-5)/4;
  const ink=defaultInk.map((_,i)=>Math.round(anchor[i]+(target[i]-anchor[i])*t));
  const paper=[215,230,215];
- const img=ctx.createImageData(w,h);for(let y=0;y<HI_H;y++)for(let x=0;x<HI_W;x++){
-  const on=pixels[y*HI_W+x];const color=on?ink:paper;
-  for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++){const i=((y*scale+dy)*w+(x*scale+dx))*4;
-   const adjustment=(dx===scale-1||dy===scale-1)?(on?7:-2):0;
-   img.data[i]=color[0]+adjustment;img.data[i+1]=color[1]+adjustment;img.data[i+2]=color[2]+adjustment;img.data[i+3]=255;
+ const cached=rgbaCache.get(canvas);
+ const inkCode=ink.join(',');
+ const reuse=!!cached&&cached.ctx===ctx&&cached.width===w&&
+  cached.height===h&&cached.pixels.length===pixels.length;
+ if(reuse&&cached.inkCode===inkCode){
+  // PERF-006: update the persistent RGBA image and track the bounding box
+  // of changed logical LCD pixels for a partial Canvas upload.
+  const data=cached.image.data;
+  let minX=HI_W,minY=HI_H,maxX=-1,maxY=-1;
+  for(let i=0;i<pixels.length;i++){
+   if(cached.pixels[i]===pixels[i])continue;
+   cached.pixels[i]=pixels[i];
+   const y=Math.floor(i/HI_W),x=i-y*HI_W,color=pixels[i]?ink:paper;
+   if(x<minX)minX=x;if(x>maxX)maxX=x;
+   if(y<minY)minY=y;if(y>maxY)maxY=y;
+   for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++){
+    const offset=(((y*scale+dy)*w)+(x*scale+dx))*4;
+    data[offset]=color[0];data[offset+1]=color[1];
+    data[offset+2]=color[2];data[offset+3]=255;
+   }
+  }
+  // The enhanced renderer overlays vector text and MathIO geometry, so its
+  // next frame MUST restore the entire clean background even when no pixels
+  // changed. An authentic bitmap frame needs only its changed rectangles.
+  if(collect?.vectorText===true){
+   ctx.putImageData(cached.image,0,0);
+   cached.overlayPending=true;
+  }else if(cached.overlayPending){
+   // A prior enhanced pass may have drawn vector glyphs on top of the
+   // bitmap; one full restore is required on return to authentic mode.
+   ctx.putImageData(cached.image,0,0);
+   cached.overlayPending=false;
+  }else if(maxX>=minX){
+   ctx.putImageData(cached.image,0,0,minX*scale,minY*scale,
+    (maxX-minX+1)*scale,(maxY-minY+1)*scale);
+  }
+  return;
+ }
+ const img=reuse?cached.image:ctx.createImageData(w,h);
+ for(let y=0;y<HI_H;y++)for(let x=0;x<HI_W;x++){
+  const color=pixels[y*HI_W+x]?ink:paper;
+  for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++){
+   const i=((y*scale+dy)*w+(x*scale+dx))*4;
+   img.data[i]=color[0];img.data[i+1]=color[1];
+   img.data[i+2]=color[2];img.data[i+3]=255;
   }
  }
+ rgbaCache.set(canvas,{ctx,width:w,height:h,inkCode,image:img,
+  pixels:reuse?(cached.pixels.set(pixels),cached.pixels):pixels.slice(),
+  overlayPending:collect?.vectorText===true});
  ctx.putImageData(img,0,0)
 }
-const API=Object.freeze({width:HI_W,height:HI_H,layoutWidth:W,layoutHeight:H,fontWidth:7,fontHeight:11,rasterize,draw,FONT,highFont:HI_FONT,mathGlyphs:MATH_GLYPHS});global.FreshLCD=API;
+const API=Object.freeze({width:HI_W,height:HI_H,layoutWidth:W,layoutHeight:H,fontWidth:7,fontHeight:11,rasterize,getTextRuns,draw,FONT,highFont:HI_FONT,mathGlyphs:MATH_GLYPHS});global.FreshLCD=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -3646,15 +3869,34 @@ const FIELDS={fraction:['numerator','denominator'],
  summation:['expression','lower','upper']};
 function create(){return {root:[],path:[],offset:0,version:1,undoStack:[]}}
 const MAX_UNDO=40;
+// PERF-012: cache calculation/display serialization until an editor mutation.
+// WeakMap avoids expanding snapshots and automatically releases old editors.
+const serializationCache=new WeakMap();
+function invalidateSerialization(editor){serializationCache.delete(editor)}
+
+// PERF-008: clone only the editor's plain expression-tree data, directly.
+// No JSON stringify/parse allocation; every stored node remains isolated
+// from subsequent in-place edits and from earlier undo snapshots.
+function copyExpression(value){
+ if(Array.isArray(value))return value.map(copyExpression);
+ if(value!==null&&typeof value==='object'){
+  const copy={};
+  for(const key of Object.keys(value))copy[key]=copyExpression(value[key]);
+  return copy;
+ }
+ return value;
+}
 function snapshot(editor){
+ invalidateSerialization(editor);
  if(!Array.isArray(editor.undoStack))editor.undoStack=[];
- editor.undoStack.push({root:JSON.parse(JSON.stringify(editor.root)),
+ editor.undoStack.push({root:copyExpression(editor.root),
   path:editor.path.map(step=>({...step})),offset:editor.offset});
  if(editor.undoStack.length>MAX_UNDO)editor.undoStack.shift();
 }
 function undo(editor){
  if(!editor.undoStack?.length)return false;
  const prior=editor.undoStack.pop();
+ invalidateSerialization(editor);
  editor.root=prior.root;editor.path=prior.path;editor.offset=prior.offset;
  return true;
 }
@@ -3699,7 +3941,20 @@ function nodeText(node,strict){
  }
  throw Error('Unknown expression node '+node.type);
 }
-function serialize(editor,strict=false){return editor.root.map(node=>nodeText(node,strict)).join('')}
+function serialize(editor,strict=false){
+ let entry=serializationCache.get(editor);
+ if(!entry||entry.root!==editor.root){
+  entry={root:editor.root,values:[null,null]};
+  serializationCache.set(editor,entry);
+ }
+ const index=strict?1:0;
+ if(entry.values[index]!==null)return entry.values[index];
+ // Strict serialization may throw for incomplete templates: never cache
+ // an exception or substitute the lenient display representation.
+ const value=editor.root.map(node=>nodeText(node,strict)).join('');
+ entry.values[index]=value;
+ return value;
+}
 function insert(editor,text,overwrite=false){
  if(!text)return;
  let seq=locate(editor);
@@ -6140,6 +6395,647 @@ global.FreshViewport=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
+    <script data-source="js/lcd-enhanced.js">
+/* Enhanced LCD renderer — independent visual layer for structured MathIO.
+ * Uses the existing calculator state/editor, never modifies calculations.
+ * Non-structured screens and unsupported states retain the legacy renderer.
+ */
+(function(global){'use strict';
+const legacy=global.FreshLCD;
+if(!legacy)throw Error('Enhanced LCD requires the legacy raster fallback');
+const VIEW_W=96,VIEW_H=31;
+// CAL-009: same font as the browser and packaged Windows calculator.
+// Before it loads, use authentic pixels rather than operating-system fonts.
+const LCD_FONT='"CalculatorLCD", monospace';
+const LCD_FONT_REQUEST='600 6.15px "CalculatorLCD"';
+function fontReady(){
+ const fonts=global.document?.fonts;
+ if(!fonts)return true; // Node regression environment has no DOM fonts.
+ if(typeof fonts.forEach==='function'){
+  let defined=false;
+  fonts.forEach(face=>{
+   if(String(face.family||'').replace(/^['"]|['"]$/g,'')==='CalculatorLCD')
+    defined=true;
+  });
+  // FontFaceSet.check() may return true for an *undeclared* family.
+  if(!defined)return false;
+ }
+ return typeof fonts.check==='function'&&fonts.check(LCD_FONT_REQUEST);
+}
+const FIELDS={
+ fraction:['numerator','denominator'],mixed:['integer','numerator','denominator'],
+ squareRoot:['radicand'],cubeRoot:['radicand'],nthRoot:['index','radicand'],
+ power:['exponent'],exp10:['exponent'],recurring:['period'],
+ logBase:['base','argument'],derivative:['expression','at'],
+ integral:['expression','lower','upper'],summation:['expression','lower','upper']
+};
+const charMetric=Object.freeze({width:4.1,ascent:5.9,descent:1.3});
+const padding=1.6;
+// PERF-005: expression and metric-aware canvas-scoped layout cache.
+const layoutCache=new WeakMap();
+let activeLayout=null;
+function layoutEntry(canvas,ctx,root){
+ const signature=JSON.stringify(root);
+ let entry=layoutCache.get(canvas);
+ if(!entry||entry.signature!==signature||entry.font!==ctx.font||
+    entry.measureText!==ctx.measureText||entry.ctx!==ctx){
+  entry={signature,font:ctx.font,ctx,measureText:ctx.measureText,
+   nodes:new WeakMap(),boxes:new WeakMap()};
+  layoutCache.set(canvas,entry);
+ }
+ return entry;
+}
+// Use actual glyph advances during painting; static metrics remain a safe
+// fallback for pure layout calculations and headless tests without a canvas.
+const measureText=(s,ctx=null)=>{
+ const fallback=[...String(s)].length*charMetric.width;
+ const measured=ctx&&typeof ctx.measureText==='function'?
+  ctx.measureText(String(s))?.width:null;
+ return {width:Number.isFinite(measured)&&measured>0?measured:fallback,
+  ascent:charMetric.ascent,descent:charMetric.descent};
+};
+const empty=()=>({width:5.6,ascent:5.9,descent:1.3,kind:'slot'});
+const merge=(nodes)=>nodes.reduce((o,n)=>({
+ width:o.width+n.width,ascent:Math.max(o.ascent,n.ascent),
+ descent:Math.max(o.descent,n.descent)}),{width:0,ascent:0,descent:0});
+function measureNodes(nodes,depth=0,ctx=null){
+ if(!Array.isArray(nodes)||depth>24) return empty();
+ const cache=activeLayout&&activeLayout.ctx===ctx?activeLayout.nodes:null;
+ const found=cache?.get(nodes)?.get(depth);
+ if(found)return found;
+ const boxes=nodes.map(n=>measure(n,depth+1,ctx));
+ const result=boxes.length?merge(boxes):empty();
+ if(cache){
+  let depths=cache.get(nodes);
+  if(!depths){depths=new Map();cache.set(nodes,depths)}
+  depths.set(depth,result);
+ }
+ return result;
+}
+function measure(node,depth=0,ctx=null){
+ if(!node||typeof node!=='object'||depth>24)return empty();
+ const cache=activeLayout&&activeLayout.ctx===ctx?activeLayout.boxes:null;
+ const found=cache?.get(node)?.get(depth);
+ if(found)return found;
+ const save=result=>{
+  if(cache){
+   let depths=cache.get(node);
+   if(!depths){depths=new Map();cache.set(node,depths)}
+   depths.set(depth,result);
+  }
+  return result;
+ };
+ if(node.type==='char')return save({...measureText(node.value,ctx),kind:'char',value:String(node.value)});
+ if(!FIELDS[node.type]||!node.parts)return save({...measureText('?',ctx),kind:'char',value:'?'});
+ const fields={};
+ for(const name of FIELDS[node.type])fields[name]=measureNodes(node.parts[name],depth+1,ctx);
+ const p=fields;
+ let box;
+ switch(node.type){
+  case 'fraction': {
+   const span=Math.max(p.numerator.width,p.denominator.width)+2*padding;
+   // Match the actual numerator/denominator baseline offsets (4 units).
+   // Extra 0.5 units retain the complete strokes at the clipping boundary.
+   box={width:span,ascent:p.numerator.ascent+p.numerator.descent+4.5,
+    descent:p.denominator.ascent+p.denominator.descent+4.5};break;
+  }
+  case 'mixed':{
+   const f=measure({type:'fraction',parts:{numerator:node.parts.numerator,denominator:node.parts.denominator}},depth+1,ctx);
+   box={width:p.integer.width+2+f.width,ascent:Math.max(p.integer.ascent,f.ascent),
+    descent:Math.max(p.integer.descent,f.descent)};break;
+  }
+  case 'squareRoot':case 'cubeRoot':case 'nthRoot':{
+   const index=node.type==='nthRoot'?p.index:null;
+   const left=index?Math.max(7,index.width+2):8;
+   // Index glyphs are placed just below the radical roof; include the
+   // glyph's full ascent above its baseline, not merely its nominal height.
+   box={width:left+p.radicand.width+1,
+    ascent:Math.max(10.5,p.radicand.ascent+4,
+     index?index.ascent+5:charMetric.ascent+4),
+    descent:Math.max(3,p.radicand.descent)};break;
+  }
+  case 'power':box={width:p.exponent.width+1,ascent:p.exponent.ascent+p.exponent.descent+4,descent:2};break;
+  case 'exp10':box={width:13+p.exponent.width,ascent:p.exponent.ascent+p.exponent.descent+4,descent:2};break;
+  case 'recurring':box={width:p.period.width+1,ascent:p.period.ascent+3,descent:p.period.descent};break;
+  case 'logBase':box={width:14+p.base.width+p.argument.width,
+   ascent:Math.max(6,p.argument.ascent),descent:Math.max(4,p.base.ascent+p.base.descent)};break;
+  case 'integral':case 'summation':{
+   const limits=Math.max(p.lower.width,p.upper.width)+3;
+   const symbol=Math.max(9,limits);
+   box={width:symbol+3+p.expression.width+(node.type==='integral'?8:0),
+    ascent:Math.max(12+p.upper.ascent,12,p.expression.ascent),
+    descent:Math.max(12+p.lower.descent,11,p.expression.descent)};break;
+  }
+  case 'derivative':box={width:17+p.expression.width+p.at.width,
+   ascent:Math.max(10,p.expression.ascent),descent:Math.max(9,p.at.ascent+p.at.descent)};break;
+  default:box={width:4,ascent:6,descent:2};
+ }
+ return save({...box,kind:node.type,fields,node});
+}
+// Convert the controller's legacy horizontal scroll position to our
+// measured expression widths. Align each top-level node boundary exactly,
+// and interpolate only while the offset falls inside a structured node.
+// This preserves the existing keyboard/viewport state without mismatched
+// font metrics or discontinuous jumping at expression boundaries.
+function scrollOffset(root,legacyX,ctx=null){
+ const requested=Number(legacyX);
+ if(!Number.isFinite(requested)||requested<=0)return 0;
+ if(!Array.isArray(root)||!root.length)return 0;
+ const viewport=global.FreshViewport;
+ if(!viewport||typeof viewport.layout!=='function')return null;
+ let oldX=0,newX=0;
+ for(const n of root){
+  const oldWidth=viewport.layout({root:[n],path:[],offset:0}).width;
+  const newWidth=measure(n,0,ctx).width;
+  if(!Number.isFinite(oldWidth)||oldWidth<=0||
+     !Number.isFinite(newWidth)||newWidth<=0)return null;
+  if(requested<oldX+oldWidth)
+   return newX+(requested-oldX)*newWidth/oldWidth;
+  oldX+=oldWidth;newX+=newWidth;
+ }
+ return newX+requested-oldX;
+}
+// Keep the actual enhanced caret visible even when the controller computes
+// viewport coordinates in its older, fixed-width character grid.
+function followCaret(scroll,caretX,contentWidth,viewWidth=VIEW_W){
+ const safeLeft=5,safeRight=viewWidth-6;
+ const maxScroll=Math.max(0,contentWidth-safeRight);
+ let next=scroll;
+ if(caretX<safeLeft)next-=safeLeft-caretX;
+ else if(caretX>safeRight)next+=caretX-safeRight;
+ return Math.max(0,Math.min(maxScroll,next));
+}
+// CAL-018: resolve caret in measured, nested Canvas coordinates before painting.
+function locateCaret(ctx,nodes,editor,x=0,y=0,depth=0,trail=[]){
+ if(depth>24||!Array.isArray(nodes)||!editor)return null;
+ const path=Array.isArray(editor.path)?editor.path:[];
+ const active=trail.length===path.length&&
+  trail.every((step,i)=>step.index===path[i].index&&step.field===path[i].field);
+ if(active&&Number(editor.offset)===0)return {x,y};
+ for(let i=0;i<nodes.length;i++){
+  const node=nodes[i],b=measure(node,depth,ctx),p=b.fields||{};
+  if(path.length>trail.length&&path[trail.length]?.index===i&&
+     FIELDS[node?.type]&&node.parts){
+   const fieldName=path[trail.length].field;
+   const seek=(name,fx,fy)=>fieldName===name?
+    locateCaret(ctx,node.parts[name],editor,fx,fy,depth+1,
+     [...trail,{index:i,field:name}]):null;
+   let found=null;
+   switch(b.kind){
+    case 'fraction':{
+     const span=b.width;
+     found=seek('numerator',x+(span-p.numerator.width)/2,y-4-p.numerator.descent)||
+      seek('denominator',x+(span-p.denominator.width)/2,y+4+p.denominator.ascent);break;
+    }
+    case 'mixed':{
+     const xx=x+p.integer.width+2,span=b.width-p.integer.width-2;
+     found=seek('integer',x,y)||
+      seek('numerator',xx+(span-p.numerator.width)/2,y-4-p.numerator.descent)||
+      seek('denominator',xx+(span-p.denominator.width)/2,y+4+p.denominator.ascent);break;
+    }
+    case 'squareRoot':case 'cubeRoot':case 'nthRoot':{
+     const left=b.width-p.radicand.width-1,top=y-b.ascent+1.1;
+     found=(b.kind==='nthRoot'?seek('index',x,top+p.index.ascent+.5):null)||
+      seek('radicand',x+left,y);break;
+    }
+    case 'power':found=seek('exponent',x,y-5.4);break;
+    case 'exp10':found=seek('exponent',x+13,y-5.4);break;
+    case 'recurring':found=seek('period',x,y);break;
+    case 'logBase':found=seek('base',x+11,y+3.8)||
+      seek('argument',x+14+p.base.width,y);break;
+    case 'derivative':found=seek('expression',x+17,y)||
+      seek('at',x+19+p.expression.width,y+7);break;
+    case 'integral':case 'summation':{
+     const wide=Math.max(9,Math.max(p.lower.width,p.upper.width)+3);
+     found=seek('upper',x+(wide-p.upper.width)/2,y-12)||
+      seek('lower',x+(wide-p.lower.width)/2,y+12)||
+      seek('expression',x+wide+3,y);break;
+    }
+   }
+   if(found)return found;
+  }
+  x+=b.width;
+  if(active&&Number(editor.offset)===i+1)return {x,y};
+ }
+ return null;
+}
+function followCaretVertical(baseline,caretY,top=2.2,bottom=29.2){
+ const safeTop=top+5.8,safeBottom=bottom-1.5;
+ const screenY=baseline+caretY;
+ if(screenY<safeTop)return baseline+safeTop-screenY;
+ if(screenY>safeBottom)return baseline+safeBottom-screenY;
+ return baseline;
+}
+// Keep enhanced symbols identical in ink shade to the legacy LCD at every
+// CONTRAST level. Different palettes make vector glyphs look washed out
+// against surrounding bitmap mode indicators and text.
+function ink(ctx,state){
+ const raw=Number(state.contrast);
+ const level=Math.max(0,Math.min(9,Number.isFinite(raw)?raw:5));
+ const defaultInk=[29,40,34],paleInk=[135,151,134],darkInk=[7,17,12];
+ const anchor=level<=5?paleInk:defaultInk;
+ const target=level<=5?defaultInk:darkInk;
+ const t=level<=5?level/5:(level-5)/4;
+ return 'rgb('+anchor.map((v,i)=>Math.round(v+(target[i]-v)*t)).join(',')+')';
+}
+function path(ctx,points){
+ ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+ ctx.stroke();
+}
+function text(ctx,value,x,baseline){
+ ctx.fillText(String(value),x,baseline);
+}
+function boxSlot(ctx,x,y,w=5.6,h=7.4){
+ ctx.strokeRect(x+.5,y-5.7,w-1, h-1);
+}
+function drawSequence(ctx,nodes,x,y,state,depth=0,trail=[],carets=[]){
+ if(depth>24)return x;
+ const active=state.screen==='edit'&&state.editor&&
+  trail.length===state.editor.path.length&&
+  trail.every((step,i)=>step.index===state.editor.path[i].index&&
+   step.field===state.editor.path[i].field);
+ if(!nodes||!nodes.length){
+  if(active&&state.editor.offset===0)carets.push([x,y]);
+  boxSlot(ctx,x,y);return x+empty().width;
+ }
+ for(let i=0;i<=nodes.length;i++){
+  if(active&&state.editor.offset===i)carets.push([x,y]);
+  if(i===nodes.length)break;
+  const node=nodes[i];
+  const b=measure(node,depth,ctx),p=b.fields||{};
+  function field(name,xx,yy){drawSequence(ctx,node.parts[name],xx,yy,state,depth+1,
+   [...trail,{index:i,field:name}],carets)}
+  switch(b.kind){
+   case 'char':
+    if(state.screen==='result'&&b.value==='p'&&nodes[i+1]?.value==='i'){
+     text(ctx,'π',x,y);x+=measure(nodes[++i],depth,ctx).width;
+    }else text(ctx,b.value==='*'?'×':b.value,x,y);
+    break;
+   case 'fraction':{
+    const barY=y-.6,span=b.width;
+    field('numerator',x+(span-p.numerator.width)/2,y-4-p.numerator.descent);
+    field('denominator',x+(span-p.denominator.width)/2,y+4+p.denominator.ascent);
+    path(ctx,[[x,barY],[x+span,barY]]);break;
+   }
+   case 'mixed':{
+    field('integer',x,y);
+    const xx=x+p.integer.width+2, span=b.width-p.integer.width-2;
+    field('numerator',xx+(span-p.numerator.width)/2,y-4-p.numerator.descent);
+    field('denominator',xx+(span-p.denominator.width)/2,y+4+p.denominator.ascent);
+    path(ctx,[[xx,y-.6],[xx+span,y-.6]]);break;
+   }
+   case 'squareRoot':case 'cubeRoot':case 'nthRoot':{
+    const left=b.width-p.radicand.width-1,top=y-b.ascent+1.1;
+    if(b.kind==='cubeRoot')text(ctx,'3',x,top+charMetric.ascent+.5);
+    if(b.kind==='nthRoot')field('index',x,top+p.index.ascent+.5);
+    path(ctx,[[x+left-7,y-1],[x+left-5,y+1.2],
+      [x+left-2,top],[x+left,top],[x+b.width,top]]);
+    field('radicand',x+left,y);break;
+   }
+   case 'power':field('exponent',x,y-5.4);break;
+   case 'exp10':text(ctx,'×10',x,y);field('exponent',x+13,y-5.4);break;
+   case 'recurring':field('period',x,y);
+    path(ctx,[[x,y-p.period.ascent-1],[x+p.period.width,y-p.period.ascent-1]]);break;
+   case 'logBase':text(ctx,'log',x,y);field('base',x+11,y+3.8);
+    field('argument',x+14+p.base.width,y);break;
+   case 'derivative':{
+    text(ctx,'d',x+3,y-6.5);
+    path(ctx,[[x+1,y-3],[x+12,y-3]]);
+    text(ctx,'dx',x+1,y+3);
+    field('expression',x+17,y);
+    const at=x+17+p.expression.width;
+    path(ctx,[[at,y-2],[at,y+7]]);
+    field('at',at+2,y+7);break;
+   }
+   case 'integral':case 'summation':{
+    const span=Math.max(p.lower.width,p.upper.width)+3,wide=Math.max(9,span);
+    const cx=x+wide/2,top=y-10,bottom=y+10;
+    if(b.kind==='integral'){
+     ctx.beginPath();ctx.moveTo(cx+2,top);ctx.bezierCurveTo(cx-5,top-2,cx+2,bottom+1,cx-4,bottom);ctx.stroke();
+    }else{
+     path(ctx,[[cx+3,top],[cx-3,top],[cx+2,y],[cx-3,bottom],[cx+3,bottom]]);
+    }
+    field('upper',x+(wide-p.upper.width)/2,y-12);
+    field('lower',x+(wide-p.lower.width)/2,y+12);
+    field('expression',x+wide+3,y);
+    if(b.kind==='integral')text(ctx,'dx',x+wide+3+p.expression.width,y);
+    break;
+   }
+   default:text(ctx,'?',x,y);
+  }
+  x+=b.width;
+ }
+ return x;
+}
+/* Results previously stayed in the legacy 7x11 bitmap atlas even when the
+ * input used vectors. Give short MathIO answers the same crisp typography.
+ * Keep legacy output for long/unsupported forms and scroll-sensitive screens.
+ */
+function resultModel(state){
+ if(!state||!state.power||state.screen!=='result'||!state.math)return null;
+ if(!['COMP','CMPLX'].includes(state.mode)||state.resultDMS||
+    (state.complexResultLines&&state.complexResultLines.length)||
+    state.multiStatements||Number(state.viewport?.resultX||0)!==0)return null;
+ const chosen=state.resultPresentation?.chosen;
+ const kind=chosen?.kind||'decimal';
+ const valid=['decimal','surd','pi','fraction','mixed','engineering','recurring'];
+ if(!valid.includes(kind))return null;
+ const source=String(chosen?.text??state.result??'');
+ if(!source||source.length>22||/[\n\r]/.test(source))return null;
+ // Keep the stacked symbolic fraction drawn by the shared LCD pass.
+ if(/^[+-]?\d*(√\d+|π)\/\d+$/.test(source))return null;
+ if(kind==='fraction'||kind==='mixed'){
+  if(!/^[-+]?\d+$/.test(String(chosen?.numerator))||
+     !/^\d+$/.test(String(chosen?.denominator)))return null;
+  return {kind,text:source,numerator:String(chosen.numerator),
+   denominator:String(chosen.denominator),
+   integer:kind==='mixed'?String(chosen.integer||''):''};
+ }
+ if(kind==='recurring'){
+  if(!chosen||!chosen.period)return null;
+  return {kind,text:source,initial:String(chosen.initial||''),
+   period:String(chosen.period)};
+ }
+ if(kind==='engineering'||(kind==='decimal'&&source.includes('×10^'))){
+  // Draw the exponent above the baseline rather than printing a literal ^.
+  // Accept only canonical formatter output; unusual forms keep raster parity.
+  const match=/^([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))×10\^([+-]?\d{1,3})$/.exec(source);
+  if(!match)return null;
+  return {kind:'engineering',text:source,mantissaText:match[1],exponentText:match[2]};
+ }
+ // A radical is one token with a text coefficient and an integer radicand.
+ // Exact symbolic combinations can have multiple radical tokens.
+ if(source.includes('√')&&!/^[0-9+\-*/(). π√]+$/.test(source))return null;
+ return {kind,text:source};
+}
+function drawResult(ctx,state){
+ const model=resultModel(state);
+ if(!model)return false;
+ // Stacked result numerators extend above the ordinary bottom text line.
+ // Give them a separate clip region instead of slicing off the top glyphs.
+ const {kind}=model,baseline=27.1,top=(kind==='fraction'||kind==='mixed')?14.6:17.3;
+ // Layout with the same font that Canvas will actually paint. Character
+ // character counts cannot predict measured font widths.
+ const resultFont='600 6.8px '+LCD_FONT;
+ ctx.font=resultFont;
+ const textWidth=value=>{
+  const estimate=measureText(value).width;
+  if(typeof ctx.measureText!=='function')return estimate;
+  const metrics=ctx.measureText(String(value));
+  return Number.isFinite(metrics?.width)&&metrics.width>0?metrics.width:estimate;
+ };
+ const segments=[];
+ let width=0;
+ if(kind==='fraction'||kind==='mixed'){
+  const iw=model.integer?textWidth(model.integer)+2:0;
+  const span=Math.max(textWidth(model.numerator),textWidth(model.denominator))+2;
+  width=iw+span;
+  segments.push({type:'fraction',width:span,iw});
+ }else if(kind==='engineering'){
+  const body=model.mantissaText+'×10';
+  const normalWidth=textWidth(body);
+  ctx.font='600 5.1px '+LCD_FONT;
+  const exponentWidth=textWidth(model.exponentText);
+  ctx.font=resultFont;
+  width=normalWidth+exponentWidth+.6;
+  segments.push({type:'engineering',body,normalWidth,exponentWidth});
+ }else{
+  const t=model.text;
+  const token=/√\d+/g;
+  let start=0,match;
+  while((match=token.exec(t))!==null){
+   if(match.index>start){
+    const value=t.slice(start,match.index);
+    const w=textWidth(value);
+    segments.push({type:'text',value,width:w});width+=w;
+   }
+   const value=match[0].slice(1);
+   const w=8+textWidth(value);
+   segments.push({type:'radical',value,width:w});width+=w;
+   start=token.lastIndex;
+  }
+  if(start<t.length){
+   const value=t.slice(start),w=textWidth(value);
+   segments.push({type:'text',value,width:w});width+=w;
+  }
+ }
+ if(width<=0||width>93||!Number.isFinite(width))return false;
+ ctx.save();
+ ctx.beginPath();ctx.rect(0,top,VIEW_W,VIEW_H-top);ctx.clip();
+ ctx.fillStyle='rgb(215,230,215)';
+ ctx.fillRect(0,top,VIEW_W,VIEW_H-top);
+ ctx.strokeStyle=ink(ctx,state);ctx.fillStyle=ctx.strokeStyle;
+ ctx.lineWidth=.44;ctx.lineCap='square';ctx.lineJoin='miter';
+ // The bundled LCD font is measured using Canvas in all environments.
+ ctx.font=resultFont;
+ ctx.textBaseline='alphabetic';
+ let x=VIEW_W-width-1.5;
+ if(kind==='fraction'||kind==='mixed'){
+  const {iw,width:span}=segments[0];
+  if(model.integer)text(ctx,model.integer,x,baseline);
+  x+=iw;
+  text(ctx,model.numerator,x+(span-textWidth(model.numerator))/2,21.4);
+  path(ctx,[[x,24.5],[x+span,24.5]]);
+  text(ctx,model.denominator,x+(span-textWidth(model.denominator))/2,29.4);
+ }else if(kind==='recurring'){
+  text(ctx,model.text,x,baseline);
+  const left=x+textWidth(model.initial);
+  path(ctx,[[left,20],[left+textWidth(model.period),20]]);
+ }else if(kind==='engineering'){
+  const item=segments[0];
+  text(ctx,item.body,x,baseline);
+  ctx.font='600 5.1px '+LCD_FONT;
+  text(ctx,model.exponentText,x+item.normalWidth+.6,baseline-4.6);
+  ctx.font=resultFont;
+ }else{
+  for(const item of segments){
+   if(item.type==='text')text(ctx,item.value,x,baseline);
+   else{
+    const roof=20.1,left=x+7.5;
+    path(ctx,[[x+.7,baseline-3.2],[x+2.3,baseline-1.1],
+      [x+5.7,roof],[left,roof],[x+item.width-.2,roof]]);
+    text(ctx,item.value,left+0.6,baseline);
+   }
+   x+=item.width;
+  }
+ }
+ ctx.restore();
+ return true;
+}
+// Repaint every legacy character with vector typography, independent of
+// which calculator screen generated it. Legacy glyph positions remain the
+// source of truth: this covers mode menus, equation tables, prompts, status
+// readouts, memory letters, BASE-N, STAT, MATRIX, VECTOR, and ordinary input.
+// Underlines, cursors, selection backgrounds, and strokes remain intact:
+// the underlying bitmap pass skips only character glyphs; no cell clearing.
+// PERF-007: glyph widths and fitted font sizes are stable across frames.
+// Scope the cache to the canvas context and measurement implementation.
+// A bounded map prevents unbounded growth from unusual display characters.
+const glyphCache=new WeakMap();
+const MAX_GLYPH_METRICS=256;
+function drawTextLayer(ctx,state,runs){
+ if(!Array.isArray(runs)||!runs.length)return false;
+ const paper='rgb(215,230,215)',color=ink(ctx,state);
+ ctx.save();
+ ctx.beginPath();ctx.rect(0,0,VIEW_W,VIEW_H);ctx.clip();
+ // CAL-006: Canvas fillText(..., maxWidth) compresses wide characters
+ // horizontally. Fit the font size instead, retaining natural proportions
+ // and each original 4-unit LCD character cell.
+ const baseFontSize=6.15,cellWidth=3.85,maxGlyphWidth=3.65;
+ const fontAt=size=>'600 '+size+'px '+LCD_FONT;
+ ctx.font=fontAt(baseFontSize);
+ ctx.textBaseline='alphabetic';ctx.textAlign='left';
+ // Font readiness is checked by the draw() caller. Detect a changed
+ // measurement function (test backends, canvas reconfiguration) explicitly.
+ const metricKey=fontAt(baseFontSize);
+ let cache=glyphCache.get(ctx);
+ if(!cache||cache.font!==metricKey||cache.measureText!==ctx.measureText){
+  cache={font:metricKey,measureText:ctx.measureText,metrics:new Map()};
+  glyphCache.set(ctx,cache);
+ }
+ const glyphMetrics=cache.metrics;
+ const measuredGlyph=value=>{
+  if(glyphMetrics.has(value))return glyphMetrics.get(value);
+  ctx.font=fontAt(baseFontSize);
+  const measured=typeof ctx.measureText==='function'?
+   Number(ctx.measureText(value)?.width):NaN;
+  const naturalWidth=Number.isFinite(measured)&&measured>0?measured:3.6;
+  const size=naturalWidth>maxGlyphWidth?
+   baseFontSize*maxGlyphWidth/naturalWidth:baseFontSize;
+  ctx.font=fontAt(size);
+  const fitted=typeof ctx.measureText==='function'?
+   Number(ctx.measureText(value)?.width):NaN;
+  const width=Number.isFinite(fitted)&&fitted>0?
+   Math.min(fitted,maxGlyphWidth):Math.min(naturalWidth,maxGlyphWidth);
+  const item={size,width};
+  // Insertion order provides a small bounded LRU-style cache: a repeatedly
+  // used character remains resident while old rare glyphs can be evicted.
+  if(glyphMetrics.has(value))glyphMetrics.delete(value);
+  else if(glyphMetrics.size>=MAX_GLYPH_METRICS)
+   glyphMetrics.delete(glyphMetrics.keys().next().value);
+  glyphMetrics.set(value,item);
+  return item;
+ };
+ for(const glyph of runs){
+  if(!glyph||glyph.c===undefined)continue;
+  const x=Number(glyph.x),y=Number(glyph.y);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||
+     x>=VIEW_W||y>=VIEW_H||x+4<=0||y+6<=0)continue;
+  const value=String(glyph.c);
+  if(value===' ')continue;
+  // The legacy pass now omits only bitmap text in vector mode; its
+  // non-text geometry remains untouched. Never erase a character cell:
+  // a cell may overlap a cursor stroke, underline, arrow, or selection.
+  // Inverse menu labels use the existing dark selection background.
+  ctx.fillStyle=glyph.inverse?paper:color;
+  const metrics=measuredGlyph(value);
+  ctx.font=fontAt(metrics.size);
+  // Center the uncompressed glyph in its original character cell.
+  ctx.fillText(value,x+(cellWidth-metrics.width)/2,y+5.2);
+ }
+ ctx.restore();
+ return true;
+}
+function supported(state){
+ if(!state||!state.power||!state.editor||!Array.isArray(state.editor.root))return false;
+ if(!['edit','result'].includes(state.screen))return false;
+ if(!state.math||['STAT','BASE-N','MATRIX','VECTOR'].includes(state.mode))return false;
+ return state.editor.root.some(n=>n&&n.type!=='char');
+}
+function draw(canvas,state){
+ const authentic=new URLSearchParams(global.location?.search||'').get('lcd')==='authentic';
+ if(!canvas||authentic||!fontReady()){legacy.draw(canvas,state);return 'authentic'}
+ const structured=supported(state);
+ const resultEligible=!!resultModel(state);
+ // The legacy draw already constructs the exact glyph runs for the screen.
+ // Capture them during the same paint pass to avoid a second rasterization
+ // on every keystroke (notably costly with EQN and TABLE screens).
+ const collected={textRuns:[],vectorText:true};
+ legacy.draw(canvas,state,collected);
+ const runs=collected.textRuns||[];
+ const textEligible=runs.length>0;
+ if(!structured&&!resultEligible&&!textEligible)return 'authentic';
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)return 'authentic';
+ const outputWidth=canvas.width,outputHeight=canvas.height;
+ if(!outputWidth||!outputHeight)return 'authentic';
+ const sx=outputWidth/VIEW_W,sy=outputHeight/VIEW_H;
+ if(textEligible){
+  ctx.save();ctx.scale(sx,sy);
+  drawTextLayer(ctx,state,runs);
+  ctx.restore();
+ }
+ // Short mathematical answers retain their specialized fraction/root
+ // layout. Other screen types use high-resolution glyphs at legacy positions.
+ if(!structured||collected.compactInput){
+  if(resultEligible){
+   ctx.save();ctx.scale(sx,sy);drawResult(ctx,state);ctx.restore();
+  }
+  return textEligible||resultEligible?'enhanced':'authentic';
+ }
+ // Leave room for the roof above a stacked radical numerator.
+ const stacked=/^[+-]?\d*(√\d+|π)\/\d+$/.test(state.result||'');
+ const yTop=0,yBottom=state.screen==='result'?(stacked?14.6:17):state.info?24.3:VIEW_H;
+ ctx.save();
+ ctx.scale(sx,sy);
+ ctx.beginPath();ctx.rect(0,yTop,VIEW_W,yBottom-yTop);ctx.clip();
+ ctx.fillStyle='rgb(215,230,215)';
+ ctx.fillRect(0,yTop,VIEW_W,yBottom-yTop);
+ ctx.lineWidth=.52;
+ ctx.lineCap='square';ctx.lineJoin='miter';ctx.strokeStyle=ink(ctx,state);
+ ctx.fillStyle=ctx.strokeStyle;
+ // The bundled LCD font is measured using Canvas in all environments.
+ ctx.font='600 6.8px '+LCD_FONT;
+ ctx.textBaseline='alphabetic';
+ const previousLayout=activeLayout;
+ activeLayout=layoutEntry(canvas,ctx,state.editor.root);
+ try{
+ const box=measureNodes(state.editor.root,0,ctx);
+ const mappedScroll=scrollOffset(state.editor.root,state.viewport?.inputX||0,ctx);
+ // No safe mapping: keep the bitmap path rather than corrupting cursor
+ // coordinates. This case should only occur with malformed expressions.
+ if(mappedScroll===null){ctx.restore();legacy.draw(canvas,state);return 'authentic'}
+ const topGuard=2.2,bottomGuard=state.screen==='result'?15.3:state.info?22.2:29.2;
+ const raisedInput=state.screen==='result'&&(
+  state.editor.root.some(node=>node.type==='squareRoot')||
+  (state.mode==='CMPLX'&&state.editor.root.some(node=>node.type==='exp10'))||
+  (resultModel(state)?.kind==='engineering'&&
+   state.editor.root.some(node=>node.type==='power'||node.type==='exp10')));
+ const preferred=state.screen==='result'?(raisedInput?12:7.5):Math.max(box.ascent+1,11);
+ const fits=box.ascent+box.descent<=bottomGuard-topGuard;
+ let baseline=fits?Math.min(bottomGuard-box.descent,
+  Math.max(topGuard+box.ascent,preferred)):
+  preferred-Number(state.viewport?.inputY||0);
+ let effectiveScroll=mappedScroll;
+ const relativeCaret=state.screen==='edit'&&state.editor?
+  locateCaret(ctx,state.editor.root,state.editor):null;
+ if(relativeCaret&&!state.viewport?.manualPan){
+  effectiveScroll=followCaret(effectiveScroll,
+   relativeCaret.x-effectiveScroll,box.width);
+  if(!fits)baseline=followCaretVertical(baseline,relativeCaret.y,
+   topGuard,bottomGuard);
+ }
+ // A single draw pass now suffices; no speculative paint/clear/second draw.
+ const x=-effectiveScroll,carets=[];
+ drawSequence(ctx,state.editor.root,x,baseline,state,0,[],carets);
+ if(state.screen==='edit')for(const [cx,cy] of carets)
+  path(ctx,[[cx,cy-5.5],[cx,cy+1.2]]);
+ // Legacy overflow arrows would otherwise disappear when the vector layer
+ // clears the old bitmap. Keep them visible as separate narrow edge cues.
+ const cueY=state.screen==='result'?14:state.info?20:27;
+ if(effectiveScroll>0.1)text(ctx,'‹',.5,cueY);
+ if(box.width-effectiveScroll>VIEW_W-1)text(ctx,'›',VIEW_W-4.5,cueY);
+ ctx.restore();
+ if(resultEligible){ctx.save();ctx.scale(sx,sy);drawResult(ctx,state);ctx.restore()}
+ return 'enhanced';
+ }finally{activeLayout=previousLayout}
+}
+const api=Object.freeze({draw,supported,measure,measureNodes,scrollOffset,followCaret,followCaretVertical,locateCaret,resultModel,ink,drawTextLayer,fontReady,lcdFontRequest:LCD_FONT_REQUEST,legacy});
+global.FreshEnhancedLCD=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script>
     <script data-source="js/lcd-indicators.js">
 /* REA-016 — LCD status indicators derived from actual calculator state.
  * Labels follow published CASIO ES PLUS manuals. Pixel positions and all
@@ -6203,7 +7099,7 @@ function render(state,lookup){
  const flags=derive(state);
  for(const [name,id] of Object.entries(IDS)){
   const node=lookup(id);
-  if(node)node.textContent=flags[name];
+  if(node&&node.textContent!==flags[name])node.textContent=flags[name];
  }
  return flags;
 }
@@ -6650,7 +7546,1145 @@ global.FreshTeachingTools=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
-    <script data-source="js/app.js">
+    <script type="text/plain" id="numeric-worker-source">
+/* REA-068: off-main-thread numerical calculation; terminable by AC/MODE/OFF.
+ * Uses independent calculator engine, not CASIO ROM/firmware.
+ * Error classifications and iteration ceilings remain in math-engine.js.
+ */
+'use strict';
+/* REA-022: exact rational arithmetic for finite numeric expressions. */
+(function(global){'use strict';
+const MAX_DIGITS=300;
+const abs=n=>n<0n?-n:n;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){const r=a%b;a=b;b=r}return a||1n}
+function rational(n,d=1n){
+ n=BigInt(n);d=BigInt(d);
+ if(d===0n)throw new RangeError('Math ERROR');
+ if(d<0n){n=-n;d=-d}
+ if(n===0n)return {n:0n,d:1n};
+ const g=gcd(n,d);n/=g;d/=g;
+ if(n.toString().length>MAX_DIGITS||d.toString().length>MAX_DIGITS)return null;
+ return {n,d};
+}
+function fromNumber(text){
+ const m=/^(\d+(?:\.\d*)?|\.\d+)(?:[Ee]([+-]?\d+))?$/.exec(text);
+ if(!m)throw new SyntaxError('Syntax ERROR');
+ const exp=Number(m[2]||0),fraction=(m[1].split('.')[1]||'').length;
+ if(Math.abs(exp)>100) return null;
+ const scale=fraction-exp,number=BigInt(m[1].replace('.',''));
+ return scale<0?rational(number*10n**BigInt(-scale)):rational(number,10n**BigInt(scale));
+}
+const negate=a=>a&&{n:-a.n,d:a.d};
+const plus=(a,b)=>a&&b?rational(a.n*b.d+b.n*a.d,a.d*b.d):null;
+const minus=(a,b)=>plus(a,negate(b));
+const mul=(a,b)=>a&&b?rational(a.n*b.n,a.d*b.d):null;
+const div=(a,b)=>a&&b?rational(a.n*b.d,a.d*b.n):null;
+// Exact roots only. The bit length bounds the search and the BigInt powers.
+function exactRoot(x,degree){
+ if(x<2n)return x;
+ const bits=BigInt(x.toString(2).length);
+ if(degree>=bits)return null;
+ let lo=1n,hi=1n<<((bits+degree-1n)/degree);
+ while(lo<=hi){
+  const mid=(lo+hi)>>1n,p=mid**degree;
+  if(p===x)return mid;
+  if(p<x)lo=mid+1n;else hi=mid-1n;
+ }
+ return null;
+}
+function power(a,b){
+ if(!a||!b)return null;
+ if(a.n===0n&&b.n<=0n)throw new RangeError('Math ERROR');
+ if(abs(b.n)>100n)return null;
+ if(b.d!==1n){
+  // For a negative base, the reduced denominator must be odd.
+  if(a.n>=0n)return null;
+  if(b.d%2n===0n)throw new RangeError('Math ERROR');
+  const n=exactRoot(-a.n,b.d),d=exactRoot(a.d,b.d);
+  if(n===null||d===null)return null;
+  a={n:-n,d};
+ }
+ if(b.n<0n)return rational(a.d**(-b.n),a.n**(-b.n));
+ return rational(a.n**b.n,a.d**b.n);
+}
+function fromStored(value){
+ if(!value||!/^[-]?\d+$/.test(String(value.numerator))||!/^\d+$/.test(String(value.denominator)))return null;
+ return rational(BigInt(value.numerator),BigInt(value.denominator));
+}
+function serialize(a){return a?{numerator:a.n.toString(),denominator:a.d.toString()}:null}
+const toNumber=a=>a?Number(a.n)/Number(a.d):NaN;
+function evaluate(source,options={}){
+ if(/[\d.]\s+[\d.]/.test(String(source)))throw new SyntaxError('Syntax ERROR');
+ const s=String(source).replace(/\s+/g,'').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
+ // REA-105: the main parser enforces stack limits for long expressions.
+ // Never let the exact-rational shortcut silently bypass those errors.
+ if((s.match(/[-+*/^()]/g)||[]).length>23)return null;
+ // Expressions outside rational grammar must go through scientific evaluator.
+ if(!/^(?:[\d.Ee+*/^()\-]|Ans|PreAns)+$/.test(s))return null;
+ const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?|PreAns|Ans|[()+*/^\-]/g);
+ if(!tokens||tokens.join('')!==s)return null;
+ let at=0;const peek=()=>tokens[at];
+ function primary(){
+  const token=tokens[at++];
+  if(token==='+')return expression(25);
+  if(token==='-')return negate(expression(25));
+  if(token==='('){const r=expression(0);if(tokens[at++]!==')')throw new SyntaxError('Syntax ERROR');return r}
+  if(token==='Ans')return fromStored(options.ansRational);
+  if(token==='PreAns')return fromStored(options.preAnsRational);
+  if(token&&/^(?:\d|\.)/.test(token))return fromNumber(token);
+  throw new SyntaxError('Syntax ERROR');
+ }
+ function expression(min){
+  let left=primary();
+  while(at<tokens.length&&peek()!==')'){
+   const t=peek(),implicit=t==='('||t==='Ans'||t==='PreAns'||/^[0-9.]/.test(t);
+   // fx-991ES PLUS: omitted multiplication binds more strongly.
+   const implicitPriority=24;
+   const op=implicit?'*':t,bp=implicit?implicitPriority:{'+':10,'-':10,'*':20,'/':20,'^':30}[op];
+   if(bp===undefined||bp<min)break;
+   if(!implicit)at++;
+   const right=expression(op==='^'?bp:bp+1);
+   left=op==='+'?plus(left,right):op==='-'?minus(left,right):op==='*'?mul(left,right):op==='/'?div(left,right):power(left,right);
+  }
+  return left;
+ }
+ if(!tokens.length)return null;
+ const value=expression(0);
+ if(at!==tokens.length)throw new SyntaxError('Syntax ERROR');
+ return value;
+}
+const api=Object.freeze({evaluate,rational,fromStored,serialize,toNumber,fromNumber});
+global.FreshRational=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+;
+/* REA-021: independent decimal-based arithmetic, not manufacturer firmware. */
+(function(global){'use strict';
+const PRECISION=15;
+const ten=n=>10n**BigInt(n);
+const digits=n=>(n<0n?-n:n).toString().length;
+function decimal(coefficient,scale){
+ let n=BigInt(coefficient),s=scale;
+ if(!n)return {n:0n,s:0};
+ if(digits(n)>PRECISION){
+  const excess=digits(n)-PRECISION, div=ten(excess),negative=n<0n;
+  const abs=negative?-n:n;let q=abs/div;
+  if((abs%div)*2n>=div)q++;
+  n=negative?-q:q;s-=excess;
+ }
+ while(n%10n===0n){n/=10n;s--}
+ return {n,s}
+}
+function parts(text){
+ const m=/^(\d+(?:\.\d*)?|\.\d+)(?:[Ee]([+-]?\d+))?$/.exec(text);
+ if(!m)throw new SyntaxError('Syntax ERROR');
+ const fraction=(m[1].split('.')[1]||'').length,exponent=Number(m[2]||0);
+ if(!Number.isInteger(exponent)||Math.abs(exponent)>1000)throw new RangeError('Math ERROR');
+ return {n:BigInt(m[1].replace('.','')),s:fraction-exponent};
+}
+function parse(text){
+ const {n,s}=parts(text);
+ return decimal(n,s);
+}
+function alignedSum(a,b){
+ const s=Math.max(a.s,b.s);
+ return {n:a.n*ten(s-a.s)+b.n*ten(s-b.s),s};
+}
+function add(a,b){
+ if(!a.n)return b;if(!b.n)return a;
+ const {n,s}=alignedSum(a,b);
+ return decimal(n,s);
+}
+// Complex components already arrive as Numbers. Align their shortest decimal
+// representations before rounding the result, preserving small differences.
+function numberParts(x){
+ const a=parts(String(Math.abs(x)));
+ if(x<0)a.n=-a.n;
+ return a;
+}
+// Keep both products exact until cancellation, including the numerator
+// and norm in complex division. Inputs are finite calculator Numbers.
+function productSum(x,y,u,v){
+ function product(a,b){return {n:a.n*b.n,s:a.s+b.s}}
+ return alignedSum(product(numberParts(x),numberParts(y)),
+                   product(numberParts(u),numberParts(v)));
+}
+function component(a,b){
+ if(!b)return asNumber(a);
+ if(!b.n)throw new RangeError('Math ERROR');
+ // Balance coefficient lengths before division to retain guard digits
+ // even when the two divisor components have widely different scales.
+ const shift=Math.max(0,25+digits(b.n)-digits(a.n));
+ return asNumber({n:a.n*ten(shift)/b.n,s:a.s-b.s+shift});
+}
+function addNumbers(x,y){
+ if(!x||!y||Number.isInteger(x)&&Number.isInteger(y))return x+y;
+ return asNumber(alignedSum(numberParts(x),numberParts(y)));
+}
+const minus=a=>({n:-a.n,s:a.s});
+const subtract=(a,b)=>add(a,minus(b));
+const multiply=(a,b)=>decimal(a.n*b.n,a.s+b.s);
+function divide(a,b){
+ if(!b.n)throw new RangeError('Math ERROR');
+ if(!a.n)return decimal(0n,0);
+ const guard=19,absA=a.n<0n?-a.n:a.n,absB=b.n<0n?-b.n:b.n;
+ const scaled=absA*ten(guard),q=scaled/absB,r=scaled%absB;
+ const rounded=q+(r*2n>=absB?1n:0n);
+ return decimal((a.n<0n)!==(b.n<0n)?-rounded:rounded,a.s-b.s+guard)
+}
+function pow(a,b){
+ if(a.n===0n&&b.n<=0n)throw new RangeError('Math ERROR');
+ if(b.s>0||b.s< -3)throw new RangeError('Unsupported power');
+ const value=Number(b.n)*10**-b.s;
+ if(!Number.isInteger(value)||Math.abs(value)>100)throw new RangeError('Unsupported power');
+ let result=decimal(1n,0),base=a,k=Math.abs(value);
+ while(k){if(k%2)result=multiply(result,base);base=multiply(base,base);k=Math.floor(k/2)}
+ return value<0?divide(decimal(1n,0),result):result
+}
+const asNumber=v=>Number(v.n.toString()+'e'+String(-v.s));
+function evaluate(expression,opts={}){
+ if(!/^[\d.Ee+\-*/^()\s]+$/.test(expression))return null;
+ if(/[\d.]\s+[\d.]/.test(expression))throw new SyntaxError('Syntax ERROR');
+ const source=expression.replace(/\s+/g,'');
+ const tokens=source.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?|[()+*/^\-]/g);
+ if(!tokens||tokens.join('')!==source){
+  // Letter constants and scientific functions continue through legacy evaluator.
+  if(/[Ee]/.test(source))return null;
+  throw new SyntaxError('Syntax ERROR')
+ }
+ let at=0;const peek=()=>tokens[at];
+ function primary(){
+  const token=tokens[at++];
+  if(token==='+')return expr(25);
+  if(token==='-')return minus(expr(25));
+  if(token==='('){const v=expr(0);if(tokens[at++]!==')')throw new SyntaxError('Syntax ERROR');return v}
+  if(token&&/^(?:\d|\.)/.test(token))return parse(token);
+  throw new SyntaxError('Syntax ERROR')
+ }
+ function expr(min){
+  let left=primary();
+  while(at<tokens.length&&peek()!==')'){
+   // REA-105: implicit and explicit multiplication/division share precedence.
+   // A number after a closing parenthesis also denotes multiplication.
+   const t=peek(),implicit=t==='('||/^[0-9.]/.test(t),op=implicit?'*':t;
+   // fx-991ES PLUS elevates omitted-sign multiplication above division.
+   const priority=implicit?
+    24:
+    {'+':10,'-':10,'*':20,'/':20,'^':30}[op];
+   if(priority===undefined||priority<min)break;
+   if(!implicit)at++;
+   const right=expr(op==='^'?priority:priority+1);
+   left=op==='+'?add(left,right):op==='-'?subtract(left,right):
+    op==='*'?multiply(left,right):op==='/'?divide(left,right):pow(left,right)
+  }
+  return left
+ }
+ try{
+  const result=expr(0);if(at!==tokens.length)throw new SyntaxError('Syntax ERROR');
+  const number=asNumber(result);
+  if(!Number.isFinite(number)||Math.abs(number)>9.999999999e99)throw new RangeError('Math ERROR');
+  // CASIO's documented calculation range starts at 10^-99 (or zero).
+  // Under-range values are displayed/retained as zero in this independent
+  // model; native underflow transitions still need hardware verification.
+  return number!==0&&Math.abs(number)<1e-99?0:number
+ }catch(error){if(error.message==='Unsupported power')return null;throw error}
+}
+const API=Object.freeze({evaluate,parse,add,addNumbers,productSum,component,subtract,multiply,divide,decimal,asNumber,PRECISION});
+global.FreshDecimal=API;
+if(typeof module!=='undefined'&&module.exports)module.exports=API;
+})(typeof window!=='undefined'?window:globalThis);
+
+;
+/* REA-025: CASIO-style display digit formatting, independent of arithmetic. */
+(function(global){'use strict';
+const MAX_DIGITS=10;
+// Decimal-digit rounding uses the same 15 significant decimal digits
+// available from the JS numeric core, rather than binary toFixed ties.
+function digits15(value){
+ const [mantissa,exponent]=Math.abs(value).toExponential(14).split('e');
+ return {digits:mantissa.replace('.',''),exponent:Number(exponent)};
+}
+function roundSignificant(digits,exponent,count){
+ let n=BigInt(digits.slice(0,count));
+ if(Number(digits[count]||'0')>=5)n++;
+ let number=n.toString().padStart(count,'0');
+ if(number.length>count){exponent++;number=number.slice(0,count)}
+ return {number,exponent};
+}
+function sci(value,significant=10){
+ const n=Math.min(MAX_DIGITS,Math.max(1,Number(significant)||MAX_DIGITS));
+ const sign=value<0?'-':'';
+ const {digits,exponent}=digits15(value);
+ const rounded=roundSignificant(digits,exponent,n);
+ // Rounding cannot manufacture a 10^100 exponent beyond the ES LCD range.
+ // Preserve the highest-representable ten-digit mantissa at the upper edge.
+ if(rounded.exponent>99){
+  const max=digits15(Math.abs(value));
+  const m=max.digits[0]+'.'+max.digits.slice(1,10);
+  return sign+m+'×10^'+max.exponent;
+ }
+ const mantissa=rounded.number[0]+(n>1?'.'+rounded.number.slice(1):'');
+ return sign+mantissa+'×10^'+rounded.exponent;
+}
+function fix(value,places){
+ const negative=value<0;
+ const {digits,exponent}=digits15(value);
+ const scale=digits.length-1-exponent;
+ let n=BigInt(digits),shift=places-scale;
+ if(shift>=0)n*=10n**BigInt(shift);
+ else{
+  const denominator=10n**BigInt(-shift);
+  const quotient=n/denominator,remainder=n%denominator;
+  n=quotient+(2n*remainder>=denominator?1n:0n);
+ }
+ const str=n.toString().padStart(places+1,'0');
+ return (negative&&n!==0n?'-':'')+(places?str.slice(0,-places)+'.'+str.slice(-places):str);
+}
+function normal(value,format='Norm2'){
+ // Round to 10 display-significant digits while retaining numeric Ans.
+ const source=digits15(value);
+ const roundedDigits=roundSignificant(source.digits,source.exponent,MAX_DIGITS);
+ // Round in decimal mantissa space rather than at a binary64 tie.
+ const mantissa=roundedDigits.number[0]+'.'+roundedDigits.number.slice(1);
+ const rounded=(value<0?-1:1)*Number(mantissa+'e'+roundedDigits.exponent);
+ // A carry into 10^100 is beyond the documented two-digit exponent range.
+ if(Math.abs(rounded)>=1e100)return sci(value,MAX_DIGITS);
+ if(rounded===0)return '0';
+ const abs=Math.abs(rounded);
+ const threshold=format==='Norm1'?1e-2:1e-9;
+ if(abs<threshold||abs>=1e10){
+  const [mantissa,exponent]=rounded.toExponential(9).split('e');
+  return mantissa.replace(/\.?0+$/,'')+'×10^'+Number(exponent);
+ }
+ // Preserve small nonzero values instead of suppressing them with an epsilon.
+ // Number.toString() uses a shorter exact-decimal representation.
+ const text=rounded.toString();
+ if(!text.includes('e'))return text;
+ const [digits, exponent]=text.split('e');
+ const shift=Number(exponent);
+ if(shift>=0&&shift<21)return rounded.toFixed(Math.max(0,MAX_DIGITS-1-shift)).replace(/\.?0+$/,'');
+ // For small magnitudes < 1e-6 JavaScript's shortest form is scientific;
+ // reconstruct conventional decimal digits from the exponential mantissa.
+ const sign=rounded<0?'-':'';
+ const parts=Math.abs(rounded).toExponential(9).split('e');
+ const e=Number(parts[1]),significand=parts[0].replace('.','').replace(/0+$/,'');
+ if(e<0&&e>=-9)return sign+'0.'+'0'.repeat(-e-1)+significand;
+ return text.replace('e+','×10^').replace('e','×10^');
+}
+function format(value,settings={}){
+ if(typeof value!=='number'||!Number.isFinite(value))return 'Math ERROR';
+ const kind=settings.format||'Norm2';
+ const digit=Number.isInteger(settings.digits)?Math.max(0,Math.min(9,settings.digits)):3;
+ let text;
+ if(kind==='Fix'){
+  // A ten-digit LCD mantissa cannot show arbitrarily long fixed output.
+  // Switch to scientific notation if the fixed integer part overflows.
+  if(Math.abs(value)>=1e21)text=sci(value,10);
+  else{
+   const fixed=fix(value,digit);
+   const integerDigits=fixed.split('.')[0].replace('-','').length;
+   // Count digits on both sides of the decimal point. A wide fixed
+   // result must fall back to a bounded exponential representation.
+   text=integerDigits+digit>10?sci(value,10):fixed;
+  }
+ }else if(kind==='Sci'){
+  text=sci(value,digit===0?10:digit);
+ }else text=normal(value,kind);
+ if(/^-0(?:\.0+)?$/.test(text))text=text.slice(1);
+ return settings.decimalSeparator==='comma'?text.replace('.',','):text;
+}
+// Preserve each mode's normal notation and precision unless SETUP
+// explicitly selects fixed places or significant digits.
+function modeText(value,settings,normalText){
+ if(settings?.format==='Fix'||settings?.format==='Sci')return format(value,settings);
+ return settings?.decimalSeparator==='comma'?normalText.replace('.',','):normalText;
+}
+const api=Object.freeze({format,sci,normal,modeText});
+global.FreshNumberFormat=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+;
+/* REA-083: input, normalization, arithmetic and display of degree/minute/
+ * second values. Independent educational approximation, not CASIO firmware.
+ */
+(function(global){'use strict';
+const MAX_DEGREES=9999999;
+const MAX_SECONDS=MAX_DEGREES*3600+59*60+59;
+const NUMBER='(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+const DMS_FULL=new RegExp('('+NUMBER+')°('+NUMBER+')′('+NUMBER+')″','g');
+function parseComponents(degrees,minutes,seconds){
+ const d=Number(degrees),m=Number(minutes),s=Number(seconds);
+ if(![d,m,s].every(Number.isFinite)||d<0||m<0||s<0||
+    !Number.isInteger(d)||!Number.isInteger(m)||m>=60||s>=60)
+  throw new RangeError('Argument ERROR');
+ // The physical CASIO conversion range ends at 9999999°59′59″.
+ if(d>MAX_DEGREES||d*3600+m*60+s>MAX_SECONDS)
+  throw new RangeError('Argument ERROR');
+ return d+m/60+s/3600;
+}
+function normalize(expression){
+ const original=String(expression);
+ // Match complete, contiguous DMS tokens. Negative values are expressed
+ // by the surrounding unary minus: -2°30′0″ means -2.5 degrees.
+ const source=original.replace(DMS_FULL,(_,d,m,s,offset)=>{
+  // Do not replace an interior substring of a name or longer numeric token.
+  const before=original[offset-1]||'';
+  const after=original[offset+_.length]||'';
+  if(/[A-Za-z_0-9.]/.test(before)||/[A-Za-z_0-9.′″]/.test(after))
+   throw new SyntaxError('Syntax ERROR');
+  const value=parseComponents(d,m,s);
+  return '('+Number(value.toPrecision(15)).toString()+')';
+ });
+ if(/[′″]/.test(source))throw new SyntaxError('Syntax ERROR');
+ // A standalone degree postfix belongs to DRG▶, but an incomplete DMS
+ // group such as 2°30 or 2°30′ must not silently multiply by 30.
+ if(/°\s*(?:\d|\.)/.test(source))throw new SyntaxError('Syntax ERROR');
+ return source;
+}
+function hasDMS(source){
+ DMS_FULL.lastIndex=0;
+ return DMS_FULL.test(String(source));
+}
+function format(value){
+ if(!Number.isFinite(value)||Math.abs(value)>MAX_SECONDS/3600)return null;
+ const negative=value<0;
+ let magnitude=Math.abs(value);
+ let degrees=Math.floor(magnitude);
+ let minutesDecimal=(magnitude-degrees)*60;
+ let minutes=Math.floor(minutesDecimal);
+ let seconds=(minutesDecimal-minutes)*60;
+ // Keep six seconds decimals for moderate values; avoid the >2^53
+ // integer-microsecond overflow of the older implementation.
+ // At large degree magnitudes the 15-significant-digit arithmetic path
+ // cannot resolve six fractional second places. Avoid printing spurious
+ // microseconds (e.g. 9999999°59′58.999992″ for 9999999°59′59″).
+ const places=magnitude>=1e6?0:magnitude>=1e4?2:magnitude>=1e2?4:6;
+ const multiplier=10**places;
+ seconds=Math.round(seconds*multiplier)/multiplier;
+ if(seconds>=60){seconds=0;minutes++}
+ if(minutes>=60){minutes=0;degrees++}
+ if(degrees>MAX_DEGREES)return null;
+ let sec=Number(seconds.toFixed(6)).toString();
+ if(seconds===0)sec='0';
+ return (negative?'-':'')+degrees+'°'+minutes+'′'+sec+'″';
+}
+function nextSeparator(input){
+ const source=String(input).trim();
+ // A DMS field always ends in the actual number entered immediately before
+ // pressing the physical °′″ key. No missing minutes may be auto-filled.
+ const end=/(?:\d+(?:\.\d*)?|\.\d+)$/.exec(source);
+ if(!end)return null;
+ const prefix=source.slice(0,end.index);
+ // Work only within the currently edited arithmetic operand.
+ const boundary=Math.max(prefix.lastIndexOf('+'),prefix.lastIndexOf('-'),
+  prefix.lastIndexOf('*'),prefix.lastIndexOf('/'),prefix.lastIndexOf('('),
+  prefix.lastIndexOf(','),prefix.lastIndexOf(':'));
+ const term=source.slice(boundary+1);
+ if(/″/.test(term))return null;
+ if(/′/.test(term))return '″';
+ if(/°/.test(term))return '′';
+ return '°';
+}
+const api=Object.freeze({parseComponents,normalize,hasDMS,format,nextSeparator,MAX_DEGREES});
+global.FreshSexagesimal=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+;
+/* Independent numerical/expression engine. No eval, new Function, CASIO binary or ROM. */
+(function(global){'use strict';
+const R=global.FreshRational||(typeof require==='function'?require('./rational.js'):null);
+const TAU=2*Math.PI;
+const SETTINGS={angle:'DEG',format:'Norm2',digits:3,math:true};
+class MathFault extends Error{constructor(message){super(message);this.name='CalculatorError'}}
+const fail=(message)=>{throw new MathFault(message)};
+// REA-031: source-backed integer domains and bounded exact intermediates.
+// Convert to the calculator's 15-significant-digit numerical model only after
+// the exact integer is known; do not round huge combinations to JS integers.
+const COMB_LIMIT=10n**100n;
+function calculatorInteger(n){
+ if(!Number.isFinite(n)||!Number.isInteger(n)||n<0||n>=1e10)fail('Math ERROR');
+ return BigInt(n);
+}
+function toCalculatorNumber(exact){
+ if(exact>=COMB_LIMIT)fail('Math ERROR');
+ const number=Number(exact);
+ if(!Number.isFinite(number))fail('Math ERROR');
+ return Number(number.toPrecision(15));
+}
+function factorial(n){
+ if(!Number.isInteger(n)||n<0||n>69)fail('Math ERROR');
+ let exact=1n;
+ for(let k=2n;k<=BigInt(n);k++)exact*=k;
+ return toCalculatorNumber(exact);
+}
+function permutation(n,r){
+ const N=calculatorInteger(n),R=calculatorInteger(r);
+ if(R>N)fail('Math ERROR');
+ let exact=1n;
+ for(let k=0n;k<R;k++){
+  exact*=N-k;
+  if(exact>=COMB_LIMIT)fail('Math ERROR');
+ }
+ return toCalculatorNumber(exact);
+}
+function combination(n,r){
+ const N=calculatorInteger(n),R=calculatorInteger(r);
+ if(R>N)fail('Math ERROR');
+ const K=R<N-R?R:N-R;
+ let exact=1n;
+ for(let k=1n;k<=K;k++){
+  exact=exact*(N-k+1n)/k;
+  if(exact>=COMB_LIMIT)fail('Math ERROR');
+ }
+ return toCalculatorNumber(exact);
+}
+// REA-032: model-specific input domains and exact cardinal-angle values.
+const TRIG_LIMIT={DEG:9e9,RAD:157079632.7,GRAD:1e10};
+const ANGLE_QUARTER={DEG:90,RAD:Math.PI/2,GRAD:100};
+function checkedTrig(name,x,unit){
+ if(!Number.isFinite(x)||Math.abs(x)>=TRIG_LIMIT[unit])fail('Math ERROR');
+ const quarter=ANGLE_QUARTER[unit],scaled=x/quarter,nearest=Math.round(scaled);
+ // Snap only inputs numerically indistinguishable from an exact right angle.
+ // This avoids tan(pi/2) leaking a huge finite answer, and cos(90) ~= 6e-17.
+ const cardinal=Math.abs(scaled-nearest)<=8*Number.EPSILON*Math.max(1,Math.min(Math.abs(scaled),16));
+ if(cardinal){
+  const k=((nearest%4)+4)%4;
+  if(name==='sin')return [0,1,0,-1][k];
+  if(name==='cos')return [1,0,-1,0][k];
+  if(k%2!==0)fail('Math ERROR');
+  return 0;
+ }
+ const radians=toRadians(x,unit);
+ const result=name==='sin'?Math.sin(radians):name==='cos'?Math.cos(radians):Math.tan(radians);
+ if(!Number.isFinite(result))fail('Math ERROR');
+ return result;
+}
+function checkedInverseTrig(name,x,unit){
+ if(!Number.isFinite(x))fail('Math ERROR');
+ if((name==='asin'||name==='acos')&&Math.abs(x)>1)fail('Math ERROR');
+ if(name==='atan'&&Math.abs(x)>9.999999999e99)fail('Math ERROR');
+ const radians=name==='asin'?Math.asin(x):name==='acos'?Math.acos(x):Math.atan(x);
+ return fromRadians(radians,unit);
+}
+function checkedHyperbolic(name,x){
+ if(!Number.isFinite(x))fail('Math ERROR');
+ const abs=Math.abs(x);
+ if((name==='sinh'||name==='cosh')&&abs>230.2585092)fail('Math ERROR');
+ if(name==='asinh'&&abs>4.999999999e99)fail('Math ERROR');
+ if(name==='acosh'&&(x<1||x>4.999999999e99))fail('Math ERROR');
+ if(name==='atanh'&&abs>0.9999999999)fail('Math ERROR');
+ if((name==='tanh'||name==='atanh')&&abs>9.999999999e99)fail('Math ERROR');
+ const result=Math[name](x);
+ if(!Number.isFinite(result)||Math.abs(result)>9.999999999e99)fail('Math ERROR');
+ return result;
+}
+
+// REA-036: injectable randomness and reproducible test sequences.
+// This seeded generator is for tests only, not a representation of CASIO's PRNG.
+function createSeededRandom(seed){
+ if(!Number.isSafeInteger(seed))fail('Argument ERROR');
+ let state=(seed>>>0)||0x6d2b79f5;
+ return function(){
+  state^=state<<13;state^=state>>>17;state^=state<<5;
+  return (state>>>0)/4294967296;
+ };
+}
+function randomUnit(opts){
+ const rng=typeof opts.random==='function'?opts.random:Math.random;
+ const sample=rng();
+ if(typeof sample!=='number'||!Number.isFinite(sample)||sample<0||sample>=1)
+  fail('Math ERROR');
+ return sample;
+}
+function randomThreeDigits(opts){return Math.floor(randomUnit(opts)*1000)/1000}
+function randomInteger(args,opts){
+ if(args.length!==2||!args.every(Number.isSafeInteger))fail('Argument ERROR');
+ const [a,b]=args;
+ if(!(a<b)||Math.abs(a)>=1e10||Math.abs(b)>=1e10||b-a>=1e10)
+  fail('Argument ERROR');
+ return a+Math.floor(randomUnit(opts)*(b-a+1));
+}
+function roundCalculated(value,settings){
+ if(!Number.isFinite(value))fail('Math ERROR');
+ const mode=settings.format||'Norm2';
+ if(mode==='Fix'||mode==='Sci'){
+  const numberFormat=global.FreshNumberFormat;
+  if(!numberFormat)fail('Math ERROR');
+  const formatted=numberFormat.format(value,{...settings,decimalSeparator:'dot'});
+  const rounded=Number(formatted.replace('×10^','e'));
+  if(!Number.isFinite(rounded))fail('Math ERROR');
+  return Object.is(rounded,-0)?0:rounded;
+ }
+ return Number(value.toPrecision(10));
+}
+function toRadians(n,unit){return unit==='RAD'?n:unit==='GRAD'?n*Math.PI/200:n*Math.PI/180}
+function fromRadians(n,unit){return unit==='RAD'?n:unit==='GRAD'?n*200/Math.PI:n*180/Math.PI}
+function gcd(a,b){while(b!==0n){const t=a%b;a=b;b=t}return a<0n?-a:a}
+function fraction(value,tolerance=1e-11,maxDenominator=10000){
+ if(!Number.isFinite(value))return null;
+ if(Math.abs(value)<tolerance)return [0,1];
+ if(Math.abs(value)>1e10)return null;
+ const sign=value<0?-1:1;let x=Math.abs(value),n0=0,n1=1,d0=1,d1=0;
+ for(let i=0;i<25;i++){
+  const a=Math.floor(x),n=a*n1+n0,d=a*d1+d0;
+  if(d>maxDenominator)break;
+  if(Math.abs(value-sign*n/d)<=tolerance*Math.max(1,Math.abs(value)))return [sign*n,d];
+  n0=n1;n1=n;d0=d1;d1=d;const rem=x-a;if(rem<1e-14)break;x=1/rem;
+ }
+ return null;
+}
+function format(value,settings={},preferFraction=false){
+ const cfg={...SETTINGS,...settings};
+ if(typeof value==='string')return value;
+ if(!Number.isFinite(value))return 'Math ERROR';
+ if(preferFraction&&cfg.math&&cfg.format.startsWith('Norm')){
+  const f=fraction(value);
+  if(f&&f[1]!==1)return f[0]+'/'+f[1];
+ }
+ return global.FreshNumberFormat?
+  global.FreshNumberFormat.format(value,cfg):Number(value.toPrecision(10)).toString();
+}
+const T={NUMBER:'number',IDENT:'identifier',OP:'operator'};
+function tokenize(source){
+ if(/[\d.]\s+[\d.]/.test(String(source)))fail('Syntax ERROR');
+ let raw=[],s=String(source).replace(/RanInt#/gi,'RanInt').replace(/Ran#/gi,'Ran').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
+ for(let i=0;i<s.length;){const sub=s.slice(i);let m;
+  if((m=/^(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?/.exec(sub))){raw.push({type:T.NUMBER,value:Number(m[0]),text:m[0]});i+=m[0].length;continue}
+  if(s.startsWith('nPr',i)||s.startsWith('nCr',i)){raw.push({type:T.OP,value:s.slice(i,i+3)});i+=3;continue}
+  if(s.startsWith('▶t',i)){raw.push({type:T.OP,value:'▶t'});i+=2;continue}
+  if((m=/^[A-Za-z_][A-Za-z_0-9]*/.exec(sub))){
+   // DRG▶ radians/grads are postfix operators, never variable names.
+   // They convert only the immediately preceding expression/operand.
+   const word=m[0];
+   raw.push({type:word==='r'||word==='g'?T.OP:T.IDENT,value:word});
+   i+=word.length;continue}
+  if('+-*/^!()% ,°′″'.includes(s[i])&&s[i]!== ' '){raw.push({type:T.OP,value:s[i]});i++;continue}
+  fail('Syntax ERROR');
+ }
+ return raw;
+}
+// REA-037: finite product Π with an explicit optional web step.
+// CASIO's native Π(expr,a,b) always uses integer step 1.
+// The fourth argument is a labeled educational extension.
+function evaluate(source,opts={}){
+ // Validate the command-stack budget before the optional decimal fast path.
+ // That optimizer must not bypass the original hardware nesting limit.
+ let commandDepth=0;
+ for(const ch of String(source)){
+  if(ch==='('&&++commandDepth>24)fail('Stack ERROR');
+  if(ch===')'&&--commandDepth<0)fail('Syntax ERROR');
+ }
+ if(global.FreshSexagesimal)source=global.FreshSexagesimal.normalize(source);
+ // REA-021: exact base-10 intermediates for numeric arithmetic expressions.
+ // Scientific functions, register variables and unsupported powers use the existing engine.
+ // Keep long arithmetic in the full stack-limited parser. Otherwise
+ // the fast path could accept unary/power chains exceeding the 24-frame cap.
+ const fastSafe=(String(source).match(/[-+*/^()]/g)||[]).length<=23;
+ if(global.FreshDecimal&&fastSafe){
+  try{
+   const decimalValue=global.FreshDecimal.evaluate(source,opts);
+   if(decimalValue!==null)return decimalValue;
+  }catch(error){fail(error instanceof SyntaxError?'Syntax ERROR':'Math ERROR')}
+ }
+ const st={...SETTINGS,...opts};const memory=opts.memory||{};
+ const raw=tokenize(source);
+ // fx-991ES PLUS: numeric stack 10 levels, command stack 24 levels.
+ let numericSlots=0,commandSlots=0;
+ const enterCommand=()=>{if(++commandSlots>24)fail('Stack ERROR')};
+ const leaveCommand=()=>{commandSlots--};
+ const holdNumber=()=>{if(++numericSlots>10)fail('Stack ERROR')};
+ const releaseNumber=()=>{numericSlots--};
+ // Recombine nPr/nCr even if the tokenizer recognized the letters as identifiers.
+ for(const token of raw)if(token.type===T.IDENT&&/^(nPr|nCr)$/.test(token.value))token.type=T.OP;
+ let i=0;const peek=()=>raw[i];const take=()=>raw[i++];
+ const names=new Set(['nthroot','sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','asinh','acosh','atanh','log','ln','sqrt','cbrt','abs','exp','floor','ceil','round','rnd','ranint','pol','rec','min','max','sign','RanInt']);
+ const variables={pi:Math.PI,e:Math.E,Ans:opts.ans??0,PreAns:opts.preAns??0,...memory};
+ function call(name,args){
+  const x=args[0];const unit=st.angle;
+  switch(name.toLowerCase()){
+   case 'sin':case 'cos':case 'tan':return checkedTrig(name.toLowerCase(),x,unit);
+   case 'asin':case 'acos':case 'atan':return checkedInverseTrig(name.toLowerCase(),x,unit);
+   case 'sinh':case 'cosh':case 'tanh':
+   case 'asinh':case 'acosh':case 'atanh':return checkedHyperbolic(name.toLowerCase(),x);
+   case 'ln':if(args.length!==1||x<=0)fail('Math ERROR');return Math.log(x);
+   case 'log':
+    if(args.length===1){if(x<=0)fail('Math ERROR');return Math.log10(x)}
+    if(args.length!==2||x<=0||x===1||args[1]<=0)fail('Math ERROR');
+    return Math.log(args[1])/Math.log(x);
+   case 'nthroot':{
+    if(args.length!==2||x===0)fail('Math ERROR');
+    const radicand=args[1],index=x;
+    if(radicand<0){
+     if(!Number.isInteger(index)||Math.abs(index)%2!==1)fail('Math ERROR');
+     const answer=-Math.pow(-radicand,1/index);
+     if(!Number.isFinite(answer))fail('Math ERROR');
+     return answer;
+    }
+    if(radicand===0&&index<0)fail('Math ERROR');
+    const answer=Math.pow(radicand,1/index);
+    if(!Number.isFinite(answer))fail('Math ERROR');
+    return answer;
+   }
+   case 'sqrt':if(x<0)fail('Math ERROR');return Math.sqrt(x);
+   case 'cbrt':return Math.cbrt(x);
+   case 'abs':return Math.abs(x);
+   case 'exp':return Math.exp(x);case 'floor':return Math.floor(x);case 'ceil':return Math.ceil(x);
+   case 'round':return Math.round(x);
+   case 'rnd':if(args.length!==1)fail('Syntax ERROR');return roundCalculated(x,st);
+   case 'min':return Math.min(...args);case 'max':return Math.max(...args);case 'sign':return Math.sign(x);
+   case 'ranint':return randomInteger(args,opts);
+   default:fail('Syntax ERROR');
+  }
+ }
+ function begin(t){return t&&(t.type===T.IDENT||t.type===T.NUMBER||t.value==='(')}
+ function primary(){const t=take();if(!t)fail('Syntax ERROR');
+  if(t.value==='+'){enterCommand();const v=expr(25);leaveCommand();return v}
+  if(t.value==='-'){enterCommand();const v=expr(25);leaveCommand();return -v}
+  if(t.value==='('){enterCommand();const x=expr(0);if(!peek()||take().value!==')')fail('Syntax ERROR');leaveCommand();return x}
+  if(t.type===T.NUMBER)return t.value;
+  if(t.type===T.IDENT){
+   if(t.value==='Ran'||t.value==='rand'||t.value==='ran')return randomThreeDigits(opts);
+   if(peek()?.value==='('&&(names.has(t.value)||names.has(t.value.toLowerCase()))){take();enterCommand();let args=[];if(peek()?.value!==')'){while(true){args.push(expr(0));if(peek()?.value!==',')break;take()}}if(!peek()||take().value!==')')fail('Syntax ERROR');leaveCommand();return call(t.value,args)}
+   if(Object.prototype.hasOwnProperty.call(variables,t.value))return Number(variables[t.value]);
+   fail('Variable ERROR: '+t.value);
+  }
+  fail('Syntax ERROR');
+ }
+ // Only recover a fraction from the parsed exponent itself. A decimal close
+ // to 1/3 must not be guessed to be 1/3. Never re-evaluate functions or RNG.
+ function realPower(base,exponent,start,end){
+  if(base===0&&exponent<=0)fail('Math ERROR');
+  if(base>=0||Number.isInteger(exponent))return Math.pow(base,exponent);
+  if(!Number.isFinite(exponent))fail('Math ERROR');
+  const source=raw.slice(start,end).map(t=>{
+   // Parenthesize integer registers to retain implicit multiplication and signs.
+   if(t.type===T.IDENT&&/^[A-FMXY]$/.test(t.value)&&Number.isSafeInteger(variables[t.value]))
+    return '('+variables[t.value]+')';
+   return t.text??t.value;
+  }).join('');
+  const fraction=R&&R.evaluate(source,opts);
+  if(!fraction||fraction.d%2n===0n)fail('Math ERROR');
+  const magnitude=fraction.d===3n&&Math.abs(Number(fraction.n))<=3?
+   Math.pow(Math.cbrt(-base),Number(fraction.n)):Math.pow(-base,R.toNumber(fraction));
+  return fraction.n%2n===0n?magnitude:-magnitude;
+ }
+ function expr(min){let left=primary();while(true){const t=peek();if(!t||t.value===')'||t.value===',')break;
+  if(t.value==='!'||t.value==='%'||t.value==='°'||t.value==='r'||t.value==='g'||t.value==='′'||t.value==='″'){
+   if(45<min)break;
+   take();
+   if(t.value==='!')left=factorial(left);
+   else if(t.value==='%')left=left/100;
+   else if(t.value==='r'||t.value==='g'){
+    left=fromRadians(toRadians(left,t.value==='r'?'RAD':'GRAD'),st.angle);
+   }else left=fromRadians(toRadians(left/(t.value==='°'?1:t.value==='′'?60:3600),'DEG'),st.angle);
+   continue;
+  }
+  const implicit=begin(t);const operator=implicit?'*':t.value;
+  // Implicit and explicit multiplication share Priority 8, left-to-right.
+  // fx-991ES PLUS: omitted-sign multiplication binds more strongly.
+  const implicitPriority=24;
+  const binding=implicit?implicitPriority:{'nPr':22,'nCr':22,'+':10,'-':10,'*':20,'/':20,'^':30}[operator];
+  if(binding===undefined||binding<min)break;
+  if(!implicit)take();holdNumber();enterCommand();
+  const rightStart=i;
+  const right=expr(operator==='^'?binding:binding+1);
+  leaveCommand();releaseNumber();
+  if(operator==='+')left+=right;else if(operator==='-')left-=right;
+  else if(operator==='*')left*=right;else if(operator==='/'){if(right===0)fail('Math ERROR');left/=right}
+  else if(operator==='^')left=realPower(left,right,rightStart,i);else if(operator==='nPr')left=permutation(left,right);
+  else if(operator==='nCr')left=combination(left,right);
+ }
+ return left}
+ if(!raw.length)fail('Syntax ERROR');const result=expr(0);if(i<raw.length)fail('Syntax ERROR');if(!Number.isFinite(result))fail('Math ERROR');if(Math.abs(result)>9.999999999e99)fail('Math ERROR');return result;
+}
+// REA-038: guarded, tolerance-controlled numerical algorithms.
+// These approximate CASIO's documented behavior, not its private firmware.
+const NUMERIC_EVAL_LIMIT=60000;
+function numericTolerance(tol,defaultValue){
+ const t=tol===undefined?defaultValue:Number(tol);
+ if(!Number.isFinite(t)||t<1e-14||t>0.1)fail('Argument ERROR');
+ return t;
+}
+function checkedSample(fn,x){
+ if(!Number.isFinite(x))fail('Math ERROR');
+ let y;
+ try{y=fn(x)}catch(e){throw e}
+ if(typeof y!=='number'||!Number.isFinite(y)||Math.abs(y)>9.999999999e99)fail('Math ERROR');
+ return y;
+}
+// Preserve cancellation within an arithmetic term before conversion to
+// Number. For derivatives, subtract the fixed reference in rational form.
+function calculusSampler(source,fn,at){
+ if(!R||!source.includes('X')||!/^[\d.XEe+*/^()\s-]+$/.test(source))return fn;
+ const exact=x=>R.evaluate(source.replace(/X/g,'('+x+')'));
+ const center=at===undefined?null:exact(at);
+ if(at!==undefined&&!center)return fn;
+ return x=>{
+  const value=fn(x); // Keep the regular syntax, stack and range checks.
+  const term=exact(x);
+  if(!center)return term?R.toNumber(term):value;
+  if(!term)return value-R.toNumber(center);
+  const diff=R.rational(term.n*center.d-center.n*term.d,term.d*center.d);
+  if(!diff)fail('Math ERROR');
+  return R.toNumber(diff);
+ };
+}
+function derivative(fn,x,tol=1e-10){
+ const threshold=numericTolerance(tol,1e-10);
+ if(!Number.isFinite(x)||Math.abs(x)>9.999999999e99)fail('Argument ERROR');
+ const scale=Math.max(1,Math.abs(x)),middle=checkedSample(fn,x);
+ let h=Math.max(1e-4,Math.pow(Number.EPSILON,1/5))*scale,last=null;
+ // For opaque callbacks the baseline may dwarf the local variation.
+ // Check symmetric slopes at expanding binary steps before shrinking h.
+ const noise=Math.abs(middle)*Number.EPSILON;
+ if(noise>h*1e-6){
+  let step=2**Math.floor(Math.log2(h)),previous=null,stable=0;
+  for(let i=0;i<24;i++,step*=2){
+   let plus,minus;
+   try{plus=checkedSample(fn,x+step);minus=checkedSample(fn,x-step)}catch{break}
+   const span=plus-minus;
+   if(i===0&&Math.abs(span)>noise*1e6)break;
+   const slope=span/(2*step);
+   if(slope!==0&&slope===previous&&Math.abs((plus-middle)+(minus-middle))<=2*noise){
+    if(++stable===3)return slope;
+   }else stable=0;
+   previous=slope;
+  }
+ }
+ for(let k=0;k<17;k++){
+  if(x+h===x||x-h===x)fail('Time Out');
+  const p=checkedSample(fn,x+h),m=checkedSample(fn,x-h);
+  const p2=checkedSample(fn,x+2*h),m2=checkedSample(fn,x-2*h);
+  const slope=(8*(p-m)-(p2-m2))/(12*h);
+  const left=(middle-m)/h,right=(p-middle)/h;
+  // A cusp or jump has unequal one-sided derivatives even at tiny h.
+  if(k>=5&&Math.abs(left-right)>Math.max(1e-4,20*h/scale*Math.max(1,Math.abs(slope))))
+   fail('Math ERROR');
+  if(last!==null&&Math.abs(slope-last)<=Math.max(threshold,threshold*Math.abs(slope))){
+   const hh=Math.max(1e-5*scale,16*Number.EPSILON*scale);
+   const leftCheck=(middle-checkedSample(fn,x-hh))/hh;
+   const rightCheck=(checkedSample(fn,x+hh)-middle)/hh;
+   if(Math.abs(leftCheck-rightCheck)>Math.max(1e-4,10*hh/scale*Math.max(1,Math.abs(slope))))
+    fail('Math ERROR');
+   return Math.abs(slope)<threshold?0:slope;
+  }
+  last=slope;h/=2;
+ }
+ fail('Time Out');
+}
+function integrate(fn,a,b,tol=1e-5){
+ const threshold=numericTolerance(tol,1e-5);
+ if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>=1e10||Math.abs(b)>=1e10)
+  fail('Argument ERROR');
+ if(a===b)return 0;
+ const sign=a>b?-1:1;
+ if(sign<0){const tmp=a;a=b;b=tmp}
+ let calls=0;
+ const sample=x=>{if(++calls>NUMERIC_EVAL_LIMIT)fail('Time Out');return checkedSample(fn,x)};
+ // Embedded Gauss (7) and Kronrod (15) rules share samples. Nonuniform
+ // nodes avoid the evenly spaced zeros that can fool a Simpson estimate.
+ const nodes=[.9914553711208126,.9491079123427585,.8648644233597691,
+  .7415311855993945,.5860872354676911,.4058451513773972,.2077849550078985];
+ const kronrod=[.02293532201052922,.06309209262997855,.1047900103222502,
+  .1406532597155259,.1690047266392679,.1903505780647854,.2044329400752989,.2094821410847278];
+ const gauss=[.1294849661688697,.2797053914892767,.3818300505051189,.4179591836734694];
+ function panel(left,right,fl,fr,depth){
+  const mid=(left+right)/2,half=(right-left)/2;
+  if(mid===left||mid===right)fail('Time Out');
+  const fm=sample(mid);
+  let fine=kronrod[7]*fm,coarse=gauss[3]*fm,peak=Math.abs(fm);
+  for(let i=0;i<nodes.length;i++){
+   const offset=half*nodes[i],u=sample(mid-offset),v=sample(mid+offset);
+   fine+=kronrod[i]*(u+v);
+   if(i%2)coarse+=gauss[(i-1)/2]*(u+v);
+   peak=Math.max(peak,Math.abs(u),Math.abs(v));
+  }
+  let error=half*Math.abs(fine-coarse);
+  // Neither rule includes endpoints. Refine a steep boundary peak even
+  // when the two interior estimates agree.
+  const edge=Math.max(Math.abs(fl),Math.abs(fr));
+  if(edge>4*peak)error=Math.max(error,half*edge);
+  return {left,right,fl,fr,mid,fm,depth,value:half*fine,error};
+ }
+ // Start across the entire domain before accepting any estimate.
+ const panels=[];
+ let left=a,fl=sample(a);
+ for(let i=1;i<=4;i++){
+  const right=i===4?b:a+(b-a)*(i/4),fr=sample(right);
+  panels.push(panel(left,right,fl,fr,2));
+  left=right;fl=fr;
+ }
+ const absolute=Math.min(threshold,Math.max(1e-12,threshold*1e-5));
+ let result;
+ for(;;){
+  let sum=0,correction=0,error=0,worst=0;
+  for(let i=0;i<panels.length;i++){
+   const p=panels[i],y=p.value-correction,t=sum+y;
+   correction=(t-sum)-y;sum=t;error+=p.error;
+   if(p.error>panels[worst].error)worst=i;
+  }
+  // Use relative accuracy for small integrals too, with an absolute
+  // fallback near zero for cancellation between positive and negative areas.
+  if(error<=Math.max(absolute,threshold*Math.abs(sum))){result=sign*sum;break}
+  const p=panels[worst];
+  if(p.depth>=24)fail('Time Out');
+  panels[worst]=panel(p.left,p.mid,p.fl,p.fm,p.depth+1);
+  panels.push(panel(p.mid,p.right,p.fm,p.fr,p.depth+1));
+ }
+ if(!Number.isFinite(result)||Math.abs(result)>9.999999999e99)fail('Math ERROR');
+ return result===0?0:result;
+}
+function summation(fn,a,b){
+ if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||
+    Math.abs(a)>=1e10||Math.abs(b)>=1e10||a>b)fail('Argument ERROR');
+ // Bound work independently of the worker's wall-clock timeout.
+ if(b-a+1>100000)fail('Argument ERROR');
+ let total=0,correction=0;
+ for(let k=a;k<=b;k++){
+  const item=checkedSample(fn,k),y=item-correction,t=total+y;
+  correction=(t-total)-y;total=t;
+  if(!Number.isFinite(total)||Math.abs(total)>9.999999999e99)fail('Math ERROR');
+ }
+ return total;
+}
+// Browser-only PRODUCT extension used by numeric-worker; CASIO native 2nd-edition
+// parity is not asserted. Keep its separate 20,000-term budget.
+function finiteProduct({expression,a,b,step='1'},opts={}){
+ const read=value=>evaluate(String(value),opts);
+ const from=read(a),to=read(b),stride=read(step);
+ if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||
+    !Number.isSafeInteger(stride)||stride<=0||
+    Math.abs(from)>=1e10||Math.abs(to)>=1e10||from>to)
+  fail('Argument ERROR');
+ const count=Math.floor((to-from)/stride)+1;
+ if(count>20000)fail('Argument ERROR');
+ let total=1;
+ for(let i=0;i<count;i++){
+  const x=from+i*stride;
+  const item=checkedSample(v=>evaluate(String(expression),{
+   ...opts,memory:{...(opts.memory||{}),X:v},math:false
+  }),x);
+  total*=item;
+  if(!Number.isFinite(total)||Math.abs(total)>9.999999999e99)
+   fail('Math ERROR');
+ }
+ return total;
+}
+function solve(fn,start=1,tol=1e-10){
+ const threshold=numericTolerance(tol,1e-10);
+ if(!Number.isFinite(start)||Math.abs(start)>=1e10)fail('Argument ERROR');
+ let x=start,fx=checkedSample(fn,x),lastStep=Infinity;
+ const good=(v,at)=>Math.abs(v)<=threshold*Math.max(1,Math.abs(at));
+ for(let i=0;i<100;i++){
+  // Reject pole-induced "roots" by always checking function residual.
+  if(good(fx,x)&&(i===0||lastStep<=Math.sqrt(threshold)*Math.max(1,Math.abs(x))))
+   return x;
+  let slope;
+  try{slope=derivative(fn,x,Math.max(1e-9,threshold))}catch(e){slope=NaN}
+  let proposal=Number.isFinite(slope)&&Math.abs(slope)>1e-14?x-fx/slope:NaN;
+  if(!Number.isFinite(proposal)||Math.abs(proposal)>1e10)
+   proposal=x+Math.max(.1,Math.abs(x)*.1)*(fx>0?-1:1);
+  let accepted=false;
+  for(let j=0;j<22;j++){
+   const next=x+(proposal-x)*Math.pow(.5,j);
+   if(next===x)break;
+   try{
+    const candidate=checkedSample(fn,next);
+    if(Math.abs(candidate)<Math.abs(fx)||good(candidate,next)){
+     lastStep=Math.abs(next-x);x=next;fx=candidate;accepted=true;break;
+    }
+   }catch(e){}
+  }
+  if(!accepted){
+   // Solve can legitimately fail for flat functions, poles and poor initial guesses.
+   fail("Can't Solve");
+  }
+ }
+ fail("Can't Solve");
+}
+function quadratic(a,b,c){if(a===0){if(b===0)fail('Math ERROR');return [-c/b]}const d=b*b-4*a*c;if(d<0)return [];const s=Math.sqrt(d);return d===0?[-b/(2*a)]:[(-b+s)/(2*a),(-b-s)/(2*a)]}
+function matrixSolve(rows){const n=rows.length;const m=rows.map(r=>r.slice());for(let i=0;i<n;i++){let pivot=i;for(let j=i+1;j<n;j++)if(Math.abs(m[j][i])>Math.abs(m[pivot][i]))pivot=j;[m[i],m[pivot]]=[m[pivot],m[i]];if(Math.abs(m[i][i])<1e-12)fail('Math ERROR');const d=m[i][i];for(let k=i;k<=n;k++)m[i][k]/=d;for(let j=0;j<n;j++)if(j!==i){const f=m[j][i];for(let k=i;k<=n;k++)m[j][k]-=f*m[i][k]}}return m.map(row=>row[n])}
+function descriptiveStats(data){if(!data.length)fail('Argument ERROR');const n=data.length,mean=data.reduce((a,b)=>a+b,0)/n,variance=data.reduce((a,b)=>a+(b-mean)**2,0)/n;return {n,sum:data.reduce((a,b)=>a+b,0),mean,variance,sd:Math.sqrt(variance),sampleSD:n>1?Math.sqrt(variance*n/(n-1)):null,min:Math.min(...data),max:Math.max(...data)}}
+function parseNumbers(text){const vals=String(text).split(/[,;\s]+/).filter(Boolean).map(Number);if(!vals.length||vals.some(n=>!Number.isFinite(n)))fail('Argument ERROR');return vals}
+// Restrict numeric cells to arithmetic. In particular, an incomplete
+// exponent must never be interpreted as the memory register E.
+function cellValue(text){
+ if(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?$/.test(text))return Number(text);
+ const tokens=text.match(/(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?|[()+*/-]/g);
+ if(!tokens||tokens.join('')!==text)fail('Syntax ERROR');
+ let operand=true,depth=0;
+ for(const token of tokens){
+  if(operand){
+   if(token==='(')depth++;
+   else if(/^[\d.]/.test(token))operand=false;
+   else if(token!=='+'&&token!=='-')fail('Syntax ERROR');
+  }else if(token===')'){
+   if(--depth<0)fail('Syntax ERROR');
+  }else if(/^[+*/-]$/.test(token))operand=true;
+  else fail('Syntax ERROR');
+ }
+ if(operand||depth)fail('Syntax ERROR');
+ return evaluate(text,{math:false});
+}
+const API=Object.freeze({calculusSampler,cellValue,evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
+global.FreshMath=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
+})(typeof window!=='undefined'?window:globalThis);
+
+;
+/* REA-079: independent SOLVE prompt/result session rules.
+ * Manufacturer-inspired UI, not manufacturer Newton iteration firmware.
+ */
+(function(global){'use strict';
+function prepare(source,registers,memory={},scanner){
+ const text=String(source).trim();
+ if(!text)throw Error('Syntax ERROR');
+ const matches=text.match(/=/g)||[];
+ if(matches.length>1)throw Error('Syntax ERROR');
+ const parts=text.split('=').map(x=>x.trim());
+ if(parts.some(x=>!x))throw Error('Syntax ERROR');
+ if(/(?:[ΠΣ∫]|÷R|d\/dx|\b(?:Pol|Rec|Prod|Product|Sum|Sigma|Integral|Diff)\s*\()/i.test(text))
+  throw Error('Syntax ERROR');
+ const allowed=new Set(registers);
+ if(!allowed.has('X'))throw Error('Variable ERROR');
+ const names=scanner(text,registers).filter(name=>name!=='X');
+ if(!scanner(text,registers).includes('X'))throw Error('Variable ERROR: X');
+ const fields=names.map(id=>({id,label:id+'?',value:String(memory[id]??0)}));
+ fields.push({id:'guess',label:'Solve for X',value:String(memory.X??0)});
+ return {source:text,fields,names,parts,solveFor:'X'};
+}
+function resolve(session,data,math,context={}){
+ const memory={...(context.memory||{})},changes={};
+ for(const name of session.names){
+  const expr=String(data[name]??'').trim();
+  if(!expr)throw Error('Argument ERROR');
+  const value=math.evaluate(expr,{...context,memory});
+  if(!Number.isFinite(value)||Math.abs(value)>=1e10)throw Error('Argument ERROR');
+  memory[name]=value;changes[name]=value;
+ }
+ const guessExpression=String(data.guess??'').trim();
+ if(!guessExpression)throw Error('Argument ERROR');
+ const guess=math.evaluate(guessExpression,{...context,memory});
+ if(!Number.isFinite(guess)||Math.abs(guess)>=1e10)throw Error('Argument ERROR');
+ return {expression:session.source,guess,memory,changes,
+  solveFor:'X',source:session.source};
+}
+// Web Newton iteration with resumable chunks. CASIO's exact iteration
+// thresholds are not published; these are independent bounded choices.
+function iterate(fn,math,start,previous=null,steps=20){
+ if(!Number.isFinite(start)||Math.abs(start)>=1e10)throw Error('Argument ERROR');
+ let x=previous?.x??start,fx=previous?.fx??fn(x);
+ let lastStep=previous?.lastStep??Infinity,iterations=previous?.iterations??0;
+ if(!Number.isFinite(fx))throw Error('Math ERROR');
+ for(let index=0;index<steps;index++){
+  if(fx===0)return {status:'solved',value:x,residual:fx,iterations};
+  if(iterations>=100)throw Error("Can't Solve");
+  let slope;
+  try{slope=math.derivative(fn,x,1e-9)}catch{slope=NaN}
+  // The public derivative rounds small slopes to zero. Estimate those
+  // directly, narrowing the sample interval as Newton steps shrink.
+  if(slope===0){
+   const size=Math.max(1,Math.abs(x));
+   const h=Math.max(8*Number.EPSILON*size,Math.min(Math.cbrt(Number.EPSILON)*size,lastStep/8));
+   try{slope=(fn(x+h)-fn(x-h))/((x+h)-(x-h))}catch{slope=NaN}
+  }
+  const correction=Number.isFinite(slope)&&slope!==0?fx/slope:NaN;
+  // A small residual alone says nothing about distance to a root. Require
+  // convergence in X as well, and retain the absolute L-R accuracy guard.
+  const tolerance=8*Number.EPSILON*Math.max(1,Math.abs(x));
+  if((iterations>0||x-correction===x)&&Math.abs(fx)<=1e-10&&Math.abs(correction)<=tolerance){
+   return {status:'solved',value:x,residual:fx,iterations};
+  }
+  let proposal=x-correction;
+  if(!Number.isFinite(proposal)||Math.abs(proposal)>1e10)
+   proposal=x+Math.max(.1,Math.abs(x)*.1)*(fx>0?-1:1);
+  let accepted=false;
+  for(let j=0;j<22;j++){
+   const next=x+(proposal-x)*Math.pow(.5,j);
+   if(next===x)break;
+   try{
+    const candidate=fn(next);
+    if(Number.isFinite(candidate)&&Math.abs(candidate)<Math.abs(fx)){
+     lastStep=Math.abs(next-x);x=next;fx=candidate;accepted=true;break;
+    }
+   }catch{}
+  }
+  if(!accepted)throw Error("Can't Solve");
+  iterations++;
+ }
+ return {status:'continue',resume:{x,fx,lastStep,iterations},iterations};
+}
+function result(source,solution,residual,format){
+ if(!Number.isFinite(solution)||!Number.isFinite(residual))throw Error('Math ERROR');
+ const xText=format(solution),lrText=format(residual);
+ return {kind:'solve',source,value:solution,residual,
+  lines:[source,'X= '+xText,'L-R= '+lrText],
+  variable:'X'};
+}
+const api=Object.freeze({prepare,resolve,iterate,result});
+global.FreshSolveSession=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+;
+const M=self.FreshMath;
+function compute(task){
+ const {kind,data,settings}=task;
+ if(!['SOLVE','DERIVATIVE','INTEGRAL','SUM','PRODUCT'].includes(kind))throw Error('Argument ERROR');
+ const expression=String(data.expression||'').trim();
+ const parts=expression.split('=');
+ if(parts.length>2||parts.some(s=>!s.trim())||(kind!=='SOLVE'&&parts.length>1))
+  throw Error('Syntax ERROR');
+ if(kind==='SOLVE'&&!/(?:^|[^A-Za-z0-9_])X(?:$|[^A-Za-z0-9_])/.test(expression))
+  throw Error('Variable ERROR');
+ if(/\b(?:Pol|Rec|Prod|Product)\s*\(|[ΠΣ∫]|÷R|d\/dx|\b(?:Sum|Sigma|Integral|Diff)\s*\(/i.test(expression))
+  throw Error('Syntax ERROR');
+ for(const [field,source] of Object.entries(data)){
+  if(field!=='expression'&&/\b(?:Pol|Rec|Prod|Product|Sum|Sigma|Integral|Diff)\s*\(|[ΠΣ∫]|÷R|d\/dx/i.test(String(source)))
+   throw Error('Syntax ERROR');
+ }
+ const opts={...settings,memory:{...(settings.memory||{})}};
+ const number=value=>{
+  if(!String(value).trim())throw Error('Argument ERROR');
+  const n=M.evaluate(String(value),opts);
+  if(!Number.isFinite(n))throw Error('Math ERROR');
+  return n;
+ };
+ const f=x=>{
+  const scoped={...opts,memory:{...opts.memory,X:x},math:false};
+  const left=M.evaluate(parts[0],scoped);
+  return parts.length===2?left-M.evaluate(parts[1],scoped):left;
+ };
+ let value;
+ if(kind==='DERIVATIVE'){
+  const at=number(data.at);
+  value=M.derivative(M.calculusSampler(expression,f,at),at,number(data.tol));
+ }
+ if(kind==='INTEGRAL')value=M.integrate(f,number(data.a),number(data.b),number(data.tol));
+ if(kind==='SOLVE'){
+  const progress=self.FreshSolveSession.iterate(f,M,number(data.guess),data.resume||null);
+  if(progress.status==='continue')return {continue:true,resume:progress.resume,
+   iterations:progress.iterations};
+  value=progress.value;
+ }
+ if(kind==='SUM')value=M.summation(M.calculusSampler(expression,f),number(data.a),number(data.b));
+ if(kind==='PRODUCT')value=M.finiteProduct({
+  expression,a:data.a,b:data.b,step:data.step
+ },opts);
+ if(!Number.isFinite(value)||Math.abs(value)>9.999999999e99)throw Error('Math ERROR');
+ const residual=kind==='SOLVE'?f(value):null;
+ return {value,residual};
+}
+self.onmessage=function(event){
+ const {id,task}=event.data||{};
+ try{self.postMessage({id,ok:true,...compute(task)})}
+ catch(error){self.postMessage({id,ok:false,error:String(error.message||'Math ERROR')})}
+};
+
+</script>
+<script data-source="js/app.js">
 /* A new, independent browser calculator controller. No imported project code. */
 (function(){'use strict';
 const COORD=window.FreshCoordinates;
@@ -6667,7 +8701,7 @@ const INLINE=window.FreshInlineCalculus;
 if(!INLINE)throw Error('Missing inline calculus module');
 const MENUS=window.FreshMenuModel;
 if(!MENUS)throw Error('Missing model-specific CASIO menu rules');
-const M=window.FreshMath, STAT=window.FreshStatEditor, REG=window.FreshStatRegression, BASE=window.FreshBaseN, EQN=window.FreshEquation, CONST=window.FreshScientificConstants, CONV=window.FreshConversions, EQEDIT=window.FreshEquationEditor, EQEX=window.FreshEquationExact, MATRIX=window.FreshMatrixRegisters, VECTOR=window.FreshVectorRegisters, TABLE=window.FreshTable, COMPLEX=window.FreshComplex, K=window.FreshKeypad, LCD=window.FreshLCD, MODELS=window.FreshModels, STRUCT=window.FreshStructured, RESULTS=window.FreshResults, SETUP=window.FreshSetup, VIEW=window.FreshViewport, ERRORS=window.FreshErrors;
+const M=window.FreshMath, STAT=window.FreshStatEditor, REG=window.FreshStatRegression, BASE=window.FreshBaseN, EQN=window.FreshEquation, CONST=window.FreshScientificConstants, CONV=window.FreshConversions, EQEDIT=window.FreshEquationEditor, EQEX=window.FreshEquationExact, MATRIX=window.FreshMatrixRegisters, VECTOR=window.FreshVectorRegisters, TABLE=window.FreshTable, COMPLEX=window.FreshComplex, K=window.FreshKeypad, LCD=window.FreshEnhancedLCD||window.FreshLCD, MODELS=window.FreshModels, STRUCT=window.FreshStructured, RESULTS=window.FreshResults, SETUP=window.FreshSetup, VIEW=window.FreshViewport, ERRORS=window.FreshErrors;
 const LEGENDS=window.FreshLegendAudit;
 if(!LEGENDS)throw Error('Missing modifier legend audit module');
 if(!ERRORS)throw Error('Missing calculator error handling module');
@@ -6696,38 +8730,63 @@ const state={power:true,model:initialModel,mode:'COMP',editor:STRUCT.create(),vi
  matrices:MATRIX.store(),matrixEditor:null,matrixView:null,matrixParameter:null,matrixCopySource:null,vectors:VECTOR.store(),vectorEditor:null,vectorView:null,vectorParameter:null,vectorScalarInfo:null,vectorCopySource:null,statTable:null,tableData:null,tableDraft:null,constantCode:null,conversionCode:null,eqnSession:null,eqnEditor:null,baseRadix:'DEC',baseValue:0,insert:true,error:'',errorOffset:null,errorSource:'',info:'',menu:[],menuTitle:'',menuEntries:[],menuPage:0,flow:null,outputLines:[],outputPage:0,decimal:false,recording:false,keylog:[],storedInputs:[],replayDraft:null,batterySimulation:'normal',powerOffReason:null};
 // REA-068: numerical calculations run away from the UI thread.
 let numericJob=null;
+// PERF-003: retain the worker after normal completion and reuse it for subsequent jobs.
+// An actively running worker is still terminated on cancellation/timeout because a
+// CPU-bound synchronous computation cannot be interrupted by a new postMessage.
+let numericWorker=null;
+let numericRequestId=0;
 // A resolved worker promise may queue a UI callback before AC/MODE cancels it.
 // Invalidate those callbacks too, even when the Worker has already finished.
 let numericGeneration=0;
 const NUMERIC_WALL_MS=6000;
+function createNumericWorker(){
+ const embedded=typeof document!=='undefined'&&document.getElementById('numeric-worker-source');
+ if(!embedded)return new Worker('js/numeric-worker.js');
+ const url=URL.createObjectURL(new Blob([embedded.textContent],{type:'text/javascript'}));
+ try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
+}
+function discardNumericWorker(worker){
+ if(!worker)return;
+ if(numericWorker===worker)numericWorker=null;
+ worker.onmessage=null;worker.onerror=null;
+ worker.terminate();
+}
 function cancelNumeric(){
  numericGeneration++;
  if(!numericJob)return false;
  const job=numericJob;numericJob=null;
- clearTimeout(job.timer);job.worker.terminate();
+ clearTimeout(job.timer);discardNumericWorker(job.worker);
  job.reject(Error('Cancelled'));return true;
 }
 function runNumeric(kind,data){
  if(typeof Worker!=='function')return Promise.reject(Error('Worker unavailable'));
  cancelNumeric();
  return new Promise((resolve,reject)=>{
-  const worker=new Worker('js/numeric-worker.js');
-  const job={worker,reject,timer:null};numericJob=job;
-  const finish=(err,value)=>{
+  let worker=numericWorker;
+  if(!worker){
+   try{worker=createNumericWorker();numericWorker=worker}
+   catch(e){reject(Error('Worker unavailable'));return}
+  }
+  const id=++numericRequestId;
+  const job={worker,id,reject,timer:null};numericJob=job;
+  const finish=(err,value,discard=false)=>{
    if(numericJob!==job)return;
-   numericJob=null;clearTimeout(job.timer);worker.terminate();
+   numericJob=null;clearTimeout(job.timer);
+   if(discard)discardNumericWorker(worker);
    if(err)reject(Error(err));else resolve(value);
   };
   worker.onmessage=e=>{
    const result=e.data||{};
+   // Ignore late responses from older requests on a reused worker.
+   if(result.id!==id)return;
    if(result.ok)finish(null,result);else finish(result.error||'Math ERROR');
   };
-  worker.onerror=()=>finish('Math ERROR');
-  job.timer=setTimeout(()=>finish('Time Out'),NUMERIC_WALL_MS);
-  try{worker.postMessage({id:1,task:{kind,data,settings:{
+  worker.onerror=()=>finish('Math ERROR',null,true);
+  job.timer=setTimeout(()=>finish('Time Out',null,true),NUMERIC_WALL_MS);
+  try{worker.postMessage({id,task:{kind,data,settings:{
    model:state.model,angle:state.angle,format:state.format,digits:state.digits,math:state.math,
    ans:state.ans,preAns:state.preAns,memory:{...state.memory,...(data.memory||{})}
-  }}})}catch(e){finish('Argument ERROR')}
+  }}})}catch(e){finish('Argument ERROR',null,true)}
  });
 }
 const registerAllowed=name=>MODELS.hasRegister(state.model,name);
@@ -6759,30 +8818,40 @@ function setSimulatedBattery(status){
  paint();return true;
 }
 const releaseModifier=()=>{state.shift=false;state.alpha=false};
-const notify=(text,isError=false)=>{const el=$('notice');el.textContent=text;el.classList.toggle('error',isError)};
+// PERF-011: avoid unnecessary DOM text/attribute writes on unchanged state.
+function setText(el,value){
+ const next=String(value);
+ if(el.textContent!==next)el.textContent=next;
+}
+function setAttr(el,name,value){
+ const next=String(value);
+ if(el.getAttribute(name)!==next)el.setAttribute(name,next);
+}
+const notify=(text,isError=false)=>{
+ const el=$('notice');setText(el,text);
+ el.classList.toggle('error',isError);
+};
 let teachingView;
 function paint(){
  K.applyContext($('keys'),state,LEGENDS,MODELS);
- LCD.draw($('lcd'),state);
+ const lcdRenderMode=LCD.draw($('lcd'),state);
+ const renderer=lcdRenderMode==='enhanced'?'enhanced':'authentic';
+ if($('lcd').dataset.renderer!==renderer)$('lcd').dataset.renderer=renderer;
  // REA-016: derive all annunciators from current state, including
  // STO/RCL standby and history/menu replay cues.
  const flags=window.FreshIndicators.render(state,$);
- if(!$('lcd-panel').hidden){const ctx=$('lcd-large').getContext('2d');if(ctx){ctx.imageSmoothingEnabled=false;ctx.drawImage($('lcd'),0,0,$('lcd-large').width,$('lcd-large').height)}}
- $('lcd').setAttribute('aria-label',state.screen==='menu'?'LCD menu '+state.menuTitle+', page '+(state.menuPage+1)+', '+state.menu.map(x=>x.number+' '+x.label).join('; '):state.screen==='prompt'?'LCD prompt '+state.flow.title+', '+(state.flow.index+1)+' of '+state.flow.fields.length+', '+state.flow.fields[state.flow.index].label+' equals '+state.flow.buffer:state.screen==='flow-result'?'LCD result '+state.outputLines.join('; '):state.screen==='matrix-table'&&state.matrixEditor?'MATRIX editor '+state.matrixEditor.name+', '+state.matrixEditor.matrix.rows+' by '+state.matrixEditor.matrix.cols+', selected row '+(state.matrixEditor.row+1)+' column '+(state.matrixEditor.col+1)+' value '+state.matrixEditor.buffer:state.screen==='matrix-result'&&state.matrixView?'MATRIX '+state.matrixView.name+' result, '+state.matrixView.matrix.rows+' by '+state.matrixView.matrix.cols+', value '+state.matrixView.matrix.data[state.matrixView.row][state.matrixView.col]:state.screen==='conversion-code'&&state.conversionCode?'CONV code '+state.conversionCode.buffer+' of 01 to 40':state.screen==='constant-code'&&state.constantCode?'Scientific constant code '+state.constantCode.buffer+' of 01 through 40':state.screen==='table-grid'&&state.tableData?'TABLE row '+(state.tableData.row+1)+' of '+state.tableData.rows.length+', column '+state.tableData.columns[state.tableData.col]+', value '+TABLE.format(TABLE.active(state.tableData),state):state.screen==='vector-parameter'&&state.vectorParameter?'VECTOR scalar parameter for '+state.vectorParameter.name+', value '+state.vectorParameter.buffer+(state.vectorParameter.error?', '+state.vectorParameter.error:''):state.screen==='vector-scalar'?'VECTOR scalar result '+state.result+', '+(state.vectorScalarInfo||''):state.screen==='vector-table'&&state.vectorEditor?'VECTOR editor '+state.vectorEditor.name+', '+state.vectorEditor.vector.dimension+' dimensions, component '+(state.vectorEditor.index+1)+' value '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name+' result, component '+(state.vectorView.index+1)+' value '+state.vectorView.vector.data[state.vectorView.index]:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN coefficient editor, '+state.eqnEditor.type+', selected '+EQEDIT.current(state.eqnEditor)+' equals '+state.eqnEditor.buffer+', row '+(state.eqnEditor.row+1)+', column '+(state.eqnEditor.col+1):state.screen==='eqn-result'&&state.eqnSession?'EQN result '+(state.eqnSession.index+1)+' of '+state.eqnSession.solutions.length+', '+state.result:state.screen==='stat-table'&&state.statTable?'STAT data table row '+(state.statTable.row+1)+' of '+state.statTable.rows.length+', '+STAT.active(state.statTable)+' equals '+state.statTable.buffer+', '+(state.statTable.paired?'paired data':'one variable')+', frequency '+(state.statTable.frequency?'on':'off'):state.screen==='error'?'LCD error '+state.error+', press left or right to correct, or AC to cancel':'Calculator '+state.mode+', '+state.angle+', expression '+state.input+', result '+state.result);
+ setAttr($('lcd'),'aria-label',state.screen==='menu'?'LCD menu '+state.menuTitle+', page '+(state.menuPage+1)+', '+state.menu.map(x=>x.number+' '+x.label).join('; '):state.screen==='prompt'?'LCD prompt '+state.flow.title+', '+(state.flow.index+1)+' of '+state.flow.fields.length+', '+state.flow.fields[state.flow.index].label+' equals '+state.flow.buffer:state.screen==='flow-result'?'LCD result '+state.outputLines.join('; '):state.screen==='matrix-table'&&state.matrixEditor?'MATRIX editor '+state.matrixEditor.name+', '+state.matrixEditor.matrix.rows+' by '+state.matrixEditor.matrix.cols+', selected row '+(state.matrixEditor.row+1)+' column '+(state.matrixEditor.col+1)+' value '+state.matrixEditor.buffer:state.screen==='matrix-result'&&state.matrixView?'MATRIX '+state.matrixView.name+' result, '+state.matrixView.matrix.rows+' by '+state.matrixView.matrix.cols+', value '+state.matrixView.matrix.data[state.matrixView.row][state.matrixView.col]:state.screen==='conversion-code'&&state.conversionCode?'CONV code '+state.conversionCode.buffer+' of 01 to 40':state.screen==='constant-code'&&state.constantCode?'Scientific constant code '+state.constantCode.buffer+' of 01 through 40':state.screen==='table-grid'&&state.tableData?'TABLE row '+(state.tableData.row+1)+' of '+state.tableData.rows.length+', column '+state.tableData.columns[state.tableData.col]+', value '+TABLE.format(TABLE.active(state.tableData),state):state.screen==='vector-parameter'&&state.vectorParameter?'VECTOR scalar parameter for '+state.vectorParameter.name+', value '+state.vectorParameter.buffer+(state.vectorParameter.error?', '+state.vectorParameter.error:''):state.screen==='vector-scalar'?'VECTOR scalar result '+state.result+', '+(state.vectorScalarInfo||''):state.screen==='vector-table'&&state.vectorEditor?'VECTOR editor '+state.vectorEditor.name+', '+state.vectorEditor.vector.dimension+' dimensions, component '+(state.vectorEditor.index+1)+' value '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name+' result, component '+(state.vectorView.index+1)+' value '+state.vectorView.vector.data[state.vectorView.index]:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN coefficient editor, '+state.eqnEditor.type+', selected '+EQEDIT.current(state.eqnEditor)+' equals '+state.eqnEditor.buffer+', row '+(state.eqnEditor.row+1)+', column '+(state.eqnEditor.col+1):state.screen==='eqn-result'&&state.eqnSession?'EQN result '+(state.eqnSession.index+1)+' of '+state.eqnSession.solutions.length+', '+state.result:state.screen==='stat-table'&&state.statTable?'STAT data table row '+(state.statTable.row+1)+' of '+state.statTable.rows.length+', '+STAT.active(state.statTable)+' equals '+state.statTable.buffer+', '+(state.statTable.paired?'paired data':'one variable')+', frequency '+(state.statTable.frequency?'on':'off'):state.screen==='error'?'LCD error '+state.error+', press left or right to correct, or AC to cancel':'Calculator '+state.mode+', '+state.angle+', expression '+state.input+', result '+state.result);
  const faceIds={'fx-991es-plus':'fx-991ES PLUS'};
  const face=$('face');
- face.dataset.model=state.model;
- document.querySelector('.case-model-id').textContent=faceIds[state.model];
- document.querySelector('.case-model-series').textContent='NATURAL-V.P.A.M.';
- document.querySelector('.edition-mark').textContent='2nd edition';
+ if(face.dataset.model!==state.model)face.dataset.model=state.model;
+ setText(document.querySelector('.case-model-id'),faceIds[state.model]);
+ setText(document.querySelector('.case-model-series'),'NATURAL-V.P.A.M.');
+ setText(document.querySelector('.edition-mark'),'2nd edition');
 
- $('mode-label').textContent=state.mode==='BASE-N'?'BASE-N '+state.baseRadix:state.mode;$('angle-label').textContent=state.angle;$('format-label').textContent=state.format==='Fix'||state.format==='Sci'?state.format+' '+state.digits:state.format;
- $('memory-label').textContent='M = '+(state.mode==='CMPLX'&&state.complexMemory.M?COMPLEX.format(state.complexMemory.M,state.angle,state.complexFormat,state):M.format(state.memory.M,{...state,math:false}));
- $('expression-text').textContent=state.screen==='conversion-code'?'CONV 01-40: '+state.conversionCode.buffer:state.screen==='constant-code'?'CONST 01-40: '+state.constantCode.buffer:state.screen==='table-grid'&&state.tableData?'TABLE '+state.tableData.columns[state.tableData.col]+' ('+(state.tableData.row+1)+'/'+state.tableData.rows.length+')':state.screen==='vector-table'&&state.vectorEditor?'VECTOR '+state.vectorEditor.name+' ['+(state.vectorEditor.index+1)+'] = '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN '+EQEDIT.current(state.eqnEditor)+' = '+state.eqnEditor.buffer:state.screen==='eqn-result'&&state.eqnSession?'EQN '+state.eqnSession.type:state.screen==='stat-table'&&state.statTable?'STAT row '+(state.statTable.row+1)+' '+STAT.active(state.statTable)+' = '+state.statTable.buffer:state.screen==='prompt'?state.flow.fields[state.flow.index].label+' = '+state.flow.buffer:state.screen==='menu'?state.menuTitle:state.input||'Ready';$('answer-text').textContent=state.screen==='table-grid'&&state.tableData?TABLE.detail(state.tableData,state):state.screen==='flow-result'?state.outputLines.slice(state.outputPage*3,state.outputPage*3+3).join(' / '):state.result||'0';
- document.querySelectorAll('.key-unit').forEach(el=>{
-  const id=el.querySelector('button').dataset.key;
-  el.classList.toggle('lit',(id==='SHIFT'&&state.shift)||(id==='ALPHA'&&state.alpha));
- });
+ setText($('mode-label'),state.mode==='BASE-N'?'BASE-N '+state.baseRadix:state.mode);setText($('angle-label'),state.angle);setText($('format-label'),state.format==='Fix'||state.format==='Sci'?state.format+' '+state.digits:state.format);
+ setText($('memory-label'),'M = '+(state.mode==='CMPLX'&&state.complexMemory.M?COMPLEX.format(state.complexMemory.M,state.angle,state.complexFormat,state):M.format(state.memory.M,{...state,math:false})));
+ setText($('expression-text'),state.screen==='conversion-code'?'CONV 01-40: '+state.conversionCode.buffer:state.screen==='constant-code'?'CONST 01-40: '+state.constantCode.buffer:state.screen==='table-grid'&&state.tableData?'TABLE '+state.tableData.columns[state.tableData.col]+' ('+(state.tableData.row+1)+'/'+state.tableData.rows.length+')':state.screen==='vector-table'&&state.vectorEditor?'VECTOR '+state.vectorEditor.name+' ['+(state.vectorEditor.index+1)+'] = '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN '+EQEDIT.current(state.eqnEditor)+' = '+state.eqnEditor.buffer:state.screen==='eqn-result'&&state.eqnSession?'EQN '+state.eqnSession.type:state.screen==='stat-table'&&state.statTable?'STAT row '+(state.statTable.row+1)+' '+STAT.active(state.statTable)+' = '+state.statTable.buffer:state.screen==='prompt'?state.flow.fields[state.flow.index].label+' = '+state.flow.buffer:state.screen==='menu'?state.menuTitle:state.input||'Ready');setText($('answer-text'),state.screen==='table-grid'&&state.tableData?TABLE.detail(state.tableData,state):state.screen==='flow-result'?state.outputLines.slice(state.outputPage*3,state.outputPage*3+3).join(' / '):state.result||'0');
+ K.updateModifierLights($('keys'),state);
  teachingView?.refresh();
  accessView?.refresh(state);
 }
@@ -6931,6 +9000,8 @@ function advanceStatements(){
  return true;
 }
 function syncEditor(){
+ // Editing resumes cursor-follow after a SHIFT-arrow manual pan.
+ state.viewport.manualPan=false;
  state.input=STRUCT.serialize(state.editor);
  state.cursor=state.editor.path.length?state.input.length:state.editor.offset;
  const hasInlineCalculus=state.editor.root.some(n=>['derivative','integral','summation'].includes(n.type));
@@ -9011,6 +11082,9 @@ function handle(key){
   if(state.screen==='result'&&dx){
    v.resultX=Math.max(0,Math.min(Math.max(0,state.result.length-23),v.resultX+dx/4));
   }else{
+   // SHIFT + arrows are deliberate independent panning. Do not make the
+   // enhanced renderer snap back to the insertion cursor on this repaint.
+   v.manualPan=true;
    const frame=VIEW.layout(state.editor,state.screen==='result'?8:12);
    v.inputX=Math.max(0,Math.min(Math.max(0,frame.width-88),v.inputX+dx));
    const minY=Math.min(0,frame.minY-3),maxY=Math.max(0,frame.maxY-24);
@@ -9114,45 +11188,74 @@ function handle(key){
 const Teaching=window.FreshTeachingTools;
 if(!Teaching)throw Error('Missing view-only KeyLog/capture module');
 const keylogView={selected:new Set(),anchor:-1,size:19};
+// PERF-009: track rendered entry references, preserving DOM nodes across
+// appended logs and the 300-entry sliding window.
+let keylogRendered=[];
 function keylogSelectionClear(){keylogView.selected.clear();keylogView.anchor=-1}
+function makeKeylogEntry(entry,index){
+ const item=Teaching.formattedEntries([entry])[0];
+ const li=document.createElement('li');
+ const button=document.createElement('button');
+ button.type='button';button.className='keylog-entry';
+ button.textContent=item.display;
+ button.addEventListener('click',event=>{
+  // Read the current index: it changes when the oldest log entry is evicted.
+  const index=Number(button.dataset.index);
+  if(event.shiftKey&&keylogView.anchor>=0){
+   if(!event.ctrlKey&&!event.metaKey)keylogView.selected.clear();
+   const from=Math.min(keylogView.anchor,index),to=Math.max(keylogView.anchor,index);
+   for(let i=from;i<=to;i++)keylogView.selected.add(i);
+  }else if(event.ctrlKey||event.metaKey){
+   if(keylogView.selected.has(index))keylogView.selected.delete(index);
+   else keylogView.selected.add(index);
+   keylogView.anchor=index;
+  }else{
+   keylogView.selected.clear();keylogView.selected.add(index);
+   keylogView.anchor=index;
+  }
+  renderKeylog();
+ });
+ li.append(button);
+ updateKeylogEntry(li,index);
+ return li;
+}
+function updateKeylogEntry(li,index){
+ li.dataset.index=String(index);
+ const button=li.firstElementChild;
+ button.dataset.index=String(index);
+ button.setAttribute('aria-pressed',String(keylogView.selected.has(index)));
+ button.setAttribute('aria-label','Select key '+(index+1)+': '+button.textContent);
+}
 function renderKeylog(){
- const list=$('keylog-list');list.textContent='';
- const formatted=Teaching.formattedEntries(state.keylog);
- const fragment=document.createDocumentFragment();
- for(const item of formatted){
-  const li=document.createElement('li');
-  li.dataset.index=String(item.index);
-  const button=document.createElement('button');
-  button.type='button';button.className='keylog-entry';
-  button.dataset.index=String(item.index);
-  button.textContent=item.display;
-  button.setAttribute('aria-pressed',String(keylogView.selected.has(item.index)));
-  button.setAttribute('aria-label','Select key '+(item.index+1)+': '+item.display);
-  button.addEventListener('click',event=>{
-   if(event.shiftKey&&keylogView.anchor>=0){
-    if(!event.ctrlKey&&!event.metaKey)keylogView.selected.clear();
-    const from=Math.min(keylogView.anchor,item.index),to=Math.max(keylogView.anchor,item.index);
-    for(let i=from;i<=to;i++)keylogView.selected.add(i);
-   }else if(event.ctrlKey||event.metaKey){
-    if(keylogView.selected.has(item.index))keylogView.selected.delete(item.index);
-    else keylogView.selected.add(item.index);
-    keylogView.anchor=item.index;
-   }else{
-    keylogView.selected.clear();keylogView.selected.add(item.index);
-    keylogView.anchor=item.index;
+ const list=$('keylog-list'),entries=state.keylog;
+ // Detect a common suffix/prefix overlap by entry identity. For a bounded
+ // log, shifting the oldest entry keeps all subsequent DOM elements intact.
+ let removed=0;
+ if(keylogRendered.length&&entries.length){
+  const at=keylogRendered.indexOf(entries[0]);
+  if(at>=0){
+   let matches=true;
+   for(let i=0;i<Math.min(keylogRendered.length-at,entries.length);i++){
+    if(keylogRendered[at+i]!==entries[i]){matches=false;break}
    }
-   renderKeylog();
-  });
-  li.append(button);fragment.append(li);
+   removed=matches?at:keylogRendered.length;
+  }else removed=keylogRendered.length;
+ }else if(!entries.length)removed=keylogRendered.length;
+ // A completely different log requires rebuilding from scratch.
+ for(let i=0;i<removed;i++)list.firstElementChild?.remove();
+ let retained=keylogRendered.length-removed;
+ if(retained>entries.length){
+  while(retained>entries.length){list.lastElementChild?.remove();retained--}
  }
+ for(let i=0;i<retained;i++)updateKeylogEntry(list.children[i],i);
+ const fragment=document.createDocumentFragment();
+ for(let i=retained;i<entries.length;i++)
+  fragment.append(makeKeylogEntry(entries[i],i));
  list.append(fragment);
+ keylogRendered=entries.slice();
  list.style.setProperty('--keylog-size',keylogView.size+'px');
- for(const i of keylogView.selected){
-  const b=list.querySelector('button[data-index="'+i+'"]');
-  if(b)b.setAttribute('aria-pressed','true');
- }
  $('keylog-count').textContent=(state.recording?'Recording on':'Recording off')+
-  ' — '+state.keylog.length+' / '+maxEntries+' entries · '+keylogView.selected.size+' selected';
+  ' — '+entries.length+' / '+maxEntries+' entries · '+keylogView.selected.size+' selected';
  $('record-keylog').textContent=state.recording?'Stop recording':'Start recording';
 }
 function selectedKeyTrace(){
@@ -9365,7 +11468,6 @@ $('run-checks').addEventListener('click',runChecks);
 $('export-legends').addEventListener('click',()=>download('rea081-key-modifier-inventory.json',
  JSON.stringify({schema:'rea081-key-legends-v1',scope:'independent web calculator',
   manufacturerHardwareVerified:false,rows:LEGENDS.inventory(K,MODELS)},null,2),'application/json'));
-$('enlarge').addEventListener('click',()=>{$('lcd-panel').hidden=!$('lcd-panel').hidden;paint()});
 $('capture').addEventListener('click',downloadCapture);
 $('copy-lcd').addEventListener('click',copyCapture);
 $('capture-options-toggle').addEventListener('click',()=>{
@@ -9394,6 +11496,7 @@ $('export-keylog').addEventListener('click',()=>download('independent-calculator
  JSON.stringify({schema:'fresh-calculator-keylog-v2',entries:state.keylog,
   selectedIndices:[...keylogView.selected].sort((a,b)=>a-b),
   formattedTrace:selectedKeyTrace()},null,2),'application/json'));
+// Opt-in, same-origin integration with the Teaching Board calculator modal.
 // The board asks for Ans; the calculator never sends unsolicited results.
 // Only the dedicated calculator-only iframe may respond, and the requester
 // must be its same-origin parent. No mutable state or code is transferred.
@@ -9419,6 +11522,13 @@ document.addEventListener('keydown',keyboard);
 document.addEventListener('visibilitychange',()=>{if(state.power)checkInactivity()});
 markOperation();
 paint();
+// CAL-009: the initial bitmap frame is safe while the bundled LCD font
+// loads. Repaint the current state once that exact typeface is available.
+if(document.fonts&&typeof document.fonts.load==='function'&&LCD.lcdFontRequest){
+ document.fonts.load(LCD.lcdFontRequest).then(fonts=>{
+  if(fonts.length&&LCD.fontReady())paint();
+ }).catch(()=>{/* Keep the authentic, stable fallback if font loading fails. */});
+}
 window.FreshCalculator=Object.freeze({press,runChecks,loadExpression,
  legendInventory:(options)=>LEGENDS.inventory(K,MODELS,options),
  legendStatus:(key,modifier='normal',mode=state.mode,screen=state.screen,model=state.model)=>{
@@ -9440,41 +11550,13 @@ const main=$('face'), actions=document.querySelector('.face-actions');
 if(!main||!actions)return;
 const btn=(id,label)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='tool-button';b.textContent=label;actions.appendChild(b);return b;};
 const notice=message=>{const node=$('notice');if(node)node.textContent=message;};
-const popupButton=btn('popout-lcd','▣ Pop-up LCD');
 const fitButton=btn('fit-face','⛶ Fit calculator');
 const normalButton=btn('normal-face','↔ Normal size');
 const graphicButton=btn('export-graphic-keys','↓ KeyLog PNG');
 const copyGraphicButton=btn('copy-graphic-keys','▢ Copy KeyLog image');
 const idButton=btn('calculator-id','ID / QR');
 const helpButton=btn('calculator-help','? Help');
-let lcdWindow=null,frameTimer=0,fit=false,modal=null;
-function clearPopup(){
- if(frameTimer){clearInterval(frameTimer);frameTimer=0;}
- lcdWindow=null;
-}
-function paintPopup(){
- try{
-  if(!lcdWindow||lcdWindow.closed){clearPopup();return;}
-  const source=$('lcd'),dest=lcdWindow.document.getElementById('remote-lcd');
-  if(!dest||!source)return;
-  if(dest.width!==source.width)dest.width=source.width;
-  if(dest.height!==source.height)dest.height=source.height;
-  const ctx=dest.getContext('2d');
-  if(ctx){ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,dest.width,dest.height);ctx.drawImage(source,0,0);}
-  dest.setAttribute('aria-label',source.getAttribute('aria-label')||'LCD display');
- }catch(e){clearPopup();}
-}
-function openPopup(){
- if(lcdWindow&&!lcdWindow.closed){lcdWindow.focus();paintPopup();return;}
- const w=window.open('','calculator-lcd','width=760,height=330,resizable=yes,scrollbars=yes');
- if(!w){$('lcd-panel').hidden=false;notice('Pop-ups blocked. Enlarged LCD shown on this page.');return;}
- lcdWindow=w;
- w.document.open();
- w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Calculator LCD</title><style>body{margin:0;background:#25313a;color:#f2f5f6;font:16px Arial;padding:16px}canvas{width:100%;height:auto;image-rendering:pixelated;background:#d9e5d7;display:block}main{max-width:900px;margin:auto}p{font-size:13px}button{font:inherit}</style></head><body><main><h1>Calculator LCD — view only</h1><canvas id="remote-lcd" width="960" height="310" role="img"></canvas><p>Resize this window or use browser zoom to enlarge the display. Calculations remain in the original window.</p><button id="close-lcd" onclick="window.close()">Close LCD</button></main></body></html>');
- w.document.close();
- paintPopup();frameTimer=setInterval(paintPopup,100);
-}
-popupButton.addEventListener('click',openPopup);
+let fit=false,modal=null;
 function fitFace(){
  fit=true;const available=Math.max(190,window.innerHeight-180);
  const width=Math.min(470,Math.floor(available*274/580),Math.max(190,window.innerWidth-34));
@@ -9599,7 +11681,7 @@ idButton.addEventListener('click',idView);
 window.FreshEmulatorExtras=Object.freeze({openId:idView});
 function helpView(){
  const wrap=document.createElement('div');
- const p=document.createElement('p');p.textContent='Independent fx-991ES PLUS (2nd edition) educational simulator. Not affiliated with or certified by CASIO. Calculator commands use the 50-key keypad. Pop-up, PNG export and KeyLog are web teaching tools, not hardware features.';
+ const p=document.createElement('p');p.textContent='Independent fx-991ES PLUS (2nd edition) educational simulator. Not affiliated with or certified by CASIO. Calculator commands use the 50-key keypad. PNG export and KeyLog are web teaching tools, not hardware features.';
  wrap.appendChild(p);
  const links=[
  ['Official calculator manual','https://support.casio.com/global/en/calc/manual/fx-570ESPLUS_991ESPLUS_en/'],
@@ -9613,7 +11695,7 @@ function helpView(){
  wrap.appendChild(details);showDialog('Help / About',wrap);
 }
 helpButton.addEventListener('click',helpView);
-window.FreshEmulatorExtras=Object.freeze({openId:idView,openHelp:helpView,openPopout:openPopup,renderKeylog:renderGraphic});
+window.FreshEmulatorExtras=Object.freeze({openId:idView,openHelp:helpView,renderKeylog:renderGraphic});
 })();
 </script>
     <script type="application/json" id="capability-manifest">

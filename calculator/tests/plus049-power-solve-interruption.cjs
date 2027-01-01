@@ -23,10 +23,10 @@ const workers=[],activeTimers=new Map(),events=[],rendered=[],errors=[];
 let seq=0;
 class ControlledWorker {
  constructor(url){this.url=url;this.terminated=false;workers.push(this)}
- postMessage(data){this.request=data}
+ postMessage(data){this.request=data;this.deliver=this.onmessage}
  terminate(){this.terminated=true}
- success(value,residual=0){this.onmessage({data:{id:1,ok:true,value,residual}})}
- failure(error){this.onmessage({data:{id:1,ok:false,error}})}
+ success(value,residual=0){this.deliver({data:{id:this.request.id,ok:true,value,residual}})}
+ failure(error){this.deliver({data:{id:this.request.id,ok:false,error}})}
 }
 const state={
  power:true,mode:'COMP',model:'fx-991es-plus',screen:'edit',
@@ -127,10 +127,15 @@ async function main(){
  const w7=workers.at(-1);
  await flush();
  A.equal(rendered.length,1,'stale SUM rendered after OFF/ON');
+ // A stale ID delivered to the currently installed handler must also be ignored.
+ w7.deliver({data:{id:w7.request.id-1,ok:true,value:999}});
+ await flush();
+ A.equal(rendered.length,1,'old worker ID was accepted on reuse');
  w7.success(6);await flush();
  A.deepEqual(rendered.at(-1),{value:6,source:'after-restart'});
  A.equal(errors.length,0);
- A.ok(workers.every(w=>w.terminated),'worker not terminated');
+ A.equal(w7,w6,'completed worker should be reused');
+ A.deepEqual(workers.filter(w=>!w.terminated),[w7],'only the reusable worker survives');
  A.equal(activeTimers.size,0,'worker timeout leak');
  A.ok(events.includes('clearTransientDisplay'));
  A.ok(events.includes('markOperation'));

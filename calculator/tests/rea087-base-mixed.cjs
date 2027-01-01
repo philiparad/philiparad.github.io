@@ -9,7 +9,7 @@ const path=require('node:path');
 const B=require('../js/base-n.js');
 let count=0;
 function test(name,fn){try{fn();count++}catch(e){e.message=name+': '+e.message;throw e}}
-const models=['fx-991es','fx-991es-plus','fx-991es-plus-c'];
+const models=['fx-991es-plus'];
 for(const model of models){
  for(const [expression,base,expected] of [
   ['d:10+h:FF+b:101+o:7','DEC',277n],
@@ -75,7 +75,7 @@ test('base mode routes SHIFT+3 to multipage menu and maintains display radix',()
  assert.match(handler,/BASE\.BASES\[activeRadix\]/);
  assert.match(handler,/activeRadix==='HEX'/);
  const calc=app.slice(app.indexOf('function baseCalculate(){'),app.indexOf('function baseLogicMenu(){'));
- assert.match(calc,/BASE\.evaluate\(expression,state\.baseRadix,state\.model\)/);
+ assert.match(calc,/BASE\.evaluate\(expression,state\.baseRadix,state\.model,state\.ans\)/);
  assert.match(calc,/BASE\.format\(n,state\.baseRadix,state\.model\)/);
 });
 test('native menu supports page up/down and AC cancellation without evaluation',()=>{

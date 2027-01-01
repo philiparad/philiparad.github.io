@@ -15,7 +15,7 @@ function matrix(s,expr,want){
  assert.ok(result&&result.data);result.data.flat().forEach((v,i)=>close(v,want[i]));
  assert.deepEqual(result.data,s.MatAns.data);
 }
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  const s=setup();
  for(const [expr,want] of [
   ['MatA+MatB',[6,8,10,12]],['MatA-MatB',[-4,-4,-4,-4]],
@@ -71,16 +71,16 @@ test('controller expression calculation and result chaining',()=>{
   'MATRIX.expression(state.matrices,source)',
   "state.screen==='matrix-expression'",
   "matrixExpressionInput(state.matrixView.name+chaining[key])",
-  "matrixShow('MatAns',result)","label:'Expression'"]){
+  "matrixShow('MatAns',result)","function matrixExpressionInput("]){
   assert.ok(s.includes(fragment),fragment);
  }
 });
 test('controller symbols, cancel and edit',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
- const start=s.indexOf('function matrixExpressionSymbols(){');
+ const start=s.indexOf('function matrixMenu(){');
  const stop=s.indexOf('function matrixResultHandle(key){',start);
  const b=s.slice(start,stop);
- for(const x of ['MatA','MatB','MatC','MatAns','det(','Trn(','Abs(',
+ for(const x of ['MATRIX.NAMES.map','MatAns','det(','Trn(',
   "key==='AC'","key==='DEL'","state.shift&&key==='4'"])
   assert.ok(b.includes(x),x);
 });

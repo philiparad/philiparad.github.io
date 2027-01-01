@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """REA-100: deterministic standalone source and release integrity tests."""
+import base64
 import importlib.util
 import json
 from pathlib import Path
@@ -25,7 +26,7 @@ class StandaloneReleaseTests(unittest.TestCase):
         embedded=re.findall(r'<script data-source="(js/[^"]+\.js)">',bundle)
         self.assertEqual(external,embedded)
         self.assertEqual(len(external),len(set(external)))
-        self.assertEqual(len(external),41)
+        self.assertEqual(len(external),42)
 
     def test_all_embedded_sources_match_verbatim(self):
         bundle=builder.OUTPUT.read_text(encoding="utf-8")
@@ -39,11 +40,29 @@ class StandaloneReleaseTests(unittest.TestCase):
                 self.assertEqual(bundle[start+len(anchor):end],
                                  builder.source_file(source).rstrip("\n"))
 
+    def test_deferred_versioned_scripts(self):
+        for tag in ['<script defer src="js/app.js?v=1"></script>',
+                    '<script src="js/app.js?token=a&v=2" defer></script>']:
+            self.assertEqual(builder.SCRIPT.findall(tag), ["js/app.js"])
+        for src in ["https://example.org/a.js", "js/../escape.js", "js/main.css"]:
+            self.assertFalse(builder.SCRIPT.findall(f'<script src="{src}"></script>'))
+
+    def test_embedded_worker(self):
+        html = builder.OUTPUT.read_text(encoding="utf-8")
+        worker = html.split('id="numeric-worker-source">')[1].split('</script>')[0]
+        self.assertNotIn('importScripts(', worker)
+        self.assertIn('self.onmessage=', worker)
+        for name in ['math-engine.js', 'solve-session.js']:
+            self.assertIn(builder.source_file("js/"+name), worker)
+
     def test_css_matches_canonical(self):
         bundle=builder.OUTPUT.read_text(encoding="utf-8")
         start='<style data-source="styles.css">\n'
         self.assertEqual(bundle.count(start),1)
-        self.assertIn(start+builder.source_file("styles.css").rstrip("\n")+
+        font = (ROOT.parent/"fonts"/"Roboto-Medium-webfont.woff").read_bytes()
+        css = builder.source_file("styles.css").replace("../fonts/Roboto-Medium-webfont.woff",
+            "data:font/woff;base64,"+base64.b64encode(font).decode("ascii"))
+        self.assertIn(start+css.rstrip("\n")+
                       "\n</style>",bundle)
 
     def test_embedded_public_capabilities_are_canonical(self):

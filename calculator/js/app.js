@@ -52,6 +52,12 @@ let numericRequestId=0;
 // Invalidate those callbacks too, even when the Worker has already finished.
 let numericGeneration=0;
 const NUMERIC_WALL_MS=6000;
+function createNumericWorker(){
+ const embedded=typeof document!=='undefined'&&document.getElementById('numeric-worker-source');
+ if(!embedded)return new Worker('js/numeric-worker.js');
+ const url=URL.createObjectURL(new Blob([embedded.textContent],{type:'text/javascript'}));
+ try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
+}
 function discardNumericWorker(worker){
  if(!worker)return;
  if(numericWorker===worker)numericWorker=null;
@@ -71,7 +77,7 @@ function runNumeric(kind,data){
  return new Promise((resolve,reject)=>{
   let worker=numericWorker;
   if(!worker){
-   try{worker=new Worker('js/numeric-worker.js');numericWorker=worker}
+   try{worker=createNumericWorker();numericWorker=worker}
    catch(e){reject(Error('Worker unavailable'));return}
   }
   const id=++numericRequestId;

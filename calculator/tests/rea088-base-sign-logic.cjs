@@ -9,7 +9,7 @@ const fs=require('node:fs'),path=require('node:path');
 const BASE=require('../js/base-n.js');
 let count=0;
 function test(name,callback){try{callback();count++}catch(e){e.message=name+': '+e.message;throw e}}
-const models=['fx-991es','fx-991es-plus','fx-991es-plus-c'];
+const models=['fx-991es-plus'];
 for(const model of models){
  const binaries=[
   ['1010 and 1100','BIN',8n],

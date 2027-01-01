@@ -23,7 +23,10 @@ const SHIFT_EDITOR=new Set(['INTEGRAL','LOGBASE','FRAC','SQRT','SQUARE','POWER',
 const SHIFT_RESULT=new Set(['SD','ENG','DMS']);
 const GLOBAL_SHIFT=new Set(['AC','MODE','RCL','DEL','7','8','9','1','2','3','4','5','6','CALC','ANS','MPLUS']);
 const SHIFT_MENUS=Object.freeze({'1':'STAT','2':'CMPLX','3':'BASE-N','4':'MATRIX','5':'VECTOR'});
-function legend(key,modifier){
+function legend(key,modifier,screen){
+ // Use captions above blank top-row caps on known calculator screens.
+ // Future screens keep the physical-label fallback until their controls are mapped.
+ if(modifier==='normal'&&key.group==='top'&&SCREENS.includes(screen))return key.id;
  // Top-row and d-pad 'alpha' metadata in the physical geometry describes
  // their key group, not an ALPHA legend (REA-070 legacy key shape).
  if(modifier==='ALPHA'&&(key.group==='top'||key.group==='dpad'))return '';
@@ -31,19 +34,19 @@ function legend(key,modifier){
  return modifier==='SHIFT'?key.shift:modifier==='ALPHA'?key.alpha:key.label;
 }
 function context(key,modifier,mode,screen,model,supports){
- const label=legend(key,modifier);
+ const label=legend(key,modifier,screen);
  if(screen==='edit'||screen==='result'){
   if(modifier==='SHIFT'&&['LEFT','RIGHT','UP','DOWN'].includes(key.id))
    return {status:'unlabelled-control',reason:'Viewport pan uses SHIFT with directional control'};
  }
  if(!label)return {status:'unlabelled',reason:'No printed legend for this model'};
- if(key.id==='SHIFT'||key.id==='ALPHA'){
-  return {status:modifier==='normal'?'available':'blocked',reason:'Modifier key state is handled separately'};
- }
  if(screen==='calculating')return {status:key.id==='AC'||key.id==='MODE'||key.id==='ON'?
   'available':'blocked',reason:'Numerical worker running'};
  if(screen==='error')return {status:key.id==='AC'||key.id==='LEFT'||key.id==='RIGHT'?
   'available':'blocked',reason:'Error recovery only'};
+ if(key.id==='SHIFT'||key.id==='ALPHA'){
+  return {status:modifier==='normal'?'available':'blocked',reason:'Modifier key state is handled separately'};
+ }
  if(screen!=='edit'&&screen!=='result'){
   if(modifier==='ALPHA'&&screen==='prompt'){
    if(['NEG','DMS','HYP','SIN','COS','TAN','LP','RP','MPLUS','ENG','EXP','CALC','DOT','FRAC'].includes(key.id))
@@ -132,7 +135,7 @@ function classify(key,modifier,mode,screen,model,supports){
   context(key,modifier,mode,screen,model,supports):
   {status:'blocked',reason:'Mode '+mode+' is not supported by '+model};
  return Object.freeze({model,mode,screen,key:key.id,modifier,
-  legend:legend(key,modifier)||'',status:r.status,reason:r.reason});
+  legend:legend(key,modifier,screen)||'',status:r.status,reason:r.reason});
 }
 function inventory(keypad,profiles,options={}){
  const models=options.models||MODELS,modes=options.modes||MODES,

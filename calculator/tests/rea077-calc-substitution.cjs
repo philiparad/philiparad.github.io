@@ -16,31 +16,31 @@ function ctx(mode='COMP'){
   complexAns:{re:0,im:0},complexMemory:{},complexFormat:'rectangular',
   memory:{A:0,B:0,C:0,D:0,E:0,F:0,X:0,Y:0,M:0}};
 }
-function execute(source,inputs,model='fx-991es-plus-c',mode='COMP',context=ctx(mode)){
+function execute(source,inputs,model='fx-991es-plus',mode='COMP',context=ctx(mode)){
  const session=C.prepare(source,MODELS.registers(model),mode,context.memory);
  return {session,result:C.evaluate(session,inputs,context)};
 }
 test('scans two registers in appearance order',()=>{
- assert.deepEqual(C.scan('3A+B',MODELS.registers('fx-991es')),['A','B']);
+ assert.deepEqual(C.scan('3A+B',MODELS.registers('fx-991es-plus')),['A','B']);
 });
 test('deduplicates repeated references',()=>{
- assert.deepEqual(C.scan('X*X+Y+X',MODELS.registers('fx-991es')),['X','Y']);
+ assert.deepEqual(C.scan('X*X+Y+X',MODELS.registers('fx-991es-plus')),['X','Y']);
 });
 test('ignores built-ins and function names',()=>{
- assert.deepEqual(C.scan('sin(X)+cos(Y)+pi+Ans+e+exp(X)',MODELS.registers('fx-991es')),['X','Y']);
+ assert.deepEqual(C.scan('sin(X)+cos(Y)+pi+Ans+e+exp(X)',MODELS.registers('fx-991es-plus')),['X','Y']);
 });
-test('allows original M independent memory register',()=>{
- assert.deepEqual(C.scan('M+A+M',MODELS.registers('fx-991es')),['M','A']);
+test('allows PLUS M independent memory register',()=>{
+ assert.deepEqual(C.scan('M+A+M',MODELS.registers('fx-991es-plus')),['M','A']);
 });
-test('original rejects E or F',()=>{
- assert.throws(()=>C.prepare('A+E',MODELS.registers('fx-991es')),/Variable ERROR/);
- assert.throws(()=>C.prepare('F+2',MODELS.registers('fx-991es')),/Variable ERROR/);
+test('PLUS rejects undefined Q in either position',()=>{
+ assert.throws(()=>C.prepare('A+Q',MODELS.registers('fx-991es-plus')),/Variable ERROR/);
+ assert.throws(()=>C.prepare('Q+2',MODELS.registers('fx-991es-plus')),/Variable ERROR/);
 });
 test('PLUS accepts E and F',()=>{
  assert.deepEqual(C.prepare('E+F',MODELS.registers('fx-991es-plus')).names,['E','F']);
 });
 test('CALC uses referenced variable names as prompt fields',()=>{
- const s=C.prepare('3A+B',MODELS.registers('fx-991es'), 'COMP',{A:1,B:2});
+ const s=C.prepare('3A+B',MODELS.registers('fx-991es-plus'), 'COMP',{A:1,B:2});
  assert.deepEqual(s.fields,[{id:'A',label:'A?',value:'1'},{id:'B',label:'B?',value:'2'}]);
 });
 test('manual first evaluation 3A+B gives 25',()=>{
@@ -84,52 +84,52 @@ test('equation input A=B+C prompts B and C',()=>{
 });
 test('invalid input rejected before source memory touched',()=>{
  const context=ctx(),prior=JSON.stringify(context.memory);
- assert.throws(()=>execute('A+B',{A:'12',B:'sqrt(-1)'},'fx-991es','COMP',context));
+ assert.throws(()=>execute('A+B',{A:'12',B:'sqrt(-1)'},'fx-991es-plus','COMP',context));
  assert.equal(JSON.stringify(context.memory),prior);
 });
 test('division failure rejected without source-memory changes',()=>{
  const context=ctx(),prior=JSON.stringify(context.memory);
- assert.throws(()=>execute('A/(B-B)',{A:'4',B:'2'},'fx-991es','COMP',context));
+ assert.throws(()=>execute('A/(B-B)',{A:'4',B:'2'},'fx-991es-plus','COMP',context));
  assert.equal(JSON.stringify(context.memory),prior);
 });
 test('missing prompted field rejected',()=>{
- assert.throws(()=>execute('A+B',{A:'2'},'fx-991es'),/Variable ERROR: B/);
+ assert.throws(()=>execute('A+B',{A:'2'},'fx-991es-plus'),/Variable ERROR: B/);
 });
 test('empty prompt rejected',()=>{
- assert.throws(()=>execute('A+B',{A:'',B:'1'},'fx-991es'),/Syntax ERROR/);
+ assert.throws(()=>execute('A+B',{A:'',B:'1'},'fx-991es-plus'),/Syntax ERROR/);
 });
 test('negative substitution value',()=>{
  const {result}=execute('A^2+B',{A:'-3',B:'2'});
  assert.equal(result.value,11);
 });
 test('unknown expression identifier raises error',()=>{
- assert.throws(()=>C.prepare('Ghost(X)',MODELS.registers('fx-991es')),/Variable ERROR/);
+ assert.throws(()=>C.prepare('Ghost(X)',MODELS.registers('fx-991es-plus')),/Variable ERROR/);
 });
 test('CALC rejects unsupported modes',()=>{
- assert.throws(()=>C.prepare('X+2',MODELS.registers('fx-991es'),'STAT'),/Argument ERROR/);
+ assert.throws(()=>C.prepare('X+2',MODELS.registers('fx-991es-plus'),'STAT'),/Argument ERROR/);
 });
 test('CALC rejects malformed multistatement source',()=>{
- assert.throws(()=>execute('X+:Y',{X:'1',Y:'2'},'fx-991es'), /Syntax ERROR/);
+ assert.throws(()=>execute('X+:Y',{X:'1',Y:'2'},'fx-991es-plus'), /Syntax ERROR/);
 });
 test('CALC complex A+Bi',()=>{
- const {session,result}=execute('A+Bi',{A:'sqrt(3)',B:'1'},'fx-991es-plus-c','CMPLX');
+ const {session,result}=execute('A+Bi',{A:'sqrt(3)',B:'1'},'fx-991es-plus','CMPLX');
  assert.deepEqual(session.names,['A','B']);
  assert.ok(Math.abs(result.value.re-Math.sqrt(3))<1e-12);
  assert.equal(result.value.im,1);
 });
 test('CALC complex replay with new inputs',()=>{
- const {result}=execute('A+Bi',{A:'1',B:'sqrt(3)'},'fx-991es-plus-c','CMPLX');
+ const {result}=execute('A+Bi',{A:'1',B:'sqrt(3)'},'fx-991es-plus','CMPLX');
  assert.equal(result.value.re,1);
  assert.ok(Math.abs(result.value.im-Math.sqrt(3))<1e-12);
 });
 test('CALC complex source display command',()=>{
- const {result}=execute('A+Bi►r∠θ',{A:'sqrt(3)',B:'1'},'fx-991es-plus-c','CMPLX');
+ const {result}=execute('A+Bi►r∠θ',{A:'sqrt(3)',B:'1'},'fx-991es-plus','CMPLX');
  assert.equal(result.formatOverride,'polar');
  assert.equal(result.value.im,1);
 });
 test('CALC leaves context complex memory unchanged until caller commits',()=>{
  const context=ctx('CMPLX'),initial=JSON.stringify(context.complexMemory);
- execute('A+Bi',{A:'2',B:'1'},'fx-991es-plus-c','CMPLX',context);
+ execute('A+Bi',{A:'2',B:'1'},'fx-991es-plus','CMPLX',context);
  assert.equal(JSON.stringify(context.complexMemory),initial);
 });
 test('frontend uses per-variable CALC form',()=>{
@@ -144,10 +144,10 @@ test('frontend uses per-variable CALC form',()=>{
 test('frontend registers module before app',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const a=html.indexOf('src="js/calc-substitution.js"');
- const b=html.indexOf('src="js/app.js"');
+ const b=html.indexOf('src="js/app.js');
  assert.ok(a>0&&b>a);
 });
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  test(model+' calculator contains legal X and Y prompts',()=>{
   const s=C.prepare('2X+3Y',MODELS.registers(model));
   assert.deepEqual(s.names,['X','Y']);

@@ -167,3 +167,22 @@ Open the calculator in its own tab. Focus the case or a key and press **?** to o
 On narrow or short screens, scroll vertically to reach the lower controls. The embedded calculator and dedicated `?key=calculator` view retain their existing sizing and keyboard behavior. To check the explanations, calculate 70! or generate a TABLE from 0 to 30 with Step 1. Change Step to 2 to see the hint disappear. The notes explain existing limits and leave the LCD and arithmetic unchanged.
 
 Run `node calculator/tests/audit133/phase22.cjs` and `python -X utf8 calculator/tests/audit133/phase22_keypad.py ../phase22-keypad` from the repository root. The Edge suite checks both builds with touch input, keyboard navigation, modal focus, live text, error recovery, responsive sizing and iframe isolation. Actual speech output and physical devices require separate hands-on verification.
+
+## Phase 23 Standalone release and legacy coverage
+
+The modular page is authoritative. From the repository root, run the following commands with Node, Python 3, Edge and Playwright installed. Use a new output directory for each audit.
+
+```text
+python -X utf8 calculator/tools/build_standalone.py --write
+python -X utf8 calculator/tools/build_standalone.py --check
+python -B -X utf8 calculator/tests/test_rea100_standalone.py
+python -X utf8 calculator/tests/audit133/legacy.py ../phase23-legacy
+python -X utf8 calculator/tests/audit133/run.py ../phase23-main
+python -X utf8 calculator/tests/audit133/phase23_standalone.py ../phase23-main/results.json ../phase23-offline.json
+```
+
+The builder preserves ordered classic scripts, strips query strings only when resolving local filenames and embeds the CSS, WOFF, capabilities and numerical worker with its ordered imports. The modular calculator still uses its separate worker file. The standalone uses a Blob worker. Regenerate after any change to those sources. The offline test copies only the HTML to a temporary directory, blocks external requests and compares the 132 LCD hashes, accessible labels and notices against a fresh modular run in the same browser.
+
+The legacy runner still executes the original 87 jobs. Model checks now target the single fx-991ES PLUS profile, including its eight modes, nine registers and 2014 catalog. The historical capture plan is preserved. Its PLUS records are checked against the public manifest. The worker harness checks request IDs, reuse, cancellation and late replies. Run `calculator/tests/plus050-power-numeric-browser.py` and `calculator/tests/rea100_browser_parity.py` with Python for the supplemental browser tests. Set `CALC_BROWSER_CHANNEL=msedge` to select Edge and `PLUS050_CAPTURE_DIR` to choose the capture folder.
+
+The former ES and PLUS C commands are outside the active profile. REA-084 and REA-101 through REA-104 retain numerical reference data for normal probabilities and standardized values. They now exercise the calculator’s integration, arithmetic and STAT summary paths and check rejection of unsupported commands. The adapter in `normal-integrals.cjs` is test-only. These checks do not certify a Distr menu or P/Q/R command support. REA-085 and REA-086 exercise the active STAT menu results, weighted estimates and regression APIs. The previous fixtures remain available at Git revision `5a84f50`. Physical device verification remains separate.

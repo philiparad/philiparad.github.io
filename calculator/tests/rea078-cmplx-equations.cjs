@@ -16,7 +16,7 @@ function test(name,fn){
 function close(a,b,tol=1e-10){
  assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),a+' != '+b);
 }
-function context(model='fx-991es-plus-c',mode='CMPLX'){
+function context(model='fx-991es-plus',mode='CMPLX'){
  return {model,mode,math:M,complex:Z,angle:'DEG',ans:0,preAns:0,
   complexAns:{re:0,im:0},preComplexAns:{re:0,im:0},
   memory:{A:0,B:0,C:0,D:0,E:0,F:0,M:0,X:0,Y:0},
@@ -76,16 +76,16 @@ test('complex numerator denominator arithmetic',()=>{
  close(out.value.re,3);close(out.value.im,-1);
 });
 test('complex formula can include literal i',()=>result('A+i',{A:'2'},2,1));
-test('original model supports CMPLX A and B',()=>{
- const cfg=context('fx-991es');
+test('PLUS model supports CMPLX A and B',()=>{
+ const cfg=context('fx-991es-plus');
  const {out}=run('A+Bi',{A:'1',B:'2'},cfg);
  close(out.value.re,1);close(out.value.im,2);
 });
-test('original model rejects unsupported E output equality label',()=>{
- assert.throws(()=>C.prepare('E=A+B',MODELS.registers('fx-991es'),'CMPLX'),/Variable ERROR: E/);
+test('PLUS model rejects unsupported Q output equality label',()=>{
+ assert.throws(()=>C.prepare('Q=A+B',MODELS.registers('fx-991es-plus'),'CMPLX'),/Syntax ERROR/);
 });
-test('original model rejects unsupported E on right side',()=>{
- assert.throws(()=>C.prepare('A=E+B',MODELS.registers('fx-991es'),'CMPLX'),/Variable ERROR: E/);
+test('PLUS model rejects unsupported Q on right side',()=>{
+ assert.throws(()=>C.prepare('A=Q+B',MODELS.registers('fx-991es-plus'),'CMPLX'),/Variable ERROR: Q/);
 });
 test('PLUS profile accepts E equation label',()=>{
  const {session,out}=run('E=A+B',{A:'1',B:'2'});
@@ -155,19 +155,19 @@ test('empty complex prompt rejected',()=>{
  assert.throws(()=>run('A+Bi',{A:'1',B:''}),/Syntax ERROR/);
 });
 test('invalid equality with compound left expression fails',()=>{
- assert.throws(()=>C.prepare('A+B=C',MODELS.registers('fx-991es-plus-c'),'CMPLX'),/Syntax ERROR/);
+ assert.throws(()=>C.prepare('A+B=C',MODELS.registers('fx-991es-plus'),'CMPLX'),/Syntax ERROR/);
 });
 test('invalid equality with multiple equals fails',()=>{
- assert.throws(()=>C.prepare('A=B=C',MODELS.registers('fx-991es-plus-c'),'CMPLX'),/Syntax ERROR/);
+ assert.throws(()=>C.prepare('A=B=C',MODELS.registers('fx-991es-plus'),'CMPLX'),/Syntax ERROR/);
 });
 test('unsupported CALC mode throws',()=>{
- assert.throws(()=>C.prepare('A+Bi',MODELS.registers('fx-991es-plus-c'),'EQN'),/Argument ERROR/);
+ assert.throws(()=>C.prepare('A+Bi',MODELS.registers('fx-991es-plus'),'EQN'),/Argument ERROR/);
 });
 test('unknown expression register fails',()=>{
- assert.throws(()=>C.prepare('A+T',MODELS.registers('fx-991es-plus-c'),'CMPLX'),/Variable ERROR: T/);
+ assert.throws(()=>C.prepare('A+T',MODELS.registers('fx-991es-plus'),'CMPLX'),/Variable ERROR: T/);
 });
 test('CMPLX display format command is ignored during scanner pass',()=>{
- const names=C.prepare('A+Bi►r∠θ',MODELS.registers('fx-991es-plus-c'),'CMPLX').names;
+ const names=C.prepare('A+Bi►r∠θ',MODELS.registers('fx-991es-plus'),'CMPLX').names;
  assert.deepEqual(names,['A','B']);
 });
 test('CMPLX explicit format applies to last statement',()=>{
@@ -200,7 +200,7 @@ test('ALPHA CALC inserts an equation equal sign',()=>{
  const code=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  assert.match(code,/if\(key==='CALC'\)return insert\('='/);
 });
-test('CMPLX evaluation propagates original model',()=>{
+test('CMPLX evaluation propagates PLUS model',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../js/calc-substitution.js'),'utf8');
  assert.match(source,/preAns:context\.preComplexAns\|\|0,model:context\.model/);
 });

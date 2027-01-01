@@ -15,9 +15,12 @@ function test(name,fn){try{fn();checks++}catch(e){e.message=name+': '+e.message;
 test('unchanged public schema',()=>assert.equal(manifest.schema,'fx991-rea008-capability-gate-v1'));
 test('versioned evidence plan schema',()=>assert.equal(plan.schema,'fx991-rea099-evidence-plan-v1'));
 test('source-only parity state',()=>assert.equal(manifest.policy.parity_claims_allowed,false));
-test('25 public feature records',()=>assert.equal(manifest.features.length,25));
+test('PLUS public feature records',()=>assert.equal(manifest.features.length,22));
+for(const feature of manifest.features)assert.deepEqual(feature.models,['fx-991es-plus']);
+// The historical evidence plan also covers retired editions.
+const activeCases=plan.cases.filter(c=>c.model_id==='fx-991es-plus');
 test('capture plan covers every feature/model pair',()=>assert.equal(
- plan.cases.length,manifest.features.reduce((a,f)=>a+f.models.length,0)));
+ activeCases.length,manifest.features.reduce((a,f)=>a+f.models.length,0)));
 const ids=new Set();
 for(const feature of manifest.features){
  test(feature.id+' unique ID',()=>{assert.ok(!ids.has(feature.id));ids.add(feature.id)});

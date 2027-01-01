@@ -8,7 +8,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const R=require('../js/stat-regression.js');
 const E=require('../js/stat-editor.js');
-const P=require('../js/stat-parameters.js');
+require('../js/number-format.js');
 let passed=0;
 function check(name,fn){try{fn();passed++}catch(e){e.message=name+': '+e.message;throw e}}
 function near(actual,expected,tol=2e-10){
@@ -113,11 +113,10 @@ check('source retains STAT controller and parameter resolver wiring',()=>{
  assert.ok(html.indexOf('js/stat-regression.js')>=0);
  assert.ok(html.indexOf('js/stat-regression.js')<html.indexOf('js/app.js'));
 });
-check('model-specific xHat1 xHat2 and cancel paths remain',()=>{
+check('distinct and repeated estimates use the PLUS estimate screen',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
- const block=app.slice(app.indexOf('function originalStatEstimate('),app.indexOf('function statMenu(){'));
- assert.match(block,/item\.root>=results\.length/);
- assert.match(block,/stat-original-estimate/);
- assert.match(app,/releaseModifier\(/);
+ assert.match(app,/out\.length===2&&out\[0\]===out\[1\]/);
+ assert.match(app,/if\(repeated\)lines\.push\('Repeated root'\)/);
+ assert.match(app,/out\.length>1\?i\+1/);
 });
 console.log('REA-086 PASS '+passed+' source-level regression checks; physical reference and browser traces pending');

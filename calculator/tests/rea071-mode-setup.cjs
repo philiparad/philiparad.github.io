@@ -44,13 +44,13 @@ for(const model of Object.keys(PROFILES.profiles)){
 eq(SETUP.options('mthio').map(x=>[x.key,x.value]),[['1','matho'],['2','lineo']],'MthIO submenu numbering');
 eq(SETUP.options('norm').map(x=>[x.key,x.value]),[['1','norm1'],['2','norm2']],'Norm submenu numbering');
 eq(SETUP.options('stat').map(x=>[x.key,x.value]),[['1','on'],['2','off']],'STAT FREQ submenu numbering');
-eq(SETUP.options('table').map(x=>[x.key,x.value]),[['1','single'],['2','double']],'C TABLE submenu numbering');
+eq(SETUP.options('table').map(x=>[x.key,x.value]),[],'no dual TABLE option on PLUS');
 eq(SETUP.options('disp').map(x=>[x.key,x.value]),[['1','dot'],['2','comma']],'Disp submenu numbering');
 const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
 new Function(app);
 ok(app.includes('SETUP.entries(state.model).map'),'UI uses model-specific numbered SETUP pages');
 ok(app.includes('MENUS.modeEntries(state.model).map'),'UI uses model-specific numbered MODE pages');
 ok(app.includes("if(!SETUP.setting(state.model,id))throw Error('Argument ERROR')"),'unsupported settings rejected');
-ok(app.includes("state.menuKind==='mode'||state.menuKind==='setup'"),'printed local key used in UI');
-ok(app.includes('K.applyModel($(\'keys\'),id)'),'model switch updates keypad');
+ok(app.includes("view.findIndex(x=>String(x.number)"),'printed local key used in UI');
+ok(app.includes("K.mount($('keys'),press,state.model)"),'mount PLUS keypad');
 console.log('REA-071 PASS '+checks+' source/menu/regression checks (not device hardware parity)');

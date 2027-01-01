@@ -66,13 +66,18 @@ for(const x of [.001,.01,.1,.25,.5,1,2,5,10,100]){
 for(const x of [-3,-2,-1,-.5,0,.5,1,2,3]){
  for(const [name,expected] of [
   ['abs',Math.abs(x)],['floor',Math.floor(x)],['ceil',Math.ceil(x)],
-  ['int',Math.trunc(x)],['intg',Math.floor(x)],
+
   ['sinh',Math.sinh(x)],['cosh',Math.cosh(x)],['tanh',Math.tanh(x)]
  ])eq(name+'('+x+')',expected);
 }
-for(const [a,b,g] of [[12,18,6],[7,11,1],[24,36,12],[0,5,5],[50,75,25],[81,27,27]]){
- eq('gcd('+a+','+b+')',g);
- eq('lcm('+a+','+b+')',g?a*b/g:0);
+// Unsupported extension names must not be interpreted as implicit multiplication.
+function unavailable(expr){
+ test('unavailable '+expr,()=>assert.throws(()=>M.evaluate(expr),/Variable ERROR/));
+}
+for(const x of [-3,-2,-1,-.5,0,.5,1,2,3])for(const op of ['int','intg'])unavailable(op+'('+x+')');
+for(const [a,b] of [[12,18],[7,11],[24,36],[0,5],[50,75],[81,27]]){
+ unavailable('gcd('+a+','+b+')');
+ unavailable('lcm('+a+','+b+')');
 }
 for(const [expression,error] of [
  ['1/0','Math ERROR'],['sqrt(-1)','Math ERROR'],['ln(0)','Math ERROR'],
@@ -81,12 +86,12 @@ for(const [expression,error] of [
  ['(-1)!','Math ERROR'],['2.5!','Math ERROR'],['70!','Math ERROR'],
  ['2nCr3','Math ERROR'],['2+*3','Syntax ERROR'],
  ['sqrt(2','Syntax ERROR'],['Q+1','Syntax ERROR'],
- ['gcd(0,0)','Math ERROR'],['log(1,10)','Math ERROR'],
+ ['gcd(0,0)','Syntax ERROR'],['log(1,10)','Math ERROR'],
  ['tan(90)','Math ERROR']
 ])bad(expression,error);
 eq('X^2+Y',13,{memory:{X:3,Y:4}});
 eq('Ans+PreAns',9,{ans:4,preAns:5});
-eq('Prod(X,1,5)',120);eq('Prod(X^2,1,3)',36);
+unavailable('Prod(X,1,5)');unavailable('Prod(X^2,1,3)');
 eq('(1+2)*(3+4)',21);eq('2^3^2',512);eq('-2^2',-4);
 eq('sin(30°)',.5,{angle:'RAD'});
 for(const [v,settings,result] of [
@@ -103,9 +108,10 @@ for(const [expr,re,im] of [
  ['1+i',1,1],['(1+i)*(1-i)',2,0],['conjg(3+4i)',3,-4],
  ['abs(3+4i)',5,0],['i^2',-1,0],['2+3i',2,3]
 ])test('CMPLX '+expr,()=>{const actual=C.evaluate(expr);near(actual.re,re);near(actual.im,im)});
+test('unfocused shortcuts pass through',()=>assert.equal(K.translate({key:'F1',target:{closest:()=>null}}),null));
 for(const [key,want] of [['F1','SHIFT'],['F2','ALPHA'],['F3','MODE'],['^','POWER']])
  test('SHIFT/ALPHA keyboard '+key,()=>assert.deepEqual(
-  K.translate({key,target:{closest(){return null}}}).keys,[want]));
+  K.translate({key,target:{closest(selector){return selector==='#face'}}}).keys,[want]));
 test('DMS normalization',()=>near(M.evaluate(D.normalize('12°30′0″')),12.5));
 test('DMS display',()=>assert.equal(D.format(12.5),'12°30′0″'));
 test('repeating fraction',()=>near(M.evaluate(S.expandRecurring('0.RPT(3)')),1/3));

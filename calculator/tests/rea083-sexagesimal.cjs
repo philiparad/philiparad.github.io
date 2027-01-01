@@ -11,7 +11,7 @@ const MODELS=require('../js/model-profiles.js');
 let passed=0;
 const test=(name,fn)=>{try{fn();passed++}catch(e){e.message=name+': '+e.message;throw e}};
 function near(a,b,eps=1e-10){assert.ok(Math.abs(a-b)<=eps*Math.max(1,Math.abs(b)),a+' != '+b)}
-const calc=(source,angle='DEG')=>M.evaluate(source,{angle,model:'fx-991es-plus-c'});
+const calc=(source,angle='DEG')=>M.evaluate(source,{angle,model:'fx-991es-plus'});
 for(const [input,want] of [
  ['2°15′18″',2.255],['2°20′30″+0°39′30″',3],
  ['-2°30′0″',-2.5],['(-2°30′0″)',-2.5],
@@ -99,8 +99,8 @@ test('normal DMS and shifted DMS routed independently',()=>{
  assert.match(app,/const separator=window\.FreshSexagesimal\.nextSeparator\(state\.input\)/);
  assert.match(app,/if\(key==='DMS'\)\{releaseModifier\(\);if\(state\.screen==='result'\)factorResult\(\)/);
 });
-test('key face has DMS on three models',()=>{
- for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+test('key face has DMS on PLUS',()=>{
+ for(const model of ['fx-991es-plus']){
   const key=K.keysForModel(model).find(k=>k.id==='DMS');
   assert.ok(key);
   assert.equal(L.classify(key,'normal','COMP','edit',model,MODELS.supports).status,'available');

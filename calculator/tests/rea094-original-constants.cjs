@@ -1,103 +1,56 @@
-/* REA-094: original fx-991ES constants Appendix #114, CODATA 1998.
- * Run: node calculator/tests/rea094-original-constants.cjs
- * Casio source: https://support.casio.com/pdf/004/fx-115ES_570ES.etc_Appendix.pdf
- */
+/* REA-094: PLUS 2014 catalog values and input handling. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const CONST=require('../js/scientific-constants.js');
-const APPENDIX_114=`1.67262158e-27
-1.67492716e-27
-9.10938188e-31
-1.88353109e-28
-0.5291772083e-10
-6.62606876e-34
-5.05078317e-27
-927.400899e-26
-1.054571596e-34
-7.297352533e-3
-2.817940285e-15
-2.426310215e-12
-2.67522212e8
-1.321409847e-15
-1.319590898e-15
-10973731.568549
-1.66053873e-27
-1.410606633e-26
--928.476362e-26
--0.96623640e-26
--4.49044813e-26
-96485.3415
-1.602176462e-19
-6.02214199e23
-1.3806503e-23
-22.413996e-3
-8.314472
-299792458
-3.74177107e-16
-1.4387752e-2
-5.670400e-8
-8.854187817e-12
-12.566370614e-7
-2.067833636e-15
-9.80665
-7.748091696e-5
-376.730313461
-273.15
-6.673e-11
-101325`.trim().split('\n');
+// Frozen PLUS 2014 catalog regression values, not a new physical measurement.
+const reference=[
+ 1.672621898e-27,1.674927471e-27,9.10938356e-31,1.883531594e-28,
+ 5.2917721067e-11,6.62607004e-34,5.050783699e-27,9.274009994e-24,
+ 1.0545718e-34,0.0072973525664,2.8179403227e-15,2.4263102367e-12,
+ 267522190,1.32140985396e-15,1.31959090481e-15,10973731.568508,
+ 1.66053904e-27,1.4106067873e-26,-9.28476462e-24,-9.662365e-27,
+ -4.49044826e-26,96485.33289,1.6021766208e-19,6.022140857e23,
+ 1.38064852e-23,0.022710947,8.3144598,299792458,
+ 3.74177179e-16,0.0143877736,5.670367e-8,8.854187817e-12,
+ 1.2566370614359173e-6,2.067833831e-15,9.80665,7.748091731e-5,
+ 376.730313461,273.15,6.67408e-11,101325
+];
 let checks=0;
 function check(name,fn){try{fn();checks++}catch(e){e.message=name+': '+e.message;throw e}}
-check('40 appendix constants',()=>assert.equal(APPENDIX_114.length,40));
-check('40 catalog entries',()=>assert.equal(CONST.ITEMS.length,40));
-check('original year',()=>assert.equal(CONST.MODELS['fx-991es'],1998));
-for(let i=0;i<40;i++){
- const code=String(i+1).padStart(2,'0'),reference=APPENDIX_114[i];
- check('code '+code+' preserved',()=>assert.equal(CONST.ITEMS[i].code,code));
- check('CASIO #114 text '+code,()=>assert.equal(CONST.select('fx-991es',code).printedValue,reference));
- check('CASIO #114 numeric '+code,()=>assert.equal(CONST.select('fx-991es',code).value,Number(reference)));
- check('original year '+code,()=>assert.equal(CONST.select('fx-991es',code).year,1998));
- check('valid arithmetic literal '+code,()=>{
-  const s=CONST.literal(CONST.select('fx-991es',code));
-  assert.match(s,/^\([\d.-]+\*10\^\([-+]?\d+\)\)$/);
+assert.equal(CONST.ITEMS.length,40);
+assert.equal(reference.length,40);
+for(const [i,value] of reference.entries()){
+ const code=String(i+1).padStart(2,'0');
+ const item=CONST.select('fx-991es-plus',code);
+ check('PLUS constant '+code,()=>{
+  assert.equal(item.code,code);
+  assert.equal(item.year,2014);
+  assert.equal(item.value,value);
+  assert.match(CONST.literal(item),/^\([\d.-]+\*10\^\([-+]?\d+\)\)$/);
  });
-}
-for(const model of ['fx-991es-plus','fx-991es-plus-c']){
- check(model+' unchanged 2014 profile',()=>assert.equal(CONST.MODELS[model],2014));
- for(let i=1;i<=40;i++){
-  const code=String(i).padStart(2,'0'),entry=CONST.select(model,code);
-  check(model+' code '+code+' isolated',()=>{
-   assert.equal(entry.year,2014);assert.equal(entry.printedValue,null);
-   assert.equal(entry.value,entry.values[2014]);
-  });
- }
-}
-for(const [code,value] of [['01',1.67262158e-27],['06',6.62606876e-34],
- ['19',-928.476362e-26],['26',22.413996e-3],
- ['28',299792458],['35',9.80665],['39',6.673e-11],['40',101325]]){
- check('boundary example '+code,()=>assert.equal(CONST.select('fx-991es',code).value,value));
 }
 for(const code of ['00','41','99','-1','abc','']){
  check('reject code '+JSON.stringify(code),()=>assert.throws(
-  ()=>CONST.select('fx-991es',code),/Argument ERROR/));
+  ()=>CONST.select('fx-991es-plus',code),/Argument ERROR/));
 }
 check('keyed 01 selection',()=>{
- const e=CONST.codeEditor();assert.equal(CONST.type(e,'0','fx-991es'),null);
- assert.equal(CONST.type(e,'1','fx-991es').value,Number(APPENDIX_114[0]));
+ const e=CONST.codeEditor();assert.equal(CONST.type(e,'0','fx-991es-plus'),null);
+ assert.equal(CONST.type(e,'1','fx-991es-plus').value,reference[0]);
 });
 check('keyed 40 selection',()=>{
- const e=CONST.codeEditor();assert.equal(CONST.type(e,'4','fx-991es'),null);
- assert.equal(CONST.type(e,'0','fx-991es').value,101325);
+ const e=CONST.codeEditor();assert.equal(CONST.type(e,'4','fx-991es-plus'),null);
+ assert.equal(CONST.type(e,'0','fx-991es-plus').value,101325);
 });
 check('key cancel/backspace',()=>{
- const e=CONST.codeEditor();CONST.type(e,'2','fx-991es');CONST.backspace(e);
+ const e=CONST.codeEditor();CONST.type(e,'2','fx-991es-plus');CONST.backspace(e);
  assert.equal(e.buffer,'');assert.equal(e.error,'');
 });
 check('invalid second digit',()=>{
- const e=CONST.codeEditor();CONST.type(e,'4','fx-991es');
- assert.throws(()=>CONST.type(e,'1','fx-991es'),/Argument ERROR/);
+ const e=CONST.codeEditor();CONST.type(e,'4','fx-991es-plus');
+ assert.throws(()=>CONST.type(e,'1','fx-991es-plus'),/Argument ERROR/);
 });
 check('invalid keypad nonnumeric',()=>assert.throws(
- ()=>CONST.type(CONST.codeEditor(),'A','fx-991es'),/Argument ERROR/));
+ ()=>CONST.type(CONST.codeEditor(),'A','fx-991es-plus'),/Argument ERROR/));
 check('CONST is routed via SHIFT 7, two-digit and BASE-N restricted',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  assert.match(s,/function constantStart\(\)/);
@@ -108,4 +61,4 @@ check('CONST is routed via SHIFT 7, two-digit and BASE-N restricted',()=>{
  assert.match(s,/if\(key==='DEL'\|\|key==='LEFT'\)/);
  assert.match(s,/CONST\.literal\(item\)/);
 });
-console.log('REA-094 PASS '+checks+' original appendix, profile isolation and CONST routing source checks');
+console.log('REA-094 PASS '+checks+' PLUS catalog, profile isolation and CONST routing source checks');

@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const T=require('../js/table-engine.js');
 let passed=0;
 function check(label,fn){try{fn();passed++}catch(error){error.message=label+': '+error.message;throw error}}
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  check(model+' 30 single rows',()=>assert.equal(T.maxRows(model,1),30));
  check(model+' dual capacity',()=>assert.equal(T.maxRows(model,2),model.endsWith('-c')?20:30));
  check(model+' 30 rows exactly',()=>{
@@ -41,17 +41,9 @@ for(const expr of ['Diff(X,2)','Derivative(X)','Integral(X,0,1)','Integrate(X,0,
  'X=3','X;1','X:1',''])
  check('rejects TABLE expression '+expr,()=>assert.throws(
   ()=>T.validateExpression(expr),/Argument ERROR|Syntax ERROR/));
-check('PLUS C dual 20 rows',()=>{
- const t=T.generate({model:'fx-991es-plus-c',count:2,start:0,end:19,step:1,f:x=>x,g:x=>x*x});
- assert.equal(t.rows.length,20);assert.equal(t.dual,true);
-});
-check('PLUS C dual 21 rejected',()=>assert.throws(
- ()=>T.generate({model:'fx-991es-plus-c',count:2,start:0,end:20,step:1,f:x=>x,g:x=>x}),/Insufficient MEM/));
-check('dual errors isolated by cell and function',()=>{
- const t=T.generate({model:'fx-991es-plus-c',count:2,start:0,end:3,step:1,
-  f:x=>x===1?NaN:x,g:x=>x===2?NaN:x+1});
- assert.equal(t.rows[1].f,null);assert.equal(t.rows[1].g,2);
- assert.equal(t.rows[2].f,2);assert.equal(t.rows[2].g,null);
+check('dual table not available on PLUS',()=>{
+ assert.equal(T.dualCapable(),false);
+ assert.equal(T.dualEnabled('fx-991es-plus',2),false);
 });
 const controller=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
 check('TABLE validates both functions',()=>{

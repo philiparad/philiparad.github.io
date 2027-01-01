@@ -97,9 +97,11 @@ test('irrational decimal cannot become radical by coincidence',()=>{
  const p=F.calculate(Math.sqrt(2),'1.414213562373095',settings,{forceFraction:true});
  assert.equal(p.chosen.kind,'decimal');
 });
-test('incompatible radical sum remains decimal',()=>{
+test('exact radical sum has a decimal alternate',()=>{
  const p=get('sqrt(2)+sqrt(3)');
- assert.equal(p.chosen.kind,'decimal');
+ assert.equal(p.chosen.kind,'surd');
+ assert.equal(p.chosen.text,'√2+√3');
+ assert.equal(p.decimal.kind,'decimal');
 });
 test('no spurious irrational fractions',()=>{
  const p=get('sqrt(2)');
@@ -117,10 +119,7 @@ test('fraction/decimal cycles leave source unchanged',()=>{
  }
  assert.equal(source,'7/6');
 });
-test('recurring S-D branch requires PLUS C model',()=>{
- const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
- assert.match(app,/state\.model==='fx-991es-plus-c'&&state\.recurringDecimal&&state\.ansRational/);
-});
+assert.equal(require('../js/model-profiles.js').hasFeature('fx-991es-plus','recurring'),false);
 test('controller routes SHIFT SD and simple SD separately',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  assert.match(s,/if\(key==='SD'\)\{releaseModifier\(\);toggleMixed\(\);return true\}/);
@@ -128,7 +127,7 @@ test('controller routes SHIFT SD and simple SD separately',()=>{
  assert.match(s,/function toggleMixed\(\)/);
  new Function(s);
 });
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  test(model+' supported converter core',()=>{
   const p=F.calculate(1/3,'1/3',{...settings,model},
    {exactRational:{numerator:'1',denominator:'3'}});

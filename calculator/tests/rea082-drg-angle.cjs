@@ -14,7 +14,7 @@ const near=(actual,expected,tol=3e-10)=>{
  assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),
   actual+' not near '+expected);
 };
-const evalIn=(text,angle)=>M.evaluate(text,{angle,model:'fx-991es-plus-c'});
+const evalIn=(text,angle)=>M.evaluate(text,{angle,model:'fx-991es-plus'});
 const factors={DEG:180/Math.PI,RAD:1,GRAD:200/Math.PI};
 for(const angle of ['DEG','RAD','GRAD']){
  const scale=factors[angle];
@@ -60,8 +60,8 @@ test('postfix radian in denominator does not steal global setting',()=>{
  assert.equal(opts.angle,'GRAD');
 });
 test('SETUP default persists as DEG',()=>assert.equal(SETUP.defaults.angle,'DEG'));
-test('all original PLUS/C profiles expose SHIFT ANS DRG legend',()=>{
- for(const id of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+test('PLUS exposes SHIFT ANS DRG legend',()=>{
+ for(const id of ['fx-991es-plus']){
   const key=K.keysForModel(id).find(k=>k.id==='ANS');
   assert.match(key.shift,/DRG/);
   const out=L.classify(key,'SHIFT','COMP','edit',id,MODELS.supports);

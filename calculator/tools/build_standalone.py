@@ -20,7 +20,9 @@ INDEX = ROOT / "index.html"
 OUTPUT = ROOT / "fx991_fresh_standalone.html"
 MANIFEST = ROOT / "reference" / "rea-008" / "capabilities.json"
 
-SCRIPT = re.compile(r'<script\s+src="(js/[^"]+\.js)"\s*></script>')
+# Only bundle the ordered classic scripts supported by this page. Query
+# parameters identify a release in HTTP requests, not part of the file name.
+SCRIPT = re.compile(r'<script\s+(?:defer\s+)?src="(js/[\w.-]+\.js)(?:\?[^"<>]*)?"(?:\s+defer)?\s*></script>')
 STYLE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css"\s*/?>')
 HEADER = '<!-- REA-100 GENERATED FILE: edit index.html, styles.css, js/, or the manifest; run tools/build_standalone.py --write. -->'
 
@@ -62,12 +64,25 @@ def build():
     if "</script" in manifest.lower():
         raise ValueError("Manifest cannot be safely embedded")
 
+    # Inline the worker and its ordered imports for file:// and offline use.
+    worker = source_file("js/numeric-worker.js")
+    imports = re.findall(r"^importScripts\(([^)]+)\);", worker, re.M)
+    if len(imports) != 1 or not re.fullmatch(r"'[\w.-]+\.js'(?:,\s*'[\w.-]+\.js')*", imports[0]):
+        raise ValueError("Expected a single list of local worker dependencies")
+    deps = re.findall(r"'([\w.-]+\.js)'", imports[0])
+    sources = [source_file("js/" + dep) for dep in deps]
+    worker = worker.replace("importScripts(" + imports[0] + ");", "\n;\n".join(sources) + "\n;")
+    if "</script" in worker.lower() or "importScripts(" in worker:
+        raise ValueError("Unsafe or unresolved worker source")
+
     def inline(match):
         name = match.group(1)
         js = source_file(name)
         if "</script" in js.lower():
             raise ValueError("Unsafe closing-script sequence in " + name)
         bundle = '<script data-source="' + name + '">\n' + js.rstrip("\n") + '\n</script>'
+        if name == "js/app.js":
+            bundle = '<script type="text/plain" id="numeric-worker-source">\n' + worker + '\n</script>\n' + bundle
         if name == "js/capability-ui.js":
             bundle = ('<script type="application/json" id="capability-manifest">\n' +
                       manifest + '\n</script>\n' + bundle)

@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const K=require('../js/keypad.js'),L=require('../js/legend-audit.js'),M=require('../js/model-profiles.js');
 let count=0;
 function check(label,fn){try{fn();count++}catch(e){e.message=label+': '+e.message;throw e}}
-const rows=L.inventory(K,M),expected=3*11*7*50*3;
+const rows=L.inventory(K,M),expected=1*8*24*50*3;
 check('full Cartesian audit row count',()=>assert.equal(rows.length,expected));
 check('all rows unique by five dimensions',()=>{
  const ids=new Set(rows.map(r=>[r.model,r.mode,r.screen,r.key,r.modifier].join('/')));
@@ -27,21 +27,23 @@ check('only model-supported modes are selected for observed UI',()=>{
  for(const model of L.MODELS){
   const actualModes=M.get(model).modes;
   assert.ok(actualModes.includes('COMP'));
-  assert.ok(!M.supports(model,'VERIF') || model==='fx-991es-plus-c');
+  assert.ok(!M.supports(model,'VERIF'));
  }
 });
-check('unsupported mode contexts are blocked even in the full Cartesian export',()=>{
- for(const r of rows){
-  if(!M.supports(r.model,r.mode)){
-   assert.equal(r.status,'blocked');
-   assert.match(r.reason,/not supported/);
-  }
+check('unsupported modes cannot enter the PLUS inventory',()=>{
+ assert.deepEqual(L.MODES,M.get().modes);
+ for(const mode of ['DIST','VERIF','INEQ']){
+  assert.equal(M.supports(M.MODEL,mode),false);
+  assert.throws(()=>L.classify(K.keys[0],'normal',mode,'edit',M.MODEL,M.supports),/Argument ERROR/);
  }
 });
-check('any modifier in prompt/menu/result-flow is delegated or explicitly blocked',()=>{
+check('only expression ALPHA and STAT menu shortcuts remain active',()=>{
  for(const r of rows){
-  if(['prompt','menu','flow-result'].includes(r.screen)&&r.modifier!=='normal')
-   assert.ok(r.status==='blocked'||r.status==='unlabelled');
+  if(!['prompt','menu','flow-result'].includes(r.screen)||r.modifier==='normal')continue;
+  if(r.status==='available'){
+   assert.ok((r.screen==='prompt'&&r.modifier==='ALPHA'&&r.legend)||
+    (r.screen==='flow-result'&&r.modifier==='SHIFT'&&r.mode==='STAT'&&r.key==='1'));
+  }else assert.ok(['blocked','unlabelled'].includes(r.status));
  }
 });
 check('calculating blocks active modifier legends',()=>{
@@ -60,24 +62,9 @@ function row(model,key,modifier,mode='COMP',screen='edit'){
  const r=rows.find(r=>r.model===model&&r.key===key&&r.modifier===modifier&&r.mode===mode&&r.screen===screen);
  assert.ok(r);return r;
 }
-check('original COS and TAN variable legends absent',()=>{
- for(const key of ['COS','TAN'])assert.equal(row('fx-991es',key,'ALPHA').status,'unlabelled');
-});
-check('PLUS and C E/F register legends active',()=>{
- for(const model of ['fx-991es-plus','fx-991es-plus-c']){
-  assert.equal(row(model,'COS','ALPHA').status,'available');
-  assert.equal(row(model,'TAN','ALPHA').status,'available');
- }
-});
-check('original lacks recurring-decimal alpha sqrt',()=>{
- assert.equal(row('fx-991es','SQRT','ALPHA').status,'unlabelled');
- assert.equal(row('fx-991es-plus','SQRT','ALPHA').status,'unlabelled');
- assert.equal(row('fx-991es-plus-c','SQRT','ALPHA').status,'available');
-});
-check('original lacks alpha PreAns and DOT RanInt',()=>{
- assert.equal(row('fx-991es','ANS','ALPHA').status,'unlabelled');
- assert.equal(row('fx-991es','DOT','ALPHA').status,'unlabelled');
- assert.equal(row('fx-991es-plus-c','ANS','ALPHA').status,'available');
+check('PLUS ALPHA legends',()=>{
+ for(const id of ['COS','TAN','DOT'])assert.equal(row(M.MODEL,id,'ALPHA').status,'available');
+ for(const id of ['SQRT','ANS'])assert.equal(row(M.MODEL,id,'ALPHA').status,'unlabelled');
 });
 check('CALC COMP / CMPLX and SOLVE COMP only',()=>{
  for(const model of L.MODELS){
@@ -89,43 +76,39 @@ check('CALC COMP / CMPLX and SOLVE COMP only',()=>{
 });
 check('SHIFT derivative and sigma restricted to COMP',()=>{
  for(const id of ['INTEGRAL','LOGBASE']){
-  assert.equal(row('fx-991es-plus-c',id,'SHIFT','COMP').status,'available');
-  assert.equal(row('fx-991es-plus-c',id,'SHIFT','CMPLX').status,'blocked');
+  assert.equal(row('fx-991es-plus',id,'SHIFT','COMP').status,'available');
+  assert.equal(row('fx-991es-plus',id,'SHIFT','CMPLX').status,'blocked');
  }
 });
 check('primary integration requires COMP',()=>{
- assert.equal(row('fx-991es-plus-c','INTEGRAL','normal','COMP').status,'available');
- assert.equal(row('fx-991es-plus-c','INTEGRAL','normal','CMPLX').status,'blocked');
+ assert.equal(row('fx-991es-plus','INTEGRAL','normal','COMP').status,'available');
+ assert.equal(row('fx-991es-plus','INTEGRAL','normal','CMPLX').status,'blocked');
 });
 check('CMPLX shift NEG and normal ENG',()=>{
- assert.equal(row('fx-991es-plus-c','NEG','SHIFT','CMPLX').status,'available');
- assert.equal(row('fx-991es-plus-c','NEG','SHIFT','COMP').status,'blocked');
- assert.equal(row('fx-991es-plus-c','ENG','normal','CMPLX').status,'available');
+ assert.equal(row('fx-991es-plus','NEG','SHIFT','CMPLX').status,'available');
+ assert.equal(row('fx-991es-plus','NEG','SHIFT','COMP').status,'blocked');
+ assert.equal(row('fx-991es-plus','ENG','normal','CMPLX').status,'available');
 });
 check('ALPHA ENG is colon on COMP and CMPLX',()=>{
- for(const mode of ['COMP','CMPLX'])assert.equal(row('fx-991es-plus-c','ENG','ALPHA',mode).status,'available');
+ for(const mode of ['COMP','CMPLX'])assert.equal(row('fx-991es-plus','ENG','ALPHA',mode).status,'available');
  const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  assert.match(app,/if\(key==='ENG'\)return insert\(':'\)/);
  assert.match(app,/if\(key==='ENG'\)\{if\(state\.mode==='CMPLX'\)\{insert\('i'\)/);
 });
 check('result-only S-D / factor and engineering shifts',()=>{
  for(const key of ['SD','ENG','DMS']){
-  assert.equal(row('fx-991es-plus-c',key,'SHIFT','COMP','edit').status,'blocked');
-  assert.equal(row('fx-991es-plus-c',key,'SHIFT','COMP','result').status,'available');
+  assert.equal(row('fx-991es-plus',key,'SHIFT','COMP','edit').status,'blocked');
+  assert.equal(row('fx-991es-plus',key,'SHIFT','COMP','result').status,'available');
  }
 });
-check('original no VERIFY mode or Shift 6 legend',()=>{
- assert.equal(row('fx-991es','6','SHIFT','COMP').status,'unlabelled');
- assert.equal(row('fx-991es-plus','6','SHIFT','COMP').status,'unlabelled');
- assert.equal(row('fx-991es-plus-c','6','SHIFT','COMP').status,'available');
-});
+check('no VERIFY legend',()=>assert.equal(row(M.MODEL,'6','SHIFT').status,'unlabelled'));
 check('BASE-N / TABLE context rejects CONST and CONV',()=>{
  for(const key of ['7','8']){
-  assert.equal(row('fx-991es-plus-c',key,'SHIFT','BASE-N').status,'blocked');
+  assert.equal(row('fx-991es-plus',key,'SHIFT','BASE-N').status,'blocked');
  }
 });
 check('keyboard mode/result classifications make no false active shortcut in prompt',()=>{
- const r=row('fx-991es-plus-c','INTEGRAL','SHIFT','COMP','prompt');
+ const r=row('fx-991es-plus','INTEGRAL','SHIFT','COMP','prompt');
  assert.equal(r.status,'blocked');
 });
 check('keypad shows blocked modifier status without disabling the key',()=>{

@@ -50,7 +50,7 @@ for(const [type,inputs,source,want] of [
    screen:'edit',editor:e,input:E.serialize(e),viewport:{inputX:0,inputY:0},info:''};
   const math=LCD.rasterize({...state,math:true});
   const linear=LCD.rasterize({...state,math:false});
-  assert.equal(math.length,96*31);assert.equal(linear.length,96*31);
+  assert.equal(math.length,LCD.width*LCD.height);assert.equal(linear.length,LCD.width*LCD.height);
   assert.notDeepEqual(Array.from(math),Array.from(linear));
   assert.ok(math.some(Boolean)&&linear.some(Boolean));
   for(const v of [V.follow(e,{},12,false),V.follow(e,{},12,true)]){
@@ -116,9 +116,9 @@ for(const type of ['derivative','integral','summation']){
   assert.ok(E.serialize(e).includes('((1)/(2))'));
  });
 }
-check('original / PLUS / C keep same physical 50-key contract',()=>{
+check('PLUS preserves physical 50-key contract',()=>{
  const keypad=require('../js/keypad.js');
- for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+ for(const model of ['fx-991es-plus']){
   assert.equal(keypad.keysForModel(model).length,50);
  }
 });
@@ -129,7 +129,7 @@ check('calc source uses physical shifted derivative and sigma, primary integral'
  assert.match(app,/if\(key==='INTEGRAL'\)\{insertCalculusTemplate\('integral'\)/);
  assert.match(app,/const calculus=INLINE\.parse\(source\)/);
  assert.match(app,/runNumeric\(calculus\.kind,calculus\.data\)/);
- assert.match(app,/if\(state\.screen!=='calculating'\)return/);
+ assert.match(app,/generation!==numericGeneration\|\|state\.screen!=='calculating'\|\|!state\.power\)return/);
  new Function(app);
 });
 check('line entry is still on calculator face without extra keys',()=>{
@@ -139,9 +139,9 @@ check('line entry is still on calculator face without extra keys',()=>{
 });
 check('worker retains integrated derivative integral and sum modes',()=>{
  const worker=fs.readFileSync(path.join(__dirname,'../js/numeric-worker.js'),'utf8');
- assert.match(worker,/M\.derivative\(f,number\(data\.at\),number\(data\.tol\)\)/);
+ assert.match(worker,/M\.derivative\(M\.calculusSampler\(expression,f,at\),at,number\(data\.tol\)\)/);
  assert.match(worker,/M\.integrate\(f,number\(data\.a\),number\(data\.b\),number\(data\.tol\)\)/);
- assert.match(worker,/M\.summation\(f,number\(data\.a\),number\(data\.b\)\)/);
+ assert.match(worker,/M\.summation\(M\.calculusSampler\(expression,f\),number\(data\.a\),number\(data\.b\)\)/);
 });
 check('line and math LCD fields are glyph-backed',()=>{
  assert.ok(LCD.FONT['∫']&&LCD.FONT['Σ']&&LCD.FONT['∂']);

@@ -4,6 +4,7 @@
  */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+require('../js/number-format.js');
 const S=require('../js/exact-symbolic.js'),R=require('../js/result-format.js');
 const M=require('../js/math-engine.js');
 let total=0;

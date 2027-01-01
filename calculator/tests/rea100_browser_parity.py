@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """REA-100 modular/standalone browser comparison (web behavior, not CASIO parity)."""
 import asyncio
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -35,15 +36,20 @@ async def run_case(browser,url,model,filename,keys,want):
     finally:
         await page.close()
 
+# A cold modular page requests more than 40 scripts at once.
+class LocalServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 async def main():
     handler=partial(SimpleHTTPRequestHandler,directory=str(ROOT))
-    server=ThreadingHTTPServer(("127.0.0.1",0),handler)
+    server=LocalServer(("127.0.0.1",0),handler)
     thread=threading.Thread(target=server.serve_forever,daemon=True)
     thread.start()
     url=f"http://127.0.0.1:{server.server_address[1]}/calculator/"
     try:
         async with async_playwright() as p:
-            browser=await p.chromium.launch()
+            browser=await p.chromium.launch(channel=os.getenv("CALC_BROWSER_CHANNEL"))
             try:
                 for model in MODELS:
                     for keys,want in CASES:

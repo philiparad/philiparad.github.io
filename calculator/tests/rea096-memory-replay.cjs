@@ -15,7 +15,7 @@ function span(first,last){
 }
 const code=[
  span("function reset(mode='all'){","function clearMenu(){"),
- span("function setMode(mode){","function setModel(id){"),
+ span("function setMode(mode){","function parseCsv(text){"),
  span("function setupChoose(id,value){","function setupMenu(){")
 ].join('\n');
 function harness(model){
@@ -44,7 +44,7 @@ function harness(model){
  )(...Object.values(env));
  return {state,funcs,events};
 }
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  test(model+' mode clears replay and retains M/Ans',()=>{
   const {state,funcs}=harness(model);funcs.setMode('STAT');
   assert.equal(state.mode,'STAT');assert.deepEqual(state.history,[]);
@@ -138,7 +138,7 @@ test('source: AC cancels STO/RCL without memory mutation',()=>{
  assert.match(APP,/if\(key==='AC'\)\{state\.pendingMemory=null/);
 });
 test('source: calculation errors do not invoke result commit',()=>{
- const start=APP.indexOf('function error(message,source=state.input)');
+ const start=APP.indexOf('function error(message,source=state.input,operation=state.mode)');
  const end=APP.indexOf('function setComplexResult(',start);
  const block=APP.slice(start,end);
  assert.ok(start>=0&&end>start);

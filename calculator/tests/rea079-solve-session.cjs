@@ -10,7 +10,7 @@ const M=require('../js/math-engine.js'),MODELS=require('../js/model-profiles.js'
 let checks=0;
 const check=(label,fn)=>{try{fn();checks++}catch(e){e.message=label+': '+e.message;throw e}};
 const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),a+' != '+b);
-const context=(model='fx-991es')=>({model,angle:'DEG',ans:19,preAns:13,
+const context=(model='fx-991es-plus')=>({model,angle:'DEG',ans:19,preAns:13,
  memory:{A:1,B:-2,C:0,D:0,E:0,F:0,M:0,X:1,Y:0}});
 const prepare=(source,settings=context())=>
  S.prepare(source,MODELS.registers(settings.model),settings.memory,C.scan);
@@ -44,8 +44,8 @@ check('equation variables before initial X, in appearance order',()=>{
 check('source constant at left and right',()=>{
  assert.deepEqual(prepare('X=2').fields.map(x=>x.id),['guess']);
 });
-check('model prohibits original E/F variable',()=>{
- assert.throws(()=>prepare('E+X=1'),/Variable ERROR: E/);
+check('model rejects undeclared variable',()=>{
+ assert.throws(()=>prepare('Q+X=1'),/Variable ERROR: Q/);
 });
 check('PLUS supports E and F',()=>{
  const p=prepare('E*X+F',context('fx-991es-plus'));
@@ -188,7 +188,7 @@ check('UI loads SOLVE module before controller',()=>{
  assert.ok(html.indexOf('js/solve-session.js')>=0);
  assert.ok(html.indexOf('js/solve-session.js')<html.indexOf('js/app.js'));
 });
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  check('X register on '+model,()=>{
   const p=S.prepare('Y=A*X^2+B',MODELS.registers(model),context(model).memory,C.scan);
   assert.deepEqual(p.fields.map(x=>x.id),['Y','A','B','guess']);

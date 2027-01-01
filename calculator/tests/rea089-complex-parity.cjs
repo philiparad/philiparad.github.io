@@ -26,13 +26,12 @@ const cases=[
  ['(1+i)*(1-i)',2,0],['2(1+i)',2,2]
 ];
 for(const [expr,re,im] of cases)test('arithmetic '+expr,()=>equalZ(C.evaluate(expr),re,im));
-for(const model of ['fx-991es','fx-991es-plus','fx-991es-plus-c']){
+for(const model of ['fx-991es-plus']){
  test('Ans persisted '+model,()=>equalZ(C.evaluate('Ans+i',{model,ans:{re:2,im:-3}}),2,-2));
  test('complex register '+model,()=>equalZ(C.evaluate('A+Ans',{model,ans:{re:1,im:1},memory:{A:{re:4,im:-2}}}),5,-1));
  test('real register fallback '+model,()=>equalZ(C.evaluate('A+i',{model,memory:{A:3}}),3,1));
- test('original E/F register restrictions '+model,()=>{
-  if(model==='fx-991es')assert.throws(()=>C.evaluate('E+i',{model,memory:{E:5}}),/Variable ERROR/);
-  else equalZ(C.evaluate('E+i',{model,memory:{E:5}}),5,1);
+ test('PLUS E/F register support '+model,()=>{
+  for(const key of ['E','F'])equalZ(C.evaluate(key+'+i',{model,memory:{[key]:5}}),5,1);
  });
 }
 for(const [expr,unit,re,im] of [
