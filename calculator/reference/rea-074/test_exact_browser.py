@@ -37,8 +37,8 @@ def main():
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto((ROOT/'index.html').as_uri())
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 s=state(page)
                 assert s['math'] is True and s['outputMath'] is True and s['mode']=='COMP'
                 verify(page,'sqrt(8)/2','√2','surd')
@@ -49,9 +49,7 @@ def main():
                 verify(page,'sqrt(2)+sqrt(2)','2√2','surd')
                 verify(page,'pi/2+pi/3','5π/6','pi')
                 verify(page,'(1+sqrt(2))^2','3+2√2','surd')
-                expression(page,'sqrt(2)+sqrt(3)')
-                press(page,'EQUAL')
-                assert state(page)['resultPresentation']['chosen']['kind']=='decimal'
+                verify(page,'sqrt(2)+sqrt(3)','√2+√3','surd')
                 verify(page,'sqrt(2)^2','2','decimal')
                 assert state(page)['ansRational']=={'numerator':'2','denominator':'1'}
                 # Full keypad path, not just direct expression injection.

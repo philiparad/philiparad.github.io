@@ -8,6 +8,28 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
 
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from contextlib import contextmanager
+from threading import Thread
+from functools import partial
+class SilentHandler(SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+@contextmanager
+def serve():
+    server=ThreadingHTTPServer(('127.0.0.1',0),
+        partial(SilentHandler,directory=str(ROOT)))
+    thread=Thread(target=server.serve_forever,daemon=True)
+    thread.start()
+    try:
+        yield 'http://127.0.0.1:'+str(server.server_port)+'/index.html'
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=4)
+
 def press(page,*keys):
     for key in keys:
         b=page.locator('#keys button[data-key="'+key+'"]')
@@ -32,16 +54,16 @@ def calculate(page):
     return state(page)
 
 def main():
-    with sync_playwright() as p:
+    with serve() as url, sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
         try:
             page=browser.new_page(viewport={'width':1100,'height':1000})
             errors=[]
             page.on('pageerror',lambda exc:errors.append(str(exc)))
-            page.goto((ROOT/'index.html').as_uri())
+            page.goto(url)
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 expression(page,'Y=A*X^2+B')
                 initial=dict(state(page)['memory'])
                 previous_ans=state(page)['ans']
@@ -96,15 +118,14 @@ def main():
                 expression(page,'X^2+1')
                 press(page,'SHIFT','CALC','1','EQUAL')
                 s=calculate(page)
-                assert s['screen']=='prompt',s
+                assert s['screen']=='error' and s['error']=="Can't Solve",s
                 assert s['memory']==old,s
-                assert 'Solve' in s['info'] or 'Time Out' in s['info'],s
                 press(page,'AC')
                 # Function pole cannot be reported as a zero residual.
                 expression(page,'1/X')
                 press(page,'SHIFT','CALC','0','EQUAL')
                 s=calculate(page)
-                assert s['screen']=='prompt' and s['memory']==old,s
+                assert s['screen']=='prompt' and s['info']=='Math ERROR' and s['memory']==old,s
                 press(page,'AC')
                 # Slow Newton sequence offers genuine continuation state.
                 expression(page,'(X-1)^7')

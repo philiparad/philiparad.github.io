@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+require('../../js/number-format.js'); // Match the calculator script order.
 const REG=require('../../js/stat-regression.js');
 const app=fs.readFileSync(path.join(__dirname,'../../js/app.js'),'utf8');
 const begin=app.indexOf('function statMenuResult(');

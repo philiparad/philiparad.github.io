@@ -61,7 +61,8 @@ async def main():
                 assert await page.locator("#lcd-mode").inner_text()=="MAT"
                 await press("AC")
                 # ON/OFF clears all illuminated indicators.
-                await press("SHIFT","AC")
+                await press("MODE","1","SHIFT","AC")
+                assert not await page.evaluate("FreshCalculator.getState().power")
                 for selector in ("#lcd-shift","#lcd-alpha","#lcd-memory","#lcd-mode","#lcd-angle","#lcd-format","#lcd-math"):
                     assert await page.locator(selector).inner_text()=="",(name,selector)
                 await press("ON")

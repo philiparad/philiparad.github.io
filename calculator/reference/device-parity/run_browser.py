@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manual-derived three-model browser regression with exportable evidence.
+"""Manual-derived PLUS browser regression with exportable evidence.
 
 Run from repo root:
   python3 calculator/reference/device-parity/run_browser.py
@@ -18,7 +18,7 @@ from pathlib import Path
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENARIOS = Path(__file__).with_name("cases.json")
+SCENARIOS = Path(__file__).resolve().with_name("cases.json")
 OUTPUT = ROOT / "reference" / "device-parity" / "browser-evidence"
 
 
@@ -68,6 +68,8 @@ def main():
     parser.add_argument("--out", type=Path, default=OUTPUT)
     args = parser.parse_args()
     cases = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+    # Retain the archived manual fixtures but exercise only the shipped profile.
+    cases["models"] = {"fx-991es-plus":cases["models"]["fx-991es-plus"]}
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
 

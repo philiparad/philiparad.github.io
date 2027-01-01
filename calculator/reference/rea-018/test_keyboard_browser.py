@@ -79,28 +79,25 @@ async def main():
                 await press("Escape","Home")
                 assert (await st())["screen"]=="menu"
                 await press("Escape")
-                await press("F1","Tab")
-                s=await track("F1 Tab power off")
-                assert not s["power"] and (await page.evaluate("document.activeElement.id"))=="face",s
+                await press("F1","Escape")
+                assert not (await st())["power"]
                 await press("F4")
-                assert (await st())["power"],await st()
-                # TAB is only AC when *face* has focus. Browser navigation elsewhere
-                # must remain available, including ordinary Shift+Tab.
+                assert (await st())["power"]
                 await press("4","5","Tab")
-                s=await track("Tab AC when face focused")
-                assert s["input"]=="",s
-                await page.locator("#model-selector").focus()
+                assert (await track("native tab"))["input"]=="45"
+                assert await page.evaluate("document.activeElement.id")!="face"
+                await page.locator("#calc-help").focus()
                 await page.keyboard.press("F3")
-                assert (await st())["screen"]=="edit","F3 modified while select focused"
-                await page.keyboard.press("Tab")
-                assert await page.evaluate("document.activeElement.id")!="model-selector"
+                assert (await st())["screen"]=="edit"
+                await page.locator("#face").focus()
                 # Space on face = AC; Space on an actual key should activate it.
                 await press("6"," ")
                 assert (await st())["input"]==""
                 await page.locator('#keys button[data-key="7"]').focus()
                 await page.keyboard.press("Space")
                 assert (await st())["input"]=="7",await st()
-                await press("Escape","F3","3")
+                await page.locator("#face").focus()
+                await press("Escape","F3","7")
                 assert (await st())["screen"]=="prompt",await st()
                 await press("x",",","2")
                 s=await track("prompt text including comma")
@@ -113,7 +110,7 @@ async def main():
                 # Browser copy or text-selection shortcuts are not overridden.
                 sample=await page.evaluate("""()=>{
                     const calc=document.getElementById('face');
-                    const outside=document.getElementById('model-selector');
+                    const outside=document.getElementById('calc-help');
                     const e=(key,target,opts={})=>Object.assign({key,target},opts);
                     return {
                       copy:FreshKeyboard.translate(e('c',calc,{ctrlKey:true}),{}),

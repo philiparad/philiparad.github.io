@@ -11,12 +11,12 @@ const config=JSON.parse(await readFile(join(desktop,'src-tauri','tauri.conf.json
 const manifest=JSON.parse(await readFile(join(dist,'production-manifest.json'),'utf8'));
 const html=await readFile(join(dist,'index.html'),'utf8');
 const css=await readFile(join(dist,'styles.css'),'utf8');
-const expected=[...html.matchAll(/<script\s+src=["']([^"']+)["'][^>]*><\/script>/gi)]
+const expected=[...html.matchAll(/<script\s+(?:defer\s+)?src=["']([^"']+)["'][^>]*><\/script>/gi)]
  .map(match=>match[1].split(/[?#]/)[0]);
 const assert=(condition,message)=>{if(!condition)throw Error('CAL-019/021/023: '+message)};
 assert(manifest.schema==='fx991es-plus-desktop-production-v1','production manifest schema');
 assert(manifest.model==='fx-991ES PLUS (2nd edition)','only supported model');
-assert(manifest.scriptCount===expected.length,'script inventory count');
+assert(expected.length===42 && new Set(expected).size===42 && manifest.scriptCount===expected.length,'script inventory count');
 assert(config.build.frontendDist==='../dist','Tauri uses locally staged frontend');
 assert(config.app.windows.length===1,'exactly one desktop calculator window');
 assert(config.app.windows[0].url==='index.html','desktop loads local root URL');

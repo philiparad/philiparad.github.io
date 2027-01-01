@@ -15,7 +15,7 @@ DEFAULT_MANIFEST=ROOT/"reference"/"rea-008"/"capabilities.json"
 DEFAULT_REFERENCE=ROOT/"reference"/"rea-001"/"manifest.json"
 DEFAULT_SOURCES=[ROOT/"index.html",ROOT/"README.md",ROOT/"js"/"app.js"]
 STATUSES={"implemented","approximation","unsupported","hardware-verified"}
-MODELS={"fx-991es","fx-991es-plus","fx-991es-plus-c"}
+MODELS={"fx-991es-plus"}
 
 # Limit this to unqualified positive assertions; do NOT reject documented
 # cautionary statements saying that equivalence is unknown/unverified.

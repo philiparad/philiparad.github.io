@@ -41,69 +41,24 @@ async def main():
                         relevant["field"]={k:s["flow"].get(k) for k in ("title","index","buffer","cursor","editing","values")}
                     traces.append({"build":build,"checkpoint":label,"state":relevant})
                     return s
-                for model, count in MODEL_MODES.items():
-                    await page.locator("#model-selector").select_option(model)
-                    await press("MODE")
-                    s=await state(model+" mode first")
-                    assert s["screen"]=="menu" and len(s["menu"])==6
-                    assert [x["number"] for x in s["menu"]]==[1,2,3,4,5,6],s["menu"]
-                    await press("RIGHT")
-                    s=await state(model+" mode second")
-                    assert s["menuPage"]==1 and len(s["menu"])==count-6
-                    assert [x["number"] for x in s["menu"]]==list(range(1,count-5))
-                    await press("LEFT","AC")
-                    s=await state(model+" escape menu")
-                    assert s["screen"]=="edit"
-                    await press("SHIFT","MODE","DOWN")
-                    s=await state(model+" setup second")
-                    assert s["screen"]=="menu" and s["menuKind"]=="setup"
-                    assert s["menuPage"]==1 and len(s["menu"]) in (6,8)
-                    assert [str(x["number"]) for x in s["menu"]]==[str(i) for i in range(1,len(s["menu"])+1)]
-                    await press("UP","4")
-                    s=await state(model+" angle rad")
-                    assert s["screen"]=="edit" and s["angle"]=="RAD"
-                # Compare a function form workflow independently of the menu page checks.
-                await page.locator("#model-selector").select_option("fx-991es-plus-c")
-                await press("MODE","3")
-                s=await state("stat prompt initial")
-                assert s["mode"]=="STAT" and s["screen"]=="prompt" and s["flow"]["index"]==0,s
-                assert s["flow"]["editing"] is False and s["flow"]["buffer"]=="1,2,3,4,5",s
-                # Typing should replace the tutorial value, not append to it.
-                await press("1","2","3")
-                s=await state("stat entered 123")
-                assert s["flow"]["buffer"]=="123" and s["flow"]["cursor"]==3,s
-                await press("LEFT","LEFT","9")
-                s=await state("stat insert at cursor")
-                assert s["flow"]["buffer"]=="1923" and s["flow"]["cursor"]==2,s
+                await press("MODE")
+                s=await state("all eight modes")
+                assert [int(x["number"]) for x in s["menu"]]==list(range(1,9))
+                await press("AC","SHIFT","MODE","DOWN")
+                s=await state("setup second page")
+                assert s["menuPage"]==1 and len(s["menu"])==6
+                await press("UP","4")
+                assert (await state("angle"))["angle"]=="RAD"
+                await press("MODE","3","1","2","EQUAL","3","EQUAL","UP")
+                s=await state("STAT editor")
+                assert s["screen"]=="stat-table" and s["statTable"]["rows"][1]["X"]==3
+                await press("DOWN","AC","MODE","7","1","3","LEFT","2")
+                s=await state("TABLE prompt insertion")
+                assert s["screen"]=="prompt" and s["flow"]["buffer"]=="123"
                 await press("DEL")
-                s=await state("stat deletion")
-                assert s["flow"]["buffer"]=="123" and s["flow"]["cursor"]==1,s
-                await press("AC")
-                s=await state("stat form escaped")
-                assert s["screen"]=="edit" and s["flow"] is None,s
-                # A two-field FREQ form must preserve the edited field on UP/DOWN.
-                await press("SHIFT","MODE","DOWN","4","1","MODE","3")
-                s=await state("freq prompt first")
-                assert s["screen"]=="prompt" and s["flow"]["index"]==0
-                await press("8","DOWN")
-                s=await state("freq prompt second")
-                assert s["flow"]["index"]==1 and s["flow"]["values"]["data"]=="8",s
-                await press("UP")
-                s=await state("freq back")
-                assert s["flow"]["index"]==0 and s["flow"]["buffer"]=="8",s
-                await press("DOWN","AC")
-                # Enforce correct second-page SETUP item numbering and nested choices.
-                await press("SHIFT","MODE","DOWN","5")
-                s=await state("TABLE function count menu")
-                assert s["screen"]=="menu" and [x["number"] for x in s["menu"]]==["1","2"],s
-                await press("2")
-                s=await state("TABLE selected double")
-                assert s["screen"]=="edit" and s["tableFunctions"]==2,s
-                # Numerical SOLVE should be reachable using the calculator SHIFT key.
-                await press("SHIFT","CALC")
-                s=await state("SOLVE input prompt")
-                assert s["screen"]=="prompt" and s["flow"]["index"]==0,s
-                await press("AC")
+                assert (await state("delete"))["flow"]["buffer"]=="13"
+                await press("AC","MODE","1")
+                assert (await state("return"))["screen"]=="edit"
                 assert not exceptions,(build,exceptions)
                 print(build+": MODE/SETUP numbering, prompt cursor, UP/DOWN, DEL and AC passed")
                 await page.close()

@@ -62,8 +62,8 @@ def main():
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto(url)
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 assert state(page)['mode']=='COMP'
                 assert page.locator('#keys button[data-key]').count()==50
                 for key,unit,scale in [('3','DEG',180/math.pi),

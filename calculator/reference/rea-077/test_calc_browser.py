@@ -28,8 +28,8 @@ def main():
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto((ROOT/'index.html').as_uri())
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 expression(page,'3A+B')
                 press(page,'CALC')
                 prompt(page,'A',0,2)

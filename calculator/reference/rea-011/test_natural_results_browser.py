@@ -43,7 +43,7 @@ async def main():
                 await check(["SQRT","2","RIGHT","EQUAL"],"surd","√2",2**0.5)
                 await press("SD")
                 assert (await page.evaluate("FreshCalculator.getState()"))["resultPresentation"]["chosen"]["kind"]=="decimal"
-                await check(["SHIFT","EXP","DIV","6","EQUAL"],"pi","1/6π",3.141592653589793/6)
+                await check(["SHIFT","EXP","DIV","6","EQUAL"],"pi","π/6",3.141592653589793/6)
                 await press("SD")
                 assert (await page.evaluate("FreshCalculator.getState()"))["resultPresentation"]["chosen"]["kind"]=="decimal"
                 await check(["1","DIV","2","EQUAL"],"fraction","1/2",0.5)

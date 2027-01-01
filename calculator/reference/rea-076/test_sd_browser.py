@@ -31,8 +31,8 @@ def main():
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto((ROOT/'index.html').as_uri())
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 # Make C recurring OFF to check the ordinary S⇔D table.
                 if model=='fx-991es-plus-c':
                     press(page,'SHIFT','MODE','DOWN','6','2')
@@ -61,6 +61,8 @@ def main():
                 assert state(page)['result']=='π/6'
                 calc(page,'sqrt(2)+sqrt(3)')
                 initial=state(page)['result']
+                press(page,'SD')
+                assert initial=='√2+√3' and state(page)['resultPresentation']['chosen']['kind']=='decimal'
                 press(page,'SD')
                 assert state(page)['result']==initial
                 calc(page,'-7/3')
