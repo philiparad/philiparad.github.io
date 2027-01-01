@@ -10783,21 +10783,68 @@ let ready=false, observer, queued=false, scanning=false;
 // Combine only a pure Hebrew mtext word into one native RTL SVG text run.
 // Keep the TeX, assistive MathML, group transform, and accessible source intact.
 function shapeHebrewWords(container){
- for(const group of container.querySelectorAll('svg g[data-mml-node="mtext"]')){
-  const words=[...group.children];
-  if(!words.length||words.some(n=>n.localName!=='text'||!/^\p{Script=Hebrew}$/u.test(n.textContent)))continue;
-  const logical=words.map(n=>n.textContent).join('');
-  const run=words[0].cloneNode(false);
+ // The four source-bound mixed RTL expressions are flat MathJax SVG rows.
+ // Reserve actual native Hebrew text widths, move subsequent math atoms,
+ // and grow the SVG viewBox and CSS dimensions without scaling its glyphs.
+ const svg=container.querySelector('svg');
+ const vb=svg?.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);
+ if(!svg||!vb||vb.length!==4||vb.some(n=>!Number.isFinite(n)))throw Error('Hebrew SVG viewBox unavailable');
+ const groups=[...svg.querySelectorAll('g[data-mml-node="mtext"]')].filter(g=>{
+  const letters=[...g.children];
+  return letters.length>0&&letters.every(n=>n.localName==='text'&&/^\p{Script=Hebrew}$/u.test(n.textContent));
+ });
+ if(!groups.length)return;
+ const row=groups[0].parentElement;
+ if(row?.getAttribute('data-mml-node')!=='math'||groups.some(g=>g.parentElement!==row))throw Error('Unsupported Hebrew math row');
+ const atoms=[...row.children];
+ function xy(atom){
+  const tr=atom.getAttribute('transform');
+  if(!tr)return [0,0];
+  const m=/^translate\((-?[0-9.]+),\s*(-?[0-9.]+)\)$/.exec(tr);
+  if(!m)throw Error('Unsupported Hebrew math atom transform');
+  return [Number(m[1]),Number(m[2])];
+ }
+ const originals=atoms.map(xy);
+ const canvas=document.createElement('canvas');
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Hebrew font measurement unavailable');
+ let added=0,minY=vb[1],maxY=vb[1]+vb[3];
+ for(let i=0;i<atoms.length;i++){
+  const atom=atoms[i], [ox,oy]=originals[i];
+  if(added)atom.setAttribute('transform','translate('+(ox+added)+','+oy+')');
+  if(!groups.includes(atom))continue;
+  const letters=[...atom.children], logical=letters.map(n=>n.textContent).join('');
+  const run=letters[0].cloneNode(false), fontSize=run.getAttribute('font-size')||'884px';
+  const family=run.getAttribute('font-family')||'serif';
+  ctx.font=fontSize+' '+family;ctx.direction='rtl';
+  const measure=ctx.measureText(logical), width=Math.ceil(measure.width);
+  if(!(width>0))throw Error('Hebrew SVG font has zero width');
+  const advance=i+1<atoms.length?originals[i+1][0]-ox:vb[0]+vb[2]-ox;
+  const extra=Math.max(0,Math.ceil(width+150-advance));
   run.textContent=logical;
   run.setAttribute('transform','scale(1,-1)');
   run.setAttribute('x','0');
   run.setAttribute('text-anchor','end');
   run.setAttribute('direction','rtl');
   run.setAttribute('unicode-bidi','isolate');
-  run.style.direction='rtl';
-  run.style.unicodeBidi='isolate';
-  group.replaceChildren(run);
+  run.style.direction='rtl';run.style.unicodeBidi='isolate';
+  run.setAttribute('textLength',String(width));
+  run.setAttribute('lengthAdjust','spacingAndGlyphs');
+  atom.replaceChildren(run);
+  added+=extra;
+  // Font layout box, not just painted ink: avoid clipping tall native text.
+  const ascent=measure.fontBoundingBoxAscent??measure.actualBoundingBoxAscent;
+  const descent=measure.fontBoundingBoxDescent??measure.actualBoundingBoxDescent;
+  if(Number.isFinite(ascent))minY=Math.min(minY,-oy-ascent-35);
+  if(Number.isFinite(descent))maxY=Math.max(maxY,-oy+descent+35);
  }
+ const oldWidth=parseFloat(svg.getAttribute('width')), oldHeight=parseFloat(svg.getAttribute('height'));
+ if(!svg.getAttribute('width').endsWith('ex')||!svg.getAttribute('height').endsWith('ex')||!(oldWidth>0&&oldHeight>0))throw Error('Unsupported Hebrew SVG dimensions');
+ const factor=oldHeight/vb[3], newW=vb[2]+added, newH=maxY-minY;
+ svg.setAttribute('viewBox',[vb[0],minY,newW,newH].join(' '));
+ svg.setAttribute('width',(oldWidth*newW/vb[2]).toFixed(4)+'ex');
+ svg.setAttribute('height',(factor*newH).toFixed(4)+'ex');
+ svg.style.verticalAlign=(-maxY*factor).toFixed(4)+'ex';
 }
 function mathSpan(it){
  const span=document.createElement('span');
