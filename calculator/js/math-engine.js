@@ -320,16 +320,50 @@ function checkedSample(fn,x){
  if(typeof y!=='number'||!Number.isFinite(y)||Math.abs(y)>9.999999999e99)fail('Math ERROR');
  return y;
 }
+// Preserve cancellation within an arithmetic term before conversion to
+// Number. For derivatives, subtract the fixed reference in rational form.
+function calculusSampler(source,fn,at){
+ if(!R||!source.includes('X')||!/^[\d.XEe+*/^()\s-]+$/.test(source))return fn;
+ const exact=x=>R.evaluate(source.replace(/X/g,'('+x+')'));
+ const center=at===undefined?null:exact(at);
+ if(at!==undefined&&!center)return fn;
+ return x=>{
+  const value=fn(x); // Keep the regular syntax, stack and range checks.
+  const term=exact(x);
+  if(!center)return term?R.toNumber(term):value;
+  if(!term)return value-R.toNumber(center);
+  const diff=R.rational(term.n*center.d-center.n*term.d,term.d*center.d);
+  if(!diff)fail('Math ERROR');
+  return R.toNumber(diff);
+ };
+}
 function derivative(fn,x,tol=1e-10){
  const threshold=numericTolerance(tol,1e-10);
  if(!Number.isFinite(x)||Math.abs(x)>9.999999999e99)fail('Argument ERROR');
  const scale=Math.max(1,Math.abs(x)),middle=checkedSample(fn,x);
  let h=Math.max(1e-4,Math.pow(Number.EPSILON,1/5))*scale,last=null;
+ // For opaque callbacks the baseline may dwarf the local variation.
+ // Check symmetric slopes at expanding binary steps before shrinking h.
+ const noise=Math.abs(middle)*Number.EPSILON;
+ if(noise>h*1e-6){
+  let step=2**Math.floor(Math.log2(h)),previous=null,stable=0;
+  for(let i=0;i<24;i++,step*=2){
+   let plus,minus;
+   try{plus=checkedSample(fn,x+step);minus=checkedSample(fn,x-step)}catch{break}
+   const span=plus-minus;
+   if(i===0&&Math.abs(span)>noise*1e6)break;
+   const slope=span/(2*step);
+   if(slope!==0&&slope===previous&&Math.abs((plus-middle)+(minus-middle))<=2*noise){
+    if(++stable===3)return slope;
+   }else stable=0;
+   previous=slope;
+  }
+ }
  for(let k=0;k<17;k++){
   if(x+h===x||x-h===x)fail('Time Out');
   const p=checkedSample(fn,x+h),m=checkedSample(fn,x-h);
   const p2=checkedSample(fn,x+2*h),m2=checkedSample(fn,x-2*h);
-  const slope=(-p2+8*p-8*m+m2)/(12*h);
+  const slope=(8*(p-m)-(p2-m2))/(12*h);
   const left=(middle-m)/h,right=(p-middle)/h;
   // A cusp or jump has unequal one-sided derivatives even at tiny h.
   if(k>=5&&Math.abs(left-right)>Math.max(1e-4,20*h/scale*Math.max(1,Math.abs(slope))))
@@ -499,6 +533,6 @@ function cellValue(text){
  if(operand||depth)fail('Syntax ERROR');
  return evaluate(text,{math:false});
 }
-const API=Object.freeze({cellValue,evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
+const API=Object.freeze({calculusSampler,cellValue,evaluate,format,fraction,MathFault,SETTINGS,summation,finiteProduct,numericTolerance,createSeededRandom,randomThreeDigits,randomInteger,roundCalculated,toRadians,fromRadians,factorial,permutation,combination,derivative,integrate,solve,quadratic,matrixSolve,descriptiveStats,parseNumbers});
 global.FreshMath=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

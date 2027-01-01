@@ -51,3 +51,9 @@ Only P0-01 and P0-02 should change against Phase 3. The comparison reports a non
 From the repository root run `node calculator/tests/audit133/phase5.cjs` and `python -X utf8 calculator/tests/audit133/phase5_keypad.py ../phase5-keypad`. Playwright and Edge use loopback for the numeric worker in both builds. The Node cases check analytic values, shifted peaks, reversed bounds, singular samples and the evaluation limit.
 
 Only P0-07 and P0-08 should change status against Phase 4. The integral control also changes by one floating-point step. The comparator reports a nonzero exit for changes. P2-09 remains open for structured integral display.
+
+## Phase 6 derivative and summation checks
+
+From the repository root run `node calculator/tests/audit133/phase6.cjs` and `python -X utf8 calculator/tests/audit133/phase6_keypad.py ../phase6-keypad`. The latter uses Edge and Playwright on loopback so both pages load the updated numeric worker. Keep the sibling js folder with the standalone page.
+
+Against Phase 5 expect P0-09 and P0-10 to pass in the engine and on the keypad. P0-11 has a keypad case in the full audit and a numerical case in phase6.cjs. The passing derivative control changes slightly within tolerance. The comparator exits nonzero on any differences. The numerical checks do not cover clipping of the input area.

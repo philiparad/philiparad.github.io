@@ -33,7 +33,10 @@ function compute(task){
   return parts.length===2?left-M.evaluate(parts[1],scoped):left;
  };
  let value;
- if(kind==='DERIVATIVE')value=M.derivative(f,number(data.at),number(data.tol));
+ if(kind==='DERIVATIVE'){
+  const at=number(data.at);
+  value=M.derivative(M.calculusSampler(expression,f,at),at,number(data.tol));
+ }
  if(kind==='INTEGRAL')value=M.integrate(f,number(data.a),number(data.b),number(data.tol));
  if(kind==='SOLVE'){
   const progress=self.FreshSolveSession.iterate(f,M,number(data.guess),data.resume||null);
@@ -41,7 +44,7 @@ function compute(task){
    iterations:progress.iterations};
   value=progress.value;
  }
- if(kind==='SUM')value=M.summation(f,number(data.a),number(data.b));
+ if(kind==='SUM')value=M.summation(M.calculusSampler(expression,f),number(data.a),number(data.b));
  if(kind==='PRODUCT')value=M.finiteProduct({
   expression,a:data.a,b:data.b,step:data.step
  },opts);
