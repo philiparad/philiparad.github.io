@@ -2029,7 +2029,7 @@ function conversionCodeHandle(key){
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
    state.editor.root[start].lcdToken={source:CONV.literal(command,operand),
-    label:operand+' '+command.from+'→'+command.to,
+    label:operand+' '+command.from+'→'+command.to,unit:command.to,
     approximate:command.code==='21'||command.code==='22'};
    state.screen='edit';state.conversionCode=null;releaseModifier();
    syncEditor();notify('CONV '+command.code+' '+command.from+' → '+command.to);paint();
@@ -2758,7 +2758,14 @@ function keyboard(event){
  window.FreshKeyboard.dispatch(event,state,press,captureKeyboardLCD);
 }
 K.mount($('keys'),press,state.model);
-teachingView=Teaching.mountView(state);
+teachingView=Teaching.mountView(state,{
+ correct(){if(state.screen==='error')press('LEFT')},
+ navigate(dr,dc){
+  if(state.screen!=='table-grid'||!state.tableData)return;
+  TABLE.navigate(state.tableData,dr,dc);
+  state.info='';markOperation();paint();
+ }
+});
 
 
 $('run-checks').addEventListener('click',runChecks);
@@ -2806,12 +2813,9 @@ window.addEventListener('message',event=>{
  if(!data||typeof data!=='object'||Array.isArray(data)||
     data.protocol!==BOARD_ANS_PROTOCOL||data.type!=='request'||
     typeof data.id!=='string'||data.id.length<1||data.id.length>100)return;
- const answer=state.resultPresentation?.chosen?.text;
- const display=typeof answer==='string'?answer.trim():'';
- const valid=display.length>0&&display.length<=160&&
-    !/[\u0000-\u001f\u007f\ufffc]/u.test(display);
- event.source.postMessage(valid?{
-  protocol:BOARD_ANS_PROTOCOL,type:'response',id:data.id,display
+ const answer=Teaching.boardAnswer(state,data.format==='math');
+ event.source.postMessage(answer?{
+  protocol:BOARD_ANS_PROTOCOL,type:'response',id:data.id,...answer
  }:{
   protocol:BOARD_ANS_PROTOCOL,type:'response',id:data.id,error:'no-answer'
  },event.origin);

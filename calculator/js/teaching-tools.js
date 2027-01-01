@@ -67,7 +67,58 @@ function captureConfig(options){
 }
 // Teaching view is a projection of the current LCD, independent of KeyLog.
 const sequenceLimit=100;
-function mountView(state){
+// Only associate a unit with the answer when the token spans the whole
+// expression. A later calculation may change its physical dimensions.
+function resultUnit(state){
+ const token=state.editor?.root?.[0]?.lcdToken;
+ if(!token||token.source!==state.resultSource||token.source!==state.input)return '';
+ if(token.code)return global.FreshScientificConstants.select(state.model,token.code).unit;
+ return token.unit||'';
+}
+function comparison(state){
+ if(!state.power||state.screen!=='result')return null;
+ const p=state.resultPresentation,chosen=p?.chosen;
+ if(!chosen?.text||chosen.text!==state.result)return null;
+ const exact=['fraction','mixed','pi','surd'].includes(p.natural?.kind)?p.natural:null;
+ return {chosen,exact,decimal:p.decimal?.kind==='decimal'?p.decimal.text:'',unit:resultUnit(state)};
+}
+function boardAnswer(state,structured=false){
+ const result=comparison(state);
+ if(!result)return null;
+ const {chosen,exact,decimal,unit}=result;
+ const display=chosen.text.trim();
+ if(!display||display.length>160||/[\u0000-\u001f\u007f\ufffc]/u.test(display))return null;
+ const response={display};
+ if(structured){
+  // Export display strings only. Never serialize evaluator objects or memory.
+  const math={kind:chosen.kind,text:display};
+  if(exact){
+   math.exact={kind:exact.kind,text:exact.text};
+   for(const field of ['integer','numerator','denominator','radicand'])
+    if(exact[field]!=null)math.exact[field]=String(exact[field]);
+  }
+  if(decimal)math.decimal=decimal;
+  if(unit)math.unit=unit;
+  if(state.editor?.root?.[0]?.lcdToken?.approximate&&unit)math.approximate=true;
+  response.math=math;
+ }
+ return response;
+}
+function cellDetail(state){
+ const view=state.screen==='matrix-table'?state.matrixEditor:
+  state.screen==='matrix-result'?state.matrixView:null;
+ if(!view)return null;
+ const {name,row,col,matrix,editing,buffer}=view;
+ const value=editing?buffer:String(matrix.data[row][col]);
+ return {label:name+' · Row '+(row+1)+' · Column '+(col+1),value:value||'□'};
+}
+function errorDetail(state){
+ if(state.screen!=='error'||!state.errorSource)return null;
+ const source=state.errorSource;
+ const at=Math.max(0,Math.min(source.length,state.errorOffset??source.length));
+ return {before:source.slice(0,at),mark:source[at]||'▏',after:source.slice(at+1)};
+}
+function mountView(state,actions){
  const get=id=>document.getElementById('teach-'+id);
  const open=get('open'),panel=get('panel');
  if(!open||!panel||global.self!==global.top)return null;
@@ -110,6 +161,55 @@ function mountView(state){
   get('pan').hidden=zoom===100;
   align();
  }
+ function details(){
+  const issue=errorDetail(state),cell=cellDetail(state),result=comparison(state);
+  const table=state.screen==='table-grid'?state.tableData:null;
+  const pair=result?.exact&&result.decimal&&result.exact.text!==result.decimal;
+  get('issue').hidden=!issue;
+  if(issue){
+   get('before').textContent=issue.before;
+   get('mark').textContent=issue.mark;
+   get('after').textContent=issue.after;
+  }
+  get('cell').hidden=!cell;
+  if(cell){
+   get('position').textContent=cell.label;
+   get('value').textContent=cell.value;
+  }
+  get('compare').hidden=!pair&&!result?.unit;
+  if(pair||result?.unit){
+   const unit=result.unit?' '+result.unit:'';
+   get('exact-label').textContent=pair?'Exact':'Result';
+   get('exact').textContent=(pair?result.exact.text:result.chosen.text)+unit;
+   get('decimal-box').hidden=!pair;
+   get('decimal').textContent=pair?result.decimal+unit:'';
+   if(result.unit&&state.editor.root[0].lcdToken.approximate)
+    get('exact-label').textContent='Rounded conversion';
+  }
+  get('table').hidden=!table;
+  if(table){
+   const select=get('row');
+   if(select.options.length!==table.rows.length){
+    select.replaceChildren(...table.rows.map((_,i)=>new Option(String(i+1),String(i))));
+   }
+   select.value=String(table.row);
+   get('total').textContent='of '+table.rows.length;
+   get('prev').disabled=table.row===0;
+   get('next').disabled=table.row===table.rows.length-1;
+   get('cells').replaceChildren(...table.columns.map((column,i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='teach-action';
+    button.setAttribute('aria-pressed',String(table.col===i));
+    button.textContent=column+' = '+global.FreshTable.format(table.rows[table.row][['x','f','g'][i]],state);
+    button.addEventListener('click',()=>actions.navigate(0,i-table.col));
+    return button;
+   }));
+  }
+ }
+ get('edit').addEventListener('click',()=>{actions.correct();face.focus({preventScroll:true})});
+ get('row').addEventListener('change',()=>actions.navigate(Number(get('row').value)-state.tableData.row,0));
+ get('prev').addEventListener('click',()=>actions.navigate(-1,0));
+ get('next').addEventListener('click',()=>actions.navigate(1,0));
  function refresh(){
   if(panel.hidden)return;
   if(canvas.width!==source.width||canvas.height!==source.height){
@@ -126,6 +226,7 @@ function mountView(state){
   keys.dataset.modifier=get('modifier').dataset.active=modifier;
   if(zoom>100&&state.screen!==lastScreen)align();
   lastScreen=state.screen;
+  details();
  }
  function show(active){
   document.documentElement.classList.toggle('teaching',active);
@@ -151,7 +252,7 @@ function mountView(state){
  if(params.get('view')==='teaching')show(true);
  return {refresh,record};
 }
-const api=Object.freeze({mountView,labels:LABELS,labelFor,formattedEntries,selectionIndices,
+const api=Object.freeze({mountView,boardAnswer,comparison,cellDetail,errorDetail,labels:LABELS,labelFor,formattedEntries,selectionIndices,
  trace,createImage,captureConfig});
 global.FreshTeachingTools=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;

@@ -439,6 +439,18 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
  #teach-panel h2{font-size:20px}
 }
 @media print{#teach-panel,#teach-open{display:none!important}}
+/* Contextual teaching details use the selected calculator cell or result. */
+.teach-detail{margin-top:14px;background:#eff6f4;border-radius:10px;padding:12px 16px;font-weight:600;color:#28524e;overflow-wrap:anywhere}
+#teach-compare{display:flex;flex-wrap:wrap;gap:12px}
+#teach-compare>div{flex:1 1 165px}
+.teach-detail strong,#teach-issue code{display:block;margin-top:5px;font:600 clamp(18px,2vw,25px)/1.35 Consolas,monospace;color:#143a35}
+#teach-issue{background:#fff3dc;color:#733b09}
+#teach-issue mark{background:#ffbf48;color:#451d00;border-bottom:3px solid #a2400b}
+#teach-row{padding:7px 10px;border:1px solid #b8cbc7;border-radius:7px;background:white;color:inherit;font:inherit}
+#teach-total{margin-right:auto}
+#teach-cells{margin-top:10px}
+#teach-cells button{flex:1 1 100px;font:600 17px/1.3 Consolas,monospace;overflow-wrap:anywhere}
+#teach-cells button[aria-pressed=true]{background:#1a655a;color:white}
 </style>
 </head>
 <body>
@@ -495,6 +507,28 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
                 <output id="teach-scale" aria-label="LCD zoom">100%</output>
                 <button id="teach-plus" class="teach-action" type="button" aria-label="Zoom in">+</button>
                 <button id="teach-fit" class="teach-action" type="button">Fit</button>
+            </div>
+            <section id="teach-issue" class="teach-detail" hidden>
+                <div class="teach-row"><h3>Check near the highlight</h3>
+                    <button type="button" class="teach-action" id="teach-edit">Return to input</button>
+                </div>
+                <code><span id="teach-before"></span><mark id="teach-mark"></mark><span id="teach-after"></span></code>
+            </section>
+            <div id="teach-cell" class="teach-detail" hidden>
+                <span id="teach-position"></span><strong id="teach-value"></strong>
+            </div>
+            <div id="teach-table" class="teach-detail" hidden>
+                <div class="teach-row">
+                    <label for="teach-row">Row</label><select id="teach-row"></select>
+                    <span id="teach-total"></span>
+                    <button type="button" class="teach-action" id="teach-prev">Previous</button>
+                    <button type="button" class="teach-action" id="teach-next">Next</button>
+                </div>
+                <div class="teach-row" id="teach-cells"></div>
+            </div>
+            <div id="teach-compare" class="teach-detail" hidden>
+                <div><span id="teach-exact-label">Exact</span><strong id="teach-exact"></strong></div>
+                <div id="teach-decimal-box"><span>Decimal</span><strong id="teach-decimal"></strong></div>
             </div>
             <div class="teach-row teach-keys">
                 <h3>Key sequence</h3>
@@ -6313,7 +6347,58 @@ function captureConfig(options){
 }
 // Teaching view is a projection of the current LCD, independent of KeyLog.
 const sequenceLimit=100;
-function mountView(state){
+// Only associate a unit with the answer when the token spans the whole
+// expression. A later calculation may change its physical dimensions.
+function resultUnit(state){
+ const token=state.editor?.root?.[0]?.lcdToken;
+ if(!token||token.source!==state.resultSource||token.source!==state.input)return '';
+ if(token.code)return global.FreshScientificConstants.select(state.model,token.code).unit;
+ return token.unit||'';
+}
+function comparison(state){
+ if(!state.power||state.screen!=='result')return null;
+ const p=state.resultPresentation,chosen=p?.chosen;
+ if(!chosen?.text||chosen.text!==state.result)return null;
+ const exact=['fraction','mixed','pi','surd'].includes(p.natural?.kind)?p.natural:null;
+ return {chosen,exact,decimal:p.decimal?.kind==='decimal'?p.decimal.text:'',unit:resultUnit(state)};
+}
+function boardAnswer(state,structured=false){
+ const result=comparison(state);
+ if(!result)return null;
+ const {chosen,exact,decimal,unit}=result;
+ const display=chosen.text.trim();
+ if(!display||display.length>160||/[\u0000-\u001f\u007f\ufffc]/u.test(display))return null;
+ const response={display};
+ if(structured){
+  // Export display strings only. Never serialize evaluator objects or memory.
+  const math={kind:chosen.kind,text:display};
+  if(exact){
+   math.exact={kind:exact.kind,text:exact.text};
+   for(const field of ['integer','numerator','denominator','radicand'])
+    if(exact[field]!=null)math.exact[field]=String(exact[field]);
+  }
+  if(decimal)math.decimal=decimal;
+  if(unit)math.unit=unit;
+  if(state.editor?.root?.[0]?.lcdToken?.approximate&&unit)math.approximate=true;
+  response.math=math;
+ }
+ return response;
+}
+function cellDetail(state){
+ const view=state.screen==='matrix-table'?state.matrixEditor:
+  state.screen==='matrix-result'?state.matrixView:null;
+ if(!view)return null;
+ const {name,row,col,matrix,editing,buffer}=view;
+ const value=editing?buffer:String(matrix.data[row][col]);
+ return {label:name+' · Row '+(row+1)+' · Column '+(col+1),value:value||'□'};
+}
+function errorDetail(state){
+ if(state.screen!=='error'||!state.errorSource)return null;
+ const source=state.errorSource;
+ const at=Math.max(0,Math.min(source.length,state.errorOffset??source.length));
+ return {before:source.slice(0,at),mark:source[at]||'▏',after:source.slice(at+1)};
+}
+function mountView(state,actions){
  const get=id=>document.getElementById('teach-'+id);
  const open=get('open'),panel=get('panel');
  if(!open||!panel||global.self!==global.top)return null;
@@ -6356,6 +6441,55 @@ function mountView(state){
   get('pan').hidden=zoom===100;
   align();
  }
+ function details(){
+  const issue=errorDetail(state),cell=cellDetail(state),result=comparison(state);
+  const table=state.screen==='table-grid'?state.tableData:null;
+  const pair=result?.exact&&result.decimal&&result.exact.text!==result.decimal;
+  get('issue').hidden=!issue;
+  if(issue){
+   get('before').textContent=issue.before;
+   get('mark').textContent=issue.mark;
+   get('after').textContent=issue.after;
+  }
+  get('cell').hidden=!cell;
+  if(cell){
+   get('position').textContent=cell.label;
+   get('value').textContent=cell.value;
+  }
+  get('compare').hidden=!pair&&!result?.unit;
+  if(pair||result?.unit){
+   const unit=result.unit?' '+result.unit:'';
+   get('exact-label').textContent=pair?'Exact':'Result';
+   get('exact').textContent=(pair?result.exact.text:result.chosen.text)+unit;
+   get('decimal-box').hidden=!pair;
+   get('decimal').textContent=pair?result.decimal+unit:'';
+   if(result.unit&&state.editor.root[0].lcdToken.approximate)
+    get('exact-label').textContent='Rounded conversion';
+  }
+  get('table').hidden=!table;
+  if(table){
+   const select=get('row');
+   if(select.options.length!==table.rows.length){
+    select.replaceChildren(...table.rows.map((_,i)=>new Option(String(i+1),String(i))));
+   }
+   select.value=String(table.row);
+   get('total').textContent='of '+table.rows.length;
+   get('prev').disabled=table.row===0;
+   get('next').disabled=table.row===table.rows.length-1;
+   get('cells').replaceChildren(...table.columns.map((column,i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='teach-action';
+    button.setAttribute('aria-pressed',String(table.col===i));
+    button.textContent=column+' = '+global.FreshTable.format(table.rows[table.row][['x','f','g'][i]],state);
+    button.addEventListener('click',()=>actions.navigate(0,i-table.col));
+    return button;
+   }));
+  }
+ }
+ get('edit').addEventListener('click',()=>{actions.correct();face.focus({preventScroll:true})});
+ get('row').addEventListener('change',()=>actions.navigate(Number(get('row').value)-state.tableData.row,0));
+ get('prev').addEventListener('click',()=>actions.navigate(-1,0));
+ get('next').addEventListener('click',()=>actions.navigate(1,0));
  function refresh(){
   if(panel.hidden)return;
   if(canvas.width!==source.width||canvas.height!==source.height){
@@ -6372,6 +6506,7 @@ function mountView(state){
   keys.dataset.modifier=get('modifier').dataset.active=modifier;
   if(zoom>100&&state.screen!==lastScreen)align();
   lastScreen=state.screen;
+  details();
  }
  function show(active){
   document.documentElement.classList.toggle('teaching',active);
@@ -6397,7 +6532,7 @@ function mountView(state){
  if(params.get('view')==='teaching')show(true);
  return {refresh,record};
 }
-const api=Object.freeze({mountView,labels:LABELS,labelFor,formattedEntries,selectionIndices,
+const api=Object.freeze({mountView,boardAnswer,comparison,cellDetail,errorDetail,labels:LABELS,labelFor,formattedEntries,selectionIndices,
  trace,createImage,captureConfig});
 global.FreshTeachingTools=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
@@ -8404,7 +8539,7 @@ function conversionCodeHandle(key){
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
    state.editor.root[start].lcdToken={source:CONV.literal(command,operand),
-    label:operand+' '+command.from+'→'+command.to,
+    label:operand+' '+command.from+'→'+command.to,unit:command.to,
     approximate:command.code==='21'||command.code==='22'};
    state.screen='edit';state.conversionCode=null;releaseModifier();
    syncEditor();notify('CONV '+command.code+' '+command.from+' → '+command.to);paint();
@@ -9101,7 +9236,14 @@ function keyboard(event){
  window.FreshKeyboard.dispatch(event,state,press,captureKeyboardLCD);
 }
 K.mount($('keys'),press,state.model);
-teachingView=Teaching.mountView(state);
+teachingView=Teaching.mountView(state,{
+ correct(){if(state.screen==='error')press('LEFT')},
+ navigate(dr,dc){
+  if(state.screen!=='table-grid'||!state.tableData)return;
+  TABLE.navigate(state.tableData,dr,dc);
+  state.info='';markOperation();paint();
+ }
+});
 
 
 $('run-checks').addEventListener('click',runChecks);
@@ -9137,6 +9279,26 @@ $('export-keylog').addEventListener('click',()=>download('independent-calculator
  JSON.stringify({schema:'fresh-calculator-keylog-v2',entries:state.keylog,
   selectedIndices:[...keylogView.selected].sort((a,b)=>a-b),
   formattedTrace:selectedKeyTrace()},null,2),'application/json'));
+// The board asks for Ans; the calculator never sends unsolicited results.
+// Only the dedicated calculator-only iframe may respond, and the requester
+// must be its same-origin parent. No mutable state or code is transferred.
+const BOARD_ANS_PROTOCOL='teaching-board/calculator-ans-v1';
+window.addEventListener('message',event=>{
+ if(window.parent===window||event.source!==window.parent||
+    event.origin!==window.location.origin||
+    !document.documentElement.classList.contains('calculator-only'))return;
+ const data=event.data;
+ if(!data||typeof data!=='object'||Array.isArray(data)||
+    data.protocol!==BOARD_ANS_PROTOCOL||data.type!=='request'||
+    typeof data.id!=='string'||data.id.length<1||data.id.length>100)return;
+ const answer=Teaching.boardAnswer(state,data.format==='math');
+ event.source.postMessage(answer?{
+  protocol:BOARD_ANS_PROTOCOL,type:'response',id:data.id,...answer
+ }:{
+  protocol:BOARD_ANS_PROTOCOL,type:'response',id:data.id,error:'no-answer'
+ },event.origin);
+});
+
 document.addEventListener('keydown',keyboard);
 // Background tabs can throttle timers: recheck elapsed wall time on return.
 document.addEventListener('visibilitychange',()=>{if(state.power)checkInactivity()});

@@ -151,3 +151,11 @@ Open the calculator in its own tab and select **Teaching view**, or append `?vie
 The sequence shows up to 100 calculator key presses since opening the view or clearing the list. It is discarded on close. Clearing it leaves the expression, answer, calculation history and independent KeyLog recording intact.
 
 From the repository root, run `python -X utf8 calculator/tests/audit133/phase20_keypad.py ../phase20-keypad` and `node calculator/tests/test_faceplate.cjs`. The Edge tests compare the two LCD canvases, exercise zoom and navigation, check the key and legend highlights, and verify that embedded calculators have no Teaching view controls. The Phase 19 engine and base LCD records should be unchanged.
+
+## Phase 21 Teaching details and answer transfer
+
+Open **Teaching view** in a separate calculator tab. An error marker follows the recovery cursor, which can point to the end of an incomplete expression. In MATRIX, the expanded cell shows the typed buffer or stored value. In TABLE, select a row or column or use Previous and Next. For results with both forms available, the exact and decimal displays stay together through S⇔D. Units are limited to a single intact constant or conversion. Further arithmetic can change the dimensions.
+
+The calculator-only iframe accepts the existing same-origin parent request with protocol `teaching-board/calculator-ans-v1`, type `request` and a string ID. Adding `format: "math"` requests an additional `math` object. It includes the chosen kind and text and, where available, exact components, decimal text, a unit and an approximation flag for rounded mass conversions. The original display field remains plain text. A requester must explicitly support the additional fields to render structured math. Editing, clearing or leaving the result screen produces `no-answer`.
+
+Run `node calculator/tests/audit133/phase21.cjs` and `python -X utf8 calculator/tests/audit133/phase21_keypad.py ../phase21-keypad` from the repository root. Edge runs against both local builds and a simulated same-origin parent. No deployed site is required.
