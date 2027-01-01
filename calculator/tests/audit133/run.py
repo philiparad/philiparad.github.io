@@ -55,6 +55,7 @@ with sync_playwright() as w:
   p.evaluate("""ks=>{for(const k of ks){
     const el=document.querySelector('[data-key="'+k+'"]');
     if(!el)throw Error('Missing '+k);el.click()}}""",seq.split())
+  if id=='P1-18':p.wait_for_function("FreshCalculator.getState().screen !== 'calculating'")
   if id in ('P0-01','P0-02','P0-07','P0-08','P0-09','P0-10','P0-11','P1-02','P1-32','P1-33','P2-09','P2-10','control-sum'):
    p.wait_for_function("""()=>{let s=document.querySelector('#lcd').getAttribute('aria-label');
    return /LCD (error|result)|result .+/.test(s)}""")

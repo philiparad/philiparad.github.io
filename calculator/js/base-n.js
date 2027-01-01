@@ -68,6 +68,7 @@ function tokens(expression,base){
   }
   // Lowercase d/h/b/o designate explicit-radix literals; uppercase A-F remain
   // ordinary HEX digits. A colon is the unambiguous keypad/menu representation.
+  if(source.startsWith('Ans',i)){parts.push({kind:'Ans'});i+=3;continue}
   const explicit=/^([dhbo])(:?)([0-9A-Fa-f]+)/.exec(source.slice(i));
   if(explicit){
    const selected={d:'DEC',h:'HEX',b:'BIN',o:'OCT'}[explicit[1]];
@@ -87,10 +88,14 @@ function inputRadix(expression,selected='DEC'){
  const matched=/(?:^|[()+*\/\-]|\s)([dhbo]):([0-9A-Fa-f]*)$/.exec(String(expression));
  return matched?{d:'DEC',h:'HEX',b:'BIN',o:'OCT'}[matched[1]]:selected;
 }
-function evaluate(expression,base='DEC',model='fx-991es-plus'){
+function evaluate(expression,base='DEC',model='fx-991es-plus',ans){
  const list=tokens(expression,base);let at=0;
  function primary(){
   const t=list[at++];if(!t)fail('Syntax ERROR');
+  if(t.kind==='Ans'){
+   if(!Number.isSafeInteger(ans))fail();
+   return assertSigned(ans,base,model);
+  }
   if(t.kind==='number')return parseLiteral(t.text,t.base||base,model);
   if(t.kind==='Not'||t.kind==='Neg'){
    if(list[at]?.kind!=='(')fail('Syntax ERROR');

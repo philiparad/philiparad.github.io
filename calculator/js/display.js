@@ -311,9 +311,10 @@ function rasterize(state,collect=null,workspace=null){
   // Emulator selector headings are "Matrix?" and "Vector?" rather than
   // the internal engineering MODE names "MATRIX" and "VECTOR".
   if(kind==='matrix'||kind==='vector'){
-   write(kind==='matrix'?'Matrix?':'Vector?',2,2);
-   for(let i=0;i<Math.min(entries.length,6);i++){
-    const x=(i%2)*48+2,y=11+Math.floor(i/2)*7;
+   write(kind==='matrix'?'Matrix?':'Vector?',2,entries.length>6?0:2);
+   const full=entries.length>6;
+   for(let i=0;i<Math.min(entries.length,8);i++){
+    const x=(i%2)*48+2,y=full?7+Math.floor(i/2)*6:11+Math.floor(i/2)*7;
     const name=menu?menu.label(entries[i]):String(entries[i].label);
     write(String(entries[i].number)+':'+name,x,y,x+46);
    }

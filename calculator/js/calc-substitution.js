@@ -76,11 +76,18 @@ function prepare(source,modelRegisters,mode='COMP',current={}){
   throw Error('Variable ERROR: '+item.target);
  const output=String(source);
  if(!output.trim())throw Error('Syntax ERROR');
- const names=scan(segments.map(x=>mode==='CMPLX'?
+ // The first field binds X locally. Bounds and evaluation points still
+ // refer to user registers, including X itself.
+ const inline=global.FreshInlineCalculus||(typeof require==='function'?require('./inline-calculus.js'):null);
+ const calculus=mode==='COMP'&&segments.length===1&&inline?inline.parse(segments[0].expression):null;
+ const names=calculus?[...new Set([
+  ...scan(calculus.data.expression,modelRegisters).filter(name=>name!=='X'),
+  ...scan(calculus.fields.slice(1).join(':'),modelRegisters)
+ ])]:scan(segments.map(x=>mode==='CMPLX'?
   x.expression.replace(/(?:►|▶|→)\s*(?:r∠θ|a\+bi)\s*$/i,''):x.expression).join(':'),modelRegisters);
  // For Y=X^2+3, Y is the output label and must not be prompted for.
  const fields=names.map(name=>({id:name,label:name+'?',value:String(current[name]??0)}));
- return {source:output,segments,names,fields,mode};
+ return {source:output,segments,names,fields,mode,calculus};
 }
 function normalize(source){
  // Adjacent variable letters denote multiplication on the CASIO keypad:
@@ -109,6 +116,16 @@ function evaluate(session,inputs,context){
   if(session.mode==='COMP'&&(!Number.isFinite(v)||Math.abs(v)>9.999999999e99))throw Error('Math ERROR');
   changes[name]=v;memory[name]=session.mode==='CMPLX'?v.re:v;
   if(session.mode==='CMPLX')complexMemory[name]=v;
+ }
+ if(session.calculus){
+  const {kind,data}=session.calculus;
+  return context.runNumeric(kind,{...data,memory}).then(({value})=>{
+   if(!Number.isFinite(value))throw Error('Math ERROR');
+   const text=String(value);
+   return {kind:'calc-substitution',value,changes,output:[text],
+    source:session.source,mode:session.mode,
+    statementResults:[{target:session.segments[0].target,text,value}]};
+  });
  }
  let result=null;
  const output=[];

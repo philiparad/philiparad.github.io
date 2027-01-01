@@ -105,3 +105,11 @@ P0-13 already passed in Phase 12. The focused suite also checks zero denominator
 From the repository root run `node calculator/tests/audit133/phase14.cjs`, `node calculator/tests/plus023-metric-conversions.cjs` and `python -X utf8 calculator/tests/audit133/phase14_keypad.py ../phase14-keypad`. The Edge suite checks P1-01 through P1-12 on both builds, plus reverse speed conversion and Ans reuse. It reads the LCD labels, checks for ink in specific canvas regions and checks glyph rows on the main build. Inspect the saved screenshots for legibility.
 
 All 12 cases retain their original manual review markers in the broad audit. Against Phase 13, P1-38 also passes because 36 km/h now converts to exactly 10 m/s. P1-24 still requires a separate FIX-mode formatting change. The comparator exits nonzero for changed records.
+
+## Phase 15 menus, CALC, STAT and memory
+
+Run `node calculator/tests/audit133/phase15.cjs` and `python -X utf8 calculator/tests/audit133/phase15_keypad.py ../phase15-keypad` from the repository root. The Edge suite exercises 32 sequences per build. It checks menu and result rows, command execution, repeated calculations, register retention and BASE-N answer limits.
+
+P1-16 and P1-20 should change to pass against Phase 14. Nine other Phase 15 cases keep their visual review markers. P0-46 and P0-47 now identify the recalled register. P1-18 waits for the numerical worker before capture. The broad comparator exits nonzero for changed records.
+
+BASE-N accepts an integer Ans that fits the signed width of the selected radix. Other Ans values produce Math ERROR on evaluation. This is a local emulator choice pending hardware comparison.

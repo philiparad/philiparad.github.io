@@ -548,6 +548,13 @@ function finishFlow(output){
    state.flow=null;
    if(output.mode==='CMPLX')setComplexResult(output.value,output.source,output.formatOverride);
    else setResult(output.value,output.source,null);
+   if(output.statementResults.length>1){
+    state.outputLines=output.statementResults.map(item=>{
+     const text=output.mode==='COMP'?RESULTS.decimal(item.value,state):item.text;
+     return item.target?item.target+' = '+text:text;
+    });
+    state.outputPage=0;state.viewport.flowX=0;state.screen='flow-result';paint();
+   }
    return;
   }
    if(state.mode==='TABLE'&&state.tableData){
@@ -723,9 +730,12 @@ function startCalc(){
     defaults[name]=COMPLEX.format(z,state.angle,'rectangular');
   }
   const session=CALCS.prepare(source,MODELS.registers(state.model),state.mode,defaults);
-  if(!session.names.length){notify('CALC requires at least one variable',true);paint();return}
+  if(!session.names.length){
+   if(session.calculus){executeInlineCalculus(session.calculus);return}
+   notify('CALC requires at least one variable',true);paint();return;
+  }
   const run=(inputs)=>CALCS.evaluate(session,inputs,{
-   ...state,math:M,complex:COMPLEX
+   ...state,math:M,complex:COMPLEX,runNumeric
   });
   fieldForm('CALC '+session.source,session.fields,run);
  }catch(e){notify(e.message||'Syntax ERROR',true);paint()}
@@ -897,7 +907,9 @@ function memorySelect(name){
    notify('Stored '+(state.mode==='CMPLX'?COMPLEX.format(value,state.angle,state.complexFormat):M.format(value,{...state,math:false}))+' in '+name);
   }else if(kind==='RCL'){
    const value=state.mode==='CMPLX'?(state.complexMemory[name]??COMPLEX.value(state.memory[name])):state.memory[name];
-    if(state.mode==='CMPLX')setComplexResult(value,name);else setResult(value,name,null);
+   // Replace the previous expression so replay and equals use the recalled register.
+   loadExpression(name);
+   if(state.mode==='CMPLX')setComplexResult(value,name);else setResult(value,name,null);
    notify('Recalled '+name);
   }
  }catch(e){if(state.screen!=='error')error(e.message||'Math ERROR')}
@@ -1040,7 +1052,9 @@ function statSafe(fn){
   return null;
  }
 }
-function statShow(lines,title){
+function statShow(lines,title,scalar=false){
+ // Only a single selected statistic can seed an arithmetic expression.
+ state.statScalarLines=scalar?lines:null;
  state.outputLines=lines;state.outputPage=0;state.viewport.flowX=0;
  state.screen='flow-result';state.info='';releaseModifier();
  notify('STAT '+title+'; AC returns to data');paint();
@@ -1068,7 +1082,7 @@ function statMenuResult(title,source,paired){
    if(typeof raw!=='number'||!Number.isFinite(raw)||Math.abs(raw)>9.999999999e99)
     throw Error('Math ERROR');
    state.raw=raw;state.ans=raw;state.ansRational=null;state.result=REG.format(raw);
-   statShow([line],title);
+   statShow([line],title,true);
   })
  })),{pageSize:8});
 }
@@ -1196,7 +1210,7 @@ function baseCalculate(){
  // Repeated equals must not parse those digits in the new display radix.
  if(state.screen==='result')return;
  const expression=state.input;
- const n=expression?BASE.evaluate(expression,state.baseRadix,state.model):BigInt(state.baseValue);
+ const n=expression?BASE.evaluate(expression,state.baseRadix,state.model,state.ans):BigInt(state.baseValue);
  const output=BASE.format(n,state.baseRadix,state.model);
  state.baseValue=Number(n);state.raw=Number(n);state.ans=Number(n);
  state.ansRational=null;state.resultPresentation=null;
@@ -1248,6 +1262,7 @@ function baseHandle(key){
  if(state.shift&&key==='3'){baseLogicMenu();return}
  if(key==='MODE'){releaseModifier();modeMenu();return}
  if(state.shift||state.alpha){releaseModifier();notify('BASE-N modified key unavailable',true);paint();return}
+ if(key==='ANS'){baseAppend('Ans');return}
  if(BASE_SELECT[key]){baseSwitch(BASE_SELECT[key]);return}
  const activeRadix=BASE.inputRadix(state.screen==='result'?'':state.input,state.baseRadix);
  const hex=HEX_KEYS[key];
@@ -2272,6 +2287,7 @@ function handle(key){
  if(state.mode==='VECTOR'&&state.screen==='edit'){
   if(key==='SHIFT'){state.shift=!state.shift;paint();return}
   if(state.shift&&key==='5'){vectorMenu();return}
+  if(state.shift&&key==='HYP'){vectorExpressionInput('Abs(');return}
   if(key==='MODE'){modeMenu();return}
   if(key==='AC'){state.result='';releaseModifier();paint();return}
   if(/^[0-9]$/.test(key)){vectorExpressionInput(key);return}
@@ -2303,6 +2319,16 @@ function handle(key){
     state.outputPage=0;state.viewport.flowX=0;releaseModifier();paint();return;
    }
   }
+  if(state.calcSession?.statementResults?.length>1&&state.mode===state.calcSession.mode){
+   if(key==='CALC'||key==='EQUAL'){startCalc();return}
+   if(key==='AC')state.calcSession=null;
+   if(['ADD','SUB','MUL','DIV'].includes(key))state.screen='result';
+  }
+  if(state.mode==='STAT'&&state.outputLines===state.statScalarLines&&!state.shift){
+   if(key==='EQUAL')return;
+   if(key==='POWER'){loadExpression('Ans');insertTemplate('power');return}
+   if(['ADD','SUB','MUL','DIV','SQUARE','RECIP'].includes(key))state.screen='result';
+  }
   if(state.mode==='STAT'&&state.statTable&&key==='SHIFT'){state.shift=!state.shift;paint();return}
   if(state.mode==='STAT'&&state.statTable&&state.shift&&key==='1'){statMenu();return}
   if(key==='UP'||key==='DOWN'){
@@ -2316,7 +2342,7 @@ function handle(key){
   }
   if(key==='AC'){state.screen=state.mode==='STAT'&&state.statTable?'stat-table':'edit';state.outputLines=[];state.viewport.flowX=0;state.info='';paint();return}
   if(key==='MODE'){modeMenu();return}
-  state.screen='edit';
+  if(state.screen==='flow-result')state.screen='edit';
  }
  if(state.factorization&&['EQUAL','ENG','DMS'].includes(key)){
   exitFactorization();return;
@@ -2386,6 +2412,10 @@ function handle(key){
  }
  if(key==='EQUAL'){
   clearReplay();
+  if(state.mode==='STAT'&&state.statTable){
+   if(state.screen==='edit'&&state.input)evaluate();
+   return;
+  }
   if(state.mode!=='COMP'&&state.mode!=='CMPLX'){advancedMode(state.mode);return}
   if(state.screen==='result'&&advanceStatements())return;
   evaluate();return;
