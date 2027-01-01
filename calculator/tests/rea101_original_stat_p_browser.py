@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""REA-101: original STAT P(t) UI trace in modular and generated standalone.
+"""REA-101: retired STAT P(t) menu isolation in modular and generated standalone.
 
 Requires Playwright + Chromium. Source/web evidence only, not a physical
 CASIO observation or precision certificate.
 """
 import asyncio
-import math
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -34,20 +33,6 @@ async def enter_one_var(page):
     return current
 
 
-async def open_distr_p(page):
-    await keys(page,("SHIFT","1"))
-    current=await state(page)
-    assert current["screen"]=="menu"
-    assert any("Distr" in x for x in current["menuEntries"]),current
-    await keys(page,("7",))
-    current=await state(page)
-    assert current["menuTitle"]=="STAT Distr",current
-    assert any("1. P(" in x for x in current["menuEntries"]),current
-    await keys(page,("1",))
-    current=await state(page)
-    assert current["screen"]=="prompt" and current["flow"]["title"]=="STAT P(",current
-
-
 async def main():
     handler=partial(SimpleHTTPRequestHandler,directory=str(ROOT))
     server=ThreadingHTTPServer(("127.0.0.1",0),handler)
@@ -70,37 +55,11 @@ async def main():
                             await keys(page,("SHIFT","1"))
                             present=await state(page)
                             found=any("Distr" in x for x in present["menuEntries"])
-                            assert found==(model=="fx-991es"),(filename,model,present["menuEntries"])
-                            if model!="fx-991es":
-                                await keys(page,("AC",))
-                                assert (await state(page))["screen"]!="prompt"
-                                assert not errors,(filename,model,errors)
-                                continue
-                            await keys(page,("7","1","EQUAL"))
-                            zero=await state(page)
-                            assert zero["screen"]=="flow-result",zero
-                            assert zero["ans"]==0.5,zero
-                            assert zero["outputLines"][0]=="P(0)",zero
-                            await keys(page,("AC",))
-                            await open_distr_p(page)
-                            await keys(page,("NEG","8","EQUAL"))
-                            lower=await state(page)
-                            want=6.22096057427178e-16
-                            assert math.isclose(lower["ans"],want,rel_tol=2e-12),lower
-                            assert lower["outputLines"][0]=="P(-8)",lower
-                            await keys(page,("AC",))
-                            current=await state(page)
-                            assert math.isclose(current["ans"],want,rel_tol=2e-12),current
-                            await open_distr_p(page)
-                            await keys(page,("1","DIV","0","EQUAL"))
-                            bad=await state(page)
-                            assert bad["screen"]=="prompt",bad
-                            assert "ERROR" in (bad["info"] or ""),bad
-                            assert math.isclose(bad["ans"],want,rel_tol=2e-12),bad
-                            await keys(page,("AC",))
-                            assert (await state(page))["flow"] is None
+                            # Model query parameters must never enable the retired P(t) menu.
+                            assert present["model"]=="fx-991es-plus"
+                            assert not found and "7. Reg" in present["menuEntries"],present
                             assert not errors,(filename,model,errors)
-                            print(filename,model,"P(0), P(-8), math error, cancel, isolation PASS")
+                            print(filename,model,"PLUS profile isolation PASS")
                         finally:
                             await page.close()
             finally:

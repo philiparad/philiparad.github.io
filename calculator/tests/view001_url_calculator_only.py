@@ -44,6 +44,9 @@ async def inspect(browser,base,name,width,height):
     assert state["ans"]==5 and state["screen"]=="result",state
     assert not errors,errors
     await page.goto(base+"/calculator/"+name)
+    assert await page.locator("html.calculator-only").count()==1
+    assert await page.locator(".companion").is_hidden()
+    await page.goto(base+"/calculator/"+name+"?view=full")
     assert not await page.evaluate("() => document.body.classList.contains('calculator-only') || document.documentElement.classList.contains('calculator-only')")
     assert await page.locator(".companion").is_visible()
     assert await page.locator(".face-actions").is_visible()

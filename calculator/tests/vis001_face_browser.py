@@ -55,7 +55,7 @@ async def inspect(browser, host, name):
     assert metrics["keyCount"]==50,metrics["keyCount"]
     assert abs(metrics["width"]-348)<1,metrics["width"]
     assert metrics["faceColor"]=="rgb(75, 75, 75)",metrics["faceColor"]
-    assert metrics["solar"]=="none" and metrics["edition"]=="none"
+    assert metrics["solar"]=="block" and metrics["edition"]=="none"
     assert metrics["science"]=="rgb(9, 10, 11)"
     assert metrics["numeric"]=="rgb(153, 153, 155)"
     assert metrics["del"]=="rgb(130, 196, 21)"
@@ -94,7 +94,11 @@ async def inspect(browser, host, name):
     await page.evaluate("""() => {document.querySelector('#face').style.removeProperty('width');
                           document.querySelector('#face').style.removeProperty('max-width');}""")
     assert not errors,errors
-    image=await page.locator("#face").screenshot()
+    # Stabilize the caret and fonts before comparing full-face pixels.
+    await page.evaluate("document.fonts.ready.then(()=>true)")
+    await page.evaluate("['AC','2','ADD','3','EQUAL'].forEach(k=>FreshCalculator.press(k))")
+    assert await page.evaluate("FreshCalculator.getState().raw")==5
+    image=await page.locator("#face").screenshot(animations="disabled")
     (OUTPUT / (name+".png")).write_bytes(image)
     result={"name":name,"image_sha256":hashlib.sha256(image).hexdigest(),"metrics":metrics}
     await context.close()

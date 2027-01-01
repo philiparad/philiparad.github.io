@@ -26,20 +26,19 @@ async def main():
                     page=await browser.new_page(viewport={"width":1080,"height":1100})
                     errors=[]
                     page.on("pageerror",lambda err:errors.append(str(err)))
-                    await page.goto(url+filename,wait_until="load")
+                    await page.goto(url+filename+"?view=full",wait_until="load")
                     await page.locator("#capability-rows tr").first.wait_for(timeout=15000)
-                    for model in ("fx-991es","fx-991es-plus","fx-991es-plus-c"):
-                        await page.locator("#model-selector").select_option(model)
-                        await page.wait_for_function("(model)=>document.querySelector('#model-label').textContent.includes('fx-991')",arg=model)
-                        expected=[f for f in doc["features"] if model in f["models"]]
-                        rows=page.locator("#capability-rows tr")
-                        assert await rows.count()==len(expected),(filename,model,await rows.count(),len(expected))
-                        statuses=await rows.evaluate_all("(items)=>items.map(item=>item.dataset.status)")
-                        assert statuses==[f["status"] for f in expected]
-                        assert "0 hardware-verified" in await page.locator("#capability-summary").inner_text()
-                        assert not any(s=="hardware-verified" for s in statuses)
+                    model="fx-991es-plus"
+                    assert await page.evaluate("FreshCalculator.getState().model")==model
+                    expected=[f for f in doc["features"] if model in f["models"]]
+                    rows=page.locator("#capability-rows tr")
+                    assert await rows.count()==len(expected),(filename,model,await rows.count(),len(expected))
+                    statuses=await rows.evaluate_all("(items)=>items.map(item=>item.dataset.status)")
+                    assert statuses==[f["status"] for f in expected]
+                    assert "0 hardware-verified" in await page.locator("#capability-summary").inner_text()
+                    assert not any(s=="hardware-verified" for s in statuses)
                     assert not errors,(filename,errors)
-                    print(filename+": 3 models and public capability statuses PASS")
+                    print(filename+": PLUS model and public capability statuses PASS")
                     await page.close()
             finally:
                 await browser.close()

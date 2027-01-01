@@ -1,31 +1,19 @@
-# REA-006 — LCD golden-frame regression
+# REA-006 LCD regression for the PLUS web calculator
 
-**Task:** Implement pixel-by-pixel LCD golden frame testing.
+The active web check compares 13 LCD frames and state records with release 15c2bc0 at 960 × 310. Pass --reference-root with a separate checkout of that release. The test verifies all 48 runtime hashes in plus-reference.json before rendering the reference in the same browser. The older 768 × 248 web-golden.json remains an archival reference. Neither file is physical device evidence.
 
-**Status:** Independent **web application** pixel regression tooling, NOT CASIO hardware pixel verification. Native LCD size has not been established by REA-002 and real REA-001 captures are missing.
+The comparison fails on a pixel, key sequence or state difference. Capture-only mode produces review candidates outside the source tree. The workflow has read-only permissions and cannot approve or commit new frames.
 
-## Workflow
+## Compare locally
 
-`lcd_golden.py` launches Chromium, opens the **independent** `calculator/index.html`, presses physical web buttons, captures `#lcd` at intrinsic **768 × 248** output pixels, and records calculator mode, input, output, error, cursor/menu page and the HTML SHIFT/ALPHA/angle/Math annunciators. This is a project-defined raster (96×31 scaled 8×), **not a claim about the physical CASIO LCD**.
-
-The pinned `web-golden.json` was first recorded as a **web-only baseline** on commit `de0774f5` (13 scenarios, 768 × 248 pixel RGB frames). It is not a CASIO hardware golden. It contains compressed raw RGB pixels, exact SHA-256 fingerprints, key sequences and semantic state for each approved scenario. During testing it is read as immutable input. **Do not regenerate and compare against the new output in the same verification step**, since that would mask regressions.
-
-The scenarios cover: blank edit, editable cursor, arithmetic result, error, first and second MODE pages, STAT field prompt and multiple results, fraction result/conversion, SHIFT and ALPHA indicators, and history recall.
-
-### Verify pinned snapshots
-
-From repository root:
+From the repository root, prepare an independent checkout of the pinned commit and install Playwright, Chromium and Pillow. The example uses a separate local worktree.
 
 ```sh
-python3 -m pip install playwright==1.56.0 Pillow
-python3 -m playwright install chromium
-python3 calculator/reference/rea-006/lcd_golden.py \
-  --out /tmp/rea006-test
+git worktree add --detach ../plus-reference 15c2bc0b1d1143eadd8e1302c9b954b1c61a0ec2
+python3 calculator/reference/rea-006/lcd_golden.py --out ../lcd-check --reference-root ../plus-reference
 ```
 
-A comparison run produces `captured.json`, `comparison.json`, `comparison.md`, and `*.diff.png` images for mismatched frames. It fails if a pixel differs, a key sequence changes, a semantic state changes, or a scenario goes missing. `--threshold N` accepts only channel deviations at or below N; the default is **0**.
-
-To propose a **new** web baseline (e.g. after intentionally updating the LCD renderer), use `--capture-only`; it creates `web-golden.candidate.json` without overwriting the pinned baseline. Review visual changes and their semantic states, then explicitly promote the candidate to the committed `web-golden.json`. A separate CI bootstrap provisions the first pinned baseline if absent.
+The comparison writes captured.json, comparison.json, comparison.md and difference images. It checks the scenario list, keys, semantic state and RGB pixels. CI uses zero channel tolerance. The --golden option accepts an explicit matching frame set for separate comparisons. Use --capture-only to review a candidate without changing the reference.
 
 ### Unit tests
 
@@ -34,10 +22,6 @@ python3 -m unittest discover -v -s calculator/reference/rea-006 -p 'test_*.py'
 ```
 
 Synthetic-only tests verify one changed pixel triggers failure, tolerances, semantic state divergence, changed key sequences, missing scenarios and coverage.
-
-### Github CI
-
-`.github/workflows/rea006-lcd-golden.yml` uses Ubuntu 24.04 and a pinned browser package. It produces a candidate and compares it with the existing committed baseline. On **first run only** while no baseline exists, it tests the candidate against the captured image, then commits this initial **web-only** pinned baseline to main. Subsequent runs compare to the previously committed pixels and do **not** silently refresh snapshots.
 
 ### Limitations / REA acceptance gate
 

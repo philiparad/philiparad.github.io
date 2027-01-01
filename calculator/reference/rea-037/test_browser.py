@@ -15,34 +15,20 @@ def run(page,source):
     return state(page)
 def validate(page):
     page.wait_for_function("Boolean(window.FreshCalculator)")
-    for expr,want in [
-        ('Prod(X+1,1,5)',720),('Prod(X,2,8,2)',384),
-        ('Prod(X,-3,-1)',-6),('Prod(X,0,4)',0)
-    ]:
+    # Keep the original product cases in the engine and test the PLUS UI gate separately.
+    for source,a,b,step,want in [("X+1",1,5,1,720),("X",2,8,2,384),
+                                 ("X",-3,-1,1,-6),("X",0,4,1,0)]:
+        data=dict(expression=source,a=a,b=b,step=step)
+        assert page.evaluate("data=>FreshMath.finiteProduct(data,{})",data)==want
+    for expr in ("Prod(X+1,1,5)", "Prod(X,2,8,2)", "Prod(X,5,1)",
+                 "Prod(X,1,5,0)", "Prod(Pol(1,2),1,3)"):
+        before=state(page)["ans"]
         actual=run(page,expr)
-        assert actual['screen']=='result' and abs(actual['raw']-want)<1e-12,expr
-    for expr in ['Prod(X,5,1)','Prod(X,1,5,0)','Prod(Pol(1,2),1,3)']:
-        actual=run(page,expr)
-        assert actual['screen']=='error',expr
-    press(page,'AC','ALPHA','INTEGRAL')
-    assert state(page)['input']=='Prod('
-    press(page,'AC','ALPHA','LOGBASE')
-    s=state(page)
-    assert s['screen']=='prompt' and s['flow']['title'].startswith('Π')
-    # Physical-key prompt entry: ALPHA+LP inserts X.
-    press(page,'ALPHA','LP','ADD','1','EQUAL')
-    s=state(page)
-    assert s['screen']=='prompt' and s['flow']['index']==1
-    press(page,'1','EQUAL','5','EQUAL','EQUAL')
-    s=state(page)
-    assert s['screen']=='flow-result' and s['raw']==720
-    assert s['outputLines']==['720']
-    press(page,'AC','ALPHA','LOGBASE')
-    s=state(page)
-    assert s['screen']=='prompt' and len(s['flow']['fields'])==4
-    press(page,'TEXT:X','EQUAL','2','EQUAL','8','EQUAL','2','EQUAL')
-    s=state(page)
-    assert s['screen']=='flow-result' and s['raw']==384
+        assert actual["screen"]=="error" and actual["error"]=="Syntax ERROR" and actual["ans"]==before,expr
+        press(page,"AC")
+    for key in ("INTEGRAL","LOGBASE"):
+        press(page,"AC","ALPHA",key)
+        assert state(page)["screen"]=="edit" and state(page)["input"]=="",key
 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)

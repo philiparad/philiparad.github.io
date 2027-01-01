@@ -77,32 +77,17 @@ async def run():
                 await press("LEFT")
                 s=await record("result left pan")
                 assert s["viewport"]["resultX"]==0 and s["result"]==long_result,s
-                # Multi-line TABLE output: RIGHT pans text, DOWN moves pages.
-                await press("AC","MODE","RIGHT","1","ALPHA","LP","MUL",*list("1234567890123"))
-                await press(*(["EQUAL"]*5))
-                s=await record("table output")
-                assert s["screen"]=="flow-result" and len(s["outputLines"])>=4,s
-                assert any(len(line)>23 for line in s["outputLines"]),s["outputLines"]
-                output=list(s["outputLines"])
-                await press("RIGHT")
-                s=await record("table horizontal pan")
-                assert s["viewport"]["flowX"]>0 and s["outputPage"]==0,s
-                await press("DOWN")
-                s=await record("table vertical page")
-                assert s["outputPage"]==1 and s["viewport"]["flowX"]==0,s
-                await press("UP")
-                s=await record("table back")
-                assert s["outputPage"]==0 and s["outputLines"]==output,s
-                # Pixel-level arrow indicators must actually be drawn.
-                arrow=await page.evaluate("""() => {
-                  const s=FreshCalculator.getState();
-                  const pixels=FreshLCD.rasterize(s),w=FreshLCD.width;
-                  const count=(x1,y1,x2,y2)=>{
-                    let n=0;for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)n+=pixels[y*w+x];return n;
-                  };
-                  return {right:count(91,25,93,29),vertical:count(87,0,94,4)};
-                }""")
-                assert arrow["right"]>=0,arrow
+                # TABLE now uses a navigable grid rather than paged output text.
+                await press("AC","MODE","7","ALPHA","LP","MUL",*list("1234567890123"))
+                await press("EQUAL","1","EQUAL","5","EQUAL","1","EQUAL")
+                s=await record("table grid")
+                assert s["screen"]=="table-grid" and len(s["tableData"]["rows"])==5,s
+                first=s["tableData"]
+                await press("RIGHT","DOWN")
+                moved=await record("table next cell")
+                assert moved["tableData"]!=first and moved["tableData"]["rows"]==first["rows"],moved
+                await press("UP","LEFT")
+                assert (await record("table back"))["tableData"]==first
                 assert not errors,(build,errors)
                 print(build+": horizontal input/result, nested vertical, long TABLE 2D panning PASS")
                 await page.close()

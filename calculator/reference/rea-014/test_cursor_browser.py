@@ -31,6 +31,7 @@ async def run():
                     if not (await state())["insert"]:
                         await press("SHIFT","DEL")
                     assert (await state())["insert"] is True
+                await press("SHIFT","MODE","2")  # Overwrite is a LineIO function.
                 # Root-level plain-text editing in insert, overwrite and DEL modes.
                 await clean()
                 await press("1","2","3","LEFT","LEFT")
@@ -50,6 +51,7 @@ async def run():
 
                 # Fraction fields: switching UP/DOWN must preserve sibling input.
                 await clean()
+                await press("SHIFT","MODE","1","1")
                 await press("FRAC","1","2","DOWN","3","4","UP")
                 t=await tree()
                 assert len(t["root"])==1 and t["root"][0]["type"]=="fraction",t
@@ -57,9 +59,9 @@ async def run():
                 assert "".join(n["value"] for n in t["root"][0]["parts"]["denominator"])=="34",t
                 await press("DOWN","LEFT","LEFT","SHIFT","DEL","8")
                 t=await tree()
-                assert "".join(n["value"] for n in t["root"][0]["parts"]["denominator"])=="84",t
+                assert "".join(n["value"] for n in t["root"][0]["parts"]["denominator"])=="834",t
                 assert "".join(n["value"] for n in t["root"][0]["parts"]["numerator"])=="12",t
-                await press("RIGHT","RIGHT")
+                await press("RIGHT","RIGHT","RIGHT")
                 assert (await tree())["path"]==[],await tree()
                 # LEFT from the right boundary must enter the last template slot.
                 await press("LEFT")
@@ -92,7 +94,7 @@ async def run():
 
                 # Function prompt editing honors insert/overwrite and caret.
                 await clean()
-                await press("MODE","3","1","2","3","LEFT","LEFT","SHIFT","DEL","9")
+                await press("MODE","7","1","2","3","LEFT","LEFT","SHIFT","DEL","9")
                 s=await state()
                 assert s["screen"]=="prompt" and s["flow"]["buffer"]=="193",s
                 await press("SHIFT","DEL","8")

@@ -30,8 +30,8 @@ def main():
             page.on("pageerror",lambda exc:errors.append(str(exc)))
             page.goto((ROOT/"index.html").as_uri())
             page.wait_for_function("Boolean(window.FreshCalculator)")
-            for model in ("fx-991es","fx-991es-plus","fx-991es-plus-c"):
-                page.select_option("#model-selector",model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 assert state(page)["model"]==model
                 page.evaluate("FreshCalculator.loadExpression('sin(30)')")
                 sin=raster(page)
@@ -41,11 +41,8 @@ def main():
                 press(page,"RCL")
                 assert state(page)["pendingMemory"]=="RCL"
                 pending=raster(page)
-                bottom=band(pending,0,23,96,31)
-                if model=="fx-991es":
-                    assert bottom<20,(model,bottom)
-                else:
-                    assert bottom>20,(model,bottom)
+                # The PLUS status strip is at the top of the LCD.
+                assert pending!=caps and band(pending,0,0,96,8)>0
                 assert page.locator("#lcd-pending").inner_text()=="RCL"
                 press(page,"AC")
                 assert page.locator("#lcd-pending").inner_text()==""

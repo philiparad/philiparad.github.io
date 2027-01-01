@@ -29,10 +29,10 @@ CASES=(
     ("alpha_annunciator", ("ALPHA",)),
     ("history_recall", ("2","ADD","3","EQUAL","UP")),
 )
-CANVAS_SIZE=(768,248)
+CANVAS_SIZE=(960,310)
 GOLDEN=HERE/"web-golden.json"
 
-async def capture(out,chromium=None):
+async def capture(out,chromium=None,root=ROOT):
     from playwright.async_api import async_playwright
     out.mkdir(parents=True,exist_ok=True)
     cases=[]
@@ -45,8 +45,9 @@ async def capture(out,chromium=None):
         page.on("pageerror",lambda e:errors.append(str(e)))
         try:
             for name,keys in CASES:
-                await page.goto((ROOT/"index.html").resolve().as_uri(),wait_until="load")
+                await page.goto((root/"index.html").resolve().as_uri(),wait_until="load")
                 await page.wait_for_function("typeof FreshCalculator !== 'undefined' && document.querySelector('#lcd')",timeout=10000)
+                await page.evaluate('document.fonts.ready.then(()=>true)')
                 for key in keys:
                     matches=page.locator('#keys button[data-key="'+key+'"]')
                     if await matches.count()!=1:
@@ -174,18 +175,36 @@ def golden_from_capture(out):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
-    p.add_argument("--golden",type=Path,default=GOLDEN)
+    source=p.add_mutually_exclusive_group()
+    source.add_argument("--golden",type=Path)
+    source.add_argument("--reference-root",type=Path,help="Independent checkout of the pinned PLUS release")
     p.add_argument("--capture-only",action="store_true",help="Create candidate baselines for review; do not compare")
     p.add_argument("--chromium",help="Optional explicit Chromium executable path")
     p.add_argument("--threshold",type=int,default=0)
     args=p.parse_args()
+    if not args.capture_only and not (args.reference_root or args.golden):
+        p.error("Use --reference-root with a separate release checkout, or specify --golden")
     if not 0<=args.threshold<=255:p.error("threshold must be 0..255")
     try:
         asyncio.run(capture(args.out,args.chromium))
         if args.capture_only:
             print("Baseline candidate:",golden_from_capture(args.out))
             return 0
-        result=compare(args.out,args.golden,args.threshold)
+        golden=args.golden
+        if args.reference_root:
+            # Render both versions with the same browser and fonts. Never derive
+            # expected pixels from the code under test.
+            reference=args.reference_root.resolve()
+            if reference==ROOT.parent.resolve():
+                raise ValueError("Reference and candidate must use separate checkouts")
+            pinned=json.loads((HERE/"plus-reference.json").read_text(encoding="utf8"))
+            for path,digest in pinned["sha256"].items():
+                if hashlib.sha256((reference/path).read_bytes()).hexdigest()!=digest:
+                    raise ValueError("Incorrect reference file: "+path)
+            baseline=args.out/"reference"
+            asyncio.run(capture(baseline,args.chromium,reference/"calculator"))
+            golden=golden_from_capture(baseline)
+        result=compare(args.out,golden,args.threshold)
         print(f"REA-006 web pixel goldens: {result['passed']} PASS, {result['failed']} FAIL; not native CASIO evidence")
         return 1 if result["failed"] else 0
     except (RuntimeError,ValueError,FileNotFoundError) as exc:

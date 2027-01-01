@@ -45,9 +45,9 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(audit.classify(a,b,"","", "ALPHA")["web_observation"],
                          "MODIFIER_TOGGLE_ONLY")
     def test_mode_inventory(self):
-        self.assertEqual(len(audit.MODES),11)
+        self.assertEqual(audit.MODES, ("COMP", "CMPLX", "STAT", "BASE-N", "EQN", "MATRIX", "TABLE", "VECTOR"))
         self.assertEqual(len(audit.MODIFIERS),3)
-        self.assertEqual(audit.EXPECTED_COUNT,1650)
+        self.assertEqual(audit.EXPECTED_COUNT,1200)
     def test_physical_keys_inventory(self):
         import json
         path=audit.KEY_MANIFEST

@@ -10,6 +10,10 @@ permissions:
   contents: read
 jobs:
   key-context-audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [index.html, fx991_fresh_standalone.html]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -25,17 +29,20 @@ jobs:
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
-      - name: Audit all 1650 independent key combinations
+      - name: Audit all 1200 independent key combinations
         run: |
-          python calculator/reference/rea-005/audit.py --out /tmp/rea005-audit.json --require-full --progress 250
+          python calculator/reference/rea-005/audit.py --build "${{ matrix.build }}" --out /tmp/rea005-audit.json --require-full --progress 250
       - name: Verify complete coverage and explicit unverified device status
         run: |
           python - <<'PY'
           import json
           report=json.load(open('/tmp/rea005-audit.json',encoding='utf8'))
+          assert report['model']=='fx-991es-plus'
+          assert report['build']=='${{ matrix.build }}'
           assert report['scope']['full_grid']
-          assert len(report['entries'])==1650
-          assert len({(c['mode'],c['modifier'],c['physical_key']) for c in report['entries']})==1650
+          assert report['scope']['modes']==['COMP','CMPLX','STAT','BASE-N','EQN','MATRIX','TABLE','VECTOR']
+          assert len(report['entries'])==1200
+          assert len({(c['mode'],c['modifier'],c['physical_key']) for c in report['entries']})==1200
           assert report['reference_code_coverage']==0
           assert report['actual_native_device_tested'] is False
           assert not any(c['device_behavior_claim'] for c in report['entries'])
@@ -45,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rea005-key-context-evidence
+          name: rea005-key-context-evidence-${{ matrix.build }}
           path: |
             /tmp/rea005-audit.json
             /tmp/rea005-audit.md

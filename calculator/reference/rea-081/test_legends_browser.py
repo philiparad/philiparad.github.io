@@ -1,4 +1,4 @@
-"""REA-081 physical DOM button/legend context regression for three models.
+"""REA-081 physical DOM button/legend context regression for the PLUS model.
 Run: python calculator/reference/rea-081/test_legends_browser.py
 Requires playwright Chromium. This verifies the web app, not native firmware.
 """
@@ -36,8 +36,8 @@ def main():
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto(url)
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 assert page.locator('#keys button[data-key]').count()==50
                 page.evaluate("FreshCalculator.loadExpression('7')")
                 base=state(page)
@@ -109,7 +109,7 @@ def main():
                     return {length:data.length,unique:new Set(data.map(x=>
                         [x.model,x.key,x.modifier,x.mode,x.screen].join('|'))).size};
                 }""")
-                assert dims['length']==34650 and dims['unique']==34650,dims
+                assert dims['length']==28800 and dims['unique']==28800,dims
                 assert not errors,errors
                 print('REA-081 modifier+legend browser',model,'PASS')
         finally:browser.close()

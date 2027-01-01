@@ -18,8 +18,9 @@ for(const c of cases.scenarios){
  assert.ok(c.manualArea);
  assert.ok(Object.keys(c.expect).length>0);
 }
-const modes=cases.models['fx-991es'].modes;
-for(const model of ids){
+const modes=cases.models['fx-991es-plus'].modes;
+assert.deepEqual(Object.keys(models.profiles),['fx-991es-plus']);
+for(const model of Object.keys(models.profiles)){
  const profile=cases.models[model];
  assert.equal(models.get(model).id,model);
  assert.equal(models.supports(model,'COMP'),true);
@@ -46,16 +47,15 @@ for(const model of ids){
 }
 assert.equal(modes.length,8);
 assert.equal(cases.models['fx-991es-plus-c'].modes.length,11);
-for(const id of ['fx-991es','fx-991es-plus']){
- for(const mode of ['INEQ','VERIF','DIST'])assert.equal(models.supports(id,mode),false);
+for(const id of ['fx-991es','fx-991es-plus-c']){
+ assert.equal(models.get(id),null);
+ assert.equal(models.supports(id,'COMP'),false);
 }
-for(const mode of ['INEQ','VERIF','DIST'])assert.equal(models.supports('fx-991es-plus-c',mode),true);
-assert.equal(models.hasRegister('fx-991es','E'),false);
-assert.equal(models.hasRegister('fx-991es','F'),false);
-assert.equal(models.hasRegister('fx-991es-plus','E'),true);
-assert.equal(models.hasRegister('fx-991es-plus-c','F'),true);
-assert.equal(keypad.keysForModel('fx-991es').find(k=>k.id==='COS').alpha,'');
-assert.equal(keypad.keysForModel('fx-991es-plus').find(k=>k.id==='COS').alpha,'E');
-assert.equal(keypad.keysForModel('fx-991es-plus-c').find(k=>k.id==='6').shift,'VERIFY');
-assert.ok(!keypad.keysForModel('fx-991es').find(k=>k.id==='6').shift);
-console.log('Three-model manual-derived parity contract passed');
+for(const id of ['INEQ','VERIF','DIST'])assert.equal(models.supports(models.defaultModel,id),false);
+const keys=keypad.keysForModel(models.defaultModel);
+for(const [key,letter] of [['COS','E'],['TAN','F']]){
+ assert.equal(models.hasRegister(models.defaultModel,letter),true);
+ assert.equal(keys.find(k=>k.id===key).alpha,letter);
+}
+assert.equal(keys.find(k=>k.id==='6').shift,'');
+console.log('PLUS manual contract and archived profile isolation passed');

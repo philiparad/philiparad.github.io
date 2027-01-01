@@ -74,7 +74,7 @@ async def run():
                 # MODE LCD menu still operates normally.
                 await page.locator('#keys button[data-key="MODE"]').click()
                 state=await page.evaluate("FreshCalculator.getState()")
-                assert state["screen"]=="menu" and len(state["menu"])==6,state
+                assert state["screen"]=="menu" and state["menuEntries"]==[f"{i}. {mode}" for i,mode in enumerate(("COMP","CMPLX","STAT","BASE-N","EQN","MATRIX","TABLE","VECTOR"),1)],state
                 assert not problems,(file,problems)
                 await page.close()
         finally:

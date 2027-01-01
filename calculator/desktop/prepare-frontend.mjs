@@ -12,7 +12,7 @@ const destination=join(desktop,'dist');
 const fontName='Roboto-Medium-webfont.woff';
 const sourceHtml=await readFile(join(calculator,'index.html'),'utf8');
 const sourceCss=await readFile(join(calculator,'styles.css'),'utf8');
-const scriptUrls=[...sourceHtml.matchAll(/<script\s+src=["']([^"']+)["'][^>]*><\/script>/gi)]
+const scriptUrls=[...sourceHtml.matchAll(/<script\s+(?:defer\s+)?src=["']([^"']+)["'][^>]*><\/script>/gi)]
  .map(match=>match[1].split(/[?#]/)[0]);
 if(!scriptUrls.length||!scriptUrls.includes('js/app.js')||
    !scriptUrls.includes('js/display.js')||

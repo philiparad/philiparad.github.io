@@ -25,7 +25,7 @@ def main():
             page.on("pageerror",lambda exc:errors.append(str(exc)))
             page.goto((ROOT/"index.html").as_uri())
             page.wait_for_function("Boolean(window.FreshCalculator)")
-            page.select_option("#model-selector","fx-991es")
+            assert page.evaluate('FreshCalculator.getState().model') == 'fx-991es-plus'
             # Natural stacked fraction: 12 / 3.
             press(page,"1","2","FRAC","3")
             s=state(page)
@@ -74,15 +74,15 @@ def main():
             assert state(page)["input"]=="2sqrt(?)",state(page)
             page.keyboard.press("Control+z")
             assert state(page)["input"]=="2",state(page)
-            # A model switch still preserves 50 real buttons.
-            for model in ("fx-991es-plus","fx-991es-plus-c"):
-                page.select_option("#model-selector",model)
+            press(page,'AC')
+            for model in ("fx-991es-plus",):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 assert page.locator("#keys button[data-key]").count()==50
                 press(page,"FRAC","1","RIGHT","2")
                 assert state(page)["input"]=="((1)/(2))",state(page)
                 press(page,"AC")
             assert not errors,errors
-            print("REA-073 DOM flow PASS (3 models, natural fractions, roots, mixed, undo)")
+            print("REA-073 DOM flow PASS (PLUS, natural fractions, roots, mixed, undo)")
         finally:
             browser.close()
 

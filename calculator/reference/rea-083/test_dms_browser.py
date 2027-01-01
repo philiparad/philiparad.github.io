@@ -1,5 +1,5 @@
 """REA-083: physical °′″ key, signed arithmetic, decimal/DMS toggle and
-modifier separation across fx-991ES, PLUS and PLUS C web profiles.
+modifier separation in the fx-991ES PLUS web profile.
 Run: python calculator/reference/rea-083/test_dms_browser.py
 Requires Playwright Chromium; not physical-device parity certification.
 """
@@ -51,8 +51,8 @@ def main():
             page.on('pageerror',lambda exc:errors.append(str(exc)))
             page.goto(url)
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 assert page.locator('#keys button[data-key]').count()==50
                 press(page,'AC')
                 type_dms(page,2,20,30)

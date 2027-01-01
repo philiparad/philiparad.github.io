@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-"""REA-012: physical-key SETUP sequences for original, PLUS, and PLUS C models."""
+"""REA-012: physical-key SETUP sequences for the shipped PLUS model."""
 import asyncio
 from pathlib import Path
 import os
 from playwright.async_api import async_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
-MODELS={
- "fx-991es":(["ab/c","d/c","CMPLX","STAT","Disp","CONT"],6),
- "fx-991es-plus":(["ab/c","d/c","CMPLX","STAT","Disp","CONT"],6),
- "fx-991es-plus-c":(["ab/c","d/c","CMPLX","STAT","TABLE","Rdec","Disp","CONT"],8)
-}
+MODELS={"fx-991es-plus":(["ab/c","d/c","CMPLX","STAT","Disp","CONT"],6)}
 FIRST=["MthIO","LineIO","Deg","Rad","Gra","Fix","Sci","Norm"]
 
 async def audit(page,name):
@@ -30,19 +26,19 @@ async def audit(page,name):
         expected, n=MODELS[model]
         st=await setup()
         assert st["screen"]=="menu" and st["menuKind"]=="setup" and st["menuPageSize"]==8,st
-        assert [e["label"] for e in st["menu"]]==FIRST,st["menu"]
+        assert [e["label"].split(". ",1)[1] for e in st["menu"]]==FIRST,st["menu"]
         assert [str(e["number"]) for e in st["menu"]]==list("12345678"),st["menu"]
         await press("DOWN")
         st=await state()
         assert st["menuPage"]==1 and len(st["menu"])==n,st
-        assert [e["label"] for e in st["menu"]]==expected,st["menu"]
+        assert [e["label"].split(". ",1)[1] for e in st["menu"]]==expected,st["menu"]
         await press("UP","AC")
     async def check(property,expected,*keys):
         st=await setup(*keys)
         assert st[property]==expected,(name,keys,property,st[property],expected)
         assert st["screen"]=="edit",st
     for model in MODELS:
-        await page.locator("#model-selector").select_option(model)
+        assert (await state())["model"]==model
         await verify(model)
         # Native menu sequence for first page: 1=MthIO,2=LineIO,3=Deg,4=Rad,5=Gra.
         await check("math",False,"2")
@@ -66,14 +62,7 @@ async def audit(page,name):
         await check("complexFormat","rectangular","DOWN","3","1")
         await check("statFrequency",True,"DOWN","4","1")
         await check("statFrequency",False,"DOWN","4","2")
-        if model=="fx-991es-plus-c":
-            await check("tableFunctions",1,"DOWN","5","1")
-            await check("tableFunctions",2,"DOWN","5","2")
-            await check("recurringDecimal",False,"DOWN","6","2")
-            await check("recurringDecimal",True,"DOWN","6","1")
-            disp="7";contrast="8"
-        else:
-            disp="5";contrast="6"
+        disp="5";contrast="6"
         await check("decimalSeparator","comma","DOWN",disp,"2")
         await check("decimalSeparator","dot","DOWN",disp,"1")
         contrast_screen=await setup("DOWN",contrast)
@@ -93,40 +82,16 @@ async def audit(page,name):
         st=await state()
         assert st["resultPresentation"]["chosen"]["kind"]=="fraction",st
         # Restore manual defaults by the calculator's shifted CLR Setup menu.
-        await press("AC","SHIFT","9","2")
+        await press("AC","SHIFT","9","1","EQUAL","AC")
         st=await state()
         assert st["format"]=="Norm1" and st["math"] and st["outputMath"],st
         assert not st["statFrequency"] and st["fractionStyle"]=="improper",st
-        assert st["recurringDecimal"] and st["decimalSeparator"]=="dot",st
-        assert st["contrast"]==5,st
-        print(name,model+": two 8-slot pages and all 16 SETUP actions PASS")
-    # Persisted FREQ switches STAT entry fields.
-    await page.locator("#model-selector").select_option("fx-991es-plus-c")
+        assert st["decimalSeparator"]=="dot" and st["contrast"]==5,st
     await setup("DOWN","4","1")
-    await press("MODE","3")
+    await press("MODE","3","1")
     st=await state()
-    assert st["mode"]=="STAT" and st["screen"]=="prompt",st
-    await press("EQUAL")
-    st=await state()
-    assert st["screen"]=="prompt" and st["flow"]["index"]==1,st
-    await press("AC")
-    # TABLE choice controls single versus two editable expressions.
-    await setup("DOWN","5","1")
-    await press("MODE","RIGHT","1")
-    st=await state()
-    assert st["mode"]=="TABLE" and st["screen"]=="prompt",st
-    await press("EQUAL","EQUAL","EQUAL")
-    st=await state()
-    assert st["screen"]=="prompt" and st["flow"]["index"]==3,st
-    await press("AC")
-    await setup("DOWN","5","2")
-    await press("MODE","RIGHT","1")
-    st=await state()
-    assert st["mode"]=="TABLE" and st["screen"]=="prompt",st
-    await press("EQUAL","EQUAL","EQUAL","EQUAL")
-    st=await state()
-    assert st["screen"]=="prompt" and st["flow"]["index"]==4,st
-    print(name+": FREQ / TABLE mode effects PASS")
+    assert st["screen"]=="stat-table" and st["statTable"]["frequency"],st
+    print(name,"PLUS SETUP, reset and FREQ passed")
 
 async def main():
     async with async_playwright() as pw:

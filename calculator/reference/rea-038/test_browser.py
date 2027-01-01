@@ -1,49 +1,29 @@
-"""REA-038 optional browser tests: numerical calculation prompts and result screens."""
+"""REA-038. Exercise the inline calculus templates and asynchronous SOLVE."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
-ROOT=Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from plus_browser import both_builds, keys
 
-def state(page):
-    return page.evaluate('window.FreshCalculator.getState()')
-def press(page,*keys):
-    for key in keys: page.evaluate('(key)=>window.FreshCalculator.press(key)',key)
-def prompt(page,mode,fields):
-    press(page,'AC',*mode)
-    s=state(page)
-    assert s['screen']=='prompt',s
-    assert len(s['flow']['fields'])==len(fields)
-    for expression in fields: press(page,'TEXT:'+expression,'EQUAL')
-    return state(page)
-def near(actual,expected,tol=1e-7):
-    assert abs(actual-expected)<tol*max(1,abs(expected)),(actual,expected)
-def run(page):
-    page.wait_for_function("Boolean(window.FreshCalculator)")
-    deriv=prompt(page,['SHIFT','INTEGRAL'],['3*X^2-5*X+2','2','1E-12'])
-    assert deriv['screen']=='flow-result'
-    near(deriv['raw'],7)
-    integ=prompt(page,['INTEGRAL'],['ln(X)','1','e','1E-7'])
-    assert integ['screen']=='flow-result'
-    near(integ['raw'],1)
-    summ=prompt(page,['SHIFT','LOGBASE'],['X+1','1','5'])
-    assert summ['screen']=='flow-result' and summ['raw']==20
-    solve=prompt(page,['SHIFT','CALC'],['X^2=2','1'])
-    assert solve['screen']=='flow-result'
-    near(solve['raw'],2**.5)
-    assert len(solve['outputLines'])==2 and solve['outputLines'][1].startswith('L-R')
-    assert solve['preAns']==20
-    invalid=prompt(page,['SHIFT','LOGBASE'],['X+1','5','1'])
-    assert invalid['screen']=='prompt' and invalid['info']=='Argument ERROR'
-    assert invalid['ans']==solve['ans']
-    page.evaluate("(e)=>window.FreshCalculator.loadExpression(e)",'Prod(X+1,1,5)')
-    press(page,'EQUAL')
-    assert state(page)['raw']==720
 
-with sync_playwright() as playwright:
-    browser=playwright.chromium.launch(headless=True)
-    for name in ('index.html','fx991_fresh_standalone.html'):
-        page=browser.new_page()
-        page.goto((ROOT/name).as_uri())
-        run(page)
-        print(name,'REA-038 PASS')
-        page.close()
-    browser.close()
+def calculus(page):
+    deriv = keys(page, "SHIFT INTEGRAL 3 MUL ALPHA LP SQUARE SUB 5 MUL ALPHA LP ADD 2 RIGHT 2 RIGHT EQUAL")
+    assert deriv["screen"] == "result" and abs(deriv["raw"] - 7) < 1e-7
+    integ = keys(page, "AC INTEGRAL LN ALPHA LP RP RIGHT 1 RIGHT ALPHA EXP RIGHT EQUAL")
+    assert integ["screen"] == "result" and abs(integ["raw"] - 1) < 1e-7
+    summ = keys(page, "AC SHIFT LOGBASE ALPHA LP ADD 1 RIGHT 1 RIGHT 5 RIGHT EQUAL")
+    assert summ["screen"] == "result" and summ["raw"] == 20
+    solve = keys(page, "AC ALPHA LP SQUARE SUB 2 SHIFT CALC 1 EQUAL")
+    assert solve["screen"] == "flow-result" and abs(solve["raw"] - 2**0.5) < 1e-7
+    assert abs(solve["solveSession"]["residual"]) < 1e-7
+    assert solve["ans"] == 20
+    # AC returns to the SOLVE expression. A second AC clears the editor.
+    assert keys(page, "AC")["input"] == "X^2-2"
+    assert keys(page, "AC")["input"] == ""
+    invalid = keys(page, "SHIFT LOGBASE ALPHA LP ADD 1 RIGHT 5 RIGHT 1 RIGHT EQUAL")
+    assert invalid["input"] == "Sum(X+1,5,1)"
+    assert invalid["screen"] == "error" and invalid["error"] == "Argument ERROR"
+    assert invalid["ans"] == solve["ans"]
+
+
+if __name__ == "__main__":
+    both_builds(calculus)

@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const M=require('../../js/math-engine.js');
 const C=require('../../js/coordinates.js');
 const Z=require('../../js/complex-engine.js');
-const N=require('../../js/stat-normal.js');
+const N=require('../../tests/audit133/normal-integrals.cjs');
 const REG=require('../../js/stat-regression.js');
 const PROFILES=require('../../js/model-profiles.js');
 const CASES=require('./cases.json');
@@ -32,7 +32,8 @@ const common=[
  ['Abs(-5)',5],['3/2+1/2',2],['(3^2-1)/4',2],['sin(90)',1],
  ['cos(0)',1],['(1+2+3+4)/4',2.5],['sqrt(16)+sqrt(9)',7]
 ];
-for(const model of Object.keys(CASES.models)){
+for(const model of Object.keys(PROFILES.profiles)){
+ assert.ok(CASES.models[model]);
  assert.equal(PROFILES.get(model).hardwareVerified,false);
  for(const [expr,want] of common)near(M.evaluate(expr,{model,angle:'DEG'}),want);
  near(M.evaluate('sin(100)',{model,angle:'GRAD'}),1);
@@ -40,8 +41,7 @@ for(const model of Object.keys(CASES.models)){
  throws(()=>M.evaluate('1/0',{model}),/Math ERROR/);
  throws(()=>M.evaluate('sqrt(-1)',{model}),/Math ERROR/);
 }
-throws(()=>M.evaluate('RanInt(1,6)',{model:'fx-991es'}),/Argument ERROR/);
-for(const model of ['fx-991es-plus','fx-991es-plus-c']){
+for(const model of Object.keys(PROFILES.profiles)){
  const value=M.evaluate('RanInt(1,6)',{model});
  checks++;assert.ok(value>=1&&value<=6);
 }
@@ -67,9 +67,9 @@ const dist=N.probabilities(1);
 near(dist.P,0.8413447460685429);
 near(dist.Q,0.3413447460685429);
 near(dist.R,0.15865525393145707);
-near(N.calculate('P',0),.5);
-near(N.calculate('Q',0),0);
-near(N.calculate('R',0),.5);
+near(N.probabilities(0).P,.5);
+near(N.probabilities(0).Q,0);
+near(N.probabilities(0).R,.5);
 const stats=REG.summary({paired:false,frequency:true,rows:[
  {X:1,Y:null,FREQ:1},{X:3,Y:null,FREQ:2}]});
 near(stats.n,3);near(stats.meanX,7/3);

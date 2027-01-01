@@ -30,8 +30,8 @@ def main():
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto((ROOT/'index.html').as_uri())
             page.wait_for_function('Boolean(window.FreshCalculator)')
-            for model in ('fx-991es','fx-991es-plus','fx-991es-plus-c'):
-                page.select_option('#model-selector',model)
+            for model in ('fx-991es-plus',):
+                assert page.evaluate('FreshCalculator.getState().model') == model
                 # Select LineIO to isolate the decimal result from exact fractions.
                 press(page,'SHIFT','MODE','2')
                 assert state(page)['math'] is False

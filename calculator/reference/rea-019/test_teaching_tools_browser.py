@@ -20,7 +20,7 @@ async def run():
                 page=await browser.new_page(viewport={"width":1100,"height":1200},accept_downloads=True)
                 problems=[]
                 page.on("pageerror",lambda error:problems.append(str(error)))
-                await page.goto((ROOT/build).resolve().as_uri(),wait_until="load")
+                await page.goto((ROOT/build).resolve().as_uri()+"?view=full",wait_until="load")
                 await page.wait_for_function("typeof FreshTeachingTools==='object'&&typeof FreshCalculator==='object'")
                 await page.evaluate("""() => {
                    window.__copiedText=null;
@@ -80,9 +80,9 @@ async def run():
                     large:[large.width,large.height],
                     config:T.captureConfig({zoom:200,frame:true})};
                 }""")
-                assert dims["raw"]==[768,248],dims
-                assert dims["framed"]==[1560,520],dims
-                assert dims["large"]==[4608,1488],dims
+                assert dims["raw"]==[960,310],dims
+                assert dims["framed"]==[1944,644],dims
+                assert dims["large"]==[5760,1860],dims
                 assert dims["config"]=={"zoom":1,"frame":True},dims
                 await page.locator("#capture-zoom").select_option("3")
                 await page.locator("#capture-frame").uncheck()
