@@ -142,7 +142,7 @@ function evaluate(session,inputs,context){
    });
    complexAnswer=result;
    formatOverride=parsed.format||formatOverride;
-   const shown=context.complex.format(result,context.angle,formatOverride||context.complexFormat);
+   const shown=context.complex.format(result,context.angle,formatOverride||context.complexFormat,context.settings);
    output.push(shown);
    statementResults.push({target:segment.target,text:shown,value:result});
   }else{

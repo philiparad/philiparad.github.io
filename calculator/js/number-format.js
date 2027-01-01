@@ -76,8 +76,6 @@ function normal(value,format='Norm2'){
 }
 function format(value,settings={}){
  if(typeof value!=='number'||!Number.isFinite(value))return 'Math ERROR';
- if(Object.is(value,-0)||value===0)return settings.format==='Fix'?'0.'+'0'.repeat(Math.max(0,Math.min(9,Number(settings.digits)||0))):
-  settings.format==='Sci'?sci(0,settings.digits===0?10:settings.digits):'0';
  const kind=settings.format||'Norm2';
  const digit=Number.isInteger(settings.digits)?Math.max(0,Math.min(9,settings.digits)):3;
  let text;
@@ -98,7 +96,13 @@ function format(value,settings={}){
  if(/^-0(?:\.0+)?$/.test(text))text=text.slice(1);
  return settings.decimalSeparator==='comma'?text.replace('.',','):text;
 }
-const api=Object.freeze({format,sci,normal});
+// Preserve each mode's normal notation and precision unless SETUP
+// explicitly selects fixed places or significant digits.
+function modeText(value,settings,normalText){
+ if(settings?.format==='Fix'||settings?.format==='Sci')return format(value,settings);
+ return settings?.decimalSeparator==='comma'?normalText.replace('.',','):normalText;
+}
+const api=Object.freeze({format,sci,normal,modeText});
 global.FreshNumberFormat=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

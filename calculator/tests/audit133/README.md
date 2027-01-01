@@ -113,3 +113,9 @@ Run `node calculator/tests/audit133/phase15.cjs` and `python -X utf8 calculator/
 P1-16 and P1-20 should change to pass against Phase 14. Nine other Phase 15 cases keep their visual review markers. P0-46 and P0-47 now identify the recalled register. P1-18 waits for the numerical worker before capture. The broad comparator exits nonzero for changed records.
 
 BASE-N accepts an integer Ans that fits the signed width of the selected radix. Other Ans values produce Math ERROR on evaluation. This is a local emulator choice pending hardware comparison.
+
+## Phase 16 mode formatting
+
+From the repository root run `node calculator/tests/audit133/phase16.cjs`, `node calculator/tests/rea092-eqn-validation.cjs` and `python -X utf8 calculator/tests/audit133/phase16_keypad.py ../phase16-keypad`. The Edge suite checks 22 sequences per build including displayed digits, indicator visibility, both equation pages, table navigation and Ans precision.
+
+Against Phase 15 expect P1-24, P1-25, P1-26 and P1-29 to pass. The broad audit retains visual review markers for P1-27, P1-28 and P1-30. The equation page count moved below the Math indicator, so earlier EQN screenshots also change. The comparator reports changed records with a nonzero exit.

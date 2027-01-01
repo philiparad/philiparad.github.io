@@ -146,7 +146,7 @@ function paint(){
  // REA-016: derive all annunciators from current state, including
  // STO/RCL standby and history/menu replay cues.
  const flags=window.FreshIndicators.render(state,$);
- setAttr($('lcd'),'aria-label',state.screen==='menu'?'LCD menu '+state.menuTitle+', page '+(state.menuPage+1)+', '+state.menu.map(x=>x.number+' '+x.label).join('; '):state.screen==='prompt'?'LCD prompt '+state.flow.title+', '+(state.flow.index+1)+' of '+state.flow.fields.length+', '+state.flow.fields[state.flow.index].label+' equals '+state.flow.buffer:state.screen==='flow-result'?'LCD result '+state.outputLines.join('; '):state.screen==='matrix-table'&&state.matrixEditor?'MATRIX editor '+state.matrixEditor.name+', '+state.matrixEditor.matrix.rows+' by '+state.matrixEditor.matrix.cols+', selected row '+(state.matrixEditor.row+1)+' column '+(state.matrixEditor.col+1)+' value '+state.matrixEditor.buffer:state.screen==='matrix-result'&&state.matrixView?'MATRIX '+state.matrixView.name+' result, '+state.matrixView.matrix.rows+' by '+state.matrixView.matrix.cols+', value '+state.matrixView.matrix.data[state.matrixView.row][state.matrixView.col]:state.screen==='conversion-code'&&state.conversionCode?'CONV code '+state.conversionCode.buffer+' of 01 to 40':state.screen==='constant-code'&&state.constantCode?'Scientific constant code '+state.constantCode.buffer+' of 01 through 40':state.screen==='table-grid'&&state.tableData?'TABLE row '+(state.tableData.row+1)+' of '+state.tableData.rows.length+', column '+state.tableData.columns[state.tableData.col]+', value '+TABLE.format(TABLE.active(state.tableData)):state.screen==='vector-parameter'&&state.vectorParameter?'VECTOR scalar parameter for '+state.vectorParameter.name+', value '+state.vectorParameter.buffer+(state.vectorParameter.error?', '+state.vectorParameter.error:''):state.screen==='vector-scalar'?'VECTOR scalar result '+state.result+', '+(state.vectorScalarInfo||''):state.screen==='vector-table'&&state.vectorEditor?'VECTOR editor '+state.vectorEditor.name+', '+state.vectorEditor.vector.dimension+' dimensions, component '+(state.vectorEditor.index+1)+' value '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name+' result, component '+(state.vectorView.index+1)+' value '+state.vectorView.vector.data[state.vectorView.index]:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN coefficient editor, '+state.eqnEditor.type+', selected '+EQEDIT.current(state.eqnEditor)+' equals '+state.eqnEditor.buffer+', row '+(state.eqnEditor.row+1)+', column '+(state.eqnEditor.col+1):state.screen==='eqn-result'&&state.eqnSession?'EQN result '+(state.eqnSession.index+1)+' of '+state.eqnSession.solutions.length+', '+state.result:state.screen==='stat-table'&&state.statTable?'STAT data table row '+(state.statTable.row+1)+' of '+state.statTable.rows.length+', '+STAT.active(state.statTable)+' equals '+state.statTable.buffer+', '+(state.statTable.paired?'paired data':'one variable')+', frequency '+(state.statTable.frequency?'on':'off'):state.screen==='error'?'LCD error '+state.error+', press left or right to correct, or AC to cancel':'Calculator '+state.mode+', '+state.angle+', expression '+state.input+', result '+state.result);
+ setAttr($('lcd'),'aria-label',state.screen==='menu'?'LCD menu '+state.menuTitle+', page '+(state.menuPage+1)+', '+state.menu.map(x=>x.number+' '+x.label).join('; '):state.screen==='prompt'?'LCD prompt '+state.flow.title+', '+(state.flow.index+1)+' of '+state.flow.fields.length+', '+state.flow.fields[state.flow.index].label+' equals '+state.flow.buffer:state.screen==='flow-result'?'LCD result '+state.outputLines.join('; '):state.screen==='matrix-table'&&state.matrixEditor?'MATRIX editor '+state.matrixEditor.name+', '+state.matrixEditor.matrix.rows+' by '+state.matrixEditor.matrix.cols+', selected row '+(state.matrixEditor.row+1)+' column '+(state.matrixEditor.col+1)+' value '+state.matrixEditor.buffer:state.screen==='matrix-result'&&state.matrixView?'MATRIX '+state.matrixView.name+' result, '+state.matrixView.matrix.rows+' by '+state.matrixView.matrix.cols+', value '+state.matrixView.matrix.data[state.matrixView.row][state.matrixView.col]:state.screen==='conversion-code'&&state.conversionCode?'CONV code '+state.conversionCode.buffer+' of 01 to 40':state.screen==='constant-code'&&state.constantCode?'Scientific constant code '+state.constantCode.buffer+' of 01 through 40':state.screen==='table-grid'&&state.tableData?'TABLE row '+(state.tableData.row+1)+' of '+state.tableData.rows.length+', column '+state.tableData.columns[state.tableData.col]+', value '+TABLE.format(TABLE.active(state.tableData),state):state.screen==='vector-parameter'&&state.vectorParameter?'VECTOR scalar parameter for '+state.vectorParameter.name+', value '+state.vectorParameter.buffer+(state.vectorParameter.error?', '+state.vectorParameter.error:''):state.screen==='vector-scalar'?'VECTOR scalar result '+state.result+', '+(state.vectorScalarInfo||''):state.screen==='vector-table'&&state.vectorEditor?'VECTOR editor '+state.vectorEditor.name+', '+state.vectorEditor.vector.dimension+' dimensions, component '+(state.vectorEditor.index+1)+' value '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name+' result, component '+(state.vectorView.index+1)+' value '+state.vectorView.vector.data[state.vectorView.index]:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN coefficient editor, '+state.eqnEditor.type+', selected '+EQEDIT.current(state.eqnEditor)+' equals '+state.eqnEditor.buffer+', row '+(state.eqnEditor.row+1)+', column '+(state.eqnEditor.col+1):state.screen==='eqn-result'&&state.eqnSession?'EQN result '+(state.eqnSession.index+1)+' of '+state.eqnSession.solutions.length+', '+state.result:state.screen==='stat-table'&&state.statTable?'STAT data table row '+(state.statTable.row+1)+' of '+state.statTable.rows.length+', '+STAT.active(state.statTable)+' equals '+state.statTable.buffer+', '+(state.statTable.paired?'paired data':'one variable')+', frequency '+(state.statTable.frequency?'on':'off'):state.screen==='error'?'LCD error '+state.error+', press left or right to correct, or AC to cancel':'Calculator '+state.mode+', '+state.angle+', expression '+state.input+', result '+state.result);
  const faceIds={'fx-991es-plus':'fx-991ES PLUS'};
  const face=$('face');
  if(face.dataset.model!==state.model)face.dataset.model=state.model;
@@ -155,8 +155,8 @@ function paint(){
  setText(document.querySelector('.edition-mark'),'2nd edition');
 
  setText($('mode-label'),state.mode==='BASE-N'?'BASE-N '+state.baseRadix:state.mode);setText($('angle-label'),state.angle);setText($('format-label'),state.format==='Fix'||state.format==='Sci'?state.format+' '+state.digits:state.format);
- setText($('memory-label'),'M = '+(state.mode==='CMPLX'&&state.complexMemory.M?COMPLEX.format(state.complexMemory.M,state.angle,state.complexFormat):M.format(state.memory.M,{...state,math:false})));
- setText($('expression-text'),state.screen==='conversion-code'?'CONV 01-40: '+state.conversionCode.buffer:state.screen==='constant-code'?'CONST 01-40: '+state.constantCode.buffer:state.screen==='table-grid'&&state.tableData?'TABLE '+state.tableData.columns[state.tableData.col]+' ('+(state.tableData.row+1)+'/'+state.tableData.rows.length+')':state.screen==='vector-table'&&state.vectorEditor?'VECTOR '+state.vectorEditor.name+' ['+(state.vectorEditor.index+1)+'] = '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN '+EQEDIT.current(state.eqnEditor)+' = '+state.eqnEditor.buffer:state.screen==='eqn-result'&&state.eqnSession?'EQN '+state.eqnSession.type:state.screen==='stat-table'&&state.statTable?'STAT row '+(state.statTable.row+1)+' '+STAT.active(state.statTable)+' = '+state.statTable.buffer:state.screen==='prompt'?state.flow.fields[state.flow.index].label+' = '+state.flow.buffer:state.screen==='menu'?state.menuTitle:state.input||'Ready');setText($('answer-text'),state.screen==='table-grid'&&state.tableData?TABLE.detail(state.tableData):state.screen==='flow-result'?state.outputLines.slice(state.outputPage*3,state.outputPage*3+3).join(' / '):state.result||'0');
+ setText($('memory-label'),'M = '+(state.mode==='CMPLX'&&state.complexMemory.M?COMPLEX.format(state.complexMemory.M,state.angle,state.complexFormat,state):M.format(state.memory.M,{...state,math:false})));
+ setText($('expression-text'),state.screen==='conversion-code'?'CONV 01-40: '+state.conversionCode.buffer:state.screen==='constant-code'?'CONST 01-40: '+state.constantCode.buffer:state.screen==='table-grid'&&state.tableData?'TABLE '+state.tableData.columns[state.tableData.col]+' ('+(state.tableData.row+1)+'/'+state.tableData.rows.length+')':state.screen==='vector-table'&&state.vectorEditor?'VECTOR '+state.vectorEditor.name+' ['+(state.vectorEditor.index+1)+'] = '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN '+EQEDIT.current(state.eqnEditor)+' = '+state.eqnEditor.buffer:state.screen==='eqn-result'&&state.eqnSession?'EQN '+state.eqnSession.type:state.screen==='stat-table'&&state.statTable?'STAT row '+(state.statTable.row+1)+' '+STAT.active(state.statTable)+' = '+state.statTable.buffer:state.screen==='prompt'?state.flow.fields[state.flow.index].label+' = '+state.flow.buffer:state.screen==='menu'?state.menuTitle:state.input||'Ready');setText($('answer-text'),state.screen==='table-grid'&&state.tableData?TABLE.detail(state.tableData,state):state.screen==='flow-result'?state.outputLines.slice(state.outputPage*3,state.outputPage*3+3).join(' / '):state.result||'0');
  K.updateModifierLights($('keys'),state);
 }
 function setResult(value,source=state.input,exactRational=null){
@@ -202,10 +202,10 @@ function setComplexResult(value,source,formatOverride=null){
  state.ansRational=null;state.resultFractionStyle=null;state.remainderResult=null;
  state.factorization=null;state.coordinateResult=null;state.decimal=false;
  const style=formatOverride||state.complexFormat;
- const text=COMPLEX.format(z,state.angle,style);
+ const text=COMPLEX.format(z,state.angle,style,state);
  state.complexDisplayFormat=style;
  // CASIO LineIO presents rectangular parts (or polar r and θ) on two lines.
- state.complexResultLines=state.math?[]:COMPLEX.components(z,state.angle,style);
+ state.complexResultLines=state.math?[]:COMPLEX.components(z,state.angle,style,state);
  const item={kind:'complex',text,style};
  state.resultPresentation={chosen:item,natural:item,decimal:item};
  state.result=text;state.viewport.resultX=Math.max(0,text.length-23);
@@ -511,7 +511,7 @@ function finishFlow(output){
    // Preserve the user-entered distribution expression for the LCD and
    // make Ans available immediately for the documented P(Ans) sequence.
    state.flow=null;state.raw=output.value;state.ans=output.value;
-   state.ansRational=null;state.result=REG.format(output.value);
+   state.ansRational=null;state.result=REG.format(output.value,state);
    state.outputLines=[output.source,'= '+state.result];state.outputPage=0;
    state.viewport.flowX=0;state.screen='flow-result';state.info='';
    releaseModifier();notify('STAT Distr: AC data; SHIFT 1 menu');paint();return;
@@ -735,7 +735,7 @@ function startCalc(){
    notify('CALC requires at least one variable',true);paint();return;
   }
   const run=(inputs)=>CALCS.evaluate(session,inputs,{
-   ...state,math:M,complex:COMPLEX,runNumeric
+   ...state,math:M,complex:COMPLEX,runNumeric,settings:state
   });
   fieldForm('CALC '+session.source,session.fields,run);
  }catch(e){notify(e.message||'Syntax ERROR',true);paint()}
@@ -904,7 +904,7 @@ function memorySelect(name){
  try{
   if(kind==='STO'){
    const value=memoryOperand();assignRegister(name,value);
-   notify('Stored '+(state.mode==='CMPLX'?COMPLEX.format(value,state.angle,state.complexFormat):M.format(value,{...state,math:false}))+' in '+name);
+   notify('Stored '+(state.mode==='CMPLX'?COMPLEX.format(value,state.angle,state.complexFormat,state):M.format(value,{...state,math:false}))+' in '+name);
   }else if(kind==='RCL'){
    const value=state.mode==='CMPLX'?(state.complexMemory[name]??COMPLEX.value(state.memory[name])):state.memory[name];
    // Replace the previous expression so replay and equals use the recalled register.
@@ -1066,9 +1066,9 @@ function statFit(){STAT.commit(state.statTable);return REG.fit(state.statTable,s
 // back into the calculator's arithmetic state.
 function statMenuResult(title,source,paired){
  const sum=title==='Sum',vari=title==='Var',minmax=title==='MinMax';
- const lines=sum?REG.sumLines(source,paired):
-  vari?REG.varLines(source,paired):
-  minmax?REG.minMaxLines(source,paired):REG.regLines(source);
+ const lines=sum?REG.sumLines(source,paired,state):
+  vari?REG.varLines(source,paired,state):
+  minmax?REG.minMaxLines(source,paired,state):REG.regLines(source,state);
  const values=sum?
   [source.sumX2,source.sumX,...(paired?[source.sumY2,source.sumY,source.sumXY,source.sumX3,source.sumX2Y,source.sumX4]:[])]:
   vari?[source.n,source.meanX,source.sdX,source.sampleSDX,...(paired?[source.meanY,source.sdY,source.sampleSDY]:[])]:
@@ -1081,7 +1081,7 @@ function statMenuResult(title,source,paired){
    // Preserve N/A and Math ERROR semantics from earlier STAT tasks.
    if(typeof raw!=='number'||!Number.isFinite(raw)||Math.abs(raw)>9.999999999e99)
     throw Error('Math ERROR');
-   state.raw=raw;state.ans=raw;state.ansRational=null;state.result=REG.format(raw);
+   state.raw=raw;state.ans=raw;state.ansRational=null;state.result=REG.format(raw,state);
    statShow([line],title,true);
   })
  })),{pageSize:8});
@@ -1093,8 +1093,8 @@ function statEstimate(which){
   const model=statFit(),out=which==='y'?[REG.estimateY(model,number)]:REG.estimateX(model,number);
   // Keep both roots in the regression API, but show a repeated estimate once.
   if(out.length===2&&out[0]===out[1])out.pop();
-  state.raw=out[0];state.ans=out[0];state.ansRational=null;state.result=REG.format(out[0]);
-  return out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v)).join('\n');
+  state.raw=out[0];state.ans=out[0];state.ansRational=null;state.result=REG.format(out[0],state);
+  return out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v,state)).join('\n');
  });
 }
 function statMenu(){
@@ -1127,10 +1127,10 @@ function statAdvance(){
 function statResults(){
  statSafe(()=>{
   const t=state.statTable,summary=statSummary();
-  state.raw=summary.meanX;state.ans=summary.meanX;state.ansRational=null;state.result=REG.format(summary.meanX);
-  const lines=[...REG.varLines(summary,t.paired),...REG.sumLines(summary,t.paired),...REG.minMaxLines(summary,t.paired)];
+  state.raw=summary.meanX;state.ans=summary.meanX;state.ansRational=null;state.result=REG.format(summary.meanX,state);
+  const lines=[...REG.varLines(summary,t.paired,state),...REG.sumLines(summary,t.paired,state),...REG.minMaxLines(summary,t.paired,state)];
   if(t.paired){
-   try{lines.push(...REG.regLines(statFit()))}
+   try{lines.push(...REG.regLines(statFit(),state))}
    catch(e){lines.push('Reg: '+String(e.message||'Math ERROR'))}
   }
   statShow(lines,'summary');
@@ -1311,7 +1311,7 @@ function eqnSolve(){
  state.eqnSession={type:e.type,values:{...e.values},solutions:solved.solutions,
   status:solved.status,nonRealCount:solved.nonRealCount||0,index:0};
  const first=solved.solutions[0];
- state.result=first?first.label+' = '+EQEX.display(first,state.math):solved.status;
+ state.result=first?first.label+' = '+EQEX.display(first,state.math,state):solved.status;
  state.raw=first&&typeof first.value==='number'?first.value:NaN;
  state.screen='eqn-result';state.info='';releaseModifier();
  notify('EQN: = or DOWN next; AC returns to coefficients');paint();
@@ -1358,7 +1358,7 @@ function eqnPage(delta,exitAtEnd=false){
   EQEDIT.restore(state.eqnEditor);state.screen='eqn-coeff';state.info='';paint();return;
  }
  e.index=Math.max(0,Math.min(e.solutions.length-1,e.index+delta));
- state.result=e.solutions[e.index].label+' = '+EQEX.display(e.solutions[e.index],state.math);
+ state.result=e.solutions[e.index].label+' = '+EQEX.display(e.solutions[e.index],state.math,state);
  state.raw=typeof e.solutions[e.index].value==='number'?e.solutions[e.index].value:NaN;
  state.info='';paint();
 }

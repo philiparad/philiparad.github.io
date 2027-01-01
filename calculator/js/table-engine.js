@@ -62,11 +62,12 @@ function navigate(table,dr,dc){
  return table;
 }
 function active(table){return table.rows[table.row][['x','f','g'][table.col]]}
-function format(value){
+function format(value,settings){
  if(value===null||value===undefined||!Number.isFinite(value))return 'ERROR';
- return String(Number(value.toPrecision(12)));
+ const text=String(Number(value.toPrecision(12)));
+ return settings?g.FreshNumberFormat.modeText(value,settings,text):text;
 }
-function detail(table){return table.columns[table.col]+' = '+format(active(table))}
+function detail(table,settings){return table.columns[table.col]+' = '+format(active(table),settings)}
 const API=Object.freeze({dualCapable,dualEnabled,maxRows,countRows,validateExpression,generate,navigate,active,format,detail});
 g.FreshTable=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;

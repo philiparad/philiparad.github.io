@@ -29,8 +29,15 @@ check('= exits final page but arrows clamp at final page',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
  for(const re of [/function eqnPage\(delta,exitAtEnd=false\)/,/key==='EQUAL'\)\{eqnPage\(1,true\)/,/key==='DOWN'\|\|key==='RIGHT'\)\{eqnPage\(1\)/,/key==='UP'\|\|key==='LEFT'\)\{eqnPage\(-1\)/,/Math\.min\(e\.solutions\.length-1,e\.index\+delta\)/])a.match(s,re);
 });
+check('FIX applies on both equation pages while Norm retains exact roots',()=>{
+ require('../js/number-format.js');
+ const roots=X.decorate(E.quadratic([3,0,-1]),[3,0,-1]).solutions;
+ const fix={format:'Fix',digits:2};
+ a.deepEqual(roots.map(r=>X.display(r,true,fix)),['-0.58','0.58']);
+ a.deepEqual(roots.map(r=>X.display(r,true)),['-√3/3','√3/3']);
+});
 check('MathIO LineIO and error/cancel editor routes',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');
- for(const re of [/EQEX\.display\(first,state\.math\)/,/EQEX\.display\(e\.solutions\[e\.index\],state\.math\)/,/if\(key==='AC'\)\{EQEDIT\.restore\(state\.eqnEditor\)/,/if\(key==='DEL'\)\{EQEDIT\.backspace\(e\)/])a.match(s,re);
+ for(const re of [/EQEX\.display\(first,state\.math,state\)/,/EQEX\.display\(e\.solutions\[e\.index\],state\.math,state\)/,/if\(key==='AC'\)\{EQEDIT\.restore\(state\.eqnEditor\)/,/if\(key==='DEL'\)\{EQEDIT\.backspace\(e\)/])a.match(s,re);
 });
 console.log('REA-092 PASS '+count+' isolated source checks; browser/hardware not run');

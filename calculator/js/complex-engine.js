@@ -164,19 +164,25 @@ function evaluate(expression,options={}){
  if(at!==tokens.length)fault('Syntax ERROR');
  return value(answer);
 }
-function components(z,unit='DEG',style='rectangular'){
+function componentText(n,settings){
+ const text=String(Number(n.toPrecision(12)));
+ return settings?global.FreshNumberFormat.modeText(n,settings,text):text;
+}
+function components(z,unit='DEG',style='rectangular',settings){
  z=value(z);
- const f=n=>String(Number(n.toPrecision(12)));
+ const f=n=>componentText(n,settings);
  if(style==='polar')return [f(Math.hypot(z.re,z.im)),f(normalizedAngle(z.re,z.im,unit))];
  return [f(z.re),f(z.im)+'i'];
 }
-function format(z,unit='DEG',style='rectangular'){
+function format(z,unit='DEG',style='rectangular',settings){
  z=value(z);
- const f=n=>String(Number(n.toPrecision(12)));
+ const f=n=>componentText(n,settings);
  if(style==='polar')return f(Math.hypot(z.re,z.im))+'∠'+f(normalizedAngle(z.re,z.im,unit));
  if(z.im===0)return f(z.re);
- if(z.re===0)return (z.im<0?'-':'')+(Math.abs(z.im)===1?'':f(Math.abs(z.im)))+'i';
- return f(z.re)+(z.im<0?'-':'+')+(Math.abs(z.im)===1?'':f(Math.abs(z.im)))+'i';
+ const unitImag=Math.abs(z.im)===1&&settings?.format!=='Fix'&&settings?.format!=='Sci';
+ const imag=unitImag?(z.im<0?'-i':'i'):f(z.im)+'i';
+ if(z.re===0)return imag;
+ return f(z.re)+(imag.startsWith('-')?'':'+')+imag;
 }
 const API=Object.freeze({complex,value,add,sub,mul,div,power,polar,normalizedAngle,splitDisplayCommand,components,evaluate,format,radians});
 global.FreshComplex=API;

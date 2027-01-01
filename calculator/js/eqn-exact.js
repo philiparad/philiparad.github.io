@@ -48,12 +48,16 @@ function decorate(result,coeff=[]){
  if(result.type==='QUAD')quadratic(coeff,result.solutions);
  return result;
 }
-function display(root,math=true){
- if(math&&root.exact)return root.exact;
- const fmt=g.FreshEquation.format;
+function numeric(value,settings){
+ const text=g.FreshEquation.format(value);
+ return settings?g.FreshNumberFormat.modeText(value,settings,text):text;
+}
+function display(root,math=true,settings){
+ if(math&&root.exact&&settings?.format!=='Fix'&&settings?.format!=='Sci')return root.exact;
+ const fmt=value=>numeric(value,settings);
  if(root.complex)return fmt(root.complex.re)+(root.complex.im<0?'-':'+')+fmt(Math.abs(root.complex.im))+'i';
  return fmt(root.value);
 }
-g.FreshEquationExact=Object.freeze({gcd,fraction,rational,integerCoefficients,quadratic,decorate,display});
+g.FreshEquationExact=Object.freeze({gcd,fraction,rational,integerCoefficients,quadratic,decorate,numeric,display});
 if(typeof module!=='undefined'&&module.exports)module.exports=g.FreshEquationExact;
 })(typeof window!=='undefined'?window:globalThis);

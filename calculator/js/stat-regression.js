@@ -274,28 +274,32 @@ function estimateX(m,y){
  }
  return [finite(x)];
 }
-function format(v){return v===null?'N/A':String(Number(finite(v).toPrecision(12)))}
+function format(v,settings){
+ if(v===null)return 'N/A';
+ const text=String(Number(finite(v).toPrecision(12)));
+ return settings?g.FreshNumberFormat.modeText(v,settings,text):text;
+}
 // REA-111: a non-displayable aggregate must not suppress other valid
 // STAT menu choices. The selected entry still raises Math ERROR in app.js.
-function lines(pairs){return pairs.map(([k,v])=>{
- try{return k+' = '+format(v)}
+function lines(pairs,settings){return pairs.map(([k,v])=>{
+ try{return k+' = '+format(v,settings)}
  catch(error){
   if(error.message!=='Math ERROR')throw error;
   return k+' = Math ERROR';
  }
 })}
-function sumLines(s,paired){
+function sumLines(s,paired,settings){
  const a=[['Sum X2',s.sumX2],['Sum X',s.sumX]];
  if(paired)a.push(['Sum Y2',s.sumY2],['Sum Y',s.sumY],['Sum XY',s.sumXY],['Sum X3',s.sumX3],['Sum X2Y',s.sumX2Y],['Sum X4',s.sumX4]);
- return lines(a);
+ return lines(a,settings);
 }
-function varLines(s,paired){
+function varLines(s,paired,settings){
  const a=[['n',s.n],['Mean X',s.meanX],['Sigma X',s.sdX],['s X',s.sampleSDX]];
  if(paired)a.push(['Mean Y',s.meanY],['Sigma Y',s.sdY],['s Y',s.sampleSDY]);
- return lines(a);
+ return lines(a,settings);
 }
-function minMaxLines(s,paired){return lines(paired?[['minX',s.minX],['maxX',s.maxX],['minY',s.minY],['maxY',s.maxY]]:[['minX',s.minX],['maxX',s.maxX]])}
-function regLines(m){return lines(m.type==='QUAD'?[['A',m.A],['B',m.B],['C',m.C]]:[['A',m.A],['B',m.B],['r',m.correlation]])}
+function minMaxLines(s,paired,settings){return lines(paired?[['minX',s.minX],['maxX',s.maxX],['minY',s.minY],['maxY',s.maxY]]:[['minX',s.minX],['maxX',s.maxX]],settings)}
+function regLines(m,settings){return lines(m.type==='QUAD'?[['A',m.A],['B',m.B],['C',m.C]]:[['A',m.A],['B',m.B],['r',m.correlation]],settings)}
 const API=Object.freeze({TYPES,observations,summary,fit,estimateY,estimateX,format,sumLines,varLines,minMaxLines,regLines});
 g.FreshStatRegression=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

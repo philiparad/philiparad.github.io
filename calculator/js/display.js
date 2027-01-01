@@ -471,25 +471,25 @@ function rasterize(state,collect=null,workspace=null){
   write('EQN '+e.type,0,0);
   if(count){
    const current=parts[e.index]||parts[0];
-   if(state.math&&current.exact){
+   const fmt=value=>global.FreshEquationExact?.numeric(value,state)??global.FreshEquation.format(value);
+   if(state.math&&current.exact&&state.format!=='Fix'&&state.format!=='Sci'){
     // Natural MathIO: exact fractions and simple polynomial surds.
     write(current.label+' =',0,10);
     const exact=String(current.exact);
     write(exact.slice(-23),Math.max(0,W-Math.min(23,exact.length)*4),25);
     if(exact.length>23)glyph('<',0,19);
    }else if(current.complex){
-    const fmt=global.FreshEquation.format;
     write(current.label+' = '+fmt(current.complex.re),0,10);
     const imag=current.complex.im;
     const imaginary=(imag<0?'-':'+')+fmt(Math.abs(imag))+'i';
     write(imaginary.slice(-23),Math.max(0,W-Math.min(23,imaginary.length)*4),25);
    }else{
     write(current.label+' =',0,10);
-    const v=String(global.FreshEquation?.format(current.value)??current.value);
+    const v=String(fmt(current.value));
     const start=Math.max(0,v.length-22);
     write(v.slice(start),Math.max(0,W-Math.min(v.length,22)*4),25);
    }
-   if(count>1)write((e.index+1)+'/'+count,76,0);
+   if(count>1)write((e.index+1)+'/'+count,76,3);
   }else{
    write(e.status||'Math ERROR',0,12);
   }
@@ -515,6 +515,14 @@ function rasterize(state,collect=null,workspace=null){
  if(state.screen==='table-grid'&&state.tableData){
   const t=state.tableData,cols=t.columns,dual=t.dual;
   const positions=dual?[0,32,64]:[0,49],width=dual?7:11;
+  function cell(value,limit){
+   const text=global.FreshTable.format(value,state);
+   if(text.length<=limit)return text;
+   const compact=text.replace('×10^','e');
+   if(compact.length<=limit)return compact;
+   const fitted=gridNumber(value,limit);
+   return state.decimalSeparator==='comma'?fitted.replace('.',','):fitted;
+  }
   for(let c=0;c<cols.length;c++){
    write(cols[c],positions[c],0);
   }
@@ -524,7 +532,7 @@ function rasterize(state,collect=null,workspace=null){
    const y=8+(ri-top)*8,row=t.rows[ri];
    const values=[row.x,row.f,...(dual?[row.g]:[])];
    for(let c=0;c<cols.length;c++){
-    const value=gridNumber(values[c],width);
+    const value=cell(values[c],width);
     write(value,positions[c],y,positions[c]+width*4);
     if(ri===t.row&&c===t.col){
      const maxX=Math.min(W-1,positions[c]+Math.min(width,Math.max(1,value.length))*4-1);
@@ -533,7 +541,7 @@ function rasterize(state,collect=null,workspace=null){
    }
   }
   const prefix=(t.row+1)+'/'+t.rows.length+' '+['X','F','G'][t.col]+'=';
-  write(prefix+gridNumber(global.FreshTable.active(t),23-prefix.length),0,25);
+  write(prefix+cell(global.FreshTable.active(t),23-prefix.length),0,25);
   return finish();
  }
  if(state.screen==='constant-code'&&state.constantCode){
