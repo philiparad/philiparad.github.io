@@ -10779,6 +10779,26 @@ function hits(s,list){
 const statistics={inserted:0,rendered:0,fallback:0};
 window.upbCoreMathStats=statistics;
 let ready=false, observer, queued=false, scanning=false;
+// MathJax SVG emits unknown Hebrew glyphs as individually LTR-positioned text nodes.
+// Combine only a pure Hebrew mtext word into one native RTL SVG text run.
+// Keep the TeX, assistive MathML, group transform, and accessible source intact.
+function shapeHebrewWords(container){
+ for(const group of container.querySelectorAll('svg g[data-mml-node="mtext"]')){
+  const words=[...group.children];
+  if(!words.length||words.some(n=>n.localName!=='text'||!/^\p{Script=Hebrew}$/u.test(n.textContent)))continue;
+  const logical=words.map(n=>n.textContent).join('');
+  const run=words[0].cloneNode(false);
+  run.textContent=logical;
+  run.setAttribute('transform','scale(1,-1)');
+  run.setAttribute('x','0');
+  run.setAttribute('text-anchor','end');
+  run.setAttribute('direction','rtl');
+  run.setAttribute('unicode-bidi','isolate');
+  run.style.direction='rtl';
+  run.style.unicodeBidi='isolate';
+  group.replaceChildren(run);
+ }
+}
 function mathSpan(it){
  const span=document.createElement('span');
  span.className=mathClass;span.dataset.mathRaw=it.raw;span.dataset.mathTex=it.tex;span.dataset.mathStatus='fallback';
@@ -10788,6 +10808,7 @@ function mathSpan(it){
  if(ready&&window.MathJax?.tex2svg){
   try{
    const svg=window.MathJax.tex2svg(it.tex,{display:false});
+   if(/[א-ת]/u.test(it.tex))shapeHebrewWords(svg);
    if(svg.querySelector('merror,[data-mml-node="merror"]')||!svg.querySelector('svg'))throw new Error('MathJax invalid output');
    svg.setAttribute('aria-hidden','true');
    // SVG MathJax uses font-relative dimensions. Inline style also works in open Shadow DOM.
