@@ -1267,23 +1267,56 @@ function integrate(fn,a,b,tol=1e-5){
  if(sign<0){const tmp=a;a=b;b=tmp}
  let calls=0;
  const sample=x=>{if(++calls>NUMERIC_EVAL_LIMIT)fail('Time Out');return checkedSample(fn,x)};
- const fa=sample(a),fb=sample(b),mid=(a+b)/2,fm=sample(mid);
- const simpson=(left,right,fl,fc,fr)=>(right-left)*(fl+4*fc+fr)/6;
- const whole=simpson(a,b,fa,fm,fb);
- function refine(left,right,fl,fm,fr,estimate,budget,depth){
-  if(depth>=24)fail('Time Out');
-  const mid=(left+right)/2,lmid=(left+mid)/2,rmid=(mid+right)/2;
-  if(mid===left||mid===right||lmid===left||rmid===right)fail('Time Out');
-  const f1=sample(lmid),f2=sample(rmid);
-  const a1=simpson(left,mid,fl,f1,fm),a2=simpson(mid,right,fm,f2,fr);
-  const delta=a1+a2-estimate;
-  if(Math.abs(delta)<=15*budget)return a1+a2+delta/15;
-  return refine(left,mid,fl,f1,fm,a1,budget/2,depth+1)+
-         refine(mid,right,fm,f2,fr,a2,budget/2,depth+1);
+ // Embedded Gauss (7) and Kronrod (15) rules share samples. Nonuniform
+ // nodes avoid the evenly spaced zeros that can fool a Simpson estimate.
+ const nodes=[.9914553711208126,.9491079123427585,.8648644233597691,
+  .7415311855993945,.5860872354676911,.4058451513773972,.2077849550078985];
+ const kronrod=[.02293532201052922,.06309209262997855,.1047900103222502,
+  .1406532597155259,.1690047266392679,.1903505780647854,.2044329400752989,.2094821410847278];
+ const gauss=[.1294849661688697,.2797053914892767,.3818300505051189,.4179591836734694];
+ function panel(left,right,fl,fr,depth){
+  const mid=(left+right)/2,half=(right-left)/2;
+  if(mid===left||mid===right)fail('Time Out');
+  const fm=sample(mid);
+  let fine=kronrod[7]*fm,coarse=gauss[3]*fm,peak=Math.abs(fm);
+  for(let i=0;i<nodes.length;i++){
+   const offset=half*nodes[i],u=sample(mid-offset),v=sample(mid+offset);
+   fine+=kronrod[i]*(u+v);
+   if(i%2)coarse+=gauss[(i-1)/2]*(u+v);
+   peak=Math.max(peak,Math.abs(u),Math.abs(v));
+  }
+  let error=half*Math.abs(fine-coarse);
+  // Neither rule includes endpoints. Refine a steep boundary peak even
+  // when the two interior estimates agree.
+  const edge=Math.max(Math.abs(fl),Math.abs(fr));
+  if(edge>4*peak)error=Math.max(error,half*edge);
+  return {left,right,fl,fr,mid,fm,depth,value:half*fine,error};
  }
- // Relative and absolute error tolerances are both scaled into each subinterval.
- const absTol=Math.max(threshold,threshold*Math.abs(whole));
- const result=sign*refine(a,b,fa,fm,fb,whole,absTol,0);
+ // Start across the entire domain before accepting any estimate.
+ const panels=[];
+ let left=a,fl=sample(a);
+ for(let i=1;i<=4;i++){
+  const right=i===4?b:a+(b-a)*(i/4),fr=sample(right);
+  panels.push(panel(left,right,fl,fr,2));
+  left=right;fl=fr;
+ }
+ const absolute=Math.min(threshold,Math.max(1e-12,threshold*1e-5));
+ let result;
+ for(;;){
+  let sum=0,correction=0,error=0,worst=0;
+  for(let i=0;i<panels.length;i++){
+   const p=panels[i],y=p.value-correction,t=sum+y;
+   correction=(t-sum)-y;sum=t;error+=p.error;
+   if(p.error>panels[worst].error)worst=i;
+  }
+  // Use relative accuracy for small integrals too, with an absolute
+  // fallback near zero for cancellation between positive and negative areas.
+  if(error<=Math.max(absolute,threshold*Math.abs(sum))){result=sign*sum;break}
+  const p=panels[worst];
+  if(p.depth>=24)fail('Time Out');
+  panels[worst]=panel(p.left,p.mid,p.fl,p.fm,p.depth+1);
+  panels.push(panel(p.mid,p.right,p.fm,p.fr,p.depth+1));
+ }
  if(!Number.isFinite(result)||Math.abs(result)>9.999999999e99)fail('Math ERROR');
  return result===0?0:result;
 }

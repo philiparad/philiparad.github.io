@@ -45,3 +45,9 @@ Against Phase 2, only P0-03 and P0-04 change status in both engine and keypad re
 From the repository root run `node calculator/tests/audit133/phase4.cjs` and `python -X utf8 calculator/tests/audit133/phase4_keypad.py ../phase4-keypad`. Edge and Playwright exercise both pages over loopback so they can load the numeric worker. The standalone HTML also needs its sibling js directory for this operation.
 
 Only P0-01 and P0-02 should change against Phase 3. The comparison reports a nonzero exit for these changes. P0-02 requires the session's specific `Can't Solve` exception and the corresponding LCD message. This excludes a pending continuation and unrelated errors. Newton failure alone does not establish that an arbitrary equation has no root.
+
+## Phase 5 integration checks
+
+From the repository root run `node calculator/tests/audit133/phase5.cjs` and `python -X utf8 calculator/tests/audit133/phase5_keypad.py ../phase5-keypad`. Playwright and Edge use loopback for the numeric worker in both builds. The Node cases check analytic values, shifted peaks, reversed bounds, singular samples and the evaluation limit.
+
+Only P0-07 and P0-08 should change status against Phase 4. The integral control also changes by one floating-point step. The comparator reports a nonzero exit for changes. P2-09 remains open for structured integral display.
