@@ -12117,12 +12117,17 @@ function codeFor(card){
  }
  return null;
 }
-const blocked='pre,script,style,svg,textarea,input,select,option,button,.upb-core-math,mjx-container,.meta,.source,.source-adaptation-note,.v15-print-adaptation-source,.source-note,.idline,[aria-hidden="true"],.vqr-question-visual';
+const blocked='pre,script,style,svg,textarea,input,select,option,button,.upb-core-math,mjx-container,.meta,.source-adaptation-note,.v15-print-adaptation-source,.source-note,.idline,[aria-hidden="true"],.vqr-question-visual';
+const reviewedSourceMath={"MAT-001":{"prefix":"חמש שאלות ההבנה נשמרו כחמי","items":[{"raw":"n≥4","tex":"n\\ge 4","kind":"exact-manual"}]},"MAT-004":{"prefix":"בשרטוט המקור ציר מסומן עד ","items":[{"raw":"4×4","tex":"4\\times 4","kind":"dimensions-exact"},{"raw":"N×N","tex":"N\\times N","kind":"dimensions-exact"},{"raw":"N-1","tex":"N-1","kind":"exact-source-arithmetic"}]},"MAT-006":{"prefix":"ה־PDF וה־HTML הם אותו תרגי","items":[{"raw":"4×4","tex":"4\\times 4","kind":"dimensions-exact"}]},"MAT-129":{"prefix":"ניסוח לימודי ופתרון מוצע ע","items":[{"raw":"1..n²","tex":"1\\ldots n^2","kind":"exact-manual"}]},"MAT-046":{"prefix":"המקור מציג גם מטריצה בגודל","items":[{"raw":"10×10","tex":"10\\times 10","kind":"dimensions-exact"}]},"MAT-082":{"prefix":"תרגיל חדש שנוסח לפי המקור,","items":[{"raw":"m≠n","tex":"m\\ne n","kind":"inequality-exact"}]},"MAT-083":{"prefix":"תרגיל חדש שנוסח לפי המקור,","items":[{"raw":"m≠n","tex":"m\\ne n","kind":"inequality-exact"}]},"MAT-084":{"prefix":"תרגיל חדש שנוסח לפי המקור,","items":[{"raw":"m≠n","tex":"m\\ne n","kind":"inequality-exact"}]},"MAT-085":{"prefix":"תרגיל חדש שנוסח לפי המקור,","items":[{"raw":"k=0","tex":"k=0","kind":"exact-manual"}]},"MAT-086":{"prefix":"תרגיל חדש שנוסח לפי המקור,","items":[{"raw":"k=0","tex":"k=0","kind":"exact-manual"}]},"MAT-095":{"prefix":"תרגיל חדש שנוסח לפי המקור,","items":[{"raw":"k≤n","tex":"k\\le n","kind":"exact-manual"}]}};
+function sourceRuleFor(p,card){const holder=p.closest('details.source .detail-body > p');if(!holder)return null;const rule=reviewedSourceMath[codeFor(card)];return rule&&holder.textContent.startsWith(rule.prefix)?rule:null;}
+function reviewedBilingualMath(p,card){const code=p.closest('code[data-code-lang],code[data-code-language]');if(!code||codeFor(card)!=='MAT-150')return false;const paragraph=code.closest('p');if(!paragraph||!paragraph.querySelector('strong')?.textContent.includes('סיבוכיות:'))return false;const lang=code.dataset.codeLang||code.dataset.codeLanguage;return (lang==='csharp'&&code.textContent==='O(x.Length·m)')||(lang==='java'&&code.textContent==='O(x.length·m)');}
+
 const blocksel='p,h1,h2,h3,h4,h5,li,td,th,caption,figcaption,div,section,article,summary,dd,dt';
 function eligible(node,card){
  const p=node.parentElement;
  if(!p||!node.data||p.closest(blocked)||!card.contains(p))return false;
- if(p.closest('code[data-code-lang],code[data-code-language]'))return false;
+ if(p.closest('.source')&&!sourceRuleFor(p,card))return false;
+ if(p.closest('code[data-code-lang],code[data-code-language]')&&!reviewedBilingualMath(p,card))return false;
  if(p.closest('a[href]'))return false;
  return true;
 }
@@ -12144,7 +12149,7 @@ function applyHit(card,run,h){
  const right=run.parts.find(p=>p.a<h.b&&p.b>=h.b);
  if(!left||!right||!left.n.isConnected||!right.n.isConnected)return;
  // Never alter inline code unless every inline-code character being replaced is demonstrably
- // part of the exact reviewed mathematical token. Source blocks are never eligible.
+ // part of the exact reviewed mathematical token. Only the exact reviewed source-note tokens are eligible.
  const p0=left.n.parentElement,p1=right.n.parentElement;
  if(left===right){const code=p0.closest('code');if(code&&code.textContent!==h.it.raw&&code.textContent.trim()!==h.it.raw)return;}
  else {
@@ -12176,7 +12181,8 @@ function scan(scope=document){
   for(const card of cards){
    const id=codeFor(card);if(!id)continue;
    for(const run of collectRuns(card)){
-    const list=registry[id];
+    const rule=sourceRuleFor(run.container,card);
+    const list=rule?rule.items:registry[id];
     const changes=hits(run.text,list);
     // Ranges processed in descending order to preserve earlier node offsets.
     for(const h of changes.reverse())applyHit(card,run,h);
