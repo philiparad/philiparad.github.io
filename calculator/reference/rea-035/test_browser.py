@@ -15,17 +15,18 @@ def evaluate(page,expression):
 
 def verify(page):
     page.wait_for_function("Boolean(window.FreshCalculator)")
-    for expr,value in [("GCD(28,35)",7),("LCM(9,15)",45),("Int(-3.5)",-3),("Intg(-3.5)",-4)]:
+    # These functions belong to the retired PLUS C profile.
+    for expr in ("GCD(28,35)", "LCM(9,15)", "Int(-3.5)", "Intg(-3.5)",
+                 "GCD(1.5,2)", "LCM(-1,2)", "LCM(10000000000,1)"):
+        before=state(page)["ans"]
         s=evaluate(page,expr)
-        assert s["screen"]=="result" and s["raw"]==value,(expr,s)
-    for expr in ["GCD(1.5,2)","LCM(-1,2)","LCM(10000000000,1)"]:
-        s=evaluate(page,expr)
-        assert s["screen"]=="error" and s["error"]=="Math ERROR",(expr,s)
-    for key,expected in [("MUL","GCD("),("DIV","LCM("),("ADD","Int("),("SUB","Intg(")]:
+        assert s["screen"]=="error" and s["error"]=="Syntax ERROR" and s["ans"]==before,expr
+        press(page,"AC")
+    for key in ("MUL","DIV","ADD","SUB"):
         press(page,"AC","ALPHA",key)
-        assert state(page)["input"]==expected,(key,state(page)["input"])
-    press(page,"AC","ALPHA","MUL","2","8","SHIFT","RP","3","5","RP","EQUAL")
-    assert state(page)["raw"]==7
+        assert state(page)["input"]=="",key
+    for expr,value in [("28/4",7),("9*5",45),("5 nCr 2",10)]:
+        assert evaluate(page,expr)["raw"]==value,expr
 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)

@@ -41,9 +41,12 @@ def test(page):
     press(page, "SD")
     assert state(page)["result"] == "√2"
     run(page, "sin(30)")
-    before = state(page)["result"]
+    before = state(page)
+    assert before["result"] == "1/2"
     press(page, "SD")
-    assert state(page)["result"] == before
+    assert state(page)["result"] == "0.5" and state(page)["raw"] == before["raw"]
+    press(page, "SD")
+    assert state(page)["result"] == "1/2" and state(page)["raw"] == before["raw"]
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)

@@ -8,17 +8,40 @@ on:
       - 'calculator/index.html'
       - 'calculator/fx991_fresh_standalone.html'
       - 'calculator/parity-lab.html'
-      - 'calculator/js/model-profiles.js'
-      - 'calculator/js/menu-model.js'
-      - 'calculator/js/keypad.js'
+      - 'calculator/js/**'
       - 'calculator/reference/device-parity/**'
+      - 'calculator/reference/rea-026/test_conversion_browser.py'
+      - 'calculator/reference/rea-035/test_browser.py'
+      - 'calculator/reference/rea-037/test_browser.py'
+      - 'calculator/reference/rea-038/test_browser.py'
+      - 'calculator/reference/rea-040/test_browser.py'
+      - 'calculator/reference/rea-069/test_registers_browser.py'
+      - 'calculator/reference/rea-070/test_model_face_browser.py'
+      - 'calculator/reference/rea-071/test_mode_setup_browser.py'
+      - 'calculator/tests/all-modes-browser.py'
+      - 'calculator/tests/browser-flows.py'
+      - 'calculator/tests/plus_browser.py'
+      - 'calculator/tests/audit133/normal-integrals.cjs'
       - '.github/workflows/casio-three-model-parity.yml'
   pull_request:
     paths:
+      - 'calculator/fx991_fresh_standalone.html'
       - 'calculator/index.html'
       - 'calculator/parity-lab.html'
       - 'calculator/js/**'
       - 'calculator/reference/device-parity/**'
+      - 'calculator/reference/rea-026/test_conversion_browser.py'
+      - 'calculator/reference/rea-035/test_browser.py'
+      - 'calculator/reference/rea-037/test_browser.py'
+      - 'calculator/reference/rea-038/test_browser.py'
+      - 'calculator/reference/rea-040/test_browser.py'
+      - 'calculator/reference/rea-069/test_registers_browser.py'
+      - 'calculator/reference/rea-070/test_model_face_browser.py'
+      - 'calculator/reference/rea-071/test_mode_setup_browser.py'
+      - 'calculator/tests/all-modes-browser.py'
+      - 'calculator/tests/browser-flows.py'
+      - 'calculator/tests/plus_browser.py'
+      - 'calculator/tests/audit133/normal-integrals.cjs'
       - '.github/workflows/casio-three-model-parity.yml'
 jobs:
   source-and-model-contract:
@@ -46,6 +69,10 @@ jobs:
           node calculator/reference/device-parity/test_manual_rounding.cjs
           node calculator/tests/plus014-lcd-raster.cjs
           node calculator/reference/device-parity/test_high_resolution_lcd.cjs
+          node calculator/reference/device-parity/test_model_contract.cjs
+          node calculator/reference/device-parity/test_edition_gates.cjs
+          node calculator/reference/device-parity/test_scientific_features.cjs
+          node calculator/reference/device-parity/test_native_screen_layout.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -69,6 +96,18 @@ jobs:
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
+      - name: Exercise historical PLUS regressions on both builds
+        run: |
+          python calculator/reference/rea-026/test_conversion_browser.py
+          python calculator/reference/rea-035/test_browser.py
+          python calculator/reference/rea-037/test_browser.py
+          python calculator/reference/rea-038/test_browser.py
+          python calculator/reference/rea-040/test_browser.py
+          python calculator/reference/rea-069/test_registers_browser.py
+          python calculator/reference/rea-070/test_model_face_browser.py
+          python calculator/reference/rea-071/test_mode_setup_browser.py
+          python calculator/tests/all-modes-browser.py
+          python calculator/tests/browser-flows.py
       - name: Generate browser-only keyflow and LCD evidence for the shipped PLUS model
         run: python calculator/reference/device-parity/run_browser.py
       - name: Evaluate evidence provenance without inventing native measurements
