@@ -11,7 +11,7 @@ function observations(t){
   if(!Number.isFinite(r.X)||t.paired&&!Number.isFinite(r.Y))fail('Argument ERROR');
   const w=t.frequency?r.FREQ:1;
   if(!Number.isInteger(w)||w<0||w>100000)fail('Argument ERROR');
-  if(!w)continue;n+=w;if(n>100000)fail('Data Full');
+  if(!w)continue;n+=w; // Aggregate weight does not allocate additional rows.
   rows.push({x:finite(r.X),y:t.paired?finite(r.Y):0,w});
  }
  if(!n)fail('Argument ERROR');

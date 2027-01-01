@@ -119,3 +119,11 @@ BASE-N accepts an integer Ans that fits the signed width of the selected radix. 
 From the repository root run `node calculator/tests/audit133/phase16.cjs`, `node calculator/tests/rea092-eqn-validation.cjs` and `python -X utf8 calculator/tests/audit133/phase16_keypad.py ../phase16-keypad`. The Edge suite checks 22 sequences per build including displayed digits, indicator visibility, both equation pages, table navigation and Ans precision.
 
 Against Phase 15 expect P1-24, P1-25, P1-26 and P1-29 to pass. The broad audit retains visual review markers for P1-27, P1-28 and P1-30. The equation page count moved below the Math indicator, so earlier EQN screenshots also change. The comparator reports changed records with a nonzero exit.
+
+## Phase 17 matrix scaling, summation, STAT and BASE-N
+
+From the repository root run `node calculator/tests/audit133/phase17.cjs` and `python -X utf8 calculator/tests/audit133/phase17_keypad.py ../phase17-keypad`. The Edge suite checks 24 sequences on each local build. P1-38 and P1-39 already passed in Phase 16.
+
+Expect changed records for P1-31 through P1-37 and a nonzero comparison exit. P1-33 through P1-35 move to pass. The other four retain review markers in the broad audit. The focused tests also check inverse entries, summation boundaries, canceled frequencies, weighted counts and error recovery.
+
+Local emulator limits are 100,000 terms per sum and 100,000 observations per frequency row. The worker timeout and separate product limit remain unchanged. Hardware parity has not been tested.

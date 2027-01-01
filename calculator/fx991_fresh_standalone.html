@@ -1378,7 +1378,8 @@ function integrate(fn,a,b,tol=1e-5){
 function summation(fn,a,b){
  if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||
     Math.abs(a)>=1e10||Math.abs(b)>=1e10||a>b)fail('Argument ERROR');
- if(b-a+1>20000)fail('Argument ERROR');
+ // Bound work independently of the worker's wall-clock timeout.
+ if(b-a+1>100000)fail('Argument ERROR');
  let total=0,correction=0;
  for(let k=a;k<=b;k++){
   const item=checkedSample(fn,k),y=item-correction,t=total+y;
@@ -1388,7 +1389,7 @@ function summation(fn,a,b){
  return total;
 }
 // Browser-only PRODUCT extension used by numeric-worker; CASIO native 2nd-edition
-// parity is not asserted. Match finite SUM limits and reject invalid operands.
+// parity is not asserted. Keep its separate 20,000-term budget.
 function finiteProduct({expression,a,b,step='1'},opts={}){
  const read=value=>evaluate(String(value),opts);
  const from=read(a),to=read(b),stride=read(step);
@@ -4148,7 +4149,7 @@ function calculate(s){
   const f=s.frequency?row.FREQ:1;
   if(!Number.isInteger(f)||f<0||f>MAX_WEIGHT)fail();
   if(f===0)continue;
-  n+=f;if(n>MAX_WEIGHT)fail('Data Full');
+  n+=f; // MAX_WEIGHT applies per row. Only stored rows consume editor space.
   nonempty++;
   const x=row.X,y=row.Y??0;
   sumX+=f*x;sumX2+=f*x*x;min=Math.min(min,x);max=Math.max(max,x);
@@ -4191,7 +4192,7 @@ function observations(t){
   if(!Number.isFinite(r.X)||t.paired&&!Number.isFinite(r.Y))fail('Argument ERROR');
   const w=t.frequency?r.FREQ:1;
   if(!Number.isInteger(w)||w<0||w>100000)fail('Argument ERROR');
-  if(!w)continue;n+=w;if(n>100000)fail('Data Full');
+  if(!w)continue;n+=w; // Aggregate weight does not allocate additional rows.
   rows.push({x:finite(r.X),y:t.paired?finite(r.Y):0,w});
  }
  if(!n)fail('Argument ERROR');
@@ -5232,15 +5233,23 @@ function inverse(a){
  if(a.rows!==a.cols)fail('Dimension ERROR');
  const n=a.rows;
  const A=a.data.map((row,i)=>[...row,...identity(n).data[i]]);
- const scale=Math.max(...a.data.flat().map(x=>Math.abs(x)));
- if(scale===0)fail('Math ERROR');
+ // A small row can be perfectly independent of much larger rows.
+ // Compare pivots to their own row scales, including after row swaps.
+ const scales=a.data.map(row=>Math.max(...row.map(Math.abs)));
+ if(scales.includes(0))fail('Math ERROR');
  // Gaussian elimination with scaled partial pivot selection; non-invertible
  // matrices cause Math ERROR and cannot update MatAns/history.
  for(let c=0;c<n;c++){
   let pivot=c;
-  for(let row=c+1;row<n;row++)if(Math.abs(A[row][c])>Math.abs(A[pivot][c]))pivot=row;
-  if(Math.abs(A[pivot][c])<=1e-12*scale)fail('Math ERROR');
+  for(let row=c+1;row<n;row++){
+   if(Math.abs(A[row][c])/scales[row]>Math.abs(A[pivot][c])/scales[pivot])pivot=row;
+  }
+  // An entire column can also be small because of its units. Reject
+  // pivots negligible relative to both the source row and source column.
+  const columnScale=Math.max(...a.data.map(row=>Math.abs(row[c])));
+  if(Math.abs(A[pivot][c])<=1e-12*Math.min(scales[pivot],columnScale))fail('Math ERROR');
   [A[c],A[pivot]]=[A[pivot],A[c]];
+  [scales[c],scales[pivot]]=[scales[pivot],scales[c]];
   const div=A[c][c];
   for(let j=0;j<2*n;j++)A[c][j]/=div;
   for(let row=0;row<n;row++)if(row!==c){
@@ -6782,6 +6791,7 @@ function insertCalculusTemplate(type){
  }
  // SHIFT+DEL incorporation is defined for operand templates, not integrals.
  state.captureTemplate=false;
+ if(type==='summation'&&!state.math){insert('Sum(');return}
  insertTemplate(type);
 }
 function numericalFlow(kind){
@@ -7031,7 +7041,15 @@ function statShow(lines,title,scalar=false){
  state.screen='flow-result';state.info='';releaseModifier();
  notify('STAT '+title+'; AC returns to data');paint();
 }
-function statSummary(){STAT.commit(state.statTable);return REG.summary(state.statTable)}
+function statSummary(allowEmpty=false){
+ const t=state.statTable;
+ STAT.commit(t);
+ // Canceling the only invalid frequency leaves a blank table. The Var
+ // menu still offers n, but there is no mean or deviation to calculate.
+ if(allowEmpty&&t.rows.every(row=>row.X===null&&row.Y===null))
+  return {n:0,meanX:null,sdX:null,sampleSDX:null,meanY:null,sdY:null,sampleSDY:null};
+ return REG.summary(t);
+}
 function statFit(){STAT.commit(state.statTable);return REG.fit(state.statTable,state.statTable.regressionType||'LIN')}
 // REA-112: preserve full internal STAT values in Ans and raw memory.
 // Text in the menu is rounded for display only; it must not be parsed
@@ -7080,7 +7098,7 @@ function statMenu(){
    {key:'2',label:'2. Del-A',action:()=>statSafe(()=>{STAT.clearData(state.statTable);state.screen='stat-table';paint()})}
   ],{kind:'stat-edit',pageSize:4})},
   {key:'4',label:'4. Sum',action:()=>statSafe(()=>statMenuResult('Sum',statSummary(),state.statTable.paired))},
-  {key:'5',label:'5. Var',action:()=>statSafe(()=>statMenuResult('Var',statSummary(),state.statTable.paired))},
+  {key:'5',label:'5. Var',action:()=>statSafe(()=>statMenuResult('Var',statSummary(true),state.statTable.paired))},
   {key:'6',label:'6. MinMax',action:()=>statSafe(()=>statMenuResult('MinMax',statSummary(),state.statTable.paired))},
   {key:'7',label:'7. Reg',action:()=>statSafe(()=>statMenuResult('Reg',statFit(),state.statTable.paired))},
   ...(state.statTable.paired?[{key:'8',label:'8. Estimate',action:()=>optionDialog('STAT estimate',[
@@ -7254,7 +7272,7 @@ function baseHandle(key){
  const ops={ADD:'+',SUB:'-',MUL:'*',DIV:'/',LP:'(',RP:')'};
  if(ops[key]){baseAppend(ops[key],['ADD','SUB','MUL','DIV'].includes(key));return}
  if(/^[0-9]$/.test(key)){
-  if(Number(key)>=BASE.BASES[activeRadix]){notify('Invalid '+activeRadix+' digit',true);return}
+  if(Number(key)>=BASE.BASES[activeRadix]){error('Syntax ERROR');return}
   baseAppend(key);return;
  }
  notify('BASE-N key unavailable in this radix',true);paint();

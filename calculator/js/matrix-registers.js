@@ -99,15 +99,23 @@ function inverse(a){
  if(a.rows!==a.cols)fail('Dimension ERROR');
  const n=a.rows;
  const A=a.data.map((row,i)=>[...row,...identity(n).data[i]]);
- const scale=Math.max(...a.data.flat().map(x=>Math.abs(x)));
- if(scale===0)fail('Math ERROR');
+ // A small row can be perfectly independent of much larger rows.
+ // Compare pivots to their own row scales, including after row swaps.
+ const scales=a.data.map(row=>Math.max(...row.map(Math.abs)));
+ if(scales.includes(0))fail('Math ERROR');
  // Gaussian elimination with scaled partial pivot selection; non-invertible
  // matrices cause Math ERROR and cannot update MatAns/history.
  for(let c=0;c<n;c++){
   let pivot=c;
-  for(let row=c+1;row<n;row++)if(Math.abs(A[row][c])>Math.abs(A[pivot][c]))pivot=row;
-  if(Math.abs(A[pivot][c])<=1e-12*scale)fail('Math ERROR');
+  for(let row=c+1;row<n;row++){
+   if(Math.abs(A[row][c])/scales[row]>Math.abs(A[pivot][c])/scales[pivot])pivot=row;
+  }
+  // An entire column can also be small because of its units. Reject
+  // pivots negligible relative to both the source row and source column.
+  const columnScale=Math.max(...a.data.map(row=>Math.abs(row[c])));
+  if(Math.abs(A[pivot][c])<=1e-12*Math.min(scales[pivot],columnScale))fail('Math ERROR');
   [A[c],A[pivot]]=[A[pivot],A[c]];
+  [scales[c],scales[pivot]]=[scales[pivot],scales[c]];
   const div=A[c][c];
   for(let j=0;j<2*n;j++)A[c][j]/=div;
   for(let row=0;row<n;row++)if(row!==c){

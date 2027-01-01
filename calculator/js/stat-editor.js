@@ -94,7 +94,7 @@ function calculate(s){
   const f=s.frequency?row.FREQ:1;
   if(!Number.isInteger(f)||f<0||f>MAX_WEIGHT)fail();
   if(f===0)continue;
-  n+=f;if(n>MAX_WEIGHT)fail('Data Full');
+  n+=f; // MAX_WEIGHT applies per row. Only stored rows consume editor space.
   nonempty++;
   const x=row.X,y=row.Y??0;
   sumX+=f*x;sumX2+=f*x*x;min=Math.min(min,x);max=Math.max(max,x);

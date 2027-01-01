@@ -445,7 +445,8 @@ function integrate(fn,a,b,tol=1e-5){
 function summation(fn,a,b){
  if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||
     Math.abs(a)>=1e10||Math.abs(b)>=1e10||a>b)fail('Argument ERROR');
- if(b-a+1>20000)fail('Argument ERROR');
+ // Bound work independently of the worker's wall-clock timeout.
+ if(b-a+1>100000)fail('Argument ERROR');
  let total=0,correction=0;
  for(let k=a;k<=b;k++){
   const item=checkedSample(fn,k),y=item-correction,t=total+y;
@@ -455,7 +456,7 @@ function summation(fn,a,b){
  return total;
 }
 // Browser-only PRODUCT extension used by numeric-worker; CASIO native 2nd-edition
-// parity is not asserted. Match finite SUM limits and reject invalid operands.
+// parity is not asserted. Keep its separate 20,000-term budget.
 function finiteProduct({expression,a,b,step='1'},opts={}){
  const read=value=>evaluate(String(value),opts);
  const from=read(a),to=read(b),stride=read(step);

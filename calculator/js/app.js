@@ -810,6 +810,7 @@ function insertCalculusTemplate(type){
  }
  // SHIFT+DEL incorporation is defined for operand templates, not integrals.
  state.captureTemplate=false;
+ if(type==='summation'&&!state.math){insert('Sum(');return}
  insertTemplate(type);
 }
 function numericalFlow(kind){
@@ -1059,7 +1060,15 @@ function statShow(lines,title,scalar=false){
  state.screen='flow-result';state.info='';releaseModifier();
  notify('STAT '+title+'; AC returns to data');paint();
 }
-function statSummary(){STAT.commit(state.statTable);return REG.summary(state.statTable)}
+function statSummary(allowEmpty=false){
+ const t=state.statTable;
+ STAT.commit(t);
+ // Canceling the only invalid frequency leaves a blank table. The Var
+ // menu still offers n, but there is no mean or deviation to calculate.
+ if(allowEmpty&&t.rows.every(row=>row.X===null&&row.Y===null))
+  return {n:0,meanX:null,sdX:null,sampleSDX:null,meanY:null,sdY:null,sampleSDY:null};
+ return REG.summary(t);
+}
 function statFit(){STAT.commit(state.statTable);return REG.fit(state.statTable,state.statTable.regressionType||'LIN')}
 // REA-112: preserve full internal STAT values in Ans and raw memory.
 // Text in the menu is rounded for display only; it must not be parsed
@@ -1108,7 +1117,7 @@ function statMenu(){
    {key:'2',label:'2. Del-A',action:()=>statSafe(()=>{STAT.clearData(state.statTable);state.screen='stat-table';paint()})}
   ],{kind:'stat-edit',pageSize:4})},
   {key:'4',label:'4. Sum',action:()=>statSafe(()=>statMenuResult('Sum',statSummary(),state.statTable.paired))},
-  {key:'5',label:'5. Var',action:()=>statSafe(()=>statMenuResult('Var',statSummary(),state.statTable.paired))},
+  {key:'5',label:'5. Var',action:()=>statSafe(()=>statMenuResult('Var',statSummary(true),state.statTable.paired))},
   {key:'6',label:'6. MinMax',action:()=>statSafe(()=>statMenuResult('MinMax',statSummary(),state.statTable.paired))},
   {key:'7',label:'7. Reg',action:()=>statSafe(()=>statMenuResult('Reg',statFit(),state.statTable.paired))},
   ...(state.statTable.paired?[{key:'8',label:'8. Estimate',action:()=>optionDialog('STAT estimate',[
@@ -1282,7 +1291,7 @@ function baseHandle(key){
  const ops={ADD:'+',SUB:'-',MUL:'*',DIV:'/',LP:'(',RP:')'};
  if(ops[key]){baseAppend(ops[key],['ADD','SUB','MUL','DIV'].includes(key));return}
  if(/^[0-9]$/.test(key)){
-  if(Number(key)>=BASE.BASES[activeRadix]){notify('Invalid '+activeRadix+' digit',true);return}
+  if(Number(key)>=BASE.BASES[activeRadix]){error('Syntax ERROR');return}
   baseAppend(key);return;
  }
  notify('BASE-N key unavailable in this radix',true);paint();

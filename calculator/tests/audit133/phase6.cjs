@@ -27,9 +27,9 @@ for(const [source,a,b,expected] of [
  ['10^(16)+X-10^(16)',2,3,5],['10^16+X-10^16',-3,-2,-5],
  ['10^16+X^2-10^16',-2,2,10],['10^16+X/3-10^16',1,3,2],
  ['10^16+2X-10^16',2,3,10],['X^2',1,5,55],['sin(X)',0,1,Math.sin(1)],
- ['X',1,20000,200010000]
+ ['X',1,20000,200010000],['X',1,20001,200030001]
 ])near(math.summation(sample(source),a,b),expected);
 assert.throws(()=>math.summation(sample('1/X'),-1,1),/Math ERROR/);
-assert.throws(()=>math.summation(sample('X'),1,20001),/Argument ERROR/);
+assert.throws(()=>math.summation(sample('X'),1,100001),/Argument ERROR/);
 assert.throws(()=>math.derivative(sample('abs(X)',0),0),/Math ERROR/);
 console.log(checks+3,'derivative and summation cases passed');
