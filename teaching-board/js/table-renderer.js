@@ -1,5 +1,5 @@
-import {offsets,cellLines,cellStyle} from './table-model.js?v=fx991ES-9f7d62c';
-import {TEXT_FONT_FAMILY} from './text-font.js?v=fx991ES-9f7d62c';
+import {offsets,cellLines,cellStyle} from './table-model.js?v=20261125-variation-toolbar';
+import {TEXT_FONT_FAMILY} from './text-font.js?v=20261125-variation-toolbar';
 
 export function gridPath(xs,ys) {
     const w=xs.at(-1), h=ys.at(-1);

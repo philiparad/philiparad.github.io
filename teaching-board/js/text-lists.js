@@ -1,5 +1,5 @@
-import {readRichDocument,writeRuns,validateParagraphs,validateRuns} from './rich-text.js?v=fx991ES-9f7d62c';
-import {captureLogicalSelection,restoreLogicalSelection} from './text-selection.js?v=fx991ES-9f7d62c';
+import {readRichDocument,writeRuns,validateParagraphs,validateRuns} from './rich-text.js?v=20261125-variation-toolbar';
+import {captureLogicalSelection,restoreLogicalSelection} from './text-selection.js?v=20261125-variation-toolbar';
 
 /** Toggle list metadata without touching text runs, equation sources, or directions. */
 export function toggleParagraphLists(paragraphs,indices,kind){

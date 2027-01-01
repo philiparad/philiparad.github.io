@@ -1,4 +1,4 @@
-import {captureLogicalSelection,logicalParagraphs,restoreLogicalSelection} from './text-selection.js?v=fx991ES-9f7d62c';
+import {captureLogicalSelection,logicalParagraphs,restoreLogicalSelection} from './text-selection.js?v=20261125-variation-toolbar';
 
 /**
  * Equations are DOM elements but occupy a single U+FFFC in the rich-text

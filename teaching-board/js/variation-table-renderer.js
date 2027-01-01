@@ -1,6 +1,6 @@
-import {analyzeVariation,validateVariationSpec} from './variation-table-model.js?v=fx991ES-9f7d62c';
+import {analyzeVariation,validateVariationSpec} from './variation-table-model.js?v=20261125-variation-toolbar';
 
-import {variationSpecForMode} from './variation-table-validation.js?v=fx991ES-9f7d62c';
+import {variationSpecForMode} from './variation-table-validation.js?v=20261125-variation-toolbar';
 
 export function variationLayout(spec,w=900,h=310){
     const count=2*new Set(variationSpecForMode(spec).points.map(p=>p.x).concat(

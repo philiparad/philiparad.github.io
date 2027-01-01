@@ -29,7 +29,7 @@ in the lower toolbar. It uses the same SVG button style as the drawing
 tools. Select it to open the CASIO calculator in a responsive modal,
 embedded from:
 
-`https://philiparad.github.io/fx991ES/?embed=1`
+`https://philiparad.github.io/calculator/?key=calculator`
 
 The modal keeps the whiteboard behind it unchanged. To close it,
 press **Escape** or select **Close calculator** (×) in the modal
@@ -49,9 +49,9 @@ manually copying, switching windows, or typing the number again.
 2. Complete a calculation and press **=** on the calculator.
 3. Select **Send Ans to Board** in the modal header.
 
-The calculator stays open for repeated sends. The board adds each answer as editable
-text near the **center of the visible teaching canvas** and leaves room
-around existing objects. The new object is selected and can be moved, resized,
+The modal closes and places the result in the **center of the
+currently visible teaching canvas** as an ordinary, editable text
+object. The new object is selected and can be moved, resized,
 formatted, deleted, undone (**Ctrl/⌘+Z**) or restored with Redo.
 
 The transfer uses the calculator's **currently chosen displayed
@@ -441,7 +441,7 @@ No application server, package installation or build step. Serve the repository 
 
 The [Teaching Board regression workflow](https://github.com/philiparad/philiparad.github.io/actions/workflows/teaching-board-tests.yml) runs the Node test suite **and real Chromium, Firefox, and WebKit browser smoke tests** whenever `teaching-board/` changes. Browser tests use the actual static application, real text selection, toolbar formatting, undo/redo, SVG mixed-direction rendering, confirmed A4 numbered-list flow, an IndexedDB → reload → JSON backup → SVG export round-trip, and cursor preservation when switching lists or rebuilding rich-text spans. The suite also verifies pending formatting at a collapsed caret, including Firefox's non-cancelable composition-style input, and composition-history handling.
 
-For local calculator integration, serve a checkout of [fx991ES](https://github.com/philiparad/fx991ES) at `/fx991ES/` on the same origin as the board. The browser workflow checks out the tested revision automatically. To reproduce it locally, serve the repository root over HTTP with that checkout mounted at `/fx991ES/`, then run:
+To reproduce the browser smoke tests locally, serve the repository root over HTTP, then run:
 
 ```sh
 npm install --no-save --no-package-lock playwright@1.56.1

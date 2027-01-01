@@ -1,8 +1,8 @@
-import {cellAt} from './table-model.js?v=fx991ES-9f7d62c';
-import {el,btn,notify} from './ui.js?v=fx991ES-9f7d62c';
-import {expandGroups} from './groups.js?v=fx991ES-9f7d62c';
-import {BOARD_CLIPBOARD} from './clipboard.js?v=fx991ES-9f7d62c';
-import {validateBoard} from './model.js?v=fx991ES-9f7d62c';
+import {cellAt} from './table-model.js?v=20261125-variation-toolbar';
+import {el,btn,notify} from './ui.js?v=20261125-variation-toolbar';
+import {expandGroups} from './groups.js?v=20261125-variation-toolbar';
+import {BOARD_CLIPBOARD} from './clipboard.js?v=20261125-variation-toolbar';
+import {validateBoard} from './model.js?v=20261125-variation-toolbar';
 const PREFIX='teaching-board-selection:';
 export function selectionItems(e){return e.board.items.filter(i=>e.selected.has(i.id));}
 export async function copySelection(e){

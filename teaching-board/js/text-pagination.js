@@ -1,6 +1,6 @@
-import {paragraphRuns,textRuns,compactRuns,validateRuns,validateParagraphs} from './rich-text.js?v=fx991ES-9f7d62c';
-import {textLayoutMetrics,paragraphDirectionIsRtl} from './inline-equation.js?v=fx991ES-9f7d62c';
-import {bounds} from './scene.js?v=fx991ES-9f7d62c';
+import {paragraphRuns,textRuns,compactRuns,validateRuns,validateParagraphs} from './rich-text.js?v=20261125-variation-toolbar';
+import {textLayoutMetrics,paragraphDirectionIsRtl} from './inline-equation.js?v=20261125-variation-toolbar';
+import {bounds} from './scene.js?v=20261125-variation-toolbar';
 
 const MAX_PAGES=100;
 const TOP_MARGIN=24;

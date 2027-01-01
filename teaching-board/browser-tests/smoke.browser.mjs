@@ -3545,7 +3545,7 @@ try{
 
 
  await check('calculator toolbar opens movable non-modal window with focus recovery',async()=>{
-  const url=new URL('/fx991ES/?embed=1',base).href;
+  const url='https://philiparad.github.io/calculator/';
   await page.route(url,async route=>route.fulfill({
    status:200,contentType:'text/html',
    body:'<!doctype html><html><body><div id="calculator-fixture">Calculator embed test</div></body></html>'
@@ -3775,7 +3775,7 @@ try{
 
 
  await check('Send Ans to Board places an editable fraction at the visible center with undo and redo',async()=>{
-  const remote=new URL('/fx991ES/?embed=1',base).href;
+  const remote='https://philiparad.github.io/calculator/';
   await page.route(remote,async route=>route.fulfill({
    status:200,contentType:'text/html',
    body:'<!doctype html><html><body><p>Calculator test iframe</p><script>'+
@@ -3890,7 +3890,7 @@ try{
  });
 
  await check('TXT-072 calculator Ans on A4 stays inside a page even near right edge',async()=>{
-  const remote=new URL('/fx991ES/?embed=1',base).href;
+  const remote='https://philiparad.github.io/calculator/';
   await page.route(remote,async route=>route.fulfill({
    status:200,contentType:'text/html',
    body:'<!doctype html><html><body><script>'+
@@ -3943,34 +3943,66 @@ try{
   await page.unroute(remote);
  });
 
- await check('Default fx991ES sends displayed results and rejects empty or failed calculations',async()=>{
-  await page.locator('.calculator-toggle').click();
-  const dialog=page.locator('.board-calculator-dialog');
-  const frame=dialog.frameLocator('iframe');
-  const send=dialog.locator('.board-calculator-send');
-  const status=dialog.locator('.board-calculator-send-status');
-  const press=async(...keys)=>{
-   for(const key of keys)await frame.locator('[data-key="'+key+'"]').click();
-  };
-  async function transfer(message){
-   await send.click();
-   await status.getByText(message,{exact:true}).waitFor();
-   assert(await dialog.isVisible());
-  }
-  await frame.locator('html.embedded #keypad').waitFor();
-  assert.equal(await frame.locator('#keypad button').count(),50);
-  await transfer('Calculate a result before sending Ans.');
-  await press('FRAC','1','DOWN','2','=');
-  await dialog.locator('.board-calculator-reset-position').click();
-  await transfer('Ans sent to the board.');
-  await page.getByText('1/2',{exact:true}).first().waitFor();
-  await press('S-D');
-  await transfer('Ans sent to the board.');
-  await page.getByText('0.5',{exact:true}).first().waitFor();
-  await press('AC','1','DIV','0','=');
-  await transfer('Calculate a result before sending Ans.');
-  await dialog.locator('.board-calculator-close').click();
+ await check('actual calculator answers parent Ans requests and rejects unsolved initial state',async()=>{
+  // Exercise the real calculator controller under a same-origin iframe.
+  // The independent modal test above mocks only the remote network response.
   await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.locator('#app[aria-busy="false"]').waitFor({timeout:30000});
+  await page.evaluate(()=>{
+   const frame=document.createElement('iframe');
+   frame.id='real-calc-ans-test';
+   frame.title='Real calculator Ans test';
+   frame.src=new URL('../calculator/',location.href).href;
+   document.body.append(frame);
+  });
+  await page.waitForFunction(()=>{
+   const frame=document.querySelector('#real-calc-ans-test');
+   return !!frame?.contentWindow?.FreshCalculator?.getState;
+  },null,{timeout:20000});
+  const child=await page.evaluate(async()=>{
+   const iframe=document.querySelector('#real-calc-ans-test');
+   const api=iframe.contentWindow.FreshCalculator;
+   const protocol='teaching-board/calculator-ans-v1';
+   const request=id=>new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error('No calculator Ans response')),3000);
+    const onMessage=e=>{
+     if(e.source!==iframe.contentWindow||e.data?.id!==id)return;
+     clearTimeout(timeout);window.removeEventListener('message',onMessage);
+     resolve({origin:e.origin,...e.data});
+    };
+    window.addEventListener('message',onMessage);
+    iframe.contentWindow.postMessage({protocol,type:'request',id},location.origin);
+   });
+   const initial=await request('initial-ans');
+   api.loadExpression('1/3');
+   api.press('EQUAL');
+   const state=api.getState();
+   const completed=await request('fraction-ans');
+   const wrong=await new Promise(resolve=>{
+    let arrived=false;
+    const onMessage=e=>{if(e.data?.id==='untrusted-ans')arrived=true;};
+    window.addEventListener('message',onMessage);
+    // A different-origin forged request must not elicit any reply.
+    iframe.contentWindow.postMessage({protocol,type:'request',id:'untrusted-ans'},
+     'https://not-the-calculator.invalid');
+    setTimeout(()=>{window.removeEventListener('message',onMessage);resolve(arrived);},150);
+   });
+   iframe.remove();
+   return {initial,completed,
+    result:state.result,chosen:state.resultPresentation?.chosen?.text,
+    numeric:state.ans,screen:state.screen,untrustedResponse:wrong,
+    protocol};
+  });
+  assert.equal(child.initial.error,'no-answer');
+  assert.equal(child.initial.protocol,child.protocol);
+  assert.equal(child.completed.protocol,child.protocol);
+  assert.equal(child.completed.type,'response');
+  assert.equal(child.completed.id,'fraction-ans');
+  assert.equal(child.completed.display,child.chosen);
+  assert.equal(child.completed.display,child.result);
+  assert(Math.abs(child.numeric-1/3)<1e-12);
+  assert.equal(child.screen,'result');
+  assert.equal(child.untrustedResponse,false);
  });
 
  await check('Variation table: domain, extrema, inflection, edit, undo and backup',async()=>{

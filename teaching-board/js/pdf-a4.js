@@ -1,4 +1,4 @@
-import { A4, pageRect } from './pages.js?v=fx991ES-9f7d62c';
+import { A4, pageRect } from './pages.js?v=20261125-variation-toolbar';
 
 /** Prepare the entire import without changing the document. */
 export function planA4Import(board,pages){

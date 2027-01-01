@@ -1,12 +1,12 @@
-import {gridPath} from './table-renderer.js?v=fx991ES-9f7d62c';
-import { showRecovery } from './recovery.js?v=fx991ES-9f7d62c';
-import { createBoard, parseBackup } from './model.js?v=fx991ES-9f7d62c';
-import { BoardRepository } from './storage.js?v=fx991ES-9f7d62c';
-import { Editor } from './editor.js?v=fx991ES-9f7d62c';
-import { el, btn, formDialog, confirmDialog, chooseFile, notify } from './ui.js?v=fx991ES-9f7d62c';
-import { backup } from './export.js?v=fx991ES-9f7d62c';
-import { svgEl } from './scene.js?v=fx991ES-9f7d62c';
-import {findLessonSummaries,shownLessons,DASHBOARD_PAGE_SIZE} from './dashboard-data.js?v=fx991ES-9f7d62c';
+import {gridPath} from './table-renderer.js?v=20261125-variation-toolbar';
+import { showRecovery } from './recovery.js?v=20261125-variation-toolbar';
+import { createBoard, parseBackup } from './model.js?v=20261125-variation-toolbar';
+import { BoardRepository } from './storage.js?v=20261125-variation-toolbar';
+import { Editor } from './editor.js?v=20261125-variation-toolbar';
+import { el, btn, formDialog, confirmDialog, chooseFile, notify } from './ui.js?v=20261125-variation-toolbar';
+import { backup } from './export.js?v=20261125-variation-toolbar';
+import { svgEl } from './scene.js?v=20261125-variation-toolbar';
+import {findLessonSummaries,shownLessons,DASHBOARD_PAGE_SIZE} from './dashboard-data.js?v=20261125-variation-toolbar';
 
 const repository=new BoardRepository(),app=document.querySelector('#app');
 let editor=null,generation=0,viewTrash=false,folderFilter='',searchText='',sortBy='recent';

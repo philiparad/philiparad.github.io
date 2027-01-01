@@ -1,4 +1,4 @@
-import { IncrementalInk } from './ink.js?v=fx991ES-9f7d62c';
+import { IncrementalInk } from './ink.js?v=20261125-variation-toolbar';
 
 // Missing pressure is neutral; pointerup often reports zero after contact ends.
 export function penPressure(event,fallback=.5){
