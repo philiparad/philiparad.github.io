@@ -1975,11 +1975,16 @@ function conversionCodeHandle(key){
   try{
    const command=CONV.digit(editor,key,state.model);
    if(!command){paint();return}
-   if(state.editor.path.length)throw Error('Syntax ERROR');
-   const original=editor.source;
-   const position=editor.origin==='result'?original.length:Math.max(0,Math.min(original.length,editor.position));
-   const leading=original.slice(0,position),trailing=original.slice(position);
-   const replacement=CONV.insert(leading,command)+trailing;
+   // A completed calculation is one operand. Use Ans so that variables,
+   // random values and nested templates aren't evaluated a second time.
+   let replacement;
+   if(editor.origin==='result')replacement=CONV.literal(command,'Ans');
+   else{
+    if(state.editor.path.length)throw Error('Syntax ERROR');
+    const position=Math.max(0,Math.min(editor.source.length,editor.position));
+    const leading=editor.source.slice(0,position),trailing=editor.source.slice(position);
+    replacement=CONV.insert(leading,command)+trailing;
+   }
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
    state.screen='edit';state.conversionCode=null;releaseModifier();

@@ -29,8 +29,24 @@ function parse(source){
  if(end<0||end!==body.length-1)syntaxError();
  return {operation:name[1],arguments:splitArguments(body.slice(0,end))};
 }
-function nearZero(value,scale=1){
- return Math.abs(value)<=2e-14*Math.max(1,Math.abs(scale))?0:value;
+// Rotate from the nearest axis in the original unit. This makes exact
+// quarter turns exact zeros without erasing genuine near-axis components.
+function direction(angle,unit){
+ const quarter=unit==='DEG'?90:unit==='GRAD'?100:Math.PI/2;
+ // Keep native trig argument reduction for large radian arguments.
+ if(unit==='RAD'&&Math.abs(angle)>4*quarter&&angle%quarter!==0){
+  return [Math.cos(angle),Math.sin(angle)];
+ }
+ const reduced=angle%(4*quarter);
+ const turns=Math.round(reduced/quarter);
+ const residual=(reduced-turns*quarter)*TO_RAD[unit];
+ const c=Math.cos(residual),s=Math.sin(residual);
+ switch((turns+4)%4){
+  case 1:return [-s,c];
+  case 2:return [-c,-s];
+  case 3:return [s,-c];
+  default:return [c,s];
+ }
 }
 function coordinate(operation,a,b,unit='DEG'){
  if(!Object.prototype.hasOwnProperty.call(TO_RAD,unit))domainError();
@@ -42,17 +58,15 @@ function coordinate(operation,a,b,unit='DEG'){
   const period=unit==='DEG'?360:unit==='RAD'?2*Math.PI:400;
   const half=period/2;
   // atan2 yields (-half,half]; repair its negative-axis -half endpoint.
-  let normalized=theta<=-half?theta+period:theta>half?theta-period:theta;
-  normalized=nearZero(normalized);
-  return Object.freeze({kind:'coordinate',operation,first:nearZero(r),second:normalized,
+  const normalized=theta<=-half?theta+period:theta>half?theta-period:theta;
+  return Object.freeze({kind:'coordinate',operation,first:r,second:normalized===0?0:normalized,
    firstLabel:'r',secondLabel:'θ',unit});
  }
  if(operation==='Rec'){
   // A signed radius remains a valid polar vector; apply its sign to x/y.
-  const radians=b*TO_RAD[unit];
-  if(!Number.isFinite(radians))domainError();
-  const x=nearZero(a*Math.cos(radians),a);
-  const y=nearZero(a*Math.sin(radians),a);
+  const [cosine,sine]=direction(b,unit);
+  const x=a===0||cosine===0?0:a*cosine;
+  const y=a===0||sine===0?0:a*sine;
   if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>9.999999999e99||Math.abs(y)>9.999999999e99)domainError();
   return Object.freeze({kind:'coordinate',operation,first:x,second:y,
    firstLabel:'X',secondLabel:'Y',unit});
