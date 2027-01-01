@@ -517,8 +517,31 @@ const plus=(a,b)=>a&&b?rational(a.n*b.d+b.n*a.d,a.d*b.d):null;
 const minus=(a,b)=>plus(a,negate(b));
 const mul=(a,b)=>a&&b?rational(a.n*b.n,a.d*b.d):null;
 const div=(a,b)=>a&&b?rational(a.n*b.d,a.d*b.n):null;
+// Exact roots only. The bit length bounds the search and the BigInt powers.
+function exactRoot(x,degree){
+ if(x<2n)return x;
+ const bits=BigInt(x.toString(2).length);
+ if(degree>=bits)return null;
+ let lo=1n,hi=1n<<((bits+degree-1n)/degree);
+ while(lo<=hi){
+  const mid=(lo+hi)>>1n,p=mid**degree;
+  if(p===x)return mid;
+  if(p<x)lo=mid+1n;else hi=mid-1n;
+ }
+ return null;
+}
 function power(a,b){
- if(!a||!b||b.d!==1n||abs(b.n)>100n)return null;
+ if(!a||!b)return null;
+ if(a.n===0n&&b.n<=0n)throw new RangeError('Math ERROR');
+ if(abs(b.n)>100n)return null;
+ if(b.d!==1n){
+  // For a negative base, the reduced denominator must be odd.
+  if(a.n>=0n)return null;
+  if(b.d%2n===0n)throw new RangeError('Math ERROR');
+  const n=exactRoot(-a.n,b.d),d=exactRoot(a.d,b.d);
+  if(n===null||d===null)return null;
+  a={n:-n,d};
+ }
  if(b.n<0n)return rational(a.d**(-b.n),a.n**(-b.n));
  return rational(a.n**b.n,a.d**b.n);
 }
@@ -591,17 +614,34 @@ function decimal(coefficient,scale){
  while(n%10n===0n){n/=10n;s--}
  return {n,s}
 }
-function parse(text){
+function parts(text){
  const m=/^(\d+(?:\.\d*)?|\.\d+)(?:[Ee]([+-]?\d+))?$/.exec(text);
  if(!m)throw new SyntaxError('Syntax ERROR');
  const fraction=(m[1].split('.')[1]||'').length,exponent=Number(m[2]||0);
  if(!Number.isInteger(exponent)||Math.abs(exponent)>1000)throw new RangeError('Math ERROR');
- return decimal(BigInt(m[1].replace('.','')),fraction-exponent)
+ return {n:BigInt(m[1].replace('.','')),s:fraction-exponent};
+}
+function parse(text){
+ const {n,s}=parts(text);
+ return decimal(n,s);
+}
+function alignedSum(a,b){
+ const s=Math.max(a.s,b.s);
+ return {n:a.n*ten(s-a.s)+b.n*ten(s-b.s),s};
 }
 function add(a,b){
  if(!a.n)return b;if(!b.n)return a;
- const scale=Math.max(a.s,b.s);
- return decimal(a.n*ten(scale-a.s)+b.n*ten(scale-b.s),scale)
+ const {n,s}=alignedSum(a,b);
+ return decimal(n,s);
+}
+// Complex components already arrive as Numbers. Align their shortest decimal
+// representations before rounding the result, preserving small differences.
+function addNumbers(x,y){
+ if(!x||!y||Number.isInteger(x)&&Number.isInteger(y))return x+y;
+ const a=parts(String(Math.abs(x))),b=parts(String(Math.abs(y)));
+ if(x<0)a.n=-a.n;
+ if(y<0)b.n=-b.n;
+ return asNumber(alignedSum(a,b));
 }
 const minus=a=>({n:-a.n,s:a.s});
 const subtract=(a,b)=>add(a,minus(b));
@@ -615,6 +655,7 @@ function divide(a,b){
  return decimal((a.n<0n)!==(b.n<0n)?-rounded:rounded,a.s-b.s+guard)
 }
 function pow(a,b){
+ if(a.n===0n&&b.n<=0n)throw new RangeError('Math ERROR');
  if(b.s>0||b.s< -3)throw new RangeError('Unsupported power');
  const value=Number(b.n)*10**-b.s;
  if(!Number.isInteger(value)||Math.abs(value)>100)throw new RangeError('Unsupported power');
@@ -670,7 +711,7 @@ function evaluate(expression,opts={}){
   return number!==0&&Math.abs(number)<1e-99?0:number
  }catch(error){if(error.message==='Unsupported power')return null;throw error}
 }
-const API=Object.freeze({evaluate,parse,add,subtract,multiply,divide,decimal,asNumber,PRECISION});
+const API=Object.freeze({evaluate,parse,add,addNumbers,subtract,multiply,divide,decimal,asNumber,PRECISION});
 global.FreshDecimal=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
@@ -871,6 +912,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;
     <script data-source="js/math-engine.js">
 /* Independent numerical/expression engine. No eval, new Function, CASIO binary or ROM. */
 (function(global){'use strict';
+const R=global.FreshRational||(typeof require==='function'?require('./rational.js'):null);
 const TAU=2*Math.PI;
 const SETTINGS={angle:'DEG',format:'Norm2',digits:3,math:true};
 class MathFault extends Error{constructor(message){super(message);this.name='CalculatorError'}}
@@ -1128,6 +1170,24 @@ function evaluate(source,opts={}){
   }
   fail('Syntax ERROR');
  }
+ // Only recover a fraction from the parsed exponent itself. A decimal close
+ // to 1/3 must not be guessed to be 1/3. Never re-evaluate functions or RNG.
+ function realPower(base,exponent,start,end){
+  if(base===0&&exponent<=0)fail('Math ERROR');
+  if(base>=0||Number.isInteger(exponent))return Math.pow(base,exponent);
+  if(!Number.isFinite(exponent))fail('Math ERROR');
+  const source=raw.slice(start,end).map(t=>{
+   // Parenthesize integer registers to retain implicit multiplication and signs.
+   if(t.type===T.IDENT&&/^[A-FMXY]$/.test(t.value)&&Number.isSafeInteger(variables[t.value]))
+    return '('+variables[t.value]+')';
+   return t.text??t.value;
+  }).join('');
+  const fraction=R&&R.evaluate(source,opts);
+  if(!fraction||fraction.d%2n===0n)fail('Math ERROR');
+  const magnitude=fraction.d===3n&&Math.abs(Number(fraction.n))<=3?
+   Math.pow(Math.cbrt(-base),Number(fraction.n)):Math.pow(-base,R.toNumber(fraction));
+  return fraction.n%2n===0n?magnitude:-magnitude;
+ }
  function expr(min){let left=primary();while(true){const t=peek();if(!t||t.value===')'||t.value===',')break;
   if(t.value==='!'||t.value==='%'||t.value==='°'||t.value==='r'||t.value==='g'||t.value==='′'||t.value==='″'){
    if(45<min)break;
@@ -1146,11 +1206,12 @@ function evaluate(source,opts={}){
   const binding=implicit?implicitPriority:{'nPr':22,'nCr':22,'+':10,'-':10,'*':20,'/':20,'^':30}[operator];
   if(binding===undefined||binding<min)break;
   if(!implicit)take();holdNumber();enterCommand();
+  const rightStart=i;
   const right=expr(operator==='^'?binding:binding+1);
   leaveCommand();releaseNumber();
   if(operator==='+')left+=right;else if(operator==='-')left-=right;
   else if(operator==='*')left*=right;else if(operator==='/'){if(right===0)fail('Math ERROR');left/=right}
-  else if(operator==='^')left=Math.pow(left,right);else if(operator==='nPr')left=permutation(left,right);
+  else if(operator==='^')left=realPower(left,right,rightStart,i);else if(operator==='nPr')left=permutation(left,right);
   else if(operator==='nCr')left=combination(left,right);
  }
  return left}
@@ -1315,7 +1376,9 @@ function value(x){
  if(x&&typeof x==='object'&&typeof x.re==='number'&&typeof x.im==='number')return complex(x.re,x.im);
  fault('Variable ERROR');
 }
-const add=(a,b)=>complex(a.re+b.re,a.im+b.im);
+const decimal=global.FreshDecimal||(typeof require==='function'?require('./decimal-core.js'):null);
+const componentSum=decimal?decimal.addNumbers:(x,y)=>x+y;
+const add=(a,b)=>complex(componentSum(a.re,b.re),componentSum(a.im,b.im));
 const neg=a=>complex(-a.re,-a.im);
 const sub=(a,b)=>add(a,neg(b));
 const mul=(a,b)=>complex(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
@@ -3452,6 +3515,7 @@ function inverse(y){
 function divide(x,y){return times(x,inverse(y))}
 function power(x,y){
  if(!x||!y||y.kind||y.a.d!==1n||abs(y.a.n)>12n)return null;
+ if(!x.kind&&x.a.n===0n&&y.a.n<=0n)return null;
  let n=y.a.n,z=scalar(one());
  if(n<0n){x=inverse(x);n=-n}
  if(!x)return null;

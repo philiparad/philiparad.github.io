@@ -25,7 +25,10 @@ class Server(http.server.SimpleHTTPRequestHandler):
    self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers()
    self.wfile.write(b'<iframe src="/" width="600" height="900"></iframe>');return
   super().do_GET()
-server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Server)
+# A cold Edge reload requests over 40 scripts in parallel.
+class AuditServer(http.server.ThreadingHTTPServer):
+ request_queue_size=128
+server=AuditServer(('127.0.0.1',0),Server)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%d/'%server.server_port
 cases=[]
@@ -48,6 +51,7 @@ with sync_playwright() as w:
  for id,seq,pattern in cases:
   p.evaluate('()=>{localStorage.clear(); sessionStorage.clear()}')
   p.reload()
+  p.locator('[data-key="SHIFT"]').wait_for(state="attached")
   p.evaluate("""ks=>{for(const k of ks){
     const el=document.querySelector('[data-key="'+k+'"]');
     if(!el)throw Error('Missing '+k);el.click()}}""",seq.split())

@@ -25,8 +25,31 @@ const plus=(a,b)=>a&&b?rational(a.n*b.d+b.n*a.d,a.d*b.d):null;
 const minus=(a,b)=>plus(a,negate(b));
 const mul=(a,b)=>a&&b?rational(a.n*b.n,a.d*b.d):null;
 const div=(a,b)=>a&&b?rational(a.n*b.d,a.d*b.n):null;
+// Exact roots only. The bit length bounds the search and the BigInt powers.
+function exactRoot(x,degree){
+ if(x<2n)return x;
+ const bits=BigInt(x.toString(2).length);
+ if(degree>=bits)return null;
+ let lo=1n,hi=1n<<((bits+degree-1n)/degree);
+ while(lo<=hi){
+  const mid=(lo+hi)>>1n,p=mid**degree;
+  if(p===x)return mid;
+  if(p<x)lo=mid+1n;else hi=mid-1n;
+ }
+ return null;
+}
 function power(a,b){
- if(!a||!b||b.d!==1n||abs(b.n)>100n)return null;
+ if(!a||!b)return null;
+ if(a.n===0n&&b.n<=0n)throw new RangeError('Math ERROR');
+ if(abs(b.n)>100n)return null;
+ if(b.d!==1n){
+  // For a negative base, the reduced denominator must be odd.
+  if(a.n>=0n)return null;
+  if(b.d%2n===0n)throw new RangeError('Math ERROR');
+  const n=exactRoot(-a.n,b.d),d=exactRoot(a.d,b.d);
+  if(n===null||d===null)return null;
+  a={n:-n,d};
+ }
  if(b.n<0n)return rational(a.d**(-b.n),a.n**(-b.n));
  return rational(a.n**b.n,a.d**b.n);
 }

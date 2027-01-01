@@ -1,5 +1,6 @@
 /* Independent numerical/expression engine. No eval, new Function, CASIO binary or ROM. */
 (function(global){'use strict';
+const R=global.FreshRational||(typeof require==='function'?require('./rational.js'):null);
 const TAU=2*Math.PI;
 const SETTINGS={angle:'DEG',format:'Norm2',digits:3,math:true};
 class MathFault extends Error{constructor(message){super(message);this.name='CalculatorError'}}
@@ -257,6 +258,24 @@ function evaluate(source,opts={}){
   }
   fail('Syntax ERROR');
  }
+ // Only recover a fraction from the parsed exponent itself. A decimal close
+ // to 1/3 must not be guessed to be 1/3. Never re-evaluate functions or RNG.
+ function realPower(base,exponent,start,end){
+  if(base===0&&exponent<=0)fail('Math ERROR');
+  if(base>=0||Number.isInteger(exponent))return Math.pow(base,exponent);
+  if(!Number.isFinite(exponent))fail('Math ERROR');
+  const source=raw.slice(start,end).map(t=>{
+   // Parenthesize integer registers to retain implicit multiplication and signs.
+   if(t.type===T.IDENT&&/^[A-FMXY]$/.test(t.value)&&Number.isSafeInteger(variables[t.value]))
+    return '('+variables[t.value]+')';
+   return t.text??t.value;
+  }).join('');
+  const fraction=R&&R.evaluate(source,opts);
+  if(!fraction||fraction.d%2n===0n)fail('Math ERROR');
+  const magnitude=fraction.d===3n&&Math.abs(Number(fraction.n))<=3?
+   Math.pow(Math.cbrt(-base),Number(fraction.n)):Math.pow(-base,R.toNumber(fraction));
+  return fraction.n%2n===0n?magnitude:-magnitude;
+ }
  function expr(min){let left=primary();while(true){const t=peek();if(!t||t.value===')'||t.value===',')break;
   if(t.value==='!'||t.value==='%'||t.value==='°'||t.value==='r'||t.value==='g'||t.value==='′'||t.value==='″'){
    if(45<min)break;
@@ -275,11 +294,12 @@ function evaluate(source,opts={}){
   const binding=implicit?implicitPriority:{'nPr':22,'nCr':22,'+':10,'-':10,'*':20,'/':20,'^':30}[operator];
   if(binding===undefined||binding<min)break;
   if(!implicit)take();holdNumber();enterCommand();
+  const rightStart=i;
   const right=expr(operator==='^'?binding:binding+1);
   leaveCommand();releaseNumber();
   if(operator==='+')left+=right;else if(operator==='-')left-=right;
   else if(operator==='*')left*=right;else if(operator==='/'){if(right===0)fail('Math ERROR');left/=right}
-  else if(operator==='^')left=Math.pow(left,right);else if(operator==='nPr')left=permutation(left,right);
+  else if(operator==='^')left=realPower(left,right,rightStart,i);else if(operator==='nPr')left=permutation(left,right);
   else if(operator==='nCr')left=combination(left,right);
  }
  return left}

@@ -76,6 +76,7 @@ function inverse(y){
 function divide(x,y){return times(x,inverse(y))}
 function power(x,y){
  if(!x||!y||y.kind||y.a.d!==1n||abs(y.a.n)>12n)return null;
+ if(!x.kind&&x.a.n===0n&&y.a.n<=0n)return null;
  let n=y.a.n,z=scalar(one());
  if(n<0n){x=inverse(x);n=-n}
  if(!x)return null;

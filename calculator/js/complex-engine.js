@@ -11,7 +11,9 @@ function value(x){
  if(x&&typeof x==='object'&&typeof x.re==='number'&&typeof x.im==='number')return complex(x.re,x.im);
  fault('Variable ERROR');
 }
-const add=(a,b)=>complex(a.re+b.re,a.im+b.im);
+const decimal=global.FreshDecimal||(typeof require==='function'?require('./decimal-core.js'):null);
+const componentSum=decimal?decimal.addNumbers:(x,y)=>x+y;
+const add=(a,b)=>complex(componentSum(a.re,b.re),componentSum(a.im,b.im));
 const neg=a=>complex(-a.re,-a.im);
 const sub=(a,b)=>add(a,neg(b));
 const mul=(a,b)=>complex(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);

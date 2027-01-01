@@ -3,7 +3,7 @@
  * Error classifications and iteration ceilings remain in math-engine.js.
  */
 'use strict';
-importScripts('decimal-core.js','number-format.js','sexagesimal.js','math-engine.js','solve-session.js');
+importScripts('rational.js','decimal-core.js','number-format.js','sexagesimal.js','math-engine.js','solve-session.js');
 const M=self.FreshMath;
 function compute(task){
  const {kind,data,settings}=task;

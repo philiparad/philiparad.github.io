@@ -15,17 +15,34 @@ function decimal(coefficient,scale){
  while(n%10n===0n){n/=10n;s--}
  return {n,s}
 }
-function parse(text){
+function parts(text){
  const m=/^(\d+(?:\.\d*)?|\.\d+)(?:[Ee]([+-]?\d+))?$/.exec(text);
  if(!m)throw new SyntaxError('Syntax ERROR');
  const fraction=(m[1].split('.')[1]||'').length,exponent=Number(m[2]||0);
  if(!Number.isInteger(exponent)||Math.abs(exponent)>1000)throw new RangeError('Math ERROR');
- return decimal(BigInt(m[1].replace('.','')),fraction-exponent)
+ return {n:BigInt(m[1].replace('.','')),s:fraction-exponent};
+}
+function parse(text){
+ const {n,s}=parts(text);
+ return decimal(n,s);
+}
+function alignedSum(a,b){
+ const s=Math.max(a.s,b.s);
+ return {n:a.n*ten(s-a.s)+b.n*ten(s-b.s),s};
 }
 function add(a,b){
  if(!a.n)return b;if(!b.n)return a;
- const scale=Math.max(a.s,b.s);
- return decimal(a.n*ten(scale-a.s)+b.n*ten(scale-b.s),scale)
+ const {n,s}=alignedSum(a,b);
+ return decimal(n,s);
+}
+// Complex components already arrive as Numbers. Align their shortest decimal
+// representations before rounding the result, preserving small differences.
+function addNumbers(x,y){
+ if(!x||!y||Number.isInteger(x)&&Number.isInteger(y))return x+y;
+ const a=parts(String(Math.abs(x))),b=parts(String(Math.abs(y)));
+ if(x<0)a.n=-a.n;
+ if(y<0)b.n=-b.n;
+ return asNumber(alignedSum(a,b));
 }
 const minus=a=>({n:-a.n,s:a.s});
 const subtract=(a,b)=>add(a,minus(b));
@@ -39,6 +56,7 @@ function divide(a,b){
  return decimal((a.n<0n)!==(b.n<0n)?-rounded:rounded,a.s-b.s+guard)
 }
 function pow(a,b){
+ if(a.n===0n&&b.n<=0n)throw new RangeError('Math ERROR');
  if(b.s>0||b.s< -3)throw new RangeError('Unsupported power');
  const value=Number(b.n)*10**-b.s;
  if(!Number.isInteger(value)||Math.abs(value)>100)throw new RangeError('Unsupported power');
@@ -94,7 +112,7 @@ function evaluate(expression,opts={}){
   return number!==0&&Math.abs(number)<1e-99?0:number
  }catch(error){if(error.message==='Unsupported power')return null;throw error}
 }
-const API=Object.freeze({evaluate,parse,add,subtract,multiply,divide,decimal,asNumber,PRECISION});
+const API=Object.freeze({evaluate,parse,add,addNumbers,subtract,multiply,divide,decimal,asNumber,PRECISION});
 global.FreshDecimal=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

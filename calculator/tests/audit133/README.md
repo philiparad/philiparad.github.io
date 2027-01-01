@@ -21,3 +21,9 @@ The default run checks the passing controls, page errors and local answer protoc
 
 Keep mathematical targets distinct from hardware behavior. Verify cross-mode complex registers, RCL and Ans transitions, repeated equals, menu pagination, supported cell expressions, frequency and summation limits and ounce factors against a physical unit before locking down their user interfaces. For unsupported input, rejection without committing a different number is acceptable. P0-10 also permits an explicit reliability error after review. P0-02 needs a confirmed no-solution verdict, not a generic runtime error. For P2-22 compare 16 oz converted to grams with 1 lb converted to kg times 1000. Review visual improvements in MathIO and LineIO. P3 needs separate design and integration acceptance. No hardware equivalence claimed.
 
+
+## Phase 1 arithmetic checks
+
+From the repository root run `node calculator/tests/audit133/phase1.cjs` and `python -X utf8 calculator/tests/audit133/phase1_keypad.py ../phase1-keypad.json` for the focused Node checks and native Edge clicks on both local HTML files. The latter requires Python Playwright and Edge.
+
+Compared with Phase 0, the intended keypad changes are P0-05, P0-06 and P0-12. P0-13 also passes because the zero denominator is now exact. The Phase 0 comparison deliberately exits nonzero on improvements. Check the changed IDs and require each of these four to pass. P0-06 validates the answer only. The clipped fraction input remains a separate display issue.
