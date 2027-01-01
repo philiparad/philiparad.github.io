@@ -1,4 +1,4 @@
-import {bounds} from './scene.js?v=20261125-variation-toolbar';
+import {bounds} from './scene.js?v=fx991ES-9f7d62c';
 
 // PERF-006 — construct once per snapping gesture. Preserve the original
 // traversal order as a rank: on equal distances, the last candidate wins.

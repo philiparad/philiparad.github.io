@@ -1,4 +1,4 @@
-import {restoreLogicalSelection} from './text-selection.js?v=20261125-variation-toolbar';
+import {restoreLogicalSelection} from './text-selection.js?v=fx991ES-9f7d62c';
 /**
  * Formatting chosen at a collapsed caret. A pending mark affects only the
  * next inserted text; subsequent native input continues in its styled span.

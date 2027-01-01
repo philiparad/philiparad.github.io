@@ -1,6 +1,6 @@
-import {compactRuns,readRichDocument,validateRuns,validateParagraphs,writeRuns} from './rich-text.js?v=20261125-variation-toolbar';
-import {editableParagraphs} from './text-lists.js?v=20261125-variation-toolbar';
-import {captureLogicalSelection,restoreLogicalSelection} from './text-selection.js?v=20261125-variation-toolbar';
+import {compactRuns,readRichDocument,validateRuns,validateParagraphs,writeRuns} from './rich-text.js?v=fx991ES-9f7d62c';
+import {editableParagraphs} from './text-lists.js?v=fx991ES-9f7d62c';
+import {captureLogicalSelection,restoreLogicalSelection} from './text-selection.js?v=fx991ES-9f7d62c';
 
 /** Apply formatting to [start,end) in document text, preserving paragraph metadata. */
 export function formatDocumentRange(snapshot,start,end,name,value){

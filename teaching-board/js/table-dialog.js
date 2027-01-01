@@ -1,4 +1,4 @@
-import {el} from './ui.js?v=20261125-variation-toolbar';
+import {el} from './ui.js?v=fx991ES-9f7d62c';
 
 export function numberInput(value, min, max) {
     const n=el('input');n.type='text';n.inputMode='numeric';n.value=String(value??'');

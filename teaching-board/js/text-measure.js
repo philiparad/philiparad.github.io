@@ -1,4 +1,4 @@
-import {canvasTextFont} from './text-font.js?v=20261125-variation-toolbar';
+import {canvasTextFont} from './text-font.js?v=fx991ES-9f7d62c';
 
 // PERF-003 — One lazily-created canvas context per document and a bounded LRU
 // of token widths shared by every text layout (including versioned importers).

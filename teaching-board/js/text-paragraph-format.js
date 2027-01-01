@@ -1,6 +1,6 @@
-import {readRichDocument,writeRuns,validateParagraphs} from './rich-text.js?v=20261125-variation-toolbar';
-import {captureLogicalSelection,restoreLogicalSelection} from './text-selection.js?v=20261125-variation-toolbar';
-import {logicalSelectedParagraphIndices} from './text-lists.js?v=20261125-variation-toolbar';
+import {readRichDocument,writeRuns,validateParagraphs} from './rich-text.js?v=fx991ES-9f7d62c';
+import {captureLogicalSelection,restoreLogicalSelection} from './text-selection.js?v=fx991ES-9f7d62c';
+import {logicalSelectedParagraphIndices} from './text-lists.js?v=fx991ES-9f7d62c';
 
 /** Pure formatting over a validated flat paragraph model. */
 export function formatSelectedParagraphs(snapshot,saved,property,value){

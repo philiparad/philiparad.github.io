@@ -1,12 +1,12 @@
-import {exportFilename} from './export-filename.js?v=20261125-variation-toolbar';
-import { printPageIndexes } from './print-page-selection.js?v=20261125-variation-toolbar';
-import { resolveExport, exportPadding, rasterSize } from './export-scope.js?v=20261125-variation-toolbar';
-import { pageSVG } from './pages.js?v=20261125-variation-toolbar';
-import { sceneSVG } from './scene.js?v=20261125-variation-toolbar';
-import { loadImage } from './media.js?v=20261125-variation-toolbar';
-import { serializeBackup } from './model.js?v=20261125-variation-toolbar';
-import { download } from './ui.js?v=20261125-variation-toolbar';
-import {encodeRasterImage,printSVGDocument} from './export-raster.js?v=20261125-variation-toolbar';
+import {exportFilename} from './export-filename.js?v=fx991ES-9f7d62c';
+import { printPageIndexes } from './print-page-selection.js?v=fx991ES-9f7d62c';
+import { resolveExport, exportPadding, rasterSize } from './export-scope.js?v=fx991ES-9f7d62c';
+import { pageSVG } from './pages.js?v=fx991ES-9f7d62c';
+import { sceneSVG } from './scene.js?v=fx991ES-9f7d62c';
+import { loadImage } from './media.js?v=fx991ES-9f7d62c';
+import { serializeBackup } from './model.js?v=fx991ES-9f7d62c';
+import { download } from './ui.js?v=fx991ES-9f7d62c';
+import {encodeRasterImage,printSVGDocument} from './export-raster.js?v=fx991ES-9f7d62c';
 export function backup(board){download(new Blob([serializeBackup(board)],{type:'application/json'}),exportFilename()+'.json');}
 export async function exportBoard(board,format,options={scope:'all'}){
  if(format==='json'){backup(board);return;}

@@ -1,4 +1,4 @@
-import {textObjectHeight} from './scene.js?v=20261125-variation-toolbar';
+import {textObjectHeight} from './scene.js?v=fx991ES-9f7d62c';
 
 /** Precise hit testing for the full visible text box, including empty glyph gaps. */
 export function pointInTextBox(item,point){

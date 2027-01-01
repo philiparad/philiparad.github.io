@@ -1,5 +1,5 @@
-import {compactRuns,validateRuns,validateParagraphs} from './rich-text.js?v=20261125-variation-toolbar';
-import {captureLogicalSelection} from './text-selection.js?v=20261125-variation-toolbar';
+import {compactRuns,validateRuns,validateParagraphs} from './rich-text.js?v=fx991ES-9f7d62c';
+import {captureLogicalSelection} from './text-selection.js?v=fx991ES-9f7d62c';
 
 export const TEXT_RICH_CLIPBOARD='application/x-teaching-board-rich-text+json';
 const MAX_CLIPBOARD_BYTES=4_000_000;

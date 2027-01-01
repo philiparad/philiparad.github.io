@@ -1,9 +1,9 @@
-import {el,btn} from './ui.js?v=20261125-variation-toolbar';
-import {toolIcon} from './tool-icons.js?v=20261125-variation-toolbar';
-import {CALCULATOR_ANS_PROTOCOL,validateAnsResponse} from './calculator-answer.js?v=20261125-variation-toolbar';
-import {clampFloatingWindowPosition,initialFloatingWindowPosition,readCalculatorWindowPosition,storeCalculatorWindowPosition,restoreCalculatorWindowPosition,windowPositionRatios,clearCalculatorWindowPosition} from './calculator-window-position.js?v=20261125-variation-toolbar';
+import {el,btn} from './ui.js?v=fx991ES-9f7d62c';
+import {toolIcon} from './tool-icons.js?v=fx991ES-9f7d62c';
+import {CALCULATOR_ANS_PROTOCOL,validateAnsResponse} from './calculator-answer.js?v=fx991ES-9f7d62c';
+import {clampFloatingWindowPosition,initialFloatingWindowPosition,readCalculatorWindowPosition,storeCalculatorWindowPosition,restoreCalculatorWindowPosition,windowPositionRatios,clearCalculatorWindowPosition} from './calculator-window-position.js?v=fx991ES-9f7d62c';
 
-export const CALCULATOR_URL='https://philiparad.github.io/calculator/';
+export const CALCULATOR_URL=new URL('/fx991ES/?embed=1',import.meta.url).href;
 const CALCULATOR_ORIGIN=new URL(CALCULATOR_URL).origin;
 let nextDialogId=0;
 

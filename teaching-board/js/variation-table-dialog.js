@@ -1,7 +1,7 @@
-import {el} from './ui.js?v=20261125-variation-toolbar';
-import {createVariationSpec,analyzeVariation,coordinate} from './variation-table-model.js?v=20261125-variation-toolbar';
+import {el} from './ui.js?v=fx991ES-9f7d62c';
+import {createVariationSpec,analyzeVariation,coordinate} from './variation-table-model.js?v=fx991ES-9f7d62c';
 
-import {validateVariationPointConflicts} from './variation-table-validation.js?v=20261125-variation-toolbar';
+import {validateVariationPointConflicts} from './variation-table-validation.js?v=fx991ES-9f7d62c';
 
 const GROUPS=[
     ['zeros','אפסי הנגזרת הראשונה'],

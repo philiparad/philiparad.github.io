@@ -1,5 +1,5 @@
-import {imageSVGTransform} from './image-geometry.js?v=20261125-variation-toolbar';
-import {drawItem, textObjectHeight} from './scene.js?v=20261125-variation-toolbar';
+import {imageSVGTransform} from './image-geometry.js?v=fx991ES-9f7d62c';
+import {drawItem, textObjectHeight} from './scene.js?v=fx991ES-9f7d62c';
 
 // PERF-002: compare only shallow visual properties on a repaint. Large ink paths,
 // formatted text, and base64 image data must never be serialized per frame.
