@@ -39,3 +39,9 @@ The full comparison with Phase 1 exits nonzero on any difference. Expect P0-15 t
 From the repository root run `node calculator/tests/audit133/phase3.cjs` and `python -X utf8 calculator/tests/audit133/phase3_keypad.py ../phase3-keypad`. The latter uses Playwright with Edge and saves each LCD page from both builds. The cubic pages preserve the existing order of smallest, largest and middle root.
 
 Against Phase 2, only P0-03 and P0-04 change status in both engine and keypad results. The passing cubic control also returns exactly -1 for its first root. The comparator exits nonzero for these improvements.
+
+## Phase 4 SOLVE checks
+
+From the repository root run `node calculator/tests/audit133/phase4.cjs` and `python -X utf8 calculator/tests/audit133/phase4_keypad.py ../phase4-keypad`. Edge and Playwright exercise both pages over loopback so they can load the numeric worker. The standalone HTML also needs its sibling js directory for this operation.
+
+Only P0-01 and P0-02 should change against Phase 3. The comparison reports a nonzero exit for these changes. P0-02 requires the session's specific `Can't Solve` exception and the corresponding LCD message. This excludes a pending continuation and unrelated errors. Newton failure alone does not establish that an arbitrary equation has no root.

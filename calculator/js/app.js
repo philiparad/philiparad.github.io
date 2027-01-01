@@ -481,7 +481,11 @@ function flowNext(){
    output.then(value=>{if(state.flow===f)finishFlow(value)})
     .catch(e=>{
      if(state.flow!==f||state.screen!=='calculating')return;
-     state.screen='prompt';state.info=String(e.message||'Math ERROR').slice(0,23);
+     state.screen='prompt';
+     if(f.title.startsWith('SOLVE')&&e.message==="Can't Solve"){
+      error(e.message,f.buffer,'SOLVE');return;
+     }
+     state.info=String(e.message||'Math ERROR').slice(0,23);
      notify(state.info,true);paint();
     });
    return;

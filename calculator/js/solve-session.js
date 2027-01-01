@@ -42,19 +42,26 @@ function iterate(fn,math,start,previous=null,steps=20){
  let x=previous?.x??start,fx=previous?.fx??fn(x);
  let lastStep=previous?.lastStep??Infinity,iterations=previous?.iterations??0;
  if(!Number.isFinite(fx))throw Error('Math ERROR');
- const threshold=1e-10;
- // Equation residual is f(X), not X: scaling tolerance by |X|
- // previously allowed a residual of 0.05 at X=1e9 to pass immediately.
- // Keep a conservative absolute residual; hardware thresholds unverified.
- const good=y=>Math.abs(y)<=threshold;
  for(let index=0;index<steps;index++){
-  if(good(fx,x)&&(iterations===0||lastStep<=Math.sqrt(threshold)*Math.max(1,Math.abs(x)))){
-   return {status:'solved',value:x,residual:fx,iterations};
-  }
+  if(fx===0)return {status:'solved',value:x,residual:fx,iterations};
   if(iterations>=100)throw Error("Can't Solve");
   let slope;
   try{slope=math.derivative(fn,x,1e-9)}catch{slope=NaN}
-  let proposal=Number.isFinite(slope)&&Math.abs(slope)>1e-14?x-fx/slope:NaN;
+  // The public derivative rounds small slopes to zero. Estimate those
+  // directly, narrowing the sample interval as Newton steps shrink.
+  if(slope===0){
+   const size=Math.max(1,Math.abs(x));
+   const h=Math.max(8*Number.EPSILON*size,Math.min(Math.cbrt(Number.EPSILON)*size,lastStep/8));
+   try{slope=(fn(x+h)-fn(x-h))/((x+h)-(x-h))}catch{slope=NaN}
+  }
+  const correction=Number.isFinite(slope)&&slope!==0?fx/slope:NaN;
+  // A small residual alone says nothing about distance to a root. Require
+  // convergence in X as well, and retain the absolute L-R accuracy guard.
+  const tolerance=8*Number.EPSILON*Math.max(1,Math.abs(x));
+  if((iterations>0||x-correction===x)&&Math.abs(fx)<=1e-10&&Math.abs(correction)<=tolerance){
+   return {status:'solved',value:x,residual:fx,iterations};
+  }
+  let proposal=x-correction;
   if(!Number.isFinite(proposal)||Math.abs(proposal)>1e10)
    proposal=x+Math.max(.1,Math.abs(x)*.1)*(fx>0?-1:1);
   let accepted=false;
@@ -63,7 +70,7 @@ function iterate(fn,math,start,previous=null,steps=20){
    if(next===x)break;
    try{
     const candidate=fn(next);
-    if(Number.isFinite(candidate)&&(Math.abs(candidate)<Math.abs(fx)||good(candidate,next))){
+    if(Number.isFinite(candidate)&&Math.abs(candidate)<Math.abs(fx)){
      lastStep=Math.abs(next-x);x=next;fx=candidate;accepted=true;break;
     }
    }catch{}

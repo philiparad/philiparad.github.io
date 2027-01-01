@@ -10,7 +10,9 @@ function test(id,expected,fn,tol=0){
  tests.push({id,expected,actual,tol,passed:same(actual,expected)});
 }
 test('P0-01',5,()=>s.iterate(x=>(x-5)/1e12,m,1).value,1e-8);
-test('P0-02',false,()=>s.iterate(x=>(x*x+1)/1e12,m,1).status==='solved');
+// The session throws on failure. Neither a continuation nor an unrelated
+// exception establishes the expected SOLVE verdict.
+test('P0-02',"Can't Solve",()=>s.iterate(x=>(x*x+1)/1e12,m,1).status);
 const roots=(name,cs)=>eq.solve(name,Object.fromEntries(cs.map((v,i)=>["abcd"[i],v]))).solutions.map(v=>v.value).sort((x,y)=>x-y);
 test('P0-03',[-.01,0,.01],()=>roots('CUBIC',[1,0,-.0001,0]),1e-10);
 test('P0-04',[-1e-8,1e-8],()=>roots('QUAD',[1,0,-1e-16]),1e-15);
