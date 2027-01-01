@@ -541,7 +541,11 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
  html.study-page .companion{min-width:0;overflow-wrap:anywhere}
  html.study-page .workspace{grid-template-columns:minmax(0,1fr)}
 }
-@media print{#calc-help,#calc-guide,#calc-hint{display:none!important}}
+#popout-lcd.teach-action{margin-top:10px;min-height:44px}
+@media(min-width:760px) and (min-height:541px){
+ html.calculator-only:not(.teaching) #popout-lcd{position:absolute;top:110px;right:22px;margin:0}
+}
+@media print{#popout-lcd,#calc-help,#calc-guide,#calc-hint{display:none!important}}
 </style>
 </head>
 <body>
@@ -8741,7 +8745,10 @@ let numericGeneration=0;
 const NUMERIC_WALL_MS=6000;
 function createNumericWorker(){
  const embedded=typeof document!=='undefined'&&document.getElementById('numeric-worker-source');
- if(!embedded)return new Worker('js/numeric-worker.js');
+ if(!embedded){
+  const script=typeof document!=='undefined' && document.querySelector?.('script[src^="js/app.js"]');
+  return new Worker('js/numeric-worker.js'+(script?new URL(script.src).search:''));
+ }
  const url=URL.createObjectURL(new Blob([embedded.textContent],{type:'text/javascript'}));
  try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
 }
@@ -11556,6 +11563,48 @@ const graphicButton=btn('export-graphic-keys','↓ KeyLog PNG');
 const copyGraphicButton=btn('copy-graphic-keys','▢ Copy KeyLog image');
 const idButton=btn('calculator-id','ID / QR');
 const helpButton=btn('calculator-help','? Help');
+// Keep the projector display out of embedded and compact calculators.
+if(window.top===window && !compact){
+ const popupButton=btn('popout-lcd','Pop-up LCD');
+ if(document.documentElement.classList.contains('calculator-only')){
+  popupButton.className='teach-action';
+  $('calc-help').after(popupButton);
+ }
+ let popup=null,timer;
+ function clearPopup(){
+  clearInterval(timer);
+  popup=null;
+ }
+ popupButton.addEventListener('click',()=>{
+  if(popup && !popup.closed){popup.focus();return}
+  clearPopup();
+  popup=window.open('','_blank','popup,width=780,height=270,resizable=yes');
+  if(!popup){window.alert('Allow pop-ups to open the LCD.');return}
+  const doc=popup.document,source=$('lcd'),screen=doc.createElement('canvas');
+  doc.title='Calculator LCD';
+  doc.body.style.cssText='margin:0;background:#dae4ce;display:grid;place-items:center;height:100vh';
+  screen.id='remote-lcd';
+  screen.width=source.width;
+  screen.height=source.height;
+  screen.style.cssText='width:100%;height:100%;object-fit:contain';
+  doc.body.appendChild(screen);
+  const ctx=screen.getContext('2d');
+  function mirror(){
+   if(!popup || popup.closed){clearPopup();return}
+   ctx.clearRect(0,0,screen.width,screen.height);
+   ctx.drawImage(source,0,0);
+   screen.setAttribute('aria-label',source.getAttribute('aria-label')||doc.title);
+  }
+  const child=popup;
+  child.addEventListener('pagehide',()=>{if(popup===child)clearPopup()},{once:true});
+  mirror();
+  timer=setInterval(mirror,100);
+ });
+ window.addEventListener('pagehide',()=>{
+  if(popup && !popup.closed)popup.close();
+  clearPopup();
+ });
+}
 let fit=false,modal=null;
 function fitFace(){
  fit=true;const available=Math.max(190,window.innerHeight-180);

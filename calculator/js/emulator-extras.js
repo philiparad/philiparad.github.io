@@ -16,6 +16,48 @@ const graphicButton=btn('export-graphic-keys','↓ KeyLog PNG');
 const copyGraphicButton=btn('copy-graphic-keys','▢ Copy KeyLog image');
 const idButton=btn('calculator-id','ID / QR');
 const helpButton=btn('calculator-help','? Help');
+// Keep the projector display out of embedded and compact calculators.
+if(window.top===window && !compact){
+ const popupButton=btn('popout-lcd','Pop-up LCD');
+ if(document.documentElement.classList.contains('calculator-only')){
+  popupButton.className='teach-action';
+  $('calc-help').after(popupButton);
+ }
+ let popup=null,timer;
+ function clearPopup(){
+  clearInterval(timer);
+  popup=null;
+ }
+ popupButton.addEventListener('click',()=>{
+  if(popup && !popup.closed){popup.focus();return}
+  clearPopup();
+  popup=window.open('','_blank','popup,width=780,height=270,resizable=yes');
+  if(!popup){window.alert('Allow pop-ups to open the LCD.');return}
+  const doc=popup.document,source=$('lcd'),screen=doc.createElement('canvas');
+  doc.title='Calculator LCD';
+  doc.body.style.cssText='margin:0;background:#dae4ce;display:grid;place-items:center;height:100vh';
+  screen.id='remote-lcd';
+  screen.width=source.width;
+  screen.height=source.height;
+  screen.style.cssText='width:100%;height:100%;object-fit:contain';
+  doc.body.appendChild(screen);
+  const ctx=screen.getContext('2d');
+  function mirror(){
+   if(!popup || popup.closed){clearPopup();return}
+   ctx.clearRect(0,0,screen.width,screen.height);
+   ctx.drawImage(source,0,0);
+   screen.setAttribute('aria-label',source.getAttribute('aria-label')||doc.title);
+  }
+  const child=popup;
+  child.addEventListener('pagehide',()=>{if(popup===child)clearPopup()},{once:true});
+  mirror();
+  timer=setInterval(mirror,100);
+ });
+ window.addEventListener('pagehide',()=>{
+  if(popup && !popup.closed)popup.close();
+  clearPopup();
+ });
+}
 let fit=false,modal=null;
 function fitFace(){
  fit=true;const available=Math.max(190,window.innerHeight-180);

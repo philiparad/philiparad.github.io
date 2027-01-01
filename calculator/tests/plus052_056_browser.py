@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PLUS-052..056: browser acceptance tests for web-only emulator extras."""
 import asyncio
+import os
 import functools
 import http.server
 import pathlib
@@ -16,7 +17,29 @@ async def verify(browser,page_name,base):
     page=await context.new_page()
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
-    await page.goto(base+"/calculator/"+page_name)
+    url=base+"/calculator/"+page_name
+    await page.goto(url+"?key=calculator")
+    assert await page.locator("#popout-lcd").count()==0
+    await page.goto(url)
+    async with page.expect_popup() as opened:
+        await page.locator("#popout-lcd").click()
+    projection=await opened.value
+    await projection.locator("#remote-lcd").wait_for()
+    before=await projection.locator("#remote-lcd").evaluate("c=>c.toDataURL()")
+    await page.evaluate("FreshCalculator.press('7')")
+    for _ in range(50):
+        current=await page.locator("#lcd").evaluate("c=>c.toDataURL()")
+        if current!=before and current==await projection.locator("#remote-lcd").evaluate("c=>c.toDataURL()"):
+            break
+        await asyncio.sleep(.1)
+    else:
+        raise AssertionError("Projected LCD did not mirror the keypad")
+    await projection.close()
+    async with page.expect_popup() as reopened:
+        await page.locator("#popout-lcd").click()
+    projection=await reopened.value
+    async with projection.expect_event("close"):
+        await page.goto(url+"?view=full")
     await page.locator("#calculator-help").wait_for()
     assert await page.evaluate("() => !!window.FreshCalculator && !!window.FreshEmulatorExtras")
     initial=await page.locator("#face").evaluate("(el) => el.getBoundingClientRect().width")
@@ -65,14 +88,16 @@ async def verify(browser,page_name,base):
 
 async def main():
     handler=functools.partial(Handler,directory=str(ROOT))
-    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),handler)
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size=128
+    server=Server(("127.0.0.1",0),handler)
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     try:
         async with async_playwright() as playwright:
-            browser=await playwright.chromium.launch(headless=True)
             for name in ("index.html","fx991_fresh_standalone.html"):
+                browser=await playwright.chromium.launch(headless=True,channel=os.getenv("CALC_BROWSER_CHANNEL"))
                 await verify(browser,name,"http://127.0.0.1:"+str(server.server_address[1]))
-            await browser.close()
+                await browser.close()
     finally:
         server.shutdown()
 if __name__=="__main__":

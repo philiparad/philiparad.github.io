@@ -40,6 +40,13 @@ class StandaloneReleaseTests(unittest.TestCase):
                 self.assertEqual(bundle[start+len(anchor):end],
                                  builder.source_file(source).rstrip("\n"))
 
+    def test_release_versions(self):
+        index=builder.source_file("index.html")
+        self.assertEqual(index,builder.versioned_index())
+        versions=re.findall(r'(?:\.js|styles\.css)\?v=([0-9a-f]{16})"',index)
+        self.assertEqual(len(versions),43)
+        self.assertEqual(len(set(versions)),1)
+
     def test_deferred_versioned_scripts(self):
         for tag in ['<script defer src="js/app.js?v=1"></script>',
                     '<script src="js/app.js?token=a&v=2" defer></script>']:

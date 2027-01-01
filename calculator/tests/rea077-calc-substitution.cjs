@@ -143,7 +143,7 @@ test('frontend uses per-variable CALC form',()=>{
 });
 test('frontend registers module before app',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
- const a=html.indexOf('src="js/calc-substitution.js"');
+ const a=html.indexOf('src="js/calc-substitution.js?v=');
  const b=html.indexOf('src="js/app.js');
  assert.ok(a>0&&b>a);
 });

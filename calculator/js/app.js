@@ -54,7 +54,10 @@ let numericGeneration=0;
 const NUMERIC_WALL_MS=6000;
 function createNumericWorker(){
  const embedded=typeof document!=='undefined'&&document.getElementById('numeric-worker-source');
- if(!embedded)return new Worker('js/numeric-worker.js');
+ if(!embedded){
+  const script=typeof document!=='undefined' && document.querySelector?.('script[src^="js/app.js"]');
+  return new Worker('js/numeric-worker.js'+(script?new URL(script.src).search:''));
+ }
  const url=URL.createObjectURL(new Blob([embedded.textContent],{type:'text/javascript'}));
  try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
 }

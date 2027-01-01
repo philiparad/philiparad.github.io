@@ -25,7 +25,9 @@ const checks=[
  ['Keyboard DOM',html.includes('class="keys" id="keys"')],
  ['One LCD inside face',html.split('id="face"')[1].split('id="keys"')[0].match(/<canvas/g).length===1&&html.includes('id="lcd"')],
  ['Teaching LCD is optional',/<aside id="teach-panel"[^>]* hidden>/.test(html)&&html.includes('id="teach-lcd"')],
- ['No pop-out LCD controls or window code',!extras.includes('popout-lcd')&&!extras.includes('openPopup')&&!extras.includes("window.open(")],
+ ['Optional projector stays outside the face and compact embeds',
+  !html.includes('popout-lcd')&&extras.includes('if(window.top===window && !compact)')&&
+  extras.includes("btn('popout-lcd'")&&extras.includes("popupButton.addEventListener('click'")],
  ['No detached LCD repaint code',!app.includes("$('lcd-large')")&&!app.includes("$('lcd-panel')")],
  ['Default view shows calculator only',urlMode.includes("params.get('view')!=='full'")]
 ];

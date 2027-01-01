@@ -11,6 +11,7 @@ in index.html and the canonical capability manifest are authoritative.
 import argparse
 import base64
 import difflib
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -23,7 +24,7 @@ MANIFEST = ROOT / "reference" / "rea-008" / "capabilities.json"
 # Only bundle the ordered classic scripts supported by this page. Query
 # parameters identify a release in HTTP requests, not part of the file name.
 SCRIPT = re.compile(r'<script\s+(?:defer\s+)?src="(js/[\w.-]+\.js)(?:\?[^"<>]*)?"(?:\s+defer)?\s*></script>')
-STYLE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css"\s*/?>')
+STYLE = re.compile(r'<link\s+rel="stylesheet"\s+href="styles\.css(?:\?v=[a-f0-9]+)?"\s*/?>')
 HEADER = '<!-- REA-100 GENERATED FILE: edit index.html, styles.css, js/, or the manifest; run tools/build_standalone.py --write. -->'
 
 
@@ -66,12 +67,13 @@ def build():
 
     # Inline the worker and its ordered imports for file:// and offline use.
     worker = source_file("js/numeric-worker.js")
-    imports = re.findall(r"^importScripts\(([^)]+)\);", worker, re.M)
+    imports = re.findall(r"^importScripts\(\.\.\.\[([^\]]+)\]", worker, re.M)
     if len(imports) != 1 or not re.fullmatch(r"'[\w.-]+\.js'(?:,\s*'[\w.-]+\.js')*", imports[0]):
         raise ValueError("Expected a single list of local worker dependencies")
     deps = re.findall(r"'([\w.-]+\.js)'", imports[0])
     sources = [source_file("js/" + dep) for dep in deps]
-    worker = worker.replace("importScripts(" + imports[0] + ");", "\n;\n".join(sources) + "\n;")
+    loader = "importScripts(...[" + imports[0] + "].map(file=>file+(self.location?.search||'')));"
+    worker = worker.replace(loader, "\n;\n".join(sources) + "\n;")
     if "</script" in worker.lower() or "importScripts(" in worker:
         raise ValueError("Unsafe or unresolved worker source")
 
@@ -96,6 +98,18 @@ def build():
     return html.replace("<!doctype html>", "<!doctype html>\n" + HEADER, 1).encode("utf-8")
 
 
+def versioned_index():
+    # Normalize managed URLs before hashing so repeated builds are identical.
+    html = source_file("index.html")
+    assets = re.compile(r'((?:src="js/[\w.-]+\.js|href="styles\.css))(?:\?[^"]*)?"')
+    clean = assets.sub(r'\1"', html)
+    digest = hashlib.sha256(clean.encode())
+    for name in SCRIPT.findall(clean) + ["styles.css", "js/numeric-worker.js",
+                                          "reference/rea-008/capabilities.json"]:
+        digest.update(b"\0" + source_file(name).encode())
+    return assets.sub(r'\1?v=' + digest.hexdigest()[:16] + '"', clean)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choices = parser.add_mutually_exclusive_group(required=True)
@@ -103,10 +117,15 @@ def main():
     choices.add_argument("--check", action="store_true", help="Fail on stale standalone")
     args = parser.parse_args()
     expected = build()
+    index = versioned_index().encode()
     if args.write:
+        INDEX.write_bytes(index)
         OUTPUT.write_bytes(expected)
         print("REA-100: regenerated", OUTPUT.relative_to(ROOT), len(expected), "bytes")
         return 0
+    if source_file("index.html").encode() != index:
+        print("Stale asset versions in index.html. Run build_standalone.py --write", file=sys.stderr)
+        return 1
     current = OUTPUT.read_bytes() if OUTPUT.is_file() else b""
     if current != expected:
         previous = current.decode("utf-8", errors="replace").splitlines()
