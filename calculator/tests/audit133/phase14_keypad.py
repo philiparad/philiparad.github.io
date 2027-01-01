@@ -26,7 +26,7 @@ row_checks = {
     'P1-06': {17:'r=2.236067977',25:'θ=63.43494882'},
     'P1-07': {17:'X=0.7071067812',25:'Y=0.7071067812'},
     'P1-08': {7:'xHat1 = -2',15:'xHat2 = 2'},
-    'P1-09': {25:'6.62607004×10^-34'},
+    'P1-09': {8:'h',18:'-34',25:'6.62607004×10'},
     'P1-10': {25:'10'},
     'P1-11': {9:'1-21',16:'21.5-0.5',25:'-2'},
     'P1-12': {7:'A = 0'}
@@ -117,6 +117,7 @@ with Server(('127.0.0.1',0),Local) as server, sync_playwright() as pw:
             if file=='index.html':
                 page.evaluate("document.fonts.load(FreshEnhancedLCD.lcdFontRequest).then(()=>true)")
             keys(seq)
+            page.wait_for_function("FreshCalculator.getState().screen !== 'calculating'")
             lcd.screenshot(path=out/f'{file}-{case}.png')
             check(case,expected[case])
         ctx.close()

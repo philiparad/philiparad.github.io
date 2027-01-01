@@ -123,6 +123,8 @@ const HI_FONT=Object.create(null);
  if(index!==expected)throw Error('LCD atlas length mismatch: '+index+' != '+expected);
 }
 function hiGlyph(c){
+ if(c==='→')return [0,0,0,4,2,127,2,4,0,0,0];
+ if('₀₁₂'.includes(c))return [0,0,0,0,0,0,...FONT['₀₁₂'.indexOf(c)].map(row=>parseInt(row,2)<<2)];
  if(HI_FONT[c])return HI_FONT[c];
  const old=FONT[c]||FONT[c.toUpperCase()]||FONT['?'];
  const rows=new Uint8Array(11);
@@ -565,6 +567,25 @@ function rasterize(state,collect=null,workspace=null){
  }
  // REA-009: render editable mathematical templates in two dimensions.
  const expression=state.editor;
+ // Labels decorate intact source spans. Editing inside a span exposes the
+ // underlying expression and preserves the original cursor coordinates.
+ function linearInput(){
+  const raw=state.input||'',cursor=state.cursor??raw.length;
+  let text='',caret=cursor;
+  for(let i=0;i<raw.length;){
+   const tag=expression?.root?.[i]?.lcdToken;
+   const token=tag&&raw.startsWith(tag.source,i)?tag:
+    raw.startsWith('pi',i)?{source:'pi',label:'π'}:null;
+   if(token&&(state.screen==='result'||cursor<=i||cursor>=i+token.source.length)){
+    // Bitmap-only models use the catalog code for unsupported glyphs.
+    const label=token.code&&!collect?.vectorText&&
+     [...token.label].some(c=>!HI_FONT[c]&&!'₀₁₂'.includes(c))?'CONST'+token.code:token.label;
+    if(cursor>i)caret+=label.length-token.source.length;
+    text+=label;i+=token.source.length;
+   }else{const c=raw[i++];text+=c==='*'?'×':c}
+  }
+  return {text,caret,changed:text.length!==raw.length};
+ }
  const linearModes=['STAT','BASE-N','MATRIX','VECTOR'];
  const hasCalculus=expression&&expression.root.some(node=>['derivative','integral','summation'].includes(node.type));
  const structured=expression&&!linearModes.includes(state.mode)&&
@@ -598,8 +619,10 @@ function rasterize(state,collect=null,workspace=null){
  // 14 pixels. Keep the normal editable layout for nested expressions.
  const compact=structured&&state.math&&state.screen==='result'&&
   expression.root.every(n=>n.type==='char'||(
-   (n.type==='fraction'||n.type==='summation')&&
-   Object.values(n.parts).every(field=>field.every(child=>child.type==='char'))));
+   ['fraction','summation','integral','derivative'].includes(n.type)&&
+   Object.entries(n.parts).every(([key,field])=>field.every(child=>child.type==='char'||
+    (key==='expression'&&child.type==='power'&&child.parts.exponent.every(v=>v.type==='char'))))));
+ const tight=compact&&measureSeq(expression.root)>W-1;
  function drawSeq(nodes,x,baseline,path,cursorOn){
   const active=cursorOn&&expression.path.length===path.length&&expression.path.every((p,i)=>p.index===path[i].index&&p.field===path[i].field);
   for(let i=0;i<=nodes.length;i++){
@@ -609,12 +632,17 @@ function rasterize(state,collect=null,workspace=null){
    if(i===nodes.length)break;
    const node=nodes[i],w=measureNode(node);
    if(node.type==='char'){
-    glyph(node.value,x,baseline);
+    if(state.screen==='result'&&node.value==='p'&&nodes[i+1]?.value==='i'){
+     glyph('π',x,baseline);i++;x+=4;
+    }else if(compact&&path.at(-1)?.field==='expression'&&node.value==='^'&&['2','3'].includes(nodes[i+1]?.value)&&
+       !/[0-9.]/.test(nodes[i+2]?.value||'')){
+     glyph(nodes[++i].value,x+1,1);if(!tight)x+=4;
+    }else glyph(node.value==='*'?'×':node.value,x,baseline);
    }else{
     const p=node.parts,drawField=(field,xx,yy)=>{
      const sub=p[field]||[];
      if(!sub.length)placeholder(xx,yy);
-     drawSeq(sub,xx,yy,[...path,{index:i,field}],cursorOn);
+     return drawSeq(sub,xx,yy,[...path,{index:i,field}],cursorOn);
     };
     if(!state.math&&['derivative','integral','summation'].includes(node.type)){
      const prefix=node.type==='derivative'?'d/dx(':
@@ -640,6 +668,11 @@ function rasterize(state,collect=null,workspace=null){
      drawField('numerator',x+shift+Math.floor((span-a)/2),baseline-10);
      mathLine(x+shift-1,baseline-3,x+w-1,baseline-3);
      drawField('denominator',x+shift+Math.floor((span-b)/2),baseline+1);
+    }else if(compact&&node.type==='derivative'){
+     glyph('d',x+2,1);mathLine(x,7,x+8,7);
+     write('dx',x,8);drawField('expression',x+11,6);
+     const at=x+11+Math.max(6,measureSeq(p.expression));
+     mathLine(at,1,at,13);write('x=',at+1,8);drawField('at',at+9,8);
     }else if(node.type==='derivative'){
      glyph('d',x,baseline-5);glyph('/',x+4,baseline-5);
      glyph('d',x+8,baseline-5);glyph('x',x+12,baseline-5);
@@ -649,11 +682,16 @@ function rasterize(state,collect=null,workspace=null){
     }else if(node.type==='integral'||node.type==='summation'){
      // Full-height calculus signs align visually with their bounds.
       if(node.type==='integral'){
+       if(compact){
+        mathLine(x+5,2,x+4,1);mathLine(x+4,1,x+3,2);
+        mathLine(x+3,2,x+2,12);mathLine(x+2,12,x+1,13);mathLine(x+1,13,x,12);
+       }else{
        mathLine(x+4,baseline-10,x+3,baseline-11);
        mathLine(x+3,baseline-11,x+2,baseline-10);
        mathLine(x+2,baseline-10,x+2,baseline+8);
        mathLine(x+2,baseline+8,x+1,baseline+9);
        mathLine(x+1,baseline+9,x,baseline+8);
+       }
       }else{
        const top=compact?2:baseline-10,bottom=compact?13:baseline+8,mid=compact?7:baseline-1;
        mathLine(x+5,top,x,top);
@@ -664,14 +702,16 @@ function rasterize(state,collect=null,workspace=null){
      const span=Math.max(Math.max(6,measureSeq(p.lower)),Math.max(6,measureSeq(p.upper)));
      drawField('upper',x+6,compact?1:baseline-12);
      drawField('lower',x+6,compact?8:baseline+7);
-     const expressionX=x+13+span;
-     drawField('expression',expressionX,baseline);
+     const expressionX=x+(tight?7:13)+span;
+     const end=drawField('expression',expressionX,compact&&node.type==='integral'?6:baseline);
      if(node.type==='integral'){
-      const end=expressionX+Math.max(6,measureSeq(p.expression));
-      glyph('d',end,baseline);glyph('x',end+4,baseline);
+      const dx=Math.max(expressionX+6,end);
+      write('dx',dx,compact?6:baseline);
+      if(tight)x=dx+8-w;
      }
     }else if(node.type==='power'){
-     drawField('exponent',x+2,baseline-8);
+     drawField('exponent',x+2,compact?1:baseline-8);
+     if(tight)x+=measureSeq(p.exponent)+1-w;
     }else if(node.type==='exp10'){
      glyph('×',x,baseline);glyph('1',x+4,baseline);glyph('0',x+8,baseline);
      drawField('exponent',x+13,baseline-8);
@@ -704,9 +744,10 @@ function rasterize(state,collect=null,workspace=null){
   const layout=global.FreshViewport.layout(expression,baseline,!state.math);
   if(compact){
    if(collect)collect.compactInput=true;
-   drawSeq(nodes,-offset,5,[],false);
-   if(offset>0)glyph('<',0,14);
-   if(layout.width-offset>W-1)glyph('>',91,14);
+   const left=tight&&!view.manualPan?0:offset;
+   const end=drawSeq(nodes,-left,5,[],false);
+   if(left>0)glyph('<',0,14);
+   if(end>W-1)glyph('>',91,14);
    return;
   }
   drawSeq(nodes,-offset,baseline-vertical,[],visibleCursor);
@@ -719,6 +760,38 @@ function rasterize(state,collect=null,workspace=null){
  if(state.screen==='error'){write(state.error||'Math ERROR',0,9);write('AC:CANCEL',0,20);write('< >:GOTO',51,20);return finish()}
  function drawTypedResult(presentation){
   const item=presentation&&presentation.chosen;
+  if(state.math){
+   // The bitmap LCD also serves complex results in the enhanced build.
+   const source=String(state.result||'');
+   const sci=/^([+-]?\d+(?:[.,]\d+)?)(?:×10\^|[eE])([+-]?\d+)(i?)$/.exec(source);
+   if(sci){
+    const body=sci[1]+'×10',x=W-4*(body.length+sci[2].length+sci[3].length);
+    if(x>=0){
+     write(body,x,25);write(sci[2],x+body.length*4,18);
+     if(sci[3])glyph('i',W-4,25);
+     return true;
+    }
+   }
+   const ratio=/^([+-]?\d*)(√\d+|π)\/(\d+)$/.exec(source);
+   if(ratio){
+    const radical=ratio[2][0]==='√',digits=radical?ratio[2].slice(1):ratio[2];
+    const width=4*(ratio[1].length+digits.length)+(radical?6:0);
+    const span=Math.max(width,4*ratio[3].length)+2;
+    if(span<W){
+     const start=W-span-1,x=start+Math.floor((span-width)/2);
+     write(ratio[1],x,16);
+     const left=x+ratio[1].length*4;
+     if(radical){
+      mathLine(left,19,left+2,21);mathLine(left+2,21,left+5,15);
+      mathLine(left+5,15,x+width-1,15);
+     }
+     write(digits,left+(radical?6:0),16);
+     mathLine(start,22,start+span-1,22);
+     write(ratio[3],start+Math.floor((span-4*ratio[3].length)/2),24);
+     return true;
+    }
+   }
+  }
   if(!item||!['fraction','mixed','pi','surd','engineering','recurring'].includes(item.kind))return false;
   if(item.kind==='recurring'){
    const prefix=String(item.initial||''),period=String(item.period||'');
@@ -749,7 +822,7 @@ function rasterize(state,collect=null,workspace=null){
   return true;
  }
  if(state.screen==='result'){
-  const input=state.input||'',view=state.viewport||{};
+  const {text:input}=linearInput(),view=state.viewport||{};
   if(state.multiStatements&&state.multiStatements.index<state.multiStatements.parts.length-1)
    write('D',91,0);
   if(structured){
@@ -797,8 +870,8 @@ function rasterize(state,collect=null,workspace=null){
   return finish();
  }
  if(structured){drawStructured(true,12);if(state.info)write(state.info.slice(-23),0,25);return finish()}
- const input=state.input||'',cursor=Math.max(0,Math.min(input.length,state.cursor??input.length));
- const visible=23,start=Math.max(0,Math.min(Math.floor((state.viewport?.inputX||0)/4),Math.max(0,input.length-visible)));
+ const {text:input,caret:cursor,changed}=linearInput();
+ const visible=23,start=changed?Math.max(0,cursor-visible):Math.max(0,Math.min(Math.floor((state.viewport?.inputX||0)/4),Math.max(0,input.length-visible)));
  const piece=input.slice(start,start+visible);
  write(piece,0,8);const caret=(cursor-start)*4;
  if(caret>=0&&caret<W)for(let yy=8;yy<15;yy++)pixel(caret,yy);

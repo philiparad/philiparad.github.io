@@ -101,9 +101,9 @@ function insert(editor,text,overwrite=false){
  if(!text)return;
  let seq=locate(editor);
  snapshot(editor);
- // In a polar literal the angle belongs beside the scientific radius.
+ // An operator or imaginary unit after exponent digits resumes the parent line.
  const step=editor.path.at(-1);
- if(text==='∠'&&step?.field==='exponent'&&editor.offset===seq.length&&seq.length){
+ if(['∠','*','/','+','-','i'].includes(text)&&/\d$/.test(seq.at(-1)?.value)&&step?.field==='exponent'&&editor.offset===seq.length&&seq.length){
   const parent=locate({root:editor.root,path:editor.path.slice(0,-1)});
   if(parent[step.index].type==='exp10'){
    moveField(editor,1);

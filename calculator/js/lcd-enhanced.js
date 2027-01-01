@@ -269,7 +269,11 @@ function drawSequence(ctx,nodes,x,y,state,depth=0,trail=[],carets=[]){
   function field(name,xx,yy){drawSequence(ctx,node.parts[name],xx,yy,state,depth+1,
    [...trail,{index:i,field:name}],carets)}
   switch(b.kind){
-   case 'char':text(ctx,b.value,x,y);break;
+   case 'char':
+    if(state.screen==='result'&&b.value==='p'&&nodes[i+1]?.value==='i'){
+     text(ctx,'π',x,y);x+=measure(nodes[++i],depth,ctx).width;
+    }else text(ctx,b.value==='*'?'×':b.value,x,y);
+    break;
    case 'fraction':{
     const barY=y-.6,span=b.width;
     field('numerator',x+(span-p.numerator.width)/2,y-4-p.numerator.descent);
@@ -341,6 +345,8 @@ function resultModel(state){
  if(!valid.includes(kind))return null;
  const source=String(chosen?.text??state.result??'');
  if(!source||source.length>22||/[\n\r]/.test(source))return null;
+ // Keep the stacked symbolic fraction drawn by the shared LCD pass.
+ if(/^[+-]?\d*(√\d+|π)\/\d+$/.test(source))return null;
  if(kind==='fraction'||kind==='mixed'){
   if(!/^[-+]?\d+$/.test(String(chosen?.numerator))||
      !/^\d+$/.test(String(chosen?.denominator)))return null;
@@ -570,7 +576,9 @@ function draw(canvas,state){
   }
   return textEligible||resultEligible?'enhanced':'authentic';
  }
- const yTop=0,yBottom=state.screen==='result'?17:state.info?24.3:VIEW_H;
+ // Leave room for the roof above a stacked radical numerator.
+ const stacked=/^[+-]?\d*(√\d+|π)\/\d+$/.test(state.result||'');
+ const yTop=0,yBottom=state.screen==='result'?(stacked?14.6:17):state.info?24.3:VIEW_H;
  ctx.save();
  ctx.scale(sx,sy);
  ctx.beginPath();ctx.rect(0,yTop,VIEW_W,yBottom-yTop);ctx.clip();
@@ -592,6 +600,7 @@ function draw(canvas,state){
  if(mappedScroll===null){ctx.restore();legacy.draw(canvas,state);return 'authentic'}
  const topGuard=2.2,bottomGuard=state.screen==='result'?15.3:state.info?22.2:29.2;
  const raisedInput=state.screen==='result'&&(
+  state.editor.root.some(node=>node.type==='squareRoot')||
   (state.mode==='CMPLX'&&state.editor.root.some(node=>node.type==='exp10'))||
   (resultModel(state)?.kind==='engineering'&&
    state.editor.root.some(node=>node.type==='power'||node.type==='exp10')));

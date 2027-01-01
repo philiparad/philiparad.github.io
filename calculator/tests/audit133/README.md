@@ -127,3 +127,11 @@ From the repository root run `node calculator/tests/audit133/phase17.cjs` and `p
 Expect changed records for P1-31 through P1-37 and a nonzero comparison exit. P1-33 through P1-35 move to pass. The other four retain review markers in the broad audit. The focused tests also check inverse entries, summation boundaries, canceled frequencies, weighted counts and error recovery.
 
 Local emulator limits are 100,000 terms per sum and 100,000 observations per frequency row. The worker timeout and separate product limit remain unchanged. Hardware parity has not been tested.
+
+## Phase 18 natural display and exact results
+
+From the repository root run `node calculator/tests/audit133/phase18.cjs` and `python -X utf8 calculator/tests/audit133/phase18_keypad.py ../phase18-keypad`. The browser suite checks 17 sequences per build. It saves native LCD images and checks result labels and selected ink regions. Inspect the captures for clipping, exponent placement and unit symbols. Run `python -X utf8 calculator/tests/audit133/phase18_catalog.py ../phase18-catalog.json` to check the source, label and finite result for each of the 40 constant and 40 conversion codes on both builds. The Phase 14 test now waits for the worker and expects the Planck constant symbol with a raised exponent.
+
+The broad audit retains its review markers for P2-01 through P2-12. Against Phase 17 expect result label changes for P2-05 through P2-08 and LCD image changes in related cases. The comparator exits nonzero when records differ. Raw expressions in history and diagnostics retain their calculator syntax. Labels for constants and units apply to intact top-level text spans. Editing inside the span exposes its literal.
+
+Exact output is source-based and bounded. The two-radical extension covers sums and differences of directly entered square roots of integers with integer coefficients. RAD trigonometric output uses recognized multiples of π/12 and checks the evaluated value. Natural π display requires an absolute result below one million, following [Casio's calculation ranges](https://support.casio.com/global/en/calc/manual/fx-570ESPLUS_991ESPLUS_en/technical_informatoin/calculation_ranges.html). The Phase 18 tests include positive and negative multiples on both sides of that boundary.

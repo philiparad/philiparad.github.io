@@ -107,7 +107,20 @@ const trigTables=Object.freeze({
 });
 function exactTrig(value,source,settings){
  const unit=settings.angle||'DEG';
- if(unit!=='DEG'||!Number.isFinite(value))return null;
+ if(!Number.isFinite(value))return null;
+ if(unit==='RAD'){
+  if(!settings.math||settings.outputMath===false||!['Norm1','Norm2'].includes(settings.format))return null;
+  const s=String(source).replace(/\s+/g,'');
+  if(/^acos\([+-]?0(?:\.0*)?\)$/.test(s)&&value===Math.PI/2)
+   return {kind:'pi',text:'π/2',exact:true};
+  const m=/^(sin|cos|tan)\((.+)\)$/.exec(s);
+  const arg=m&&global.FreshExactSymbolic?.evaluate(m[2]);
+  if(arg?.kind!=='pi'||arg.a.n!==0n||(12n*arg.b.n)%arg.b.d!==0n)return null;
+  // Reuse the signed degree table only for proven multiples of π/12.
+  const degrees=Number(180n*arg.b.n/arg.b.d);
+  return exactTrig(value,m[1]+'('+degrees+')',{angle:'DEG'});
+ }
+ if(unit!=='DEG')return null;
  // Restrict the lookup to one directly entered trigonometric function
  // with an unambiguous numerical degree argument.
  const match=/^\s*(sin|cos|tan)\s*\(\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*\)\s*$/i.exec(String(source||''));
@@ -163,7 +176,9 @@ function calculate(value,source,settings={},options={}){
   ['Norm1','Norm2'].includes(cfg.format)?
   (global.FreshExactSymbolic?.symbolic(source,value)||symbolic(value,source)):null;
  let natural={kind:'decimal',text:decimalText};
- if(preferred&&symbolicCandidate)natural=symbolicCandidate;
+ // Natural Display limits π forms by absolute result magnitude.
+ if(preferred&&symbolicCandidate&&
+    (symbolicCandidate.kind!=='pi'||Math.abs(value)<1e6))natural=symbolicCandidate;
  else if(preferred&&fraction){
   // A large exact integer should keep its standard scientific LCD presentation.
   // Exact numerator/denominator metadata is still retained for Ans chaining.

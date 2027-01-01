@@ -2666,6 +2666,8 @@ const HI_FONT=Object.create(null);
  if(index!==expected)throw Error('LCD atlas length mismatch: '+index+' != '+expected);
 }
 function hiGlyph(c){
+ if(c==='→')return [0,0,0,4,2,127,2,4,0,0,0];
+ if('₀₁₂'.includes(c))return [0,0,0,0,0,0,...FONT['₀₁₂'.indexOf(c)].map(row=>parseInt(row,2)<<2)];
  if(HI_FONT[c])return HI_FONT[c];
  const old=FONT[c]||FONT[c.toUpperCase()]||FONT['?'];
  const rows=new Uint8Array(11);
@@ -2677,6 +2679,10 @@ function hiGlyph(c){
  return rows;
 }
 function rasterize(state){
+ const mathLine=(x,y,u,v)=>{
+  const steps=Math.max(1,Math.abs(u-x),Math.abs(v-y));
+  for(let i=0;i<=steps;i++)pixel(Math.round(x+(u-x)*i/steps),Math.round(y+(v-y)*i/steps));
+ };
  // Preserve the existing 96×31 layout coordinates while painting a finer
  // 192×62 pixel output. Geometry retains precise edges; text uses a fresh
  // 7×11 bitmap glyph rather than enlarging its former 3×5 dots.
@@ -3062,6 +3068,25 @@ function rasterize(state){
  }
  // REA-009: render editable mathematical templates in two dimensions.
  const expression=state.editor;
+ // Labels decorate intact source spans. Editing inside a span exposes the
+ // underlying expression and preserves the original cursor coordinates.
+ function linearInput(){
+  const raw=state.input||'',cursor=state.cursor??raw.length;
+  let text='',caret=cursor;
+  for(let i=0;i<raw.length;){
+   const tag=expression?.root?.[i]?.lcdToken;
+   const token=tag&&raw.startsWith(tag.source,i)?tag:
+    raw.startsWith('pi',i)?{source:'pi',label:'π'}:null;
+   if(token&&(state.screen==='result'||cursor<=i||cursor>=i+token.source.length)){
+    // Bitmap-only models use the catalog code for unsupported glyphs.
+    const label=token.code&&
+     [...token.label].some(c=>!HI_FONT[c]&&!'₀₁₂'.includes(c))?'CONST'+token.code:token.label;
+    if(cursor>i)caret+=label.length-token.source.length;
+    text+=label;i+=token.source.length;
+   }else{const c=raw[i++];text+=c==='*'?'×':c}
+  }
+  return {text,caret,changed:text.length!==raw.length};
+ }
  const linearModes=['STAT','BASE-N','MATRIX','VECTOR'];
  const hasCalculus=expression&&expression.root.some(node=>['derivative','integral','summation'].includes(node.type));
  const structured=expression&&!linearModes.includes(state.mode)&&
@@ -3095,8 +3120,10 @@ function rasterize(state){
  // 14 pixels. Keep the normal editable layout for nested expressions.
  const compact=structured&&state.math&&state.screen==='result'&&
   expression.root.every(n=>n.type==='char'||(
-   (n.type==='fraction'||n.type==='summation')&&
-   Object.values(n.parts).every(field=>field.every(child=>child.type==='char'))));
+   ['fraction','summation','integral','derivative'].includes(n.type)&&
+   Object.entries(n.parts).every(([key,field])=>field.every(child=>child.type==='char'||
+    (key==='expression'&&child.type==='power'&&child.parts.exponent.every(v=>v.type==='char'))))));
+ const tight=compact&&measureSeq(expression.root)>W-1;
  function drawSeq(nodes,x,baseline,path,cursorOn){
   const active=cursorOn&&expression.path.length===path.length&&expression.path.every((p,i)=>p.index===path[i].index&&p.field===path[i].field);
   for(let i=0;i<=nodes.length;i++){
@@ -3106,12 +3133,17 @@ function rasterize(state){
    if(i===nodes.length)break;
    const node=nodes[i],w=measureNode(node);
    if(node.type==='char'){
-    glyph(node.value,x,baseline);
+    if(state.screen==='result'&&node.value==='p'&&nodes[i+1]?.value==='i'){
+     glyph('π',x,baseline);i++;x+=4;
+    }else if(compact&&path.at(-1)?.field==='expression'&&node.value==='^'&&['2','3'].includes(nodes[i+1]?.value)&&
+       !/[0-9.]/.test(nodes[i+2]?.value||'')){
+     glyph(nodes[++i].value,x+1,1);if(!tight)x+=4;
+    }else glyph(node.value==='*'?'×':node.value,x,baseline);
    }else{
     const p=node.parts,drawField=(field,xx,yy)=>{
      const sub=p[field]||[];
      if(!sub.length){for(let d=0;d<5;d++)pixel(xx+d,yy+5)}
-     drawSeq(sub,xx,yy,[...path,{index:i,field}],cursorOn);
+     return drawSeq(sub,xx,yy,[...path,{index:i,field}],cursorOn);
     };
     if(!state.math&&['derivative','integral','summation'].includes(node.type)){
      const prefix=node.type==='derivative'?'d/dx(':
@@ -3137,6 +3169,11 @@ function rasterize(state){
      drawField('numerator',x+shift+Math.floor((span-a)/2),baseline-10);
      for(let xx=x+shift-1;xx<x+w;xx++)pixel(xx,baseline-3);
      drawField('denominator',x+shift+Math.floor((span-b)/2),baseline+1);
+    }else if(compact&&node.type==='derivative'){
+     glyph('d',x+2,1);mathLine(x,7,x+8,7);
+     write('dx',x,8);drawField('expression',x+11,6);
+     const at=x+11+Math.max(6,measureSeq(p.expression));
+     mathLine(at,1,at,13);write('x=',at+1,8);drawField('at',at+9,8);
     }else if(node.type==='derivative'){
      glyph('d',x,baseline-5);glyph('/',x+4,baseline-5);
      glyph('d',x+8,baseline-5);glyph('x',x+12,baseline-5);
@@ -3144,18 +3181,38 @@ function rasterize(state){
      const at=x+16+Math.max(6,measureSeq(p.expression));
      glyph('|',at-3,baseline+7);drawField('at',at,baseline+7);
     }else if(node.type==='integral'||node.type==='summation'){
-     glyph(node.type==='integral'?'∫':'Σ',x,baseline-2);
+     // Full-height calculus signs align visually with their bounds.
+      if(node.type==='integral'){
+       if(compact){
+        mathLine(x+5,2,x+4,1);mathLine(x+4,1,x+3,2);
+        mathLine(x+3,2,x+2,12);mathLine(x+2,12,x+1,13);mathLine(x+1,13,x,12);
+       }else{
+       mathLine(x+4,baseline-10,x+3,baseline-11);
+       mathLine(x+3,baseline-11,x+2,baseline-10);
+       mathLine(x+2,baseline-10,x+2,baseline+8);
+       mathLine(x+2,baseline+8,x+1,baseline+9);
+       mathLine(x+1,baseline+9,x,baseline+8);
+       }
+      }else{
+       const top=compact?2:baseline-10,bottom=compact?13:baseline+8,mid=compact?7:baseline-1;
+       mathLine(x+5,top,x,top);
+       mathLine(x,top,x+4,mid);
+       mathLine(x+4,mid,x,bottom);
+       mathLine(x,bottom,x+5,bottom);
+      }
      const span=Math.max(Math.max(6,measureSeq(p.lower)),Math.max(6,measureSeq(p.upper)));
      drawField('upper',x+6,compact?1:baseline-12);
      drawField('lower',x+6,compact?8:baseline+7);
-     const expressionX=x+13+span;
-     drawField('expression',expressionX,baseline);
+     const expressionX=x+(tight?7:13)+span;
+     const end=drawField('expression',expressionX,compact&&node.type==='integral'?6:baseline);
      if(node.type==='integral'){
-      const end=expressionX+Math.max(6,measureSeq(p.expression));
-      glyph('d',end,baseline);glyph('x',end+4,baseline);
+      const dx=Math.max(expressionX+6,end);
+      write('dx',dx,compact?6:baseline);
+      if(tight)x=dx+8-w;
      }
     }else if(node.type==='power'){
-     drawField('exponent',x+2,baseline-8);
+     drawField('exponent',x+2,compact?1:baseline-8);
+     if(tight)x+=measureSeq(p.exponent)+1-w;
     }else if(node.type==='exp10'){
      glyph('×',x,baseline);glyph('1',x+4,baseline);glyph('0',x+8,baseline);
      drawField('exponent',x+13,baseline-8);
@@ -3185,9 +3242,10 @@ function rasterize(state){
   const nodes=expression.root,view=state.viewport||{},offset=view.inputX||0,vertical=view.inputY||0;
   const layout=global.FreshViewport.layout(expression,baseline,!state.math);
   if(compact){
-   drawSeq(nodes,-offset,5,[],false);
-   if(offset>0)glyph('<',0,14);
-   if(layout.width-offset>W-1)glyph('>',91,14);
+   const left=tight&&!view.manualPan?0:offset;
+   const end=drawSeq(nodes,-left,5,[],false);
+   if(left>0)glyph('<',0,14);
+   if(end>W-1)glyph('>',91,14);
    return;
   }
   drawSeq(nodes,-offset,baseline-vertical,[],visibleCursor);
@@ -3200,6 +3258,38 @@ function rasterize(state){
  if(state.screen==='error'){write(state.error||'Math ERROR',0,9);write('AC:CANCEL',0,20);write('< >:GOTO',51,20);return finish()}
  function drawTypedResult(presentation){
   const item=presentation&&presentation.chosen;
+  if(state.math){
+   // The bitmap LCD also serves complex results in the enhanced build.
+   const source=String(state.result||'');
+   const sci=/^([+-]?\d+(?:[.,]\d+)?)(?:×10\^|[eE])([+-]?\d+)(i?)$/.exec(source);
+   if(sci){
+    const body=sci[1]+'×10',x=W-4*(body.length+sci[2].length+sci[3].length);
+    if(x>=0){
+     write(body,x,25);write(sci[2],x+body.length*4,18);
+     if(sci[3])glyph('i',W-4,25);
+     return true;
+    }
+   }
+   const ratio=/^([+-]?\d*)(√\d+|π)\/(\d+)$/.exec(source);
+   if(ratio){
+    const radical=ratio[2][0]==='√',digits=radical?ratio[2].slice(1):ratio[2];
+    const width=4*(ratio[1].length+digits.length)+(radical?6:0);
+    const span=Math.max(width,4*ratio[3].length)+2;
+    if(span<W){
+     const start=W-span-1,x=start+Math.floor((span-width)/2);
+     write(ratio[1],x,16);
+     const left=x+ratio[1].length*4;
+     if(radical){
+      mathLine(left,19,left+2,21);mathLine(left+2,21,left+5,15);
+      mathLine(left+5,15,x+width-1,15);
+     }
+     write(digits,left+(radical?6:0),16);
+     mathLine(start,22,start+span-1,22);
+     write(ratio[3],start+Math.floor((span-4*ratio[3].length)/2),24);
+     return true;
+    }
+   }
+  }
   if(!item||!['fraction','mixed','pi','surd','engineering','recurring'].includes(item.kind))return false;
   if(item.kind==='recurring'){
    const prefix=String(item.initial||''),period=String(item.period||'');
@@ -3230,7 +3320,7 @@ function rasterize(state){
   return true;
  }
  if(state.screen==='result'){
-  const input=state.input||'',view=state.viewport||{};
+  const {text:input}=linearInput(),view=state.viewport||{};
   if(state.multiStatements&&state.multiStatements.index<state.multiStatements.parts.length-1)
    write('D',91,0);
   if(structured){
@@ -3278,8 +3368,8 @@ function rasterize(state){
   return finish();
  }
  if(structured){drawStructured(true,12);if(state.info)write(state.info.slice(-23),0,25);return finish()}
- const input=state.input||'',cursor=Math.max(0,Math.min(input.length,state.cursor??input.length));
- const visible=23,start=Math.max(0,Math.min(Math.floor((state.viewport?.inputX||0)/4),Math.max(0,input.length-visible)));
+ const {text:input,caret:cursor,changed}=linearInput();
+ const visible=23,start=changed?Math.max(0,cursor-visible):Math.max(0,Math.min(Math.floor((state.viewport?.inputX||0)/4),Math.max(0,input.length-visible)));
  const piece=input.slice(start,start+visible);
  write(piece,0,8);const caret=(cursor-start)*4;
  if(caret>=0&&caret<W)for(let yy=8;yy<15;yy++)pixel(caret,yy);
@@ -3406,9 +3496,9 @@ function insert(editor,text,overwrite=false){
  if(!text)return;
  let seq=locate(editor);
  snapshot(editor);
- // In a polar literal the angle belongs beside the scientific radius.
+ // An operator or imaginary unit after exponent digits resumes the parent line.
  const step=editor.path.at(-1);
- if(text==='∠'&&step?.field==='exponent'&&editor.offset===seq.length&&seq.length){
+ if(['∠','*','/','+','-','i'].includes(text)&&/\d$/.test(seq.at(-1)?.value)&&step?.field==='exponent'&&editor.offset===seq.length&&seq.length){
   const parent=locate({root:editor.root,path:editor.path.slice(0,-1)});
   if(parent[step.index].type==='exp10'){
    moveField(editor,1);
@@ -3825,6 +3915,18 @@ function rational(source,value){
  return {numerator:f.a.n.toString(),denominator:f.a.d.toString()};
 }
 function symbolic(source,value){
+ // Keep two independent radical terms only when both have exact,
+ // integral coefficients. Never infer radicals from a decimal result.
+ const pair=/^([+-]?(?:\d+\*?)?sqrt\(\d+\))([+-](?:\d+\*?)?sqrt\(\d+\))$/.exec(String(source).replace(/\s+/g,''));
+ if(pair&&Number.isFinite(value)){
+  const a=formatted(evaluate(pair[1])),b=formatted(evaluate(pair[2]));
+  if(a&&b&&a.radicand!==b.radicand){
+   const text=a.text+(b.text.startsWith('-')?'':'+')+b.text;
+   const numeric=a.numeric+b.numeric;
+   if(text.length<=20&&Math.abs(numeric-value)<=1e-13*Math.abs(value))
+    return {kind:'surd',text,numeric,exact:true};
+  }
+ }
  const f=evaluate(source),out=formatted(f);
  if(!out||!Number.isFinite(value))return null;
  if(Math.abs(out.numeric-value)>2e-10*Math.max(1,Math.abs(value)))return null;
@@ -3936,6 +4038,67 @@ function exactFractionParts(q,style){
  const text=n.toString()+'/'+d.toString();
  return {kind:'fraction',text,numerator:n.toString(),denominator:d.toString()};
 }
+// Exact trigonometric results for standard degree angles. Use the entered
+// function and angle, never reverse-engineer a symbol from floating output.
+// Normalize the complete circle so signs/quadrants and periodicity are exact.
+const trigTables=Object.freeze({
+ sin:['0','1/2','√2/2','√3/2','1','√3/2','√2/2','1/2','0','-1/2','-√2/2','-√3/2','-1','-√3/2','-√2/2','-1/2'],
+ cos:['1','√3/2','√2/2','1/2','0','-1/2','-√2/2','-√3/2','-1','-√3/2','-√2/2','-1/2','0','1/2','√2/2','√3/2']
+});
+function exactTrig(value,source,settings){
+ const unit=settings.angle||'DEG';
+ if(!Number.isFinite(value))return null;
+ if(unit==='RAD'){
+  if(!settings.math||settings.outputMath===false||!['Norm1','Norm2'].includes(settings.format))return null;
+  const s=String(source).replace(/\s+/g,'');
+  if(/^acos\([+-]?0(?:\.0*)?\)$/.test(s)&&value===Math.PI/2)
+   return {kind:'pi',text:'π/2',exact:true};
+  const m=/^(sin|cos|tan)\((.+)\)$/.exec(s);
+  const arg=m&&global.FreshExactSymbolic?.evaluate(m[2]);
+  if(arg?.kind!=='pi'||arg.a.n!==0n||(12n*arg.b.n)%arg.b.d!==0n)return null;
+  // Reuse the signed degree table only for proven multiples of π/12.
+  const degrees=Number(180n*arg.b.n/arg.b.d);
+  return exactTrig(value,m[1]+'('+degrees+')',{angle:'DEG'});
+ }
+ if(unit!=='DEG')return null;
+ // Restrict the lookup to one directly entered trigonometric function
+ // with an unambiguous numerical degree argument.
+ const match=/^\s*(sin|cos|tan)\s*\(\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*\)\s*$/i.exec(String(source||''));
+ if(!match)return null;
+ const angle=Number(match[2]);
+ if(!Number.isFinite(angle)||Math.abs(angle)>=9e9)return null;
+  // The table includes 45 degrees; the index list encodes half-30-degree
+ // steps with only the valid 0, 30, 45, 60, 90, ... positions.
+ const position=angle/15,rounded=Math.round(position);
+ if(Math.abs(position-rounded)>1e-11)return null;
+ const offset=((rounded%24)+24)%24;
+ const tableIndex=({0:0,2:1,3:2,4:3,6:4,8:5,9:6,10:7,
+  12:8,14:9,15:10,16:11,18:12,20:13,21:14,22:15})[offset];
+ if(tableIndex===undefined)return null;
+ const name=match[1].toLowerCase();
+ let text;
+ if(name==='sin'||name==='cos')text=trigTables[name][tableIndex];
+ else{
+  const entries=['0','√3/3','1','√3',null,'-√3','-1','-√3/3',
+   '0','√3/3','1','√3',null,'-√3','-1','-√3/3'];
+  text=entries[tableIndex];
+ }
+ if(text===null)return null; // tan(90°), tan(270°) are undefined.
+ const expected=({ '0':0,'1':1,'-1':-1,'1/2':0.5,'-1/2':-0.5,
+  '√2/2':Math.SQRT2/2,'-√2/2':-Math.SQRT2/2,
+  '√3/2':Math.sqrt(3)/2,'-√3/2':-Math.sqrt(3)/2,
+  '√3':Math.sqrt(3),'-√3':-Math.sqrt(3),
+  '√3/3':Math.sqrt(3)/3,'-√3/3':-Math.sqrt(3)/3})[text];
+ // A parsed angle or engine regression must not turn an unrelated result
+ // into an apparently exact identity.
+ if(Math.abs(value-expected)>2e-11*Math.max(1,Math.abs(expected)))return null;
+ if(/^-?\d+\/\d+$/.test(text)){
+  const [numerator,denominator]=text.split('/');
+  return {kind:'fraction',text,numerator,denominator};
+ }
+ if(text.includes('√'))return {kind:'surd',text,exact:true};
+ return {kind:'decimal',text,exact:true};
+}
 function calculate(value,source,settings={},options={}){
  const cfg={...DEFAULTS,...settings},digits=cfg.digits;
  const decimalText=decimal(value,cfg);
@@ -3953,7 +4116,9 @@ function calculate(value,source,settings={},options={}){
   ['Norm1','Norm2'].includes(cfg.format)?
   (global.FreshExactSymbolic?.symbolic(source,value)||symbolic(value,source)):null;
  let natural={kind:'decimal',text:decimalText};
- if(preferred&&symbolicCandidate)natural=symbolicCandidate;
+ // Natural Display limits π forms by absolute result magnitude.
+ if(preferred&&symbolicCandidate&&
+    (symbolicCandidate.kind!=='pi'||Math.abs(value)<1e6))natural=symbolicCandidate;
  else if(preferred&&fraction){
   // A large exact integer should keep its standard scientific LCD presentation.
   // Exact numerator/denominator metadata is still retained for Ans chaining.
@@ -3967,9 +4132,13 @@ function calculate(value,source,settings={},options={}){
    if(candidate&&!(candidate.text.length>22&&decimalText.includes('×10^')))natural=candidate;
   }
  }
+ // Special-angle trigonometric values default to exact form in both
+ // MathIO and LineIO. S⇔D (options.decimal) explicitly selects decimals.
+ const trig=exactTrig(value,source,cfg);
+ if(trig)natural=trig;
  const chosen=options.decimal?{kind:'decimal',text:decimalText}:natural;
  return {natural,decimal:{kind:'decimal',text:decimalText},chosen,hasAlternate:chosen.kind!=='decimal',
-  fraction,exactRational:!!fraction&&!!exact,symbolic:symbolicCandidate};
+  fraction,exactRational:!!fraction&&!!exact,symbolic:symbolicCandidate||trig};
 }
 function engineeringPlain(value){
  const rounded=Number(value.toPrecision(10));
@@ -6321,7 +6490,7 @@ function beginEdit(continueAns=false){
   if(continueAns)syncEditor();
  }
 }
-function insert(text){
+function insert(text,label=null,code=null){
  clearReplay();
  if(!state.power)return;
  // A basic arithmetic operator following a result automatically starts with Ans.
@@ -6329,6 +6498,8 @@ function insert(text){
  beginEdit(continueAns);
  if(state.input.length+text.length>220){error('Input limit');return}
  STRUCT.insert(state.editor,text,!state.insert);
+ if(label&&!state.editor.path.length)
+  state.editor.root[state.editor.offset-text.length].lcdToken={source:text,label,code};
  syncEditor();releaseModifier();notify('Editing textbook expression');paint();
 }
 function insertTemplate(type){
@@ -7944,7 +8115,7 @@ function constantCodeHandle(key){
    const literal=CONST.literal(item);
    state.constantCode=null;state.screen=editor.fromPrompt?'prompt':'edit';releaseModifier();
    if(editor.fromPrompt)flowHandle('TEXT:'+literal);
-   else insert(literal);
+   else insert(literal,item.symbol,item.code);
    notify('CONST '+item.code+' '+item.symbol+' = '+item.value+' '+item.unit);
   }catch(error){
    editor.error=String(error.message||'Argument ERROR');
@@ -7982,16 +8153,20 @@ function conversionCodeHandle(key){
    if(!command){paint();return}
    // A completed calculation is one operand. Use Ans so that variables,
    // random values and nested templates aren't evaluated a second time.
-   let replacement;
+   let replacement,operand='Ans',start=0;
    if(editor.origin==='result')replacement=CONV.literal(command,'Ans');
    else{
     if(state.editor.path.length)throw Error('Syntax ERROR');
     const position=Math.max(0,Math.min(editor.source.length,editor.position));
     const leading=editor.source.slice(0,position),trailing=editor.source.slice(position);
+    const part=CONV.suffix(leading);
+    start=part.prefix.length;operand=part.operand;
     replacement=CONV.insert(leading,command)+trailing;
    }
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
+   state.editor.root[start].lcdToken={source:CONV.literal(command,operand),
+    label:operand+' '+command.from+'→'+command.to};
    state.screen='edit';state.conversionCode=null;releaseModifier();
    syncEditor();notify('CONV '+command.code+' '+command.from+' → '+command.to);paint();
   }catch(e){editor.error=String(e.message||'Syntax ERROR');editor.buffer='';notify('CONV: '+editor.error+' (01-40)',true);paint()}

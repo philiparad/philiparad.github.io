@@ -176,6 +176,18 @@ function rational(source,value){
  return {numerator:f.a.n.toString(),denominator:f.a.d.toString()};
 }
 function symbolic(source,value){
+ // Keep two independent radical terms only when both have exact,
+ // integral coefficients. Never infer radicals from a decimal result.
+ const pair=/^([+-]?(?:\d+\*?)?sqrt\(\d+\))([+-](?:\d+\*?)?sqrt\(\d+\))$/.exec(String(source).replace(/\s+/g,''));
+ if(pair&&Number.isFinite(value)){
+  const a=formatted(evaluate(pair[1])),b=formatted(evaluate(pair[2]));
+  if(a&&b&&a.radicand!==b.radicand){
+   const text=a.text+(b.text.startsWith('-')?'':'+')+b.text;
+   const numeric=a.numeric+b.numeric;
+   if(text.length<=20&&Math.abs(numeric-value)<=1e-13*Math.abs(value))
+    return {kind:'surd',text,numeric,exact:true};
+  }
+ }
  const f=evaluate(source),out=formatted(f);
  if(!out||!Number.isFinite(value))return null;
  if(Math.abs(out.numeric-value)>2e-10*Math.max(1,Math.abs(value)))return null;

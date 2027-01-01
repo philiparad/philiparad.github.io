@@ -340,7 +340,7 @@ function beginEdit(continueAns=false){
   if(continueAns)syncEditor();
  }
 }
-function insert(text){
+function insert(text,label=null,code=null){
  clearReplay();
  if(!state.power)return;
  // A basic arithmetic operator following a result automatically starts with Ans.
@@ -348,6 +348,8 @@ function insert(text){
  beginEdit(continueAns);
  if(state.input.length+text.length>220){error('Input limit');return}
  STRUCT.insert(state.editor,text,!state.insert);
+ if(label&&!state.editor.path.length)
+  state.editor.root[state.editor.offset-text.length].lcdToken={source:text,label,code};
  syncEditor();releaseModifier();notify('Editing textbook expression');paint();
 }
 function insertTemplate(type){
@@ -1963,7 +1965,7 @@ function constantCodeHandle(key){
    const literal=CONST.literal(item);
    state.constantCode=null;state.screen=editor.fromPrompt?'prompt':'edit';releaseModifier();
    if(editor.fromPrompt)flowHandle('TEXT:'+literal);
-   else insert(literal);
+   else insert(literal,item.symbol,item.code);
    notify('CONST '+item.code+' '+item.symbol+' = '+item.value+' '+item.unit);
   }catch(error){
    editor.error=String(error.message||'Argument ERROR');
@@ -2001,16 +2003,20 @@ function conversionCodeHandle(key){
    if(!command){paint();return}
    // A completed calculation is one operand. Use Ans so that variables,
    // random values and nested templates aren't evaluated a second time.
-   let replacement;
+   let replacement,operand='Ans',start=0;
    if(editor.origin==='result')replacement=CONV.literal(command,'Ans');
    else{
     if(state.editor.path.length)throw Error('Syntax ERROR');
     const position=Math.max(0,Math.min(editor.source.length,editor.position));
     const leading=editor.source.slice(0,position),trailing=editor.source.slice(position);
+    const part=CONV.suffix(leading);
+    start=part.prefix.length;operand=part.operand;
     replacement=CONV.insert(leading,command)+trailing;
    }
    // Atomically replace the expression; invalid entry leaves the source untouched.
    state.editor=STRUCT.fromString(replacement);
+   state.editor.root[start].lcdToken={source:CONV.literal(command,operand),
+    label:operand+' '+command.from+'→'+command.to};
    state.screen='edit';state.conversionCode=null;releaseModifier();
    syncEditor();notify('CONV '+command.code+' '+command.from+' → '+command.to);paint();
   }catch(e){editor.error=String(e.message||'Syntax ERROR');editor.buffer='';notify('CONV: '+editor.error+' (01-40)',true);paint()}
