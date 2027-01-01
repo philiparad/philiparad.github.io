@@ -28,25 +28,25 @@ function getRecord(b,id,width,state){
  if(w.MathJax?.version!=='3.2.2')finding.push('Wrong MathJax version');
  const collect=sel=>[...visibleIn(h,sel),...visibleIn(s,sel)];
  for(const e of collect(mathSelector)){
-  const svg=[...e.querySelectorAll('mjx-container svg')].filter(visible);
+  const containers=[...e.querySelectorAll('mjx-container')].filter(visible),svg=[...e.querySelectorAll('mjx-container > svg')].filter(visible),nestedSvgCount=[...e.querySelectorAll('mjx-container svg svg')].filter(visible).length;
   const mathml=[...e.querySelectorAll('mjx-assistive-mml')];
   const a=e.getAttribute('aria-label'),source=mathSource(e);
   const grouped=e.parentElement?.closest('.upb-mixed-label,.upb-math-equation,[role=math]');
   const rect=e.getBoundingClientRect();
   const clipping=mathml.map(m=>assistiveState(w,m));
   const errors=[];
-  if(!mathStatus(e)||mathError(e)||svg.length!==1||e.querySelector('mjx-merror,[data-mml-node="merror"]'))errors.push('render count/error');
+  if(!mathStatus(e)||mathError(e)||containers.length!==1||svg.length!==1||e.querySelector('mjx-merror,[data-mml-node="merror"]'))errors.push('render count/error');
   const hidden=e.getAttribute('aria-hidden')==='true';const groupName=grouped?.getAttribute('aria-label')||null;
   if(!source||!mathTex(e)||(!hidden&&(!a||a!==source))||(hidden&&(!groupName||!groupName.includes(source))))errors.push('accessible label mismatch');
   if(clipping.some(c=>!clipped(c)))errors.push('assistive MathML clipping');
   if(rect.width>width)errors.push('formula wider than viewport');
   if(errors.length)finding.push(source+': '+errors.join(', '));
-  formulae.push({source,tex:mathTex(e),wrapper:[...e.classList].find(x=>x.startsWith('upb-')),renderStatus:e.dataset.upbReady??e.dataset.mathStatus??e.dataset.mathRender,svgCount:svg.length,ariaLabel:a,groupLabel:groupName,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
+  formulae.push({source,tex:mathTex(e),wrapper:[...e.classList].find(x=>x.startsWith('upb-')),renderStatus:e.dataset.upbReady??e.dataset.mathStatus??e.dataset.mathRender,svgCount:svg.length,containerCount:containers.length,nestedSvgCount,ariaLabel:a,groupLabel:groupName,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
  }
  for(const e of collect('mjx-container').filter(x=>!x.closest(mathSelector))){
-  const svg=[...e.querySelectorAll('svg')].filter(visible),clipping=[...e.querySelectorAll('mjx-assistive-mml')].map(m=>assistiveState(w,m)),rect=e.getBoundingClientRect();
+  const svg=[...e.querySelectorAll(':scope > svg')].filter(visible),nestedSvgCount=[...e.querySelectorAll('svg svg')].filter(visible).length,clipping=[...e.querySelectorAll('mjx-assistive-mml')].map(m=>assistiveState(w,m)),rect=e.getBoundingClientRect();
   const errors=[];if(svg.length!==1||e.querySelector('mjx-merror,[data-mml-node="merror"]'))errors.push('native MathJax render count/error');if(clipping.some(c=>!clipped(c)))errors.push('native assistive clipping');if(rect.width>width)errors.push('native formula wider than viewport');if(errors.length)finding.push(errors.join(', '));
-  nativeMath.push({svgCount:svg.length,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
+  nativeMath.push({svgCount:svg.length,nestedSvgCount,assistive:clipping,rect:[rect.x,rect.y,rect.width,rect.height],errors});
  }
  for(const e of collect('[data-upb-error]'))finding.push('Renderer error: '+e.dataset.upbError);
  const visibleSolution=collect('details.solution,details.solution-detail').filter(x=>x.open).length;
@@ -105,4 +105,4 @@ $('settings').addEventListener('submit',async e=>{
  finally{$('evidence').textContent=JSON.stringify(evidence,null,2);running=false;$('run').disabled=false;$('stop').disabled=true;const counts={PASS:0,FAIL:0,REVIEW:0};for(const r of evidence)counts[r.result]++;status.textContent=(stopped?'Stopped. ':'Finished. ')+evidence.length+' actual state records: '+JSON.stringify(counts)+'; manual visual, native device and print QA not certified.';}
 });
 $('stop').onclick=()=>{stopped=true;status.textContent='Stopping after current question…';};
-$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({created:new Date().toISOString(),scope:'embedded CSS viewport only; all four renderer wrappers plus native MathJax; source occurrence coverage not certified',diagnosticRevision:5,evidence},null,2)],{type:'application/json'}));a.download='V17_preview_QA_evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({created:new Date().toISOString(),scope:'embedded CSS viewport only; all four renderer wrappers plus native MathJax; source occurrence coverage not certified',diagnosticRevision:6,evidence},null,2)],{type:'application/json'}));a.download='V17_preview_QA_evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
