@@ -57,3 +57,9 @@ Only P0-07 and P0-08 should change status against Phase 4. The integral control 
 From the repository root run `node calculator/tests/audit133/phase6.cjs` and `python -X utf8 calculator/tests/audit133/phase6_keypad.py ../phase6-keypad`. The latter uses Edge and Playwright on loopback so both pages load the updated numeric worker. Keep the sibling js folder with the standalone page.
 
 Against Phase 5 expect P0-09 and P0-10 to pass in the engine and on the keypad. P0-11 has a keypad case in the full audit and a numerical case in phase6.cjs. The passing derivative control changes slightly within tolerance. The comparator exits nonzero on any differences. The numerical checks do not cover clipping of the input area.
+
+## Phase 7 inverse quadratic regression
+
+From the repository root run `node calculator/tests/audit133/phase7.cjs` and `python -X utf8 calculator/tests/audit133/phase7_keypad.py ../phase7-keypad`. The latter uses Edge and Playwright on loopback. Check that both local builds show one result for a line or repeated estimate, and separate lines for two distinct estimates. The regression API still returns both entries for a repeated quadratic root.
+
+Against Phase 6 only P0-30, P0-31 and P0-32 should change status. Three review records change as well. P1-08 separates distinct roots onto two lines, P1-12 shows the zero intercept for Y = X² and P2-20 shows the repeated estimate once. The comparator exits nonzero for any changed records.

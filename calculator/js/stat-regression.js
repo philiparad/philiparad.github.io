@@ -114,56 +114,47 @@ function linear(rows){
  const correlation=yy>0?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null;
  return {A,B,correlation};
 }
-// REA-110: weighted QR with two orthogonalization passes.
-// Normal equations magnify conditioning errors and can falsely reject
-// valid, unevenly spaced points under the old absolute pivot cutoff.
+// Scale each column's stored decimal values to a common integer unit.
+// Exact weighted moments prevent roundoff from inventing curvature or
+// shifting a zero vertex. No tolerance is used to discard small coefficients.
+function integerColumn(rows,key){
+ let places=0;
+ const parts=rows.map(row=>{
+  const [digits,exponent='0']=String(row[key]).split('e');
+  const fraction=(digits.split('.')[1]||'').length;
+  const scale=fraction-Number(exponent);
+  places=Math.max(places,scale);
+  return {n:BigInt(digits.replace('.','')),scale};
+ });
+ return {unit:10n**BigInt(places),values:parts.map(p=>p.n*10n**BigInt(places-p.scale))};
+}
+function coefficient(n,d){
+ if(n===0n)return 0;
+ // Divide before conversion, retaining guard digits even if either
+ // integer alone is too large to convert to a finite Number.
+ const magnitude=n<0n?-n:n;
+ const shift=Math.max(0,22+String(d).length-String(magnitude).length);
+ const digits=magnitude*10n**BigInt(shift)/d;
+ return finite(Number((n<0n?'-':'')+digits+'e-'+shift));
+}
 function quad(rows){
- const n=rows.reduce((sum,r)=>sum+r.w,0);
- const anchor=rows[0].x;
- const span=rows.reduce((max,r)=>Math.max(max,Math.abs(r.x-anchor)),0);
- if(!Number.isFinite(span)||span===0)fail();
- const offset=rows.reduce((sum,r)=>sum+r.w*((r.x-anchor)/span),0)/n;
- const center=anchor+offset*span;
- const scale=rows.reduce((max,r)=>Math.max(max,Math.abs(r.x-center)),0);
- if(!Number.isFinite(scale)||scale===0)fail();
- const yScale=rows.reduce((max,r)=>Math.max(max,Math.abs(r.y)),0);
- const columns=[[],[],[]],target=[];
- for(const r of rows){
-  const u=(r.x-center)/scale,weight=Math.sqrt(r.w);
-  columns[0].push(weight);
-  columns[1].push(weight*u);
-  columns[2].push(weight*u*u);
-  target.push(yScale===0?0:weight*(r.y/yScale));
+ const x=integerColumn(rows,'x'),y=integerColumn(rows,'y');
+ let n=0n,s1=0n,s2=0n,s3=0n,s4=0n,t0=0n,t1=0n,t2=0n;
+ for(let i=0;i<rows.length;i++){
+  const u=x.values[i],v=y.values[i],w=BigInt(rows[i].w),uu=u*u;
+  n+=w;s1+=w*u;s2+=w*uu;s3+=w*uu*u;s4+=w*uu*uu;
+  t0+=w*v;t1+=w*u*v;t2+=w*uu*v;
  }
- const dot=(x,y)=>x.reduce((sum,v,i)=>sum+v*y[i],0);
- const vectors=[],upper=[[0,0,0],[0,0,0],[0,0,0]];
- for(let j=0;j<3;j++){
-  const v=columns[j].slice();
-  for(let pass=0;pass<2;pass++){
-   for(let i=0;i<j;i++){
-    const projection=dot(vectors[i],v);
-    upper[i][j]+=projection;
-    for(let k=0;k<v.length;k++)v[k]-=projection*vectors[i][k];
-   }
-  }
-  const length=Math.sqrt(dot(v,v));
-  const original=Math.sqrt(dot(columns[j],columns[j]));
-  if(!Number.isFinite(length)||length<=Number.EPSILON*original*8)fail();
-  upper[j][j]=length;
-  vectors.push(v.map(value=>value/length));
- }
- const projections=vectors.map(v=>dot(v,target));
- const coefficients=[0,0,0];
- for(let j=2;j>=0;j--){
-  let value=projections[j];
-  for(let k=j+1;k<3;k++)value-=upper[j][k]*coefficients[k];
-  coefficients[j]=value/upper[j][j];
- }
- const [q0,q1,q2]=coefficients.map(q=>q*yScale);
- const C=finite((q2/scale)/scale);
- const B=finite(q1/scale-2*C*center);
- const A=finite(q0-(q1/scale)*center+C*center*center);
- return {A,B,C,correlation:null};
+ // Eliminate the intercept from the weighted least-squares equations.
+ // The remaining 2 by 2 system is singular for fewer than three distinct X.
+ const xx=n*s2-s1*s1,xq=n*s3-s1*s2,qq=n*s4-s2*s2;
+ const xy=n*t1-s1*t0,qy=n*t2-s2*t0;
+ const det=xx*qq-xq*xq;
+ if(det<=0n)fail();
+ const b=xy*qq-qy*xq,c=qy*xx-xy*xq,a=t0*det-b*s1-c*s2;
+ const denominator=det*y.unit;
+ return {A:coefficient(a,n*denominator),B:coefficient(b*x.unit,denominator),
+  C:coefficient(c*x.unit*x.unit,denominator),correlation:null};
 }
 function fit(t,type){
  if(!TYPES.some(x=>x.id===type)||type==='1VAR'||!t.paired)fail('Argument ERROR');

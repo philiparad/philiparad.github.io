@@ -1074,8 +1074,10 @@ function statEstimate(which){
   const number=Number(d.value);
   if(!Number.isFinite(number))throw Error('Argument ERROR');
   const model=statFit(),out=which==='y'?[REG.estimateY(model,number)]:REG.estimateX(model,number);
+  // Keep both roots in the regression API, but show a repeated estimate once.
+  if(out.length===2&&out[0]===out[1])out.pop();
   state.raw=out[0];state.ans=out[0];state.ansRational=null;state.result=REG.format(out[0]);
-  return out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v)).join('\\n');
+  return out.map((v,i)=>(which==='y'?'yHat':'xHat'+(out.length>1?i+1:''))+' = '+REG.format(v)).join('\n');
  });
 }
 function statMenu(){
