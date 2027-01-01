@@ -160,6 +160,7 @@ function paint(){
  setText($('expression-text'),state.screen==='conversion-code'?'CONV 01-40: '+state.conversionCode.buffer:state.screen==='constant-code'?'CONST 01-40: '+state.constantCode.buffer:state.screen==='table-grid'&&state.tableData?'TABLE '+state.tableData.columns[state.tableData.col]+' ('+(state.tableData.row+1)+'/'+state.tableData.rows.length+')':state.screen==='vector-table'&&state.vectorEditor?'VECTOR '+state.vectorEditor.name+' ['+(state.vectorEditor.index+1)+'] = '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN '+EQEDIT.current(state.eqnEditor)+' = '+state.eqnEditor.buffer:state.screen==='eqn-result'&&state.eqnSession?'EQN '+state.eqnSession.type:state.screen==='stat-table'&&state.statTable?'STAT row '+(state.statTable.row+1)+' '+STAT.active(state.statTable)+' = '+state.statTable.buffer:state.screen==='prompt'?state.flow.fields[state.flow.index].label+' = '+state.flow.buffer:state.screen==='menu'?state.menuTitle:state.input||'Ready');setText($('answer-text'),state.screen==='table-grid'&&state.tableData?TABLE.detail(state.tableData,state):state.screen==='flow-result'?state.outputLines.slice(state.outputPage*3,state.outputPage*3+3).join(' / '):state.result||'0');
  K.updateModifierLights($('keys'),state);
  teachingView?.refresh();
+ accessView?.refresh(state);
 }
 function setResult(value,source=state.input,exactRational=null){
  // REA-040: commit answer memories only after a valid numeric calculation.
@@ -2754,7 +2755,9 @@ function captureKeyboardLCD(){
  // is reported only after the browser resolves the write permission.
  copyCapture();return true;
 }
+const accessView=window.FreshKeyboard.mountAccess();
 function keyboard(event){
+ if(accessView?.handle(event))return;
  window.FreshKeyboard.dispatch(event,state,press,captureKeyboardLCD);
 }
 K.mount($('keys'),press,state.model);

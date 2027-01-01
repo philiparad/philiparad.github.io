@@ -107,7 +107,69 @@ const MAPPING=Object.freeze({
  '0-9':'0-9','Ctrl+C / Ctrl+Insert':'Capture LCD (when calculator focused)',
  'Ctrl+Z':'Undo recent structured edit (calculator focus only)'
 });
-const API=Object.freeze({translate,dispatch,mapping:MAPPING,getTarget});
+// A top-level help dialog keeps the embedded calculator's UI unchanged.
+function limitHint(s){
+ if(!s.power)return '';
+ if(s.screen==='stat-table'&&s.statTable?.error==='Data Full')
+  return 'This STAT layout holds '+global.FreshStatEditor.rowCapacity(s.statTable)+' rows. Delete a row before inserting another.';
+ const error=s.screen==='prompt'?s.info:s.screen==='error'?s.error:s.screen==='flow-result'?s.outputLines?.[0]:'';
+ switch(error){
+  case 'Insufficient MEM':return s.mode==='TABLE'?
+   'TABLE allows up to 30 rows, including the start. Increase Step or shorten the range. Try 0 to 29 with Step 1.':'Reduce the amount of data and try again.';
+  case 'Time Out':return 'The numerical calculation reached a time or precision limit. Try a smaller interval and check for undefined values.';
+  case "Can't Solve":return 'SOLVE did not converge. Try a starting value closer to a root and check the domain.';
+  case 'Stack ERROR':return 'Too many nested operations. Calculate an inner expression separately and use Ans.';
+  case 'Argument ERROR':
+   if(s.mode==='TABLE')return 'For TABLE, set End above Start and use a positive Step.';
+   if(/Σ|sum\(/i.test(s.errorSource))return 'Use ordered integer bounds and at most 100,000 terms, counting both endpoints.';
+   break;
+  case 'Math ERROR':
+   if(/^\d+!$/.test(s.errorSource))return 'Factorial accepts integers from 0 to 69. Larger factorials exceed the calculator range.';
+   return 'Check for division by zero, inputs outside the function domain or a result above 9.999999999 × 10⁹⁹ in magnitude.';
+ }
+ return '';
+}
+function announcement(s,lcd,hint){
+ if(!s.power)return 'Calculator off';
+ const prefix=s.shift?'SHIFT, ':s.alpha?'ALPHA, ':'';
+ let text=lcd;
+ if(s.screen==='calculating')text='Calculating';
+ if(s.screen==='menu')text=[s.menuTitle,...s.menu.map(e=>/^\d+[.:]/.test(e.label)?e.label:e.number+' '+e.label)].join(', ');
+ if(s.screen==='prompt'&&s.flow){
+  const field=s.flow.fields[s.flow.index];
+  text=[s.flow.title,field?.label||field?.id||'Input',s.flow.buffer,s.info].filter(Boolean).join(', ');
+ }
+ return prefix+text+(hint?'. '+hint:'');
+}
+function mountAccess(){
+ if(global.self!==global.top||new URLSearchParams(global.location.search).get('key')==='calculator')return null;
+ const get=id=>document.getElementById(id);
+ const face=get('face'),guide=get('calc-guide'),open=get('calc-help'),hint=get('calc-hint'),live=get('calc-live');
+ document.documentElement.classList.add('study-page');
+ open.hidden=false;
+ get('calculator-keyboard-help').append(' Press question mark for shortcuts and calculation limits.');
+ function show(){
+  if(!guide.open)guide.showModal();
+ }
+ open.addEventListener('click',show);
+ get('calc-return').addEventListener('click',()=>{guide.close();face.focus()});
+ return {
+  handle(event){
+   if(guide.open)return true;
+   if(event.key!=='?'||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||
+      !['face','key-button'].includes(getTarget(event)))return false;
+   event.preventDefault();show();return true;
+  },
+  refresh(s){
+   const message=limitHint(s);
+   if(hint.textContent!==message)hint.textContent=message;
+   hint.hidden=!message;
+   const spoken=announcement(s,get('lcd').getAttribute('aria-label'),message);
+   if(live.textContent!==spoken)live.textContent=spoken;
+  }
+ };
+}
+const API=Object.freeze({mountAccess,announcement,limitHint,translate,dispatch,mapping:MAPPING,getTarget});
 global.FreshKeyboard=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

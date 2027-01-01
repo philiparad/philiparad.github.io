@@ -159,3 +159,11 @@ Open **Teaching view** in a separate calculator tab. An error marker follows the
 The calculator-only iframe accepts the existing same-origin parent request with protocol `teaching-board/calculator-ans-v1`, type `request` and a string ID. Adding `format: "math"` requests an additional `math` object. It includes the chosen kind and text and, where available, exact components, decimal text, a unit and an approximation flag for rounded mass conversions. The original display field remains plain text. A requester must explicitly support the additional fields to render structured math. Editing, clearing or leaving the result screen produces `no-answer`.
 
 Run `node calculator/tests/audit133/phase21.cjs` and `python -X utf8 calculator/tests/audit133/phase21_keypad.py ../phase21-keypad` from the repository root. Edge runs against both local builds and a simulated same-origin parent. No deployed site is required.
+
+## Phase 22 Keyboard accessibility, mobile layout and calculation limits
+
+Open the calculator in its own tab. Focus the case or a key and press **?** to open **Keys & limits**. Escape dismisses the guide without clearing the calculation. **Back to keypad** focuses the case. Tab and Shift+Tab move among the buttons. Enter activates a focused button or calculates when the case has focus. A polite status region announces changes to the display, menus, prompts and error hints.
+
+On narrow or short screens, scroll vertically to reach the lower controls. The embedded calculator and dedicated `?key=calculator` view retain their existing sizing and keyboard behavior. To check the explanations, calculate 70! or generate a TABLE from 0 to 30 with Step 1. Change Step to 2 to see the hint disappear. The notes explain existing limits and leave the LCD and arithmetic unchanged.
+
+Run `node calculator/tests/audit133/phase22.cjs` and `python -X utf8 calculator/tests/audit133/phase22_keypad.py ../phase22-keypad` from the repository root. The Edge suite checks both builds with touch input, keyboard navigation, modal focus, live text, error recovery, responsive sizing and iframe isolation. Actual speech output and physical devices require separate hands-on verification.

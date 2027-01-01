@@ -451,6 +451,33 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
 #teach-cells{margin-top:10px}
 #teach-cells button{flex:1 1 100px;font:600 17px/1.3 Consolas,monospace;overflow-wrap:anywhere}
 #teach-cells button[aria-pressed=true]{background:#1a655a;color:white}
+
+/* Top-level keyboard guide and mobile sizing. Keep iframe sizing independent. */
+.study-page #face:focus-visible{outline:3px solid #106e70;outline-offset:3px}
+#calc-help{margin-top:12px;min-height:44px}
+#calc-guide{margin:auto;width:min(460px,94vw);max-height:88dvh;padding:0 20px 12px;border:1px solid #bad3cd;border-radius:16px;color:#193c39;background:white;font:15px/1.5 system-ui;overscroll-behavior:contain}
+#calc-guide::backdrop{background:#112e32aa}
+#calc-guide header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 0;background:white;border-bottom:1px solid #c8ddd8}
+#calc-guide h2{font-size:20px;margin:0;color:inherit}
+#calc-guide h3{font-size:17px;color:#12685e;margin:16px 0 6px}
+#calc-guide p{margin:8px 0}
+#calc-guide dl{display:grid;grid-template-columns:42% 1fr;gap:8px;font-size:14px}
+#calc-guide dt{font-weight:650}
+#calc-guide dd{margin:0}
+#calc-hint{margin:12px 0 0;padding:10px 14px;background:#fff3dc;color:#663e10;border-left:4px solid #c28023;border-radius:6px;font:15px/1.4 system-ui;width:100%}
+@media(min-width:760px){
+ html.study-page.calculator-only:not(.teaching) #calc-help{position:absolute;top:60px;right:22px;margin:0}
+}
+@media(max-width:759px),(max-height:540px){
+ html.study-page.calculator-only:not(.teaching) body .workspace{min-height:100dvh!important;padding:12px max(10px,env(safe-area-inset-right),env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom))!important}
+ html.study-page.calculator-only:not(.teaching) body .calculator-panel{width:min(348px,100%)}
+ html.study-page .teach-action{min-height:44px;touch-action:manipulation}
+ html.study-page:not(.teaching) #teach-open{position:static;margin:10px 0 0}
+ html.study-page #calc-help{position:static!important;margin-top:10px!important}
+ html.study-page .companion{min-width:0;overflow-wrap:anywhere}
+ html.study-page .workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media print{#calc-help,#calc-guide,#calc-hint{display:none!important}}
 </style>
 </head>
 <body>
@@ -473,6 +500,29 @@ html.teaching #keys[data-modifier="ALPHA"] .key-unit:not(.legend-unavailable) .a
                 <div class="keys" id="keys" role="group" aria-label="Calculator keypad: use Tab to move between keys and Enter or Space to activate"></div>
             </div>
             <p id="calculator-keyboard-help" class="screen-reader-only">Press Tab or Shift Tab to move focus between calculator keys. Activate a focused key with Enter or Space. With the calculator case itself focused, Space clears the calculator. Use arrow keys when the case is focused to navigate menus.</p>
+            <div id="calc-live" class="screen-reader-only" role="status" aria-live="polite" aria-atomic="true"></div>
+            <p id="calc-hint" hidden></p>
+            <button type="button" class="teach-action" id="calc-help" aria-haspopup="dialog" hidden>Keys &amp; limits</button>
+            <dialog id="calc-guide" aria-labelledby="calc-title">
+                <header><h2 id="calc-title">Keys &amp; limits</h2><button type="button" id="calc-return" class="teach-action" autofocus>Back to keypad</button></header>
+                <h3>Keyboard shortcuts</h3>
+                <p>Focus the calculator case to type numbers and operators. Press <kbd>?</kbd> to open this guide or <kbd>Esc</kbd> to close it.</p>
+                <dl>
+                    <dt>Enter / =</dt><dd>Calculate on the case</dd>
+                    <dt>Tab / Shift + Tab</dt><dd>Move between controls</dd>
+                    <dt>Enter / Space</dt><dd>Press the focused key</dd>
+                    <dt>Arrow keys</dt><dd>Navigate the expression or menu</dd>
+                    <dt>Esc / Backspace</dt><dd>Clear / delete</dd>
+                    <dt>F1 / F2</dt><dd>SHIFT / ALPHA</dd>
+                    <dt>Home / F4</dt><dd>MODE / ON</dd>
+                </dl>
+                <h3>Calculation limits</h3>
+                <p><b>Factorial</b> accepts integers from 0 to 69. Results above 9.999999999 × 10⁹⁹ in magnitude exceed the numeric range.</p>
+                <p><b>TABLE</b> holds 30 rows. Increase Step to cover a wider interval.</p>
+                <p><b>STAT</b> holds 80 rows for X, 40 for X with frequency or paired data, and 26 for paired data with frequency.</p>
+                <p><b>Summation</b> accepts up to 100,000 terms including both integer endpoints. Split longer sums into smaller ranges.</p>
+                <p><b>Numerical calculations</b> can stop after six seconds in the worker or earlier if precision limits are reached. Try shorter intervals. For SOLVE, try a starting value closer to a root.</p>
+            </dialog>
             <div class="face-actions">
                 <button id="enlarge" class="tool-button" type="button">⛶ Enlarged LCD</button>
                 <button id="keylog-toggle" class="tool-button" type="button">⌨ KeyLog</button>
@@ -6272,7 +6322,69 @@ const MAPPING=Object.freeze({
  '0-9':'0-9','Ctrl+C / Ctrl+Insert':'Capture LCD (when calculator focused)',
  'Ctrl+Z':'Undo recent structured edit (calculator focus only)'
 });
-const API=Object.freeze({translate,dispatch,mapping:MAPPING,getTarget});
+// A top-level help dialog keeps the embedded calculator's UI unchanged.
+function limitHint(s){
+ if(!s.power)return '';
+ if(s.screen==='stat-table'&&s.statTable?.error==='Data Full')
+  return 'This STAT layout holds '+global.FreshStatEditor.rowCapacity(s.statTable)+' rows. Delete a row before inserting another.';
+ const error=s.screen==='prompt'?s.info:s.screen==='error'?s.error:s.screen==='flow-result'?s.outputLines?.[0]:'';
+ switch(error){
+  case 'Insufficient MEM':return s.mode==='TABLE'?
+   'TABLE allows up to 30 rows, including the start. Increase Step or shorten the range. Try 0 to 29 with Step 1.':'Reduce the amount of data and try again.';
+  case 'Time Out':return 'The numerical calculation reached a time or precision limit. Try a smaller interval and check for undefined values.';
+  case "Can't Solve":return 'SOLVE did not converge. Try a starting value closer to a root and check the domain.';
+  case 'Stack ERROR':return 'Too many nested operations. Calculate an inner expression separately and use Ans.';
+  case 'Argument ERROR':
+   if(s.mode==='TABLE')return 'For TABLE, set End above Start and use a positive Step.';
+   if(/Σ|sum\(/i.test(s.errorSource))return 'Use ordered integer bounds and at most 100,000 terms, counting both endpoints.';
+   break;
+  case 'Math ERROR':
+   if(/^\d+!$/.test(s.errorSource))return 'Factorial accepts integers from 0 to 69. Larger factorials exceed the calculator range.';
+   return 'Check for division by zero, inputs outside the function domain or a result above 9.999999999 × 10⁹⁹ in magnitude.';
+ }
+ return '';
+}
+function announcement(s,lcd,hint){
+ if(!s.power)return 'Calculator off';
+ const prefix=s.shift?'SHIFT, ':s.alpha?'ALPHA, ':'';
+ let text=lcd;
+ if(s.screen==='calculating')text='Calculating';
+ if(s.screen==='menu')text=[s.menuTitle,...s.menu.map(e=>/^\d+[.:]/.test(e.label)?e.label:e.number+' '+e.label)].join(', ');
+ if(s.screen==='prompt'&&s.flow){
+  const field=s.flow.fields[s.flow.index];
+  text=[s.flow.title,field?.label||field?.id||'Input',s.flow.buffer,s.info].filter(Boolean).join(', ');
+ }
+ return prefix+text+(hint?'. '+hint:'');
+}
+function mountAccess(){
+ if(global.self!==global.top||new URLSearchParams(global.location.search).get('key')==='calculator')return null;
+ const get=id=>document.getElementById(id);
+ const face=get('face'),guide=get('calc-guide'),open=get('calc-help'),hint=get('calc-hint'),live=get('calc-live');
+ document.documentElement.classList.add('study-page');
+ open.hidden=false;
+ get('calculator-keyboard-help').append(' Press question mark for shortcuts and calculation limits.');
+ function show(){
+  if(!guide.open)guide.showModal();
+ }
+ open.addEventListener('click',show);
+ get('calc-return').addEventListener('click',()=>{guide.close();face.focus()});
+ return {
+  handle(event){
+   if(guide.open)return true;
+   if(event.key!=='?'||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||
+      !['face','key-button'].includes(getTarget(event)))return false;
+   event.preventDefault();show();return true;
+  },
+  refresh(s){
+   const message=limitHint(s);
+   if(hint.textContent!==message)hint.textContent=message;
+   hint.hidden=!message;
+   const spoken=announcement(s,get('lcd').getAttribute('aria-label'),message);
+   if(live.textContent!==spoken)live.textContent=spoken;
+  }
+ };
+}
+const API=Object.freeze({mountAccess,announcement,limitHint,translate,dispatch,mapping:MAPPING,getTarget});
 global.FreshKeyboard=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
@@ -6672,6 +6784,7 @@ function paint(){
   el.classList.toggle('lit',(id==='SHIFT'&&state.shift)||(id==='ALPHA'&&state.alpha));
  });
  teachingView?.refresh();
+ accessView?.refresh(state);
 }
 function setResult(value,source=state.input,exactRational=null){
  // REA-040: commit answer memories only after a valid numeric calculation.
@@ -9232,7 +9345,9 @@ function captureKeyboardLCD(){
  // is reported only after the browser resolves the write permission.
  copyCapture();return true;
 }
+const accessView=window.FreshKeyboard.mountAccess();
 function keyboard(event){
+ if(accessView?.handle(event))return;
  window.FreshKeyboard.dispatch(event,state,press,captureKeyboardLCD);
 }
 K.mount($('keys'),press,state.model);
