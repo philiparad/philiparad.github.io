@@ -84,7 +84,29 @@ async def capture(out,chromium=None,root=ROOT):
     (out/"captured.json").write_text(json.dumps(document,indent=2,ensure_ascii=False)+"\n",encoding="utf8")
     return document
 
-def compare(out,golden,threshold=0):
+def pinned_state(case, state):
+    """Phase 26 printed the menu key twice in these four accessibility labels.
+
+    Only migrate the known reference strings. Never rewrite an observed label,
+    a separately supplied golden, image bytes or any other state field.
+    """
+    if case in ("mode_menu", "mode_menu_next"):
+        title = "MODE"
+        options = ("COMP", "CMPLX", "STAT", "BASE-N", "EQN", "MATRIX", "TABLE", "VECTOR")
+    elif case in ("stat_prompt", "stat_result"):
+        title = "STAT type"
+        options = ("1-VAR", "A+BX", "_+CX2", "ln X", "e^X", "A*B^X", "A*X^B", "1/X")
+    else:
+        return state
+    prefix = f"LCD menu {title}, page 1, "
+    old = prefix + "; ".join(f"{i} {i}. {s}" for i, s in enumerate(options, 1))
+    if state["lcdLabel"] != old:
+        raise ValueError("Unexpected pinned menu label for " + case)
+    label = prefix + "; ".join(f"{i}. {s}" for i, s in enumerate(options, 1))
+    return dict(state, lcdLabel=label)
+
+
+def compare(out,golden,threshold=0, *, pinned_release=False):
     try:
         from PIL import Image
     except ImportError as exc:
@@ -106,7 +128,8 @@ def compare(out,golden,threshold=0):
         issues=[]
         if exp["keys"]!=actual["keys"]:
             issues.append("key_sequence_changed")
-        if exp["state"]!=actual["state"]:
+        expected_state = pinned_state(name, exp["state"]) if pinned_release else exp["state"]
+        if expected_state != actual["state"]:
             issues.append("semantic_state_changed")
         frame=out/actual["png"]
         if frame.read_bytes()[:8]!=b"\x89PNG\r\n\x1a\n":
@@ -204,7 +227,7 @@ def main():
             baseline=args.out/"reference"
             asyncio.run(capture(baseline,args.chromium,reference/"calculator"))
             golden=golden_from_capture(baseline)
-        result=compare(args.out,golden,args.threshold)
+        result=compare(args.out,golden,args.threshold,pinned_release=bool(args.reference_root))
         print(f"REA-006 web pixel goldens: {result['passed']} PASS, {result['failed']} FAIL; not native CASIO evidence")
         return 1 if result["failed"] else 0
     except (RuntimeError,ValueError,FileNotFoundError) as exc:

@@ -85,17 +85,17 @@ function runNumeric(kind,data){
   }
   const id=++numericRequestId;
   const job={worker,id,reject,timer:null};numericJob=job;
-  const finish=(err,value,discard=false)=>{
+  const finish=(err,value,discard=false,sumLimit)=>{
    if(numericJob!==job)return;
    numericJob=null;clearTimeout(job.timer);
    if(discard)discardNumericWorker(worker);
-   if(err)reject(Error(err));else resolve(value);
+   if(err)reject(Object.assign(Error(err),{sumLimit}));else resolve(value);
   };
   worker.onmessage=e=>{
    const result=e.data||{};
    // Ignore late responses from older requests on a reused worker.
    if(result.id!==id)return;
-   if(result.ok)finish(null,result);else finish(result.error||'Math ERROR');
+   if(result.ok)finish(null,result);else finish(result.error||'Math ERROR',null,false,result.sumLimit);
   };
   worker.onerror=()=>finish('Math ERROR',null,true);
   job.timer=setTimeout(()=>finish('Time Out',null,true),NUMERIC_WALL_MS);
@@ -147,6 +147,11 @@ const notify=(text,isError=false)=>{
  const el=$('notice');setText(el,text);
  el.classList.toggle('error',isError);
 };
+// Some menus supply the key as part of the label, others supply only the name.
+function menuOptionLabel({number,label}){
+ const text=String(label);
+ return text.startsWith(number+'. ')||text.startsWith(number+':')?text:number+' '+text;
+}
 let teachingView;
 function paint(){
  K.applyContext($('keys'),state,LEGENDS,MODELS);
@@ -156,7 +161,7 @@ function paint(){
  // REA-016: derive all annunciators from current state, including
  // STO/RCL standby and history/menu replay cues.
  const flags=window.FreshIndicators.render(state,$);
- setAttr($('lcd'),'aria-label',state.screen==='menu'?'LCD menu '+state.menuTitle+', page '+(state.menuPage+1)+', '+state.menu.map(x=>x.number+' '+x.label).join('; '):state.screen==='prompt'?'LCD prompt '+state.flow.title+', '+(state.flow.index+1)+' of '+state.flow.fields.length+', '+state.flow.fields[state.flow.index].label+' equals '+state.flow.buffer:state.screen==='flow-result'?'LCD result '+state.outputLines.join('; '):state.screen==='matrix-table'&&state.matrixEditor?'MATRIX editor '+state.matrixEditor.name+', '+state.matrixEditor.matrix.rows+' by '+state.matrixEditor.matrix.cols+', selected row '+(state.matrixEditor.row+1)+' column '+(state.matrixEditor.col+1)+' value '+state.matrixEditor.buffer:state.screen==='matrix-result'&&state.matrixView?'MATRIX '+state.matrixView.name+' result, '+state.matrixView.matrix.rows+' by '+state.matrixView.matrix.cols+', value '+state.matrixView.matrix.data[state.matrixView.row][state.matrixView.col]:state.screen==='conversion-code'&&state.conversionCode?'CONV code '+state.conversionCode.buffer+' of 01 to 40':state.screen==='constant-code'&&state.constantCode?'Scientific constant code '+state.constantCode.buffer+' of 01 through 40':state.screen==='table-grid'&&state.tableData?'TABLE row '+(state.tableData.row+1)+' of '+state.tableData.rows.length+', column '+state.tableData.columns[state.tableData.col]+', value '+TABLE.format(TABLE.active(state.tableData),state):state.screen==='vector-parameter'&&state.vectorParameter?'VECTOR scalar parameter for '+state.vectorParameter.name+', value '+state.vectorParameter.buffer+(state.vectorParameter.error?', '+state.vectorParameter.error:''):state.screen==='vector-scalar'?'VECTOR scalar result '+state.result+', '+(state.vectorScalarInfo||''):state.screen==='vector-table'&&state.vectorEditor?'VECTOR editor '+state.vectorEditor.name+', '+state.vectorEditor.vector.dimension+' dimensions, component '+(state.vectorEditor.index+1)+' value '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name+' result, component '+(state.vectorView.index+1)+' value '+state.vectorView.vector.data[state.vectorView.index]:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN coefficient editor, '+state.eqnEditor.type+', selected '+EQEDIT.current(state.eqnEditor)+' equals '+state.eqnEditor.buffer+', row '+(state.eqnEditor.row+1)+', column '+(state.eqnEditor.col+1):state.screen==='eqn-result'&&state.eqnSession?'EQN result '+(state.eqnSession.index+1)+' of '+state.eqnSession.solutions.length+', '+state.result:state.screen==='stat-table'&&state.statTable?'STAT data table row '+(state.statTable.row+1)+' of '+state.statTable.rows.length+', '+STAT.active(state.statTable)+' equals '+state.statTable.buffer+', '+(state.statTable.paired?'paired data':'one variable')+', frequency '+(state.statTable.frequency?'on':'off'):state.screen==='error'?'LCD error '+state.error+', press left or right to correct, or AC to cancel':'Calculator '+state.mode+', '+state.angle+', expression '+state.input+', result '+state.result);
+ setAttr($('lcd'),'aria-label',state.screen==='menu'?'LCD menu '+state.menuTitle+', page '+(state.menuPage+1)+', '+state.menu.map(menuOptionLabel).join('; '):state.screen==='prompt'?'LCD prompt '+state.flow.title+', '+(state.flow.index+1)+' of '+state.flow.fields.length+', '+state.flow.fields[state.flow.index].label+' equals '+state.flow.buffer:state.screen==='flow-result'?'LCD result '+state.outputLines.join('; '):state.screen==='matrix-table'&&state.matrixEditor?'MATRIX editor '+state.matrixEditor.name+', '+state.matrixEditor.matrix.rows+' by '+state.matrixEditor.matrix.cols+', selected row '+(state.matrixEditor.row+1)+' column '+(state.matrixEditor.col+1)+' value '+state.matrixEditor.buffer:state.screen==='matrix-result'&&state.matrixView?'MATRIX '+state.matrixView.name+' result, '+state.matrixView.matrix.rows+' by '+state.matrixView.matrix.cols+', value '+state.matrixView.matrix.data[state.matrixView.row][state.matrixView.col]:state.screen==='conversion-code'&&state.conversionCode?'CONV code '+state.conversionCode.buffer+' of 01 to 40':state.screen==='constant-code'&&state.constantCode?'Scientific constant code '+state.constantCode.buffer+' of 01 through 40':state.screen==='table-grid'&&state.tableData?'TABLE row '+(state.tableData.row+1)+' of '+state.tableData.rows.length+', column '+state.tableData.columns[state.tableData.col]+', value '+TABLE.format(TABLE.active(state.tableData),state):state.screen==='vector-parameter'&&state.vectorParameter?'VECTOR scalar parameter for '+state.vectorParameter.name+', value '+state.vectorParameter.buffer+(state.vectorParameter.error?', '+state.vectorParameter.error:''):state.screen==='vector-scalar'?'VECTOR scalar result '+state.result+', '+(state.vectorScalarInfo||''):state.screen==='vector-table'&&state.vectorEditor?'VECTOR editor '+state.vectorEditor.name+', '+state.vectorEditor.vector.dimension+' dimensions, component '+(state.vectorEditor.index+1)+' value '+state.vectorEditor.buffer:state.screen==='vector-result'&&state.vectorView?'VECTOR '+state.vectorView.name+' result, component '+(state.vectorView.index+1)+' value '+state.vectorView.vector.data[state.vectorView.index]:state.screen==='eqn-coeff'&&state.eqnEditor?'EQN coefficient editor, '+state.eqnEditor.type+', selected '+EQEDIT.current(state.eqnEditor)+' equals '+state.eqnEditor.buffer+', row '+(state.eqnEditor.row+1)+', column '+(state.eqnEditor.col+1):state.screen==='eqn-result'&&state.eqnSession?'EQN result '+(state.eqnSession.index+1)+' of '+state.eqnSession.solutions.length+', '+state.result:state.screen==='stat-table'&&state.statTable?'STAT data table row '+(state.statTable.row+1)+' of '+state.statTable.rows.length+', '+STAT.active(state.statTable)+' equals '+state.statTable.buffer+', '+(state.statTable.paired?'paired data':'one variable')+', frequency '+(state.statTable.frequency?'on':'off'):state.screen==='error'?'LCD error '+state.error+(state.sumLimit?', sum limit '+state.sumLimit+' terms':'')+', press left or right to correct, or AC to cancel':'Calculator '+state.mode+', '+state.angle+', expression '+state.input+', result '+state.result);
  const faceIds={'fx-991es-plus':'fx-991ES PLUS'};
  const face=$('face');
  if(face.dataset.model!==state.model)face.dataset.model=state.model;
@@ -199,15 +204,20 @@ function setResult(value,source=state.input,exactRational=null){
  state.result=state.resultPresentation.chosen.text;state.viewport.resultX=Math.max(0,state.result.length-23);state.screen='result';state.error='';state.errorOffset=null;state.errorSource='';
  state.history.unshift({source,value,mode:state.mode,angle:state.angle});if(state.history.length>80)state.history.pop();clearReplay();
  const roundedOunce=state.editor.root.some(n=>n.lcdToken?.approximate&&source.includes(n.lcdToken.source));
- notify(roundedOunce?'Casio uses 28.34952 g per oz. By definition, 16 oz = 1 lb = 453.59237 g.':'Calculated successfully');paint();
+ const equivalent=roundedOunce?CONV.ounceComparison(state.editor.root[0].lcdToken,source,value):'';
+ notify(roundedOunce?(equivalent?'Using the defined ounce: '+equivalent+'. ':'')+
+  'Rounded factor: 28.34952 g/oz. By definition, 16 oz = 1 lb = 453.59237 g.':'Calculated successfully');paint();
 }
-function error(message,source=state.input,operation=state.mode){
+function error(message,source=state.input,operation=state.mode,sumLimit=null){
+ state.sumLimit=sumLimit;
  const kind=ERRORS.classify(message,operation);
  // Retain a SOLVE field until either arrow restores the prompt; AC cancels it.
  state.errorReturnScreen=state.screen==='prompt'&&state.flow?'prompt':'edit';
  state.error=kind;state.errorSource=String(source??state.input??'');
  state.errorOffset=ERRORS.location(state.errorSource,message);
- state.screen='error';releaseModifier();notify(kind,true);paint();
+ state.screen='error';releaseModifier();
+ notify(sumLimit?kind+' — Sum exceeds '+sumLimit.toLocaleString('en-US')+' terms. Shorten the range.':kind,true);
+ paint();
 }
 function setComplexResult(value,source,formatOverride=null){
  const z=COMPLEX.value(value);
@@ -500,7 +510,7 @@ function flowNext(){
      if(f.title.startsWith('SOLVE')&&e.message==="Can't Solve"){
       error(e.message,f.buffer,'SOLVE');return;
      }
-     state.info=String(e.message||'Math ERROR').slice(0,23);
+     state.info=e.sumLimit?'Sum limit: '+e.sumLimit+' terms':String(e.message||'Math ERROR').slice(0,23);
      notify(state.info,true);paint();
     });
    return;
@@ -816,7 +826,7 @@ function executeInlineCalculus(calculus){
   setResult(value,calculus.source,null);
  }).catch(err=>{
   if(generation!==numericGeneration||state.screen!=='calculating'||!state.power)return;
-  error(err.message||'Math ERROR',calculus.source);
+  error(err.message||'Math ERROR',calculus.source,state.mode,err.sumLimit);
  });
 }
 function insertCalculusTemplate(type){

@@ -76,6 +76,14 @@ function insert(expression,entry){
  const part=suffix(expression);
  return part.prefix+literal(entry,part.operand)+part.suffix;
 }
+// Preserve the calculator's 21/22 result and show the defined mass equivalent
+// separately. Never attach a unit to a larger expression containing a conversion.
+function ounceComparison(token,source,value){
+ if(!token?.approximate||token.source!==source||!Number.isFinite(value))return '';
+ const ratio=28.349523125/28.34952;
+ const adjusted=token.unit==='g'?value*ratio:value/ratio;
+ return Number(adjusted.toPrecision(12))+' '+token.unit;
+}
 function editor(){return {buffer:'',error:''}}
 function digit(e,key,model){
  if(!/^[0-9]$/.test(key)||e.buffer.length>=2)fail('Syntax ERROR');
@@ -84,6 +92,6 @@ function digit(e,key,model){
  return select(model,e.buffer);
 }
 function backspace(e){e.buffer=e.buffer.slice(0,-1);e.error='';return e}
-g.FreshConversions=Object.freeze({ITEMS,select,convert,literal,suffix,insert,editor,digit,backspace});
+g.FreshConversions=Object.freeze({ITEMS,select,convert,literal,suffix,insert,editor,digit,backspace,ounceComparison});
 if(typeof module!=='undefined'&&module.exports)module.exports=g.FreshConversions;
 })(typeof window!=='undefined'?window:globalThis);

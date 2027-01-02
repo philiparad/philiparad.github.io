@@ -138,7 +138,7 @@ test('source: AC cancels STO/RCL without memory mutation',()=>{
  assert.match(APP,/if\(key==='AC'\)\{state\.pendingMemory=null/);
 });
 test('source: calculation errors do not invoke result commit',()=>{
- const start=APP.indexOf('function error(message,source=state.input,operation=state.mode)');
+ const start=APP.indexOf('function error(');
  const end=APP.indexOf('function setComplexResult(',start);
  const block=APP.slice(start,end);
  assert.ok(start>=0&&end>start);

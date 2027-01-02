@@ -55,5 +55,5 @@ function compute(task){
 self.onmessage=function(event){
  const {id,task}=event.data||{};
  try{self.postMessage({id,ok:true,...compute(task)})}
- catch(error){self.postMessage({id,ok:false,error:String(error.message||'Math ERROR')})}
+ catch(error){self.postMessage({id,ok:false,error:String(error.message||'Math ERROR'),sumLimit:error.sumLimit})}
 };
