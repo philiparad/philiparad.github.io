@@ -3,6 +3,9 @@ import argparse,subprocess,json,re,hashlib,threading,http.server,sys,base64,date
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here))
+import review57
+review57.reviewed_cases()
 ap=argparse.ArgumentParser()
 ap.add_argument('output',type=Path)
 ap.add_argument('--strict',action='store_true')
@@ -64,7 +67,10 @@ with sync_playwright() as w:
   label=p.locator('#lcd').get_attribute('aria-label')
   png=base64.b64decode(p.locator('#lcd').evaluate("c=>c.toDataURL().split(',')[1]"))
   (out/'lcd'/(id+'.png')).write_bytes(png)
-  status='review' if pattern=='@' else ('pass' if re.search('(?:'+pattern+')$',label) else 'fail')
+  if pattern=='@':
+   status='pass' if review57.matches(id,review57.observations(p)) else 'fail'
+  else:
+   status='pass' if re.search('(?:'+pattern+')$',label) else 'fail'
   results[id]=dict(keys=seq,expected=pattern,actual=label,status=status,notice=p.locator('#notice').text_content(),lcd=hashlib.sha256(png).hexdigest())
  p.goto(url+'host')
  frame=p.frame_locator('iframe')

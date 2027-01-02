@@ -173,6 +173,33 @@ function rasterize(state,collect=null,workspace=null){
  const write=(text,x,y,limit=W)=>{for(const c of String(text)){
   if(x+3>limit)break;glyph(c,x,y);x+=4;
  }};
+ // Raised powers share a seven-pixel grid row with the mantissa. Compact
+ // exponent glyphs keep adjacent matrix rows and the selection bar clear.
+ function writePowers(text,x,y,rise=0){
+  let start=0;
+  for(const m of text.matchAll(/×10\^([+-]?\d+)/g)){
+   const body=text.slice(start,m.index)+'×10';
+   write(body,x,y);
+   x+=body.length*4;
+   for(const c of m[1]){
+    const rows=[0,1,1,2,3,3,4].map(i=>parseInt(FONT[c][i].replace(/./g,bit=>bit+bit),2));
+    textRuns.push({c,x,y:y-rise,rows,raised:true});
+    x+=4;
+   }
+   start=m.index+m[0].length;
+  }
+  write(text.slice(start),x,y);
+ }
+ function powerWidth(text){return text.replaceAll('×10^','×10').length}
+ function matrixNumber(text,x,y,width){
+  const expanded=text.replace('e','×10^');
+  if(expanded!==text&&powerWidth(expanded)<=width){
+   writePowers(expanded,x,y);
+   return powerWidth(expanded);
+  }
+  write(text,x,y,x+width*4);
+  return text.length;
+ }
  // Draw accents as strokes so both LCD fonts use the same cell width.
  function writeStat(text,x,y,limit=W){
   let previous='';
@@ -222,7 +249,7 @@ function rasterize(state,collect=null,workspace=null){
    }
   }
   if(collect)collect.textRuns=textRuns.filter(item=>item.c!==undefined)
-   .map(item=>({c:item.c,x:item.x,y:item.y,inverse:!!item.inverse}));
+   .map(item=>({c:item.c,x:item.x,y:item.y,inverse:!!item.inverse,...(item.raised?{raised:true}:{})}));
   return hi;
  };
  // Status annunciators are a separate accurately sized HTML overlay.
@@ -453,15 +480,15 @@ function rasterize(state,collect=null,workspace=null){
    for(let col=0;col<m.cols;col++){
     const selected=row===e.row&&col===e.col;
     const number=editing&&selected&&e.editing?e.buffer.slice(-cwidth):gridNumber(m.data[row][col],cwidth);
-    write(number,x0+col*gap,y,Math.min(W,x0+col*gap+cwidth*4));
+    const cells=matrixNumber(number,x0+col*gap,y,cwidth);
     if(selected){
-     const end=Math.min(W-1,x0+col*gap+Math.max(1,Math.min(cwidth,number.length))*4-1);
+     const end=Math.min(W-1,x0+col*gap+Math.max(1,Math.min(cwidth,cells))*4-1);
      for(let x=x0+col*gap;x<=end;x++)pixel(x,Math.min(H-1,y+6));
     }
    }
   }
   const selectedValue=editing&&e.editing?e.buffer:gridNumber(m.data[e.row][e.col],23);
-  if(m.rows<3||e.error)write((e.error||selectedValue).slice(-23),0,25);
+  if(m.rows<3||e.error)matrixNumber((e.error||selectedValue).slice(-23),0,25,23);
   return finish();
  }
  if(state.screen==='eqn-coeff'&&state.eqnEditor){
@@ -781,7 +808,9 @@ function rasterize(state,collect=null,workspace=null){
   if(layout.maxY-vertical>26)glyph('↓',91,0);
  }
 
- if(state.screen==='error'){write(state.error||'Math ERROR',0,9);write('AC:CANCEL',0,20);write('< >:GOTO',51,20);return finish()}
+ if(state.screen==='error'){
+  if(state.sumLimit)write('Sum limit: '+state.sumLimit+' terms',0,0);
+  write(state.error||'Math ERROR',0,9);write('AC:CANCEL',0,20);write('< >:GOTO',51,20);return finish()}
  function drawTypedResult(presentation){
   const item=presentation&&presentation.chosen;
   if(state.math){
@@ -860,13 +889,23 @@ function rasterize(state,collect=null,workspace=null){
    if(start+23<input.length)glyph('>',91,15);
   }
   const result=String(state.result||'0');
+  if(state.mode==='CMPLX'&&result.includes('×10^')){
+   const at=1+result.slice(1).search(/(?<![eE^])[+\-∠]/);
+   const parts=state.math?(at>0&&powerWidth(result)>23?
+    [result.slice(0,at),result.slice(at)]:[result]):state.complexResultLines;
+   if(parts?.length&&parts.every(part=>powerWidth(part)<=24)){
+    parts.forEach((part,i)=>writePowers(part,state.math?W-4*powerWidth(part):0,
+     25-8*(parts.length-1-i),parts.length===1?4:1));
+    return finish();
+   }
+  }
   // Break at component boundaries, never at the sign of an exponent.
   if(result.length>23){
    const kind=state.resultPresentation?.chosen?.kind;
    let pair;
    if(kind==='coordinate')pair=result.split('  ');
    if(kind==='complex'&&state.math){
-    const at=1+result.slice(1).search(/(?<![eE])[+\-∠]/);
+    const at=1+result.slice(1).search(/(?<![eE^])[+\-∠]/);
     if(at>0)pair=[result.slice(0,at),result.slice(at)];
    }
    if(pair?.length===2&&pair.every(s=>s.length<=23)){

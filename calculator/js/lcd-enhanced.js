@@ -532,6 +532,11 @@ function drawTextLayer(ctx,state,runs){
   // Inverse menu labels use the existing dark selection background.
   ctx.fillStyle=glyph.inverse?paper:color;
   const metrics=measuredGlyph(value);
+  if(glyph.raised){
+   ctx.font=fontAt(metrics.size*.72);
+   ctx.fillText(value,x+(cellWidth-ctx.measureText(value).width)/2,y+3.5);
+   continue;
+  }
   ctx.font=fontAt(metrics.size);
   // Center the uncompressed glyph in its original character cell.
   ctx.fillText(value,x+(cellWidth-metrics.width)/2,y+5.2);

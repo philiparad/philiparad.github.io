@@ -183,8 +183,17 @@ function mountView(state,actions){
    get('exact').textContent=(pair?result.exact.text:result.chosen.text)+unit;
    get('decimal-box').hidden=!pair;
    get('decimal').textContent=pair?result.decimal+unit:'';
-   if(result.unit&&state.editor.root[0].lcdToken.approximate)
+   const token=state.editor.root[0]?.lcdToken;
+   const equivalent=result.unit&&token?.approximate?
+    global.FreshConversions.ounceComparison(token,state.resultSource,state.raw):'';
+   const caption=get('decimal-box').querySelector('span');
+   if(caption)caption.textContent=equivalent?'Defined ounce':'Decimal';
+   if(equivalent){
     get('exact-label').textContent='Rounded conversion';
+    get('exact').textContent=(result.decimal||result.chosen.text)+unit;
+    get('decimal-box').hidden=false;
+    get('decimal').textContent=equivalent;
+   }
   }
   get('table').hidden=!table;
   if(table){

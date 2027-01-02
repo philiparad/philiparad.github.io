@@ -446,7 +446,12 @@ function summation(fn,a,b){
  if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||
     Math.abs(a)>=1e10||Math.abs(b)>=1e10||a>b)fail('Argument ERROR');
  // Bound work independently of the worker's wall-clock timeout.
- if(b-a+1>100000)fail('Argument ERROR');
+ const limit=100000;
+ if(b-a+1>limit){
+  const fault=new MathFault('Argument ERROR');
+  fault.sumLimit=limit;
+  throw fault;
+ }
  let total=0,correction=0;
  for(let k=a;k<=b;k++){
   const item=checkedSample(fn,k),y=item-correction,t=total+y;
