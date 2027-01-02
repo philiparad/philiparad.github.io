@@ -16,6 +16,16 @@ module=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 class LCDGoldenTests(unittest.TestCase):
+    def test_pinned_menu_migration_is_exact_and_reference_only(self):
+        old = {"lcdLabel": "LCD menu MODE, page 1, 1 1. COMP; 2 2. CMPLX; 3 3. STAT; 4 4. BASE-N; 5 5. EQN; 6 6. MATRIX; 7 7. TABLE; 8 8. VECTOR", "mode":"COMP"}
+        wanted = module.pinned_state("mode_menu",old)
+        self.assertEqual(wanted["lcdLabel"], "LCD menu MODE, page 1, 1. COMP; 2. CMPLX; 3. STAT; 4. BASE-N; 5. EQN; 6. MATRIX; 7. TABLE; 8. VECTOR")
+        self.assertEqual(wanted["mode"], "COMP")
+        self.assertNotEqual(wanted, old)
+        self.assertEqual(module.pinned_state("result",old), old)
+        with self.assertRaises(ValueError):
+            module.pinned_state("mode_menu",dict(old,lcdLabel=old["lcdLabel"]+" extra"))
+
     def setUp(self):
         self.folder=tempfile.TemporaryDirectory()
         self.root=Path(self.folder.name)
